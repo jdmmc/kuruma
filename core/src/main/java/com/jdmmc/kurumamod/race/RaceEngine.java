@@ -76,6 +76,10 @@ public final class RaceEngine {
     private static final int AWAY_RETIRE_TICKS = 20 * 60;
     /** 降りたままの参加者に、残りの秒数を出し始めるまで [ティック]（30 秒）。 */
     private static final int AWAY_WARN_TICKS = 20 * 30;
+    /** タイムアタック中に車を降りたまま、計測をやめるまで [ティック]（30 秒）。 */
+    private static final int TIME_ATTACK_AWAY_TICKS = 20 * 30;
+    /** 降りたままのタイムアタックに、残りの秒数を出し始めるまで [ティック]（20 秒。残り 10 秒から）。 */
+    private static final int TIME_ATTACK_AWAY_WARN_TICKS = 20 * 20;
 
 
     /** リザルトを出してからセッションを畳むまで [ティック]。 */
@@ -410,9 +414,12 @@ public final class RaceEngine {
     /**
      * 車から降りた人の扱い。
      *
-     * <p>タイムアタックは<b>やめたものとして捨てる</b>（乗り直したところから測り直す）。
-     * だがレースの参加者は降りても外れない——ひっくり返して乗り直すたびに周回と順位が
-     * 消えては競技にならない。<b>抜けるのは レースの画面（K）の「抜ける」 だけ。</b></p>
+     * <p>レースの参加者は降りても外れない——ひっくり返して乗り直すたびに周回と順位が
+     * 消えては競技にならない。<b>抜けるのは レースの画面（K）の「抜ける」 だけ</b>（降りたままなら {@link #watchAway}）。</p>
+     *
+     * <p>タイムアタック（ウォームアップも）は<b>降りたまま {@link #TIME_ATTACK_AWAY_TICKS} たったら捨てる</b>。
+     * 以前は降りた瞬間に捨てていたので、ひっくり返した車を立て直すだけで周が消えた（2026-11-14）。
+     * 降りている間も時計は回るので、乗り直しても速くはならない。別の車種へ乗り換えたら捨てる（{@link #trackCar}）。</p>
      *
      * <p>残すのは周回状態だけで、<b>「前ティックの位置」は捨てる</b>。降りて歩いた先で
      * 乗り直すと、その間の移動がまるごと 1 本の線分になり、通り道の線を跨いだことに
@@ -420,15 +427,31 @@ public final class RaceEngine {
      */
     private void dismount(Session session, Map<UUID, LapState> states, RacePlayer player) {
         LapState state = states.get(player.getUUID());
-        if (state != null && isRacer(session, player, state.course)) {
-            state.hasLast = false;
+        if (state == null) {
             return;
         }
-        states.remove(player.getUUID());
-        // 計測していたぶんだけ、捨てたことをクライアントへ伝える。<b>伝えないと画面の時計が
-        // 回り続ける</b>。降りるのは毎ティック通る道なので、測っていなかった人には送らない
-        if (state != null && (state.timing || state.finished || state.course != null)) {
+        state.hasLast = false;
+        if (isRacer(session, player, state.course)) {
+            return;
+        }
+        // 位置を覚えていただけ（まだどのコースも走っていない）なら、黙って捨てる
+        if (state.course == null && !state.timing && !state.finished) {
+            states.remove(player.getUUID());
+            return;
+        }
+        state.awayTicks++;
+        if (state.awayTicks == 1) {
+            tell(player, RaceText.translatable("race.kurumamod.time_attack_away", TIME_ATTACK_AWAY_TICKS / 20)
+                    .withStyle(RaceColor.GOLD));
+        } else if (state.awayTicks >= TIME_ATTACK_AWAY_TICKS) {
+            states.remove(player.getUUID());
+            // 捨てたことをクライアントへ伝える。<b>伝えないと画面の時計が回り続ける</b>
             send(player, RaceEventPacket.cleared());
+            tell(player, RaceText.translatable("race.kurumamod.time_attack_away_stopped", TIME_ATTACK_AWAY_TICKS / 20)
+                    .withStyle(RaceColor.RED));
+        } else if (state.awayTicks >= TIME_ATTACK_AWAY_WARN_TICKS && state.awayTicks % 20 == 0) {
+            tell(player, RaceText.translatable("race.kurumamod.time_attack_away_warning",
+                    (TIME_ATTACK_AWAY_TICKS - state.awayTicks) / 20).withStyle(RaceColor.RED));
         }
     }
 
@@ -657,6 +680,18 @@ public final class RaceEngine {
         RaceRecords data = level.records();
 
         LapState state = states.get(player.getUUID());
+        if (state != null && !isRacer(session, player, state.course)) {
+            // 降りていたタイムアタックに戻ってきた。<b>別の車種に乗り換えていたら捨てる</b>——速い車で前半を走り、
+            // 降りて別の車で締めると、その車の記録になってしまう
+            if (state.awayTicks > 0 && state.carType != null && !state.carType.equals(car.carId())) {
+                states.remove(player.getUUID());
+                state = null;
+                send(player, RaceEventPacket.cleared());
+            } else {
+                state.awayTicks = 0;
+                state.carType = car.carId();
+            }
+        }
         // どのコースを走るかは、あくまで「跨いだ線」で決まる。レース中だからといって
         // そのワールドの全員をレースのコースへ乗せてはいけない。1 ワールドに複数コースが
         // あると、別コースをタイムアタックしている人まで参加者にされてしまう
@@ -2464,6 +2499,10 @@ public final class RaceEngine {
          * 途中で書き換えられていたらクラスの記録に入れない。
          */
         private double[] classRules;
+        /** タイムアタック中に車を降りてからのティック数（{@link #dismount}）。乗っている間は 0。 */
+        private int awayTicks;
+        /** 最後に乗っていた車種。降りて別の車種に乗り換えたら、タイムアタックを捨てる。 */
+        private String carType;
 
         private LapState(String course) {
             this.course = course;
