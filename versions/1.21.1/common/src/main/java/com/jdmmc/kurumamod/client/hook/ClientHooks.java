@@ -1,5 +1,6 @@
 package com.jdmmc.kurumamod.client.hook;
 
+import com.jdmmc.kurumamod.client.ForceFeedbackDevice;
 import com.jdmmc.kurumamod.client.CarCamera;
 import com.jdmmc.kurumamod.client.CarChaseCamera;
 import com.jdmmc.kurumamod.client.CarClientDriver;
@@ -77,6 +78,7 @@ public final class ClientHooks {
         CarImpact.onClientTick();
         CarSkidMarks.onClientTick();
         CarSmoke.onClientTick();
+        ForceFeedbackDevice.onClientTick();
         CarSounds.onClientTick();
         CarTurbo.onClientTick();
         RaceHud.onClientTick();
@@ -184,6 +186,7 @@ public final class ClientHooks {
     /** 1 フレームを描き始める前。 */
     public static void renderFramePre(FrameRender event) {
         CarIcons.onRenderTick(event);
+        ForceFeedbackDevice.onFrame();
         MirrorRenderer.onRenderTick(event);
     }
 

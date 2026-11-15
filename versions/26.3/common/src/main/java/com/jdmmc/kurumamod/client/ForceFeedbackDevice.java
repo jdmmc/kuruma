@@ -94,7 +94,8 @@ public final class ForceFeedbackDevice implements ForceFeedback.Output {
         if (haptic == 0L || effect < 0) {
             return;
         }
-        short value = (short) Math.round(Math.max(-1.0, Math.min(1.0, level)) * 32767.0);
+        // 符号は反転して渡す（SDL の向きは「力が来る方」で、STEERING_AXIS の正の力は左へ押す。SdlForceFeedback の冒頭）
+        short value = (short) Math.round(-Math.max(-1.0, Math.min(1.0, level)) * 32767.0);
         long now = System.nanoTime();
         long since = now - lastSendNanos;
         if (value == lastLevel ? since < REFRESH_NANOS : since < MIN_INTERVAL_NANOS) {
@@ -109,6 +110,18 @@ public final class ForceFeedbackDevice implements ForceFeedback.Output {
         }
         lastLevel = value;
         lastSendNanos = now;
+    }
+
+    @Override
+    public void prepare() {
+        // haptic のサブシステムの立ち上げを、走り出す前に済ませる
+        initSdl();
+    }
+
+    @Override
+    public void release() {
+        // 閉じればドライバーのオートセンターが戻る。次に send が来たら開き直す（openedFor も戻る）
+        close();
     }
 
     @Override

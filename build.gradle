@@ -22,11 +22,13 @@ dependencies {
     coreLibraries 'com.google.code.gson:gson:2.10'
     coreLibraries 'org.slf4j:slf4j-api:2.0.1'
     coreLibraries 'org.jetbrains:annotations:24.0.1'
+    // フォースフィードバックで SDL3 を libffi から呼ぶ（client/input/sdl/）。LWJGL core は全版の Minecraft が持っている
+    coreLibraries 'org.lwjgl:lwjgl:3.3.1'
 }
 
 tasks.register('checkCore', JavaCompile) {
     group = 'verification'
-    description = 'core を Minecraft 抜きでコンパイルする（Gson・SLF4J・JetBrains の注釈だけ）'
+    description = 'core を Minecraft 抜きでコンパイルする（Gson・SLF4J・JetBrains の注釈・LWJGL core だけ）'
     source = fileTree('core/src/main/java')
     classpath = configurations.coreLibraries
     destinationDirectory = layout.buildDirectory.dir('check-core')

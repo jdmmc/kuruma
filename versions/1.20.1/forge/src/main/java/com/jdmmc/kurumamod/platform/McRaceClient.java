@@ -59,7 +59,11 @@ public final class McRaceClient implements RaceClient {
         MeshShape.set(ObjModel::get);
         // 車まわりの画面（core）が設定と版の状態を引く口
         ClientOptions.set(new ConfigClientOptions());
-        ControllerInput.setDevice(new ControllerDevice(), net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get());
+        // コントローラは MOD が持ち込んだ SDL3 で読み、同じ機器へ力を出す。SDL3 が使えなければ GLFW で読む
+        com.jdmmc.kurumamod.client.input.sdl.SdlControllerDevice controllers =
+                new com.jdmmc.kurumamod.client.input.sdl.SdlControllerDevice(new ControllerDevice());
+        ControllerInput.setDevice(controllers, net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get());
+        com.jdmmc.kurumamod.client.ForceFeedbackDevice.install(controllers);
         CarClient.set(new McCarClient());
         CarGhosts.install();
         com.jdmmc.kurumamod.client.CarClientDriver.install();

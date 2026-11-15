@@ -2,7 +2,8 @@ package com.jdmmc.kurumamod.client.input;
 
 /**
  * フォースフィードバック（ハンコンへ返す力）を決めるところ。<b>力を出すのは版の {@link Output}</b>
- * （26.3 は SDL の haptic。1.20.1・1.21.1 は出す口が無いので置かない）。
+ * （26.3 は Minecraft が持っている SDL3 の haptic。1.20.1・1.21.1 は MOD が持ち込んだ SDL3 の haptic
+ * （{@code client/input/sdl/}）。SDL3 の native が無い OS・CPU では置かない）。
  *
  * <p>元になる力は物理の {@code SteeringTorque}（セルフアライニングトルク）で、毎ティック {@link #tick} で受け取る。
  * 出すのは毎フレーム（{@link #frame}）。物理は 1 秒に 20 回しか進まないので、そのまま出すと力が階段状に変わる。
@@ -17,11 +18,14 @@ package com.jdmmc.kurumamod.client.input;
  *       弱める向き（0 へ近づく）は速くてよい——急に力が抜けても怪我はしない。向きが反転するときは、
  *       いったん 0 まで速く抜けてから、反対側へはゆっくり立ち上がる</li>
  *   <li><b>立ち上がり</b> … 運転を始めた・画面を閉じた・ウィンドウへ戻った直後は、上限そのものを
- *       {@link #FADE_IN_SECONDS} かけて 0 から上げる</li>
+ *       {@link #FADE_IN_SECONDS} かけて 0 から上げる。<b>フレームの間が {@link #STALL_NANOS} 空いたあとも同じ</b>
+ *       （機器の力はもう切れているので、止まる前の値をいきなり送らない）</li>
  *   <li><b>止める場面</b> … 運転していない・画面を開いている・ウィンドウが手前にない・ハンドルの割り当てが
  *       ハンコンでない、のどれかで即座に 0（{@link Output#stop}）</li>
  *   <li><b>ゲームが止まったら力も止まる</b> … 版の {@link Output} は、短い時間で切れる力として出し、毎フレーム
  *       出し直すこと。ゲームが固まったり落ちたりすれば出し直しが止まり、力はひとりでに消える</li>
+ *   <li><b>手放す</b> … 力を出していない状態が {@link #RELEASE_NANOS} 続いたら機器を閉じる（{@link Output#release}）。
+ *       開いたままだとオートセンターが切れたままで、降りたあともハンドルがだらんとする</li>
  * </ul>
  */
 public final class ForceFeedback {
@@ -38,6 +42,19 @@ public final class ForceFeedback {
      * 50fps を割ると立ち上がりがそのぶん遅くなるが、遅いのは安全な側
      */
     private static final double MAX_FRAME_SECONDS = 0.02;
+
+    /**
+     * フレームの間がこれだけ空いたら、機器の力は切れているとみなして立ち上がりからやり直す [ns]。
+     * 版の {@link Output} は 150ms で切れる力として出すので、それより少し短くしておく。やり直さないと、
+     * チャンクの読み込みなどで止まったあとの最初のフレームで、0 に落ちていた機器へ止まる前の力をいきなり送ることになる
+     */
+    static final long STALL_NANOS = 120_000_000L;
+
+    /**
+     * 運転していない状態がこれだけ続いたら、機器を手放す [ns]（{@link Output#release}）。
+     * 開いたままだとオートセンターが切れたままで、降りたあと・メニューの間もハンドルがだらんとする
+     */
+    static final long RELEASE_NANOS = 3_000_000_000L;
 
     /** 止まっている・ゆっくり動いているときのセンタリング（力の元が 0 になるので、ハンドルがだらんとしないように）。 */
     static final double LOW_SPEED_CENTERING = 0.25;
@@ -61,6 +78,21 @@ public final class ForceFeedback {
 
         /** 力を止める。何度呼んでもよい。 */
         void stop();
+
+        /**
+         * 力を出す前の重い準備（ライブラリの読み込みなど）。ハンドルがハンコンで割り当ててあれば、最初のフレームで
+         * 1 回だけ呼ぶ。<b>走り出した瞬間に止まらないように、先に済ませておく</b>ためのもの。
+         * 機器はまだ開かないこと（開くとオートセンターが切れ、走っていない間もハンドルがだらんとする）。
+         */
+        default void prepare() {
+        }
+
+        /**
+         * 機器を手放す（閉じてオートセンターを戻す）。運転していない状態がしばらく続いたら呼ぶ。
+         * 次に {@link #send} が来たら開き直すこと。
+         */
+        default void release() {
+        }
     }
 
     private static Output output;
@@ -74,6 +106,12 @@ public final class ForceFeedback {
     /** 毎ティックの目標が来ているか（運転しているか）。 */
     private static boolean driving;
     private static long lastNanos;
+    /** {@link Output#prepare} を呼んだか。 */
+    private static boolean prepared;
+    /** 力を出していない状態が始まった時刻（出しているあいだは 0）。 */
+    private static long idleSince;
+    /** {@link Output#release} を呼んでから、まだ出していないか。 */
+    private static boolean released = true;
 
     private ForceFeedback() {
     }
@@ -139,14 +177,42 @@ public final class ForceFeedback {
         if (output == null) {
             return;
         }
+        if (!prepared && ControllerInput.isEnabled() && ControllerInput.feedbackEnabled()
+                && ControllerInput.isDirectSteer()) {
+            // ハンコンで割り当ててあれば、走る前（タイトル画面や J の画面）に準備を済ませる
+            prepared = true;
+            try {
+                output.prepare();
+            } catch (RuntimeException | LinkageError e) {
+                // 準備できなくても、出すときにもう一度試す（そこでも失敗すれば出さない）
+            }
+        }
         long now = System.nanoTime();
+        boolean stalled = lastNanos != 0L && now - lastNanos > STALL_NANOS;
         double dt = lastNanos == 0L ? 0.0 : Math.min(MAX_FRAME_SECONDS, (now - lastNanos) / 1.0e9);
         lastNanos = now;
 
         ControllerInput.Pad pad = active && driving ? wheelPad() : null;
         if (pad == null) {
             halt();
+            if (idleSince == 0L) {
+                idleSince = now;
+            } else if (!released && now - idleSince > RELEASE_NANOS) {
+                released = true;
+                try {
+                    output.release();
+                } catch (RuntimeException | LinkageError e) {
+                    // 手放せなくても力は止まっている
+                }
+            }
             return;
+        }
+        idleSince = 0L;
+        released = false;
+        if (stalled) {
+            // 機器の力はもう切れている。止まる前の値をいきなり送らず、0 から立ち上げ直す
+            current = 0.0;
+            fade = 0.0;
         }
         fade = Math.min(1.0, fade + dt / FADE_IN_SECONDS);
         double limit = ControllerInput.feedbackStrength() * fade;

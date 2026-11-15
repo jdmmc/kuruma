@@ -32,6 +32,8 @@ sourceSets.main.java { srcDir rootProject.file('core/src/main/java') }
 sourceSets.main.resources { srcDir rootProject.file('core/src/main/resources') }
 sourceSets.main.java { srcDir rootProject.file('versions/1.21.1/common/src/main/java') }
 sourceSets.main.resources { srcDir rootProject.file('versions/1.21.1/common/src/main/resources') }
+// ハンコンのフォースフィードバック用の SDL3 の native（中身は gradle/sdl-natives.gradle）
+apply from: rootProject.file('gradle/sdl-natives.gradle')
 
 // 開発環境の実行フォルダ（runs/1.21.1/<名前>）。Loom の runDir はこのプロジェクトのフォルダからの相対で書く。
 // <b>loom { runs { ... } } の中では rootProject が別のもの（真偽値）を指す</b>ので、外で求めておく

@@ -1,0 +1,49 @@
+// 1.20.1・1.21.1 の jar に SDL3 の native を入れる（ハンコンのフォースフィードバック用）。
+// 入力は GLFW のまま読み、力を出すところだけ MOD が持ち込んだ SDL3 を使う（core の client/input/sdl/）。
+// 26.3 は Minecraft が SDL3 を持っているので要らない。
+//
+// native は LWJGL が配っている lwjgl-sdl の natives jar から取り出す（中身は素の SDL3。LWJGL のバインディングは使わない）。
+// jar の中では kurumamod/natives/<os>-<arch>/ に置く。org/lwjgl/ の下に置かないのは、LWJGL の読み込みが拾わないようにするため。
+
+def sdlNativesVersion = '3.4.3'
+def sdlNativesPlatforms = ['windows', 'windows-arm64', 'linux', 'linux-arm64', 'macos', 'macos-arm64']
+
+// lwjgl-sdl は Maven Central からだけ引く。Minecraft のライブラリのリポジトリにも（26.3 のぶんが）置いてあるが、
+// 一部の natives（linux-arm64 など）しか無く、先にそちらで見つかると残りが引けずに止まる
+repositories {
+    exclusiveContent {
+        forRepository { mavenCentral() }
+        filter { includeModule('org.lwjgl', 'lwjgl-sdl') }
+    }
+}
+
+configurations {
+    sdlNatives {
+        canBeConsumed = false
+        transitive = false
+    }
+}
+
+dependencies {
+    sdlNativesPlatforms.each { sdlNatives "org.lwjgl:lwjgl-sdl:${sdlNativesVersion}:natives-${it}" }
+}
+
+def extractSdlNatives = tasks.register('extractSdlNatives', Sync) {
+    group = 'build'
+    description = 'lwjgl-sdl の natives から SDL3 を取り出す（フォースフィードバック用）'
+    def natives = configurations.sdlNatives
+    inputs.files(natives)
+    into layout.buildDirectory.dir('generated/sdl-natives')
+    includeEmptyDirs = false
+    from({ natives.collect { zipTree(it) } }) {
+        include '*/*/org/lwjgl/sdl/SDL3.dll', '*/*/org/lwjgl/sdl/libSDL3.so', '*/*/org/lwjgl/sdl/libSDL3.dylib'
+        exclude 'META-INF/**'
+        eachFile { f ->
+            // windows/x64/org/lwjgl/sdl/SDL3.dll → kurumamod/natives/windows-x64/SDL3.dll
+            def seg = f.relativePath.segments
+            f.relativePath = new RelativePath(true, 'kurumamod', 'natives', "${seg[0]}-${seg[1]}" as String, seg[-1])
+        }
+    }
+}
+
+sourceSets.main.resources.srcDir(extractSdlNatives)
