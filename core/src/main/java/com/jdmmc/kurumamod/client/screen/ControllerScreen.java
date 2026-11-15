@@ -570,9 +570,7 @@ public class ControllerScreen extends UiScreen {
         switch (page) {
             case DRIVING -> renderDrivingExtras(graphics);
             case SHIFT -> renderGate(graphics, mouseX, mouseY);
-            case FEEDBACK -> note(graphics, RaceText.translatable(ControllerInput.isDirectSteer()
-                    ? "screen.kurumamod.controller.hint_feedback"
-                    : "screen.kurumamod.controller.hint_feedback_pad"), ScreenStyle.HINT);
+            case FEEDBACK -> renderFeedback(graphics);
             case DEVICES -> renderDevices(graphics);
         }
     }
@@ -796,13 +794,56 @@ public class ControllerScreen extends UiScreen {
 
     /** 行の下の説明。幅に合わせて折り返す。 */
     private void note(UiGraphics graphics, RaceText text, int color) {
-        int y = noteTop;
+        note(graphics, text, color, noteTop);
+    }
+
+    /** {@code top} から折り返して書く。書き終わった次の行の高さを返す。 */
+    private int note(UiGraphics graphics, RaceText text, int color, int top) {
+        int y = top;
         for (RaceText line : font.split(text, bodyRight - bodyLeft)) {
             if (y > footerY - 12) {
                 break;
             }
             graphics.drawString(font, line, bodyLeft, y, color, false);
             y += 11;
+        }
+        return y;
+    }
+
+    /**
+     * FFB のページの下。<b>いま力を出せるか、出せないならなぜか</b>を 1 行（折り返して数行）出し、その下に説明。
+     * 効かないときに、ログを見なくても理由が分かるように（設定・割り当て・機器・SDL3 のどこで止まっているか）。
+     */
+    private void renderFeedback(UiGraphics graphics) {
+        ForceFeedback.State state = ForceFeedback.state();
+        String name = state.pad() != null ? state.pad().name() : "";
+        String key;
+        int color = COLOR_WARN;
+        switch (state.status()) {
+            case READY -> {
+                key = "ready";
+                color = COLOR_VALUE;
+            }
+            case DISABLED -> {
+                key = "disabled";
+                color = ScreenStyle.SUB;
+            }
+            case NOT_WHEEL -> {
+                key = "not_wheel";
+                color = ScreenStyle.SUB;
+            }
+            case NO_DEVICE -> key = "no_device";
+            case NO_SDL -> key = "no_sdl";
+            // ゲームパッドとして開けた機器は、SDL が力を出す相手にしない（Xbox モードのハンコンなど）
+            case NOT_HAPTIC -> key = state.pad() != null && state.pad().gamepad() ? "not_haptic_gamepad" : "not_haptic";
+            case NO_CONSTANT -> key = "no_constant";
+            case BUSY -> key = "busy";
+            default -> key = "ready";
+        }
+        int y = note(graphics, RaceText.translatable("screen.kurumamod.controller.feedback.status." + key, name),
+                color, noteTop);
+        if (state.status() != ForceFeedback.Status.NOT_WHEEL && state.status() != ForceFeedback.Status.DISABLED) {
+            note(graphics, RaceText.translatable("screen.kurumamod.controller.hint_feedback"), ScreenStyle.HINT, y + 6);
         }
     }
 

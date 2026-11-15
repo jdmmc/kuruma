@@ -93,6 +93,68 @@ public final class ForceFeedback {
          */
         default void release() {
         }
+
+        /**
+         * この機器へ力を出せそうか（J の画面の状態の行）。<b>機器を開かずに調べること</b>（開くとオートセンターが切れる）。
+         * 開いて分かること（一定の力が出せない・ほかのアプリが使っていて開けない）は、前に開こうとしたときの結果を返す。
+         * メインスレッドから呼ぶ。
+         *
+         * @return {@link Status#READY}、または出せない理由（{@link Status#NO_SDL}・{@link Status#NO_DEVICE}・
+         *         {@link Status#NOT_HAPTIC}・{@link Status#NO_CONSTANT}・{@link Status#BUSY}）
+         */
+        default Status check(ControllerInput.Pad pad) {
+            return Status.READY;
+        }
+    }
+
+    /** J の画面の FFB のページに出す状態。 */
+    public enum Status {
+        /** 出せる（運転を始めると力を出す）。 */
+        READY,
+        /** 設定でフォースフィードバックを切っている（コントローラごと切っているときも）。 */
+        DISABLED,
+        /** ハンドルが「ハンコン（直結）」で割り当てられていない。 */
+        NOT_WHEEL,
+        /** ハンドルの機器がつながっていない。 */
+        NO_DEVICE,
+        /** SDL3 が使えない（読み込めなかった・GLFW で読んでいる）。 */
+        NO_SDL,
+        /** 機器がフォースフィードバックに対応していない。 */
+        NOT_HAPTIC,
+        /** 機器が一定の力（constant）を出せない。 */
+        NO_CONSTANT,
+        /** 機器を開けなかった（ほかのアプリが使っているなど）。 */
+        BUSY
+    }
+
+    /**
+     * いまの状態と、ハンドルの機器（無ければ null）。
+     */
+    public record State(Status status, ControllerInput.Pad pad) {
+    }
+
+    /** J の画面の状態の行。メインスレッドから呼ぶ。 */
+    public static State state() {
+        if (!ControllerInput.isEnabled() || !ControllerInput.feedbackEnabled()) {
+            return new State(Status.DISABLED, null);
+        }
+        if (!ControllerInput.isDirectSteer()) {
+            return new State(Status.NOT_WHEEL, null);
+        }
+        ControllerInput.Pad pad = ControllerInput.padOf(ControllerInput.binding(ControllerAction.STEER));
+        if (pad == null) {
+            return new State(Status.NO_DEVICE, null);
+        }
+        if (output == null) {
+            return new State(Status.NO_SDL, pad);
+        }
+        Status status;
+        try {
+            status = output.check(pad);
+        } catch (RuntimeException | LinkageError e) {
+            status = Status.NO_SDL;
+        }
+        return new State(status == null ? Status.READY : status, pad);
     }
 
     private static Output output;

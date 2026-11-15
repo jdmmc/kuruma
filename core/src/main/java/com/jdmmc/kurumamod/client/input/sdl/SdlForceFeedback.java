@@ -56,6 +56,12 @@ public final class SdlForceFeedback implements ForceFeedback.Output {
     private short lastLevel;
     private long lastSendNanos;
     private int failures;
+    /**
+     * 開こうとしてだめだった理由と、その機器（{@link ControllerInput.Pad#nativeId}）。J の画面の状態の行に出す。
+     * 機器を手放しても（{@link #release}）覚えておく。開けたら消す。
+     */
+    private ForceFeedback.Status problem;
+    private int problemFor = Integer.MIN_VALUE;
 
     /**
      * この OS・CPU 向けの SDL3 が jar に入っていれば作る。入っていなければ null（J の画面に FFB のページを出さない）。
@@ -157,6 +163,7 @@ public final class SdlForceFeedback implements ForceFeedback.Output {
         }
         if (sdl.isJoystickHaptic.call(joystick) == 0L) {
             LOGGER.info("この機器はフォースフィードバックに対応していません: {}", pad.name());
+            remember(pad, ForceFeedback.Status.NOT_HAPTIC);
             closeDevice();
             retryAt = Long.MAX_VALUE / 2 + System.nanoTime(); // 機器を替えるまで試さない
             return;
@@ -165,12 +172,14 @@ public final class SdlForceFeedback implements ForceFeedback.Output {
         if (haptic == 0L) {
             // ほかのアプリ（や別の SDL）が力を出すために機器を占有していると、ここで断られる
             LOGGER.warn("フォースフィードバックの機器を開けませんでした: {}", sdl.error());
+            remember(pad, ForceFeedback.Status.BUSY);
             closeDevice();
             return;
         }
         long features = sdl.getHapticFeatures.call(haptic);
         if ((features & Sdl3.SDL_HAPTIC_CONSTANT) == 0L) {
             LOGGER.info("この機器は一定の力（constant）を出せません: {}", pad.name());
+            remember(pad, ForceFeedback.Status.NO_CONSTANT);
             closeDevice();
             retryAt = Long.MAX_VALUE / 2 + System.nanoTime();
             return;
@@ -195,12 +204,38 @@ public final class SdlForceFeedback implements ForceFeedback.Output {
         effect = (int) sdl.createHapticEffect.call(haptic, MemoryUtil.memAddress(effectStruct));
         if (effect < 0) {
             LOGGER.warn("フォースフィードバックの効果を作れませんでした: {}", sdl.error());
+            remember(pad, ForceFeedback.Status.BUSY);
             closeDevice();
             return;
         }
+        problem = null;
+        problemFor = Integer.MIN_VALUE;
         lastLevel = 0;
         lastSendNanos = 0L;
         LOGGER.info("フォースフィードバックを使います: {}", Sdl3.string(sdl.getHapticName.call(haptic)));
+    }
+
+    private void remember(ControllerInput.Pad pad, ForceFeedback.Status status) {
+        problem = status;
+        problemFor = pad.nativeId();
+    }
+
+    @Override
+    public ForceFeedback.Status check(ControllerInput.Pad pad) {
+        if (!devices.usingSdl()) {
+            return ForceFeedback.Status.NO_SDL;
+        }
+        if (problem != null && problemFor == pad.nativeId()) {
+            return problem;
+        }
+        long joystick = devices.joystickHandle(pad.nativeId());
+        if (joystick == 0L) {
+            // GLFW で読んでいた頃の割り当てなど、SDL の側でまだ開いていない
+            return ForceFeedback.Status.NO_DEVICE;
+        }
+        // 開かずに分かるのはここまで（haptic を開くとオートセンターが切れる）
+        return devices.sdl().isJoystickHaptic.call(joystick) != 0L
+                ? ForceFeedback.Status.READY : ForceFeedback.Status.NOT_HAPTIC;
     }
 
     /** 機器を閉じる（どの機器へ出すかの覚えは残す）。 */
