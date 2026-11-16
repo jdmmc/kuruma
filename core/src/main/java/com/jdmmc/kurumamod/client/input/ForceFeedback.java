@@ -18,8 +18,9 @@ package com.jdmmc.kurumamod.client.input;
  *       弱める向き（0 へ近づく）は速くてよい——急に力が抜けても怪我はしない。向きが反転するときは、
  *       いったん 0 まで速く抜けてから、反対側へはゆっくり立ち上がる</li>
  *   <li><b>立ち上がり</b> … 運転を始めた・画面を閉じた・ウィンドウへ戻った直後は、上限そのものを
- *       {@link #FADE_IN_SECONDS} かけて 0 から上げる。<b>フレームの間が {@link #STALL_NANOS} 空いたあとも同じ</b>
- *       （機器の力はもう切れているので、止まる前の値をいきなり送らない）</li>
+ *       {@link #FADE_IN_SECONDS} かけて 0 から上げる。<b>フレームの間が {@link #STALL_NANOS} 空いたあとも 0 から</b>
+ *       （機器の力はもう切れているので、止まる前の値をいきなり送らない）。こちらは運転の途中なので
+ *       {@link #STALL_FADE_SECONDS} で上げる</li>
  *   <li><b>止める場面</b> … 運転していない・画面を開いている・ウィンドウが手前にない・ハンドルの割り当てが
  *       ハンコンでない、のどれかで即座に 0（{@link Output#stop}）</li>
  *   <li><b>ゲームが止まったら力も止まる</b> … 版の {@link Output} は、短い時間で切れる力として出し、毎フレーム
@@ -34,8 +35,15 @@ public final class ForceFeedback {
     static final double RISE_PER_SECOND = 4.0;
     /** 弱める向き（0 へ近づく）の変化の速さの上限 [フルスケール/秒]。 */
     static final double FALL_PER_SECOND = 30.0;
-    /** 立ち上がりにかける時間 [秒]。 */
+    /** 立ち上がりにかける時間 [秒]（運転を始めた・画面を閉じた・ウィンドウへ戻った直後）。 */
     static final double FADE_IN_SECONDS = 1.5;
+    /**
+     * フレームの間が空いた（{@link #STALL_NANOS}）あとの立ち上がり [秒]。運転の途中なので短くする。
+     * 1.5 秒のままだと、チャンクの読み込みなどで 0.2 秒止まるたびに 1.5 秒ほど手応えが弱いままだった
+     * （vJoy で、舵を切ってから力の 90% が届くまで 1.4 秒。ふだんは 0.12 秒。2026-11-16）。
+     * 強める向きの変化の速さの上限（{@link #RISE_PER_SECOND}）はそのまま効くので、いきなり強い力は来ない
+     */
+    static final double STALL_FADE_SECONDS = 0.3;
     /**
      * 1 フレームとして扱う時間の上限 [秒]。固まったあとの最初のフレームで一気に寄せないため。
      * 0.1 秒にしていたら、固まった直後の 1 フレームで 0 から 0.4 まで跳んだ（強めの衝撃）。0.02 秒なら 1 回で 0.08 まで。
@@ -165,6 +173,8 @@ public final class ForceFeedback {
     private static double current;
     /** 立ち上がりの進み（0〜1）。 */
     private static double fade;
+    /** いまの立ち上がりにかける時間 [秒]（{@link #FADE_IN_SECONDS} か {@link #STALL_FADE_SECONDS}）。 */
+    private static double fadeSeconds = FADE_IN_SECONDS;
     /** 毎ティックの目標が来ているか（運転しているか）。 */
     private static boolean driving;
     private static long lastNanos;
@@ -275,8 +285,9 @@ public final class ForceFeedback {
             // 機器の力はもう切れている。止まる前の値をいきなり送らず、0 から立ち上げ直す
             current = 0.0;
             fade = 0.0;
+            fadeSeconds = STALL_FADE_SECONDS;
         }
-        fade = Math.min(1.0, fade + dt / FADE_IN_SECONDS);
+        fade = Math.min(1.0, fade + dt / fadeSeconds);
         double limit = ControllerInput.feedbackStrength() * fade;
         double sign = ControllerInput.feedbackInvert() ? -1.0 : 1.0;
         current = approach(current, sign * target * limit, dt);
@@ -316,6 +327,7 @@ public final class ForceFeedback {
         boolean wasOutput = current != 0.0 || fade > 0.0;
         current = 0.0;
         fade = 0.0;
+        fadeSeconds = FADE_IN_SECONDS;
         if (wasOutput) {
             try {
                 output.stop();
