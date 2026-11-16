@@ -1277,9 +1277,11 @@ public final class CarCore {
     /**
      * ハンドルに返る力（{@link com.jdmmc.kurumamod.physics.SteeringTorque}。-1〜1、正で右へ回す）。足元のグリップは
      * 手元で解いている車だけが分かり、ほかは乾いた舗装として扱う。
+     *
+     * @param caster キャスター（戻す力）の倍率。1 で既定
      */
-    public double steeringTorque() {
-        return com.jdmmc.kurumamod.physics.SteeringTorque.of(spec(), state(), hasLocalState() ? ground.contact() : null);
+    public double steeringTorque(double caster) {
+        return com.jdmmc.kurumamod.physics.SteeringTorque.of(spec(), state(), hasLocalState() ? ground.contact() : null, caster);
     }
 
     /**

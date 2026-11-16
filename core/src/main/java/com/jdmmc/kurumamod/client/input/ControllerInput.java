@@ -123,6 +123,8 @@ public final class ControllerInput {
     private static boolean feedbackEnabled = true;
     private static double feedbackStrength = 0.3;
     private static boolean feedbackInvert;
+    /** キャスター（戻す力）の倍率。0〜{@link #FEEDBACK_CASTER_MAX}、1 で既定。 */
+    private static double feedbackCaster = 1.0;
     // パッドの振動の設定（Rumble が読む）
     private static boolean rumbleEnabled = true;
     /** 振動の種類ごとの有効・強さ（0〜1。モーターの最大に対する割合）。 */
@@ -210,6 +212,28 @@ public final class ControllerInput {
         save();
     }
 
+    /** キャスター（戻す力）の倍率の上限。これより上は滑ったときの力が上限に張り付く（3 倍で張り付いた）。 */
+    public static final double FEEDBACK_CASTER_MAX = 2.0;
+
+    /**
+     * フォースフィードバックの「戻す力」（キャスター。{@code SteeringTorque} のメカニカルトレールの倍率）。1 で既定。
+     * 上げると、滑ってもカウンター側へ回る力が残り、限界の手前で軽くなる差は小さくなる。全体の重さは「強さ」で決める。
+     */
+    public static double feedbackCaster() {
+        load();
+        return feedbackCaster;
+    }
+
+    public static void setFeedbackCaster(double value) {
+        load();
+        feedbackCaster = clampCaster(value);
+        save();
+    }
+
+    private static double clampCaster(double value) {
+        return Double.isFinite(value) ? Math.max(0.0, Math.min(FEEDBACK_CASTER_MAX, value)) : 1.0;
+    }
+
     /** パッドを振動させるか。 */
     public static boolean rumbleEnabled() {
         load();
@@ -285,6 +309,9 @@ public final class ControllerInput {
                 if (ffb.has("invert")) {
                     feedbackInvert = ffb.get("invert").getAsBoolean();
                 }
+                if (ffb.has("caster")) {
+                    feedbackCaster = clampCaster(ffb.get("caster").getAsDouble());
+                }
             }
             if (root.has("rumble")) {
                 JsonObject rumble = root.getAsJsonObject("rumble");
@@ -345,6 +372,7 @@ public final class ControllerInput {
         ffb.addProperty("enabled", feedbackEnabled);
         ffb.addProperty("strength", feedbackStrength);
         ffb.addProperty("invert", feedbackInvert);
+        ffb.addProperty("caster", feedbackCaster);
         root.add("force_feedback", ffb);
         JsonObject rumble = new JsonObject();
         rumble.addProperty("enabled", rumbleEnabled);

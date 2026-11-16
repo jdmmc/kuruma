@@ -72,7 +72,7 @@ public final class ForceFeedbackDevice implements ForceFeedback.Output {
             return;
         }
         CarState state = car.carCore().state();
-        ForceFeedback.tick(car.carCore().steeringTorque(), Math.hypot(state.forwardSpeed, state.lateralSpeed));
+        ForceFeedback.tick(car.carCore().steeringTorque(ControllerInput.feedbackCaster()), Math.hypot(state.forwardSpeed, state.lateralSpeed));
         Rumble.tick(car.carCore());
     }
 

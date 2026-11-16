@@ -276,6 +276,10 @@ public class ControllerScreen extends UiScreen {
         addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.strength",
                 ControllerInput.feedbackStrength(), ControllerInput::setFeedbackStrength));
         y += ROW_HEIGHT;
+        // 戻す力（キャスター）。0〜200%、10% 刻み
+        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.caster",
+                ControllerInput.feedbackCaster(), ControllerInput.FEEDBACK_CASTER_MAX, ControllerInput::setFeedbackCaster));
+        y += ROW_HEIGHT;
         addRenderableWidget(UiButton.builder(
                         RaceText.translatable(ControllerInput.feedbackInvert()
                                 ? "screen.kurumamod.controller.feedback.inverted"
@@ -956,23 +960,35 @@ public class ControllerScreen extends UiScreen {
     private static final class StrengthSlider extends UiSlider {
 
         private final String key;
+        /** 右端の値（1 なら 100%）。つまみは 20 刻み。 */
+        private final double max;
         private final java.util.function.DoubleConsumer setter;
 
         StrengthSlider(int x, int y, int width, String key, double value, java.util.function.DoubleConsumer setter) {
-            super(x, y, width, 20, RaceText.empty(), value);
+            this(x, y, width, key, value, 1.0, setter);
+        }
+
+        StrengthSlider(int x, int y, int width, String key, double value, double max,
+                       java.util.function.DoubleConsumer setter) {
+            super(x, y, width, 20, RaceText.empty(), value / max);
             this.key = key;
+            this.max = max;
             this.setter = setter;
             updateMessage();
         }
 
+        private double stepped() {
+            return Math.round(value * 20.0) / 20.0 * max;
+        }
+
         @Override
         protected void updateMessage() {
-            setMessage(RaceText.translatable(key, Math.round(value * 100.0)));
+            setMessage(RaceText.translatable(key, Math.round(stepped() * 100.0)));
         }
 
         @Override
         protected void applyValue() {
-            setter.accept(Math.round(value * 20.0) / 20.0);
+            setter.accept(stepped());
         }
     }
 }

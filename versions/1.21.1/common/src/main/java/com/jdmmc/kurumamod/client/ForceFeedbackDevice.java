@@ -1,5 +1,6 @@
 package com.jdmmc.kurumamod.client;
 
+import com.jdmmc.kurumamod.client.input.ControllerInput;
 import com.jdmmc.kurumamod.client.input.ForceFeedback;
 import com.jdmmc.kurumamod.client.input.Rumble;
 import com.jdmmc.kurumamod.client.input.sdl.SdlControllerDevice;
@@ -39,7 +40,7 @@ public final class ForceFeedbackDevice {
             return;
         }
         CarState state = car.carCore().state();
-        ForceFeedback.tick(car.carCore().steeringTorque(), Math.hypot(state.forwardSpeed, state.lateralSpeed));
+        ForceFeedback.tick(car.carCore().steeringTorque(ControllerInput.feedbackCaster()), Math.hypot(state.forwardSpeed, state.lateralSpeed));
         Rumble.tick(car.carCore());
     }
 

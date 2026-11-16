@@ -49,9 +49,13 @@ public final class SteeringTorque {
      * 今の状態でハンドルに返る力。
      *
      * @param contact 足元（輪ごとのグリップの倍率を読む）。null なら乾いた舗装として扱う
+     * @param caster  メカニカルトレール（キャスター）の倍率。1 で既定。上げると、滑ってもカウンター側へ回る力が残る
+     *                割合が増え、限界の手前で軽くなる差は小さくなる。<b>正規化の基準にも同じ倍率を掛ける</b>ので、全体の
+     *                重さはおよそ保ったまま手応えの形だけが変わる（全体の重さは FFB の「強さ」で決める）。基準を 1 のまま
+     *                にすると、2 倍で限界の手前から上限に張り付き、3 倍では限界の手前で軽くなる手応えが消えた
      * @return -1〜1。正でハンドルを右へ回す向き
      */
-    public static double of(CarSpec spec, CarState state, GroundContact contact) {
+    public static double of(CarSpec spec, CarState state, GroundContact contact, double caster) {
         double peak = spec.tireFriction() / Math.max(spec.effectiveCorneringStiffness(), 1e-6);
         double torque = 0.0;
         double reference = 0.0;
@@ -65,9 +69,9 @@ public final class SteeringTorque {
             double alpha = Math.abs(state.wheelSlipAngle[index]);
             double pneumatic = PNEUMATIC_TRAIL * Math.max(0.0, 1.0 - alpha / zero);
             // 横力はタイヤの右向きが正。後ろのトレールで働く右向きの力は、タイヤを左へ回す（＝負）
-            torque -= state.wheelLateralForce[index] * (pneumatic + MECHANICAL_TRAIL);
+            torque -= state.wheelLateralForce[index] * (pneumatic + MECHANICAL_TRAIL * Math.max(0.0, caster));
             reference += spec.staticWheelLoad(wheel) * spec.tireFriction()
-                    * (PNEUMATIC_TRAIL + MECHANICAL_TRAIL) * REFERENCE_SHARE;
+                    * (PNEUMATIC_TRAIL + MECHANICAL_TRAIL * Math.max(0.0, caster)) * REFERENCE_SHARE;
         }
         if (reference <= 0.0) {
             return 0.0;
