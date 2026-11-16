@@ -17,7 +17,9 @@ import com.jdmmc.kurumamod.physics.Wheel;
  *   モーターを主に、右（軽い）モーターも半分</li>
  *   <li>縁石: どれかの輪がタグ {@code kurumamod:curb} のブロック（既定はカーペット）に乗っている間、ガガガと脈打つ。
  *   <b>段差ではなく、乗っているブロックで決める</b>（カーペットは 1/16 ブロックしかなく、荷重の変化では拾えない）。
- *   脈の速さは車速に合わせる（1 ブロックごとに 1 回、{@link #CURB_HZ_MIN}〜{@link #CURB_HZ_MAX}）</li>
+ *   脈の速さは車速に合わせる（1 ブロックごとに 1 回、{@link #CURB_HZ_MIN}〜{@link #CURB_HZ_MAX}）。
+ *   1 回ごとに左を短く強く回して間を空け（{@link #CURB_PULSE_SECONDS}）、右は頭に一瞬だけ鳴らす
+ *   （{@link #CURB_CLICK_SECONDS}）。どこどこどこ、と 1 回ずつ分かれて感じるように</li>
  *   <li>タイヤの滑り: ホイールスピン・ブレーキのロック・後輪の横滑りの<b>滑り始め</b>。右（軽い）モーター。滑りの強さの
  *   横に {@link #SLIP_ADAPT_SECONDS} かけて追いつく「慣れ」を持ち、震わせるのはその差だけ。滑り始めは強く、滑りが続くと
  *   静かになり、急に大きくなるともう一度震える（ずっと滑らせるドリフトの間ずっと震えてうるさかったため）。空転・ロックと
@@ -49,12 +51,20 @@ public final class Rumble {
     static final double KICK_DECAY_SECONDS = 0.12;
     /** 縁石の振動が始まる速さ [m/s]。 */
     static final double CURB_MIN_SPEED = 1.5;
-    /** 縁石の脈の速さの下限・上限 [回/秒]。 */
-    static final double CURB_HZ_MIN = 5.0;
-    static final double CURB_HZ_MAX = 20.0;
-    /** 縁石の振動の強さ（左の脈・右の続く振動）。強さ 100% で速いときに左がいっぱいまで回る。 */
+    /**
+     * 縁石の脈の速さの下限・上限 [回/秒]。<b>上限は 11 まで。</b>以前の 20 では速いと 1 回 1 回が分からず、
+     * 右のモーターを回し続けていたのと合わせて細かいビリビリにつぶれた（「どこどこどこ」にならなかった）
+     */
+    static final double CURB_HZ_MIN = 4.0;
+    static final double CURB_HZ_MAX = 11.0;
+    /** 縁石の 1 回ぶんで左（重い）モーターを回す長さ [s]。脈の間隔の {@link #CURB_PULSE_SHARE} までに収める。 */
+    static final double CURB_PULSE_SECONDS = 0.055;
+    static final double CURB_PULSE_SHARE = 0.55;
+    /** 1 回の頭で右（軽い）モーターを鳴らす長さ [s]。当たりの硬さだけを出す。回し続けると脈がつぶれる */
+    static final double CURB_CLICK_SECONDS = 0.02;
+    /** 縁石の振動の強さ（左の脈・右の頭の一打ち）。強さ 100% で速いときに左がいっぱいまで回る。 */
     static final double CURB_LOW = 1.0;
-    static final double CURB_HIGH = 0.65;
+    static final double CURB_HIGH = 0.4;
     /** ホイールスピン・ロックが始まる滑り率と、振動が最大になるまでの幅。 */
     static final double SPIN_START = 0.12;
     static final double SPIN_RANGE = 0.3;
@@ -267,12 +277,24 @@ public final class Rumble {
         double low = level;
         double high = Math.max(level * 0.5, buzz * ControllerInput.rumbleStrength(Kind.SLIP));
         if (curbSpeed > 0.0) {
-            // 1 ブロック（1m）ごとに 1 回の脈。前半だけ左を回す
+            // 1 ブロック（1m）ごとに 1 回の脈。頭で左を短く強く回し、残りは止めて間を空ける
             double hz = Math.max(CURB_HZ_MIN, Math.min(CURB_HZ_MAX, curbSpeed));
             curbPhase = (curbPhase + dt * hz) % 1.0;
+            double since = curbPhase / hz;
+            double pulse = Math.min(CURB_PULSE_SECONDS, CURB_PULSE_SHARE / hz);
+            // フレームが粗い（30fps で 33ms）と頭の一打ちが 1 フレームにも当たらず飛ぶので、最低 1 フレームぶんは取る
+            double click = Math.max(CURB_CLICK_SECONDS, dt * 1.01);
             double grow = 0.7 + 0.3 * Math.min(1.0, curbSpeed / 20.0);
-            low = Math.max(low, curbPhase < 0.5 ? CURB_LOW * grow * curbStrength : 0.0);
-            high = Math.max(high, CURB_HIGH * grow * curbStrength);
+            if (since < pulse) {
+                // 当たった瞬間がいちばん強く、回している間に少し抜ける
+                low = Math.max(low, CURB_LOW * grow * curbStrength * (1.0 - 0.35 * since / pulse));
+            }
+            if (since < click) {
+                high = Math.max(high, CURB_HIGH * grow * curbStrength);
+            }
+        } else {
+            // 次に縁石へ乗った瞬間に 1 回目を鳴らす
+            curbPhase = 0.0;
         }
         running = true;
         try {
