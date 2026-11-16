@@ -52,6 +52,11 @@ public final class GroundSensor {
 
         /** 当たったブロックの路面。知らないブロックは舗装路。 */
         RoadSurface surface();
+
+        /** 当たったブロックが縁石か（タグ {@code kurumamod:curb}）。路面の扱いは変えず、パッドの振動だけに使う。 */
+        default boolean curb() {
+            return false;
+        }
     }
 
     /** 1 ティックの長さ [s]。 */
@@ -225,6 +230,8 @@ public final class GroundSensor {
     }
     /** 各輪が乗っている路面。物理には倍率として渡すので、こちらは表示用。 */
     private final RoadSurface[] surfaces = new RoadSurface[Wheel.COUNT];
+    /** 各輪が縁石に乗っているか（パッドの振動用）。 */
+    private final boolean[] curbs = new boolean[Wheel.COUNT];
 
     public GroundSensor(World world) {
         this.world = world;
@@ -239,6 +246,11 @@ public final class GroundSensor {
     /** 各輪が乗っている路面（表示用。物理には倍率として渡してある）。 */
     public RoadSurface[] surfaces() {
         return surfaces;
+    }
+
+    /** 各輪が縁石に乗っているか（パッドの振動用）。 */
+    public boolean[] curbs() {
+        return curbs;
     }
 
     /** 各輪へ渡した地面の少し前までの記録（F3+B で描く）。 */
@@ -367,6 +379,7 @@ public final class GroundSensor {
                     if (stair >= bottom) {
                         RoadSurface surface = deep.surface();
                         surfaces[index] = surface;
+                        curbs[index] = deep.curb();
                         double previous = previousGroundHeight[index];
                         double base = previous > Double.NEGATIVE_INFINITY ? previous : Math.min(height, wheelBottom);
                         aheadIsStair = true;
@@ -376,6 +389,7 @@ public final class GroundSensor {
                         continue;
                     }
                 }
+                curbs[index] = false;
                 setGroundHeight(wheel, Double.NEGATIVE_INFINITY, rise);
                 groundSources[index] = GroundTrace.Source.MISS;
                 continue;
@@ -411,6 +425,7 @@ public final class GroundSensor {
             // 他 MOD の道路ブロックはそのままアスファルトとして走れる
             RoadSurface surface = hit.surface();
             surfaces[index] = surface;
+            curbs[index] = hit.curb();
             double height = smoothGround(hit.x(), hit.z(), from, bottom,
                     hit.y(), groundColumns);
             double previous = previousGroundHeight[index];

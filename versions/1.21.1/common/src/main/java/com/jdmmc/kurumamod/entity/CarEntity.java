@@ -319,6 +319,11 @@ public class CarEntity extends CarEntityBase implements CarHost, HudCar, GroundS
         public RoadSurface surface() {
             return SurfaceLookup.of(level().getBlockState(hit.getBlockPos()));
         }
+
+        @Override
+        public boolean curb() {
+            return SurfaceLookup.isCurb(level().getBlockState(hit.getBlockPos()));
+        }
     }
 
 
@@ -837,6 +842,8 @@ public class CarEntity extends CarEntityBase implements CarHost, HudCar, GroundS
         }
         if (level().isClientSide) {
             CarImpact.onImpact(this, impact);
+            // パッドで運転していれば振動させる（ハンコンには振動させない。Rumble の側で見分ける）
+            com.jdmmc.kurumamod.client.input.Rumble.impact(impact);
             KurumaNetwork.sendToServer(new CarImpactPacket(getId(), (float) impact));
         } else {
             CarPacketHandlers.broadcastImpact(this, (float) impact);

@@ -34,6 +34,9 @@ public final class SurfaceLookup {
         }
     }
 
+    /** 縁石。路面の種類とは別に見る（舗装路のまま、パッドの振動だけに使う）。 */
+    private static final TagKey<Block> CURB = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Kurumamod.MODID, "curb"));
+
     private SurfaceLookup() {
     }
 
@@ -50,5 +53,10 @@ public final class SurfaceLookup {
             }
         }
         return RoadSurface.PAVED;
+    }
+
+    /** そのブロックが縁石か（タグ {@code kurumamod:curb}。既定はカーペット）。 */
+    public static boolean isCurb(BlockState state) {
+        return state.is(CURB);
     }
 }

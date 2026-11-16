@@ -1275,6 +1275,14 @@ public final class CarCore {
     }
 
     /**
+     * その輪が縁石（タグ {@code kurumamod:curb}）に乗っているか。パッドの振動用。手元で解いている車（自分で運転している車）
+     * だけが分かり、ほかは false。
+     */
+    public boolean isOnCurb(Wheel wheel) {
+        return hasLocalState() && ground.curbs()[wheel.ordinal()];
+    }
+
+    /**
      * 表示と音に使う、車全体で 1 つの路面。いちばんグリップの低い輪のもの。
      *
      * <p>ロードノイズや HUD のように車に 1 つしかないもの向け。<b>輪の足元で起きることに

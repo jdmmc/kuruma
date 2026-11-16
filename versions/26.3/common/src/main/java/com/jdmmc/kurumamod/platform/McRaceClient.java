@@ -65,6 +65,8 @@ public final class McRaceClient implements RaceClient {
         // ハンコンへ返す力。26.3 は SDL の haptic で出せる（1.20.1・1.21.1 は出す口が無いので置かない）
         com.jdmmc.kurumamod.client.input.ForceFeedback.setOutput(
                 new com.jdmmc.kurumamod.client.ForceFeedbackDevice(controllers));
+        // パッドの振動（入力で開いている同じ機器へ）
+        com.jdmmc.kurumamod.client.input.Rumble.setOutput(new com.jdmmc.kurumamod.client.RumbleDevice(controllers));
         CarClient.set(new McCarClient());
         CarGhosts.install();
         com.jdmmc.kurumamod.client.CarClientDriver.install();

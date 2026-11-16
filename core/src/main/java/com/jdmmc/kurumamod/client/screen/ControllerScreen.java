@@ -4,6 +4,7 @@ import com.jdmmc.kurumamod.client.input.ControllerAction;
 import com.jdmmc.kurumamod.client.input.ControllerBinding;
 import com.jdmmc.kurumamod.client.input.ControllerInput;
 import com.jdmmc.kurumamod.client.input.ForceFeedback;
+import com.jdmmc.kurumamod.client.input.Rumble;
 import com.jdmmc.kurumamod.client.ui.ScreenStyle;
 import com.jdmmc.kurumamod.client.ui.UiButton;
 import com.jdmmc.kurumamod.client.ui.UiGraphics;
@@ -90,6 +91,8 @@ public class ControllerScreen extends UiScreen {
         SHIFT("shift"),
         /** 力を出せる版でだけ出す */
         FEEDBACK("feedback"),
+        /** 振動させられる版でだけ出す */
+        RUMBLE("rumble"),
         DEVICES("devices");
 
         private final String id;
@@ -115,6 +118,8 @@ public class ControllerScreen extends UiScreen {
     private final List<Page> pages = new ArrayList<>();
     private final List<Row> rows = new ArrayList<>();
     private final List<int[]> gearTiles = new ArrayList<>();
+    /** 振動のページの種類ごとの行の上端。 */
+    private final Map<Rumble.Kind, Integer> rumbleRows = new java.util.EnumMap<>(Rumble.Kind.class);
     /** 行の下に出す説明（折り返して描く）の上端。 */
     private int noteTop;
 
@@ -147,9 +152,15 @@ public class ControllerScreen extends UiScreen {
     protected void init() {
         rows.clear();
         gearTiles.clear();
+        rumbleRows.clear();
         pages.clear();
         for (Page each : Page.values()) {
-            if (each != Page.FEEDBACK || ForceFeedback.available()) {
+            boolean shown = switch (each) {
+                case FEEDBACK -> ForceFeedback.available();
+                case RUMBLE -> Rumble.available();
+                default -> true;
+            };
+            if (shown) {
                 pages.add(each);
             }
         }
@@ -170,6 +181,7 @@ public class ControllerScreen extends UiScreen {
             case DRIVING -> initDriving();
             case SHIFT -> initShift();
             case FEEDBACK -> initFeedback();
+            case RUMBLE -> initRumble();
             case DEVICES -> noteTop = TOP + Math.max(1, ControllerInput.pads().size()) * ROW_HEIGHT + 6;
         }
         initFooter();
@@ -261,7 +273,8 @@ public class ControllerScreen extends UiScreen {
                         })
                 .bounds(bodyLeft, y + 2, w, 20).build());
         y += ROW_HEIGHT;
-        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w));
+        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.strength",
+                ControllerInput.feedbackStrength(), ControllerInput::setFeedbackStrength));
         y += ROW_HEIGHT;
         addRenderableWidget(UiButton.builder(
                         RaceText.translatable(ControllerInput.feedbackInvert()
@@ -273,6 +286,48 @@ public class ControllerScreen extends UiScreen {
                         })
                 .bounds(bodyLeft, y + 2, w, 20).build());
         y += ROW_HEIGHT;
+        noteTop = y + 6;
+    }
+
+    /**
+     * 振動のページ。いちばん上で全体を切り替え、その下に種類ごとの行（左に名前、有効・無効、強さ）。
+     * 振動させるのはパッドで運転しているときだけ（ハンコンの直結には FFB があるので振動させない）。
+     */
+    private void initRumble() {
+        int y = TOP;
+        int w = bodyRight - bodyLeft;
+        boolean on = ControllerInput.rumbleEnabled();
+        addRenderableWidget(UiButton.builder(
+                        RaceText.translatable(on
+                                ? "screen.kurumamod.controller.rumble.on"
+                                : "screen.kurumamod.controller.rumble.off"),
+                        button -> {
+                            ControllerInput.setRumbleEnabled(!ControllerInput.rumbleEnabled());
+                            rebuildWidgets();
+                        })
+                .bounds(bodyLeft, y + 2, w, 20).build());
+        y += ROW_HEIGHT;
+        int x = bodyLeft + LABEL_WIDTH;
+        int toggle = Math.min(80, Math.max(40, (bodyRight - x) / 3));
+        for (Rumble.Kind kind : Rumble.Kind.values()) {
+            rumbleRows.put(kind, y);
+            boolean kindOn = ControllerInput.rumbleEnabled(kind);
+            UiButton button = addRenderableWidget(UiButton.builder(
+                            RaceText.translatable(kindOn
+                                    ? "screen.kurumamod.controller.rumble.kind_on"
+                                    : "screen.kurumamod.controller.rumble.kind_off"),
+                            b -> {
+                                ControllerInput.setRumbleEnabled(kind, !ControllerInput.rumbleEnabled(kind));
+                                rebuildWidgets();
+                            })
+                    .bounds(x, y + 2, toggle, 20).build());
+            button.active = on;
+            StrengthSlider slider = addRenderableWidget(new StrengthSlider(x + toggle + 6, y + 2, bodyRight - x - toggle - 6,
+                    "screen.kurumamod.controller.feedback.strength",
+                    ControllerInput.rumbleStrength(kind), value -> ControllerInput.setRumbleStrength(kind, value)));
+            slider.active = on && kindOn;
+            y += ROW_HEIGHT;
+        }
         noteTop = y + 6;
     }
 
@@ -538,7 +593,8 @@ public class ControllerScreen extends UiScreen {
             boolean selected = pages.get(i) == page;
             boolean hovered = inside(mouseX, mouseY, contentLeft, top, SIDEBAR_WIDTH, TAB_HEIGHT);
             ScreenStyle.tileBox(graphics, contentLeft, top, SIDEBAR_WIDTH, TAB_HEIGHT, selected, hovered, TAB_HEIGHT);
-            RaceText name = pages.get(i).title();
+            // 言語によっては名前が長いので、枠の幅で詰める
+            String name = fit(pages.get(i).title().getString(), SIDEBAR_WIDTH - 10);
             graphics.drawString(font, name, contentLeft + 6, top + 6,
                     selected ? ScreenStyle.LABEL_ON_ACCENT : ScreenStyle.LABEL, false);
         }
@@ -571,6 +627,7 @@ public class ControllerScreen extends UiScreen {
             case DRIVING -> renderDrivingExtras(graphics);
             case SHIFT -> renderGate(graphics, mouseX, mouseY);
             case FEEDBACK -> renderFeedback(graphics);
+            case RUMBLE -> renderRumble(graphics);
             case DEVICES -> renderDevices(graphics);
         }
     }
@@ -847,6 +904,35 @@ public class ControllerScreen extends UiScreen {
         }
     }
 
+    /** 振動のページ。種類ごとの名前と、いま振動させられるか（だめならなぜか）、その下に説明。 */
+    private void renderRumble(UiGraphics graphics) {
+        for (Map.Entry<Rumble.Kind, Integer> entry : rumbleRows.entrySet()) {
+            String label = RaceText.translatable("screen.kurumamod.controller.rumble.kind." + entry.getKey().key()).getString();
+            graphics.drawString(font, fit(label, LABEL_WIDTH - 8), bodyLeft, entry.getValue() + 8, ScreenStyle.LABEL, false);
+        }
+        Rumble.State state = Rumble.state();
+        String key;
+        int color = COLOR_WARN;
+        switch (state.status()) {
+            case READY -> {
+                key = "ready";
+                color = COLOR_VALUE;
+            }
+            case DISABLED -> {
+                key = "disabled";
+                color = ScreenStyle.SUB;
+            }
+            case DIRECT_STEER -> {
+                key = "direct";
+                color = ScreenStyle.SUB;
+            }
+            default -> key = "no_device";
+        }
+        String name = state.pad() != null ? state.pad().name() : "";
+        int y = note(graphics, RaceText.translatable("screen.kurumamod.controller.rumble.status." + key, name), color, noteTop);
+        note(graphics, RaceText.translatable("screen.kurumamod.controller.hint_rumble"), ScreenStyle.HINT, y + 6);
+    }
+
     private String fit(String text, int maxWidth) {
         if (maxWidth <= 0) {
             return "";
@@ -866,24 +952,27 @@ public class ControllerScreen extends UiScreen {
     private record Row(ControllerAction action, int y, int changeX, UiButton invert) {
     }
 
-    /** フォースフィードバックの強さ（0〜100%）。 */
+    /** 強さ（0〜100%、5% 刻み）。フォースフィードバックと振動で使う。 */
     private static final class StrengthSlider extends UiSlider {
 
-        StrengthSlider(int x, int y, int width) {
-            super(x, y, width, 20, RaceText.empty(), ControllerInput.feedbackStrength());
+        private final String key;
+        private final java.util.function.DoubleConsumer setter;
+
+        StrengthSlider(int x, int y, int width, String key, double value, java.util.function.DoubleConsumer setter) {
+            super(x, y, width, 20, RaceText.empty(), value);
+            this.key = key;
+            this.setter = setter;
             updateMessage();
         }
 
         @Override
         protected void updateMessage() {
-            setMessage(RaceText.translatable("screen.kurumamod.controller.feedback.strength",
-                    Math.round(value * 100.0)));
+            setMessage(RaceText.translatable(key, Math.round(value * 100.0)));
         }
 
         @Override
         protected void applyValue() {
-            // 5% 刻み
-            ControllerInput.setFeedbackStrength(Math.round(value * 20.0) / 20.0);
+            setter.accept(Math.round(value * 20.0) / 20.0);
         }
     }
 }

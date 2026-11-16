@@ -103,6 +103,7 @@ final class Sdl3 {
     final NativeFunction getNumJoystickHats;
     final NativeFunction getJoystickHat;
     final NativeFunction getJoystickName;
+    final NativeFunction rumbleJoystick;
 
     /** 読み込んだ native。<b>参照を持ち続けること</b>（手放しても解放はされないが、念のため）。 */
     @SuppressWarnings({"unused", "FieldCanBeLocal"})
@@ -150,6 +151,7 @@ final class Sdl3 {
         getNumJoystickHats = fn(library, "SDL_GetNumJoystickHats", Type.S32, Type.PTR);
         getJoystickHat = fn(library, "SDL_GetJoystickHat", Type.U8, Type.PTR, Type.S32);
         getJoystickName = fn(library, "SDL_GetJoystickName", Type.PTR, Type.PTR);
+        rumbleJoystick = fn(library, "SDL_RumbleJoystick", Type.BOOL, Type.PTR, Type.U16, Type.U16, Type.U32);
     }
 
     private static NativeFunction fn(SharedLibrary library, String name, Type result, Type... args) {

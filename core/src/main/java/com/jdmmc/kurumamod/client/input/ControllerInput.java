@@ -123,6 +123,11 @@ public final class ControllerInput {
     private static boolean feedbackEnabled = true;
     private static double feedbackStrength = 0.3;
     private static boolean feedbackInvert;
+    // パッドの振動の設定（Rumble が読む）
+    private static boolean rumbleEnabled = true;
+    /** 振動の種類ごとの有効・強さ（0〜1。モーターの最大に対する割合）。 */
+    private static final Map<Rumble.Kind, Boolean> RUMBLE_KIND_ENABLED = new EnumMap<>(Rumble.Kind.class);
+    private static final Map<Rumble.Kind, Double> RUMBLE_KIND_STRENGTH = new EnumMap<>(Rumble.Kind.class);
 
     /** 読み取った機器。割り当て画面でも使う */
     private static List<Pad> pads = List.of();
@@ -205,6 +210,42 @@ public final class ControllerInput {
         save();
     }
 
+    /** パッドを振動させるか。 */
+    public static boolean rumbleEnabled() {
+        load();
+        return rumbleEnabled;
+    }
+
+    public static void setRumbleEnabled(boolean value) {
+        load();
+        rumbleEnabled = value;
+        save();
+    }
+
+    /** その種類の振動を出すか。 */
+    public static boolean rumbleEnabled(Rumble.Kind kind) {
+        load();
+        return RUMBLE_KIND_ENABLED.getOrDefault(kind, true);
+    }
+
+    public static void setRumbleEnabled(Rumble.Kind kind, boolean value) {
+        load();
+        RUMBLE_KIND_ENABLED.put(kind, value);
+        save();
+    }
+
+    /** その種類の振動の強さ（0〜1。モーターの最大に対する割合）。 */
+    public static double rumbleStrength(Rumble.Kind kind) {
+        load();
+        return RUMBLE_KIND_STRENGTH.getOrDefault(kind, kind.defaultStrength());
+    }
+
+    public static void setRumbleStrength(Rumble.Kind kind, double value) {
+        load();
+        RUMBLE_KIND_STRENGTH.put(kind, Double.isFinite(value) ? Math.max(0.0, Math.min(1.0, value)) : kind.defaultStrength());
+        save();
+    }
+
     private static double clampStrength(double value) {
         return Double.isFinite(value) ? Math.max(0.0, Math.min(1.0, value)) : 0.3;
     }
@@ -243,6 +284,26 @@ public final class ControllerInput {
                 }
                 if (ffb.has("invert")) {
                     feedbackInvert = ffb.get("invert").getAsBoolean();
+                }
+            }
+            if (root.has("rumble")) {
+                JsonObject rumble = root.getAsJsonObject("rumble");
+                if (rumble.has("enabled")) {
+                    rumbleEnabled = rumble.get("enabled").getAsBoolean();
+                }
+                for (Rumble.Kind kind : Rumble.Kind.values()) {
+                    if (!rumble.has(kind.key()) || !rumble.get(kind.key()).isJsonObject()) {
+                        continue;
+                    }
+                    JsonObject each = rumble.getAsJsonObject(kind.key());
+                    if (each.has("enabled")) {
+                        RUMBLE_KIND_ENABLED.put(kind, each.get("enabled").getAsBoolean());
+                    }
+                    if (each.has("strength")) {
+                        double value = each.get("strength").getAsDouble();
+                        RUMBLE_KIND_STRENGTH.put(kind, Double.isFinite(value)
+                                ? Math.max(0.0, Math.min(1.0, value)) : kind.defaultStrength());
+                    }
                 }
             }
             if (root.has("wheel_rotation")) {
@@ -285,6 +346,15 @@ public final class ControllerInput {
         ffb.addProperty("strength", feedbackStrength);
         ffb.addProperty("invert", feedbackInvert);
         root.add("force_feedback", ffb);
+        JsonObject rumble = new JsonObject();
+        rumble.addProperty("enabled", rumbleEnabled);
+        for (Rumble.Kind kind : Rumble.Kind.values()) {
+            JsonObject each = new JsonObject();
+            each.addProperty("enabled", RUMBLE_KIND_ENABLED.getOrDefault(kind, true));
+            each.addProperty("strength", RUMBLE_KIND_STRENGTH.getOrDefault(kind, kind.defaultStrength()));
+            rumble.add(kind.key(), each);
+        }
+        root.add("rumble", rumble);
         root.addProperty("wheel_rotation", wheelRotation);
         for (Map.Entry<ControllerAction, ControllerBinding> entry : BINDINGS.entrySet()) {
             ControllerBinding binding = entry.getValue();

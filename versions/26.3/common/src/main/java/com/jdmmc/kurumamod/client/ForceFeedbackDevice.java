@@ -2,7 +2,9 @@ package com.jdmmc.kurumamod.client;
 
 import com.jdmmc.kurumamod.client.input.ControllerInput;
 import com.jdmmc.kurumamod.client.input.ForceFeedback;
+import com.jdmmc.kurumamod.client.input.Rumble;
 import com.jdmmc.kurumamod.entity.CarEntity;
+import com.jdmmc.kurumamod.physics.CarSpec;
 import com.jdmmc.kurumamod.physics.CarState;
 import com.jdmmc.kurumamod.physics.SteeringTorque;
 import com.mojang.logging.LogUtils;
@@ -59,26 +61,30 @@ public final class ForceFeedbackDevice implements ForceFeedback.Output {
     // ゲームから呼ぶところ
     // ------------------------------------------------------------------
 
-    /** 毎ティックの終わり（車の物理が進んだあと）。運転している車の力を core へ渡す。 */
+    /** 毎ティックの終わり（車の物理が進んだあと）。運転している車の力と振動の元を core へ渡す。 */
     public static void onClientTick() {
-        if (!ForceFeedback.available()) {
+        if (!ForceFeedback.available() && !Rumble.available()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         CarEntity car = CarClientDriver.ridingCar(minecraft);
         if (car == null || car.getControllingPassenger() != minecraft.player) {
             ForceFeedback.tick(Double.NaN, 0.0);
+            Rumble.tick(null);
             return;
         }
         CarState state = car.carCore().state();
-        ForceFeedback.tick(SteeringTorque.of(car.carCore().spec(), state),
-                Math.hypot(state.forwardSpeed, state.lateralSpeed));
+        CarSpec spec = car.carCore().spec();
+        ForceFeedback.tick(SteeringTorque.of(spec, state), Math.hypot(state.forwardSpeed, state.lateralSpeed));
+        Rumble.tick(car.carCore());
     }
 
     /** 毎フレームの頭。画面を開いている・ウィンドウが手前にないときは止める。 */
     public static void onFrame() {
         Minecraft minecraft = Minecraft.getInstance();
-        ForceFeedback.frame(minecraft.gui.screen() == null && minecraft.isWindowActive() && !minecraft.isPaused());
+        boolean active = minecraft.gui.screen() == null && minecraft.isWindowActive() && !minecraft.isPaused();
+        ForceFeedback.frame(active);
+        Rumble.frame(active);
     }
 
     // ------------------------------------------------------------------
