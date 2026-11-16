@@ -1,6 +1,7 @@
 {
   "order": 15,
   "drag_area": 0.7837,
+  "rear_unwind": 1.0,
   "steer_grip_margin": 8.0,
   "stroke": 0.41134020618556705,
   "track_width": 1.8,

@@ -19,6 +19,7 @@
   "rear_bump_damping": 1.5,
   "rear_rebound_damping": 1.5,
   "rear_solid_axle": 1.0,
+  "rear_unwind": 1.0,
   "redline_rpm": 4600.0,
   "rolling_resistance": 0.2,
   "static_sag": 0.5015463917525773,

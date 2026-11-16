@@ -1117,6 +1117,9 @@ public final class CarPhysics {
      *
      * <p>後輪のスリップ角がピーク角を越えたところから {@link #REAR_UNWIND_RANGE} 倍ぶんかけて、
      * 曲がる側の上限を前輪の横力が 0 になる角度（前軸の進む向き）まで寄せる。カウンター側には触らない。</p>
+     *
+     * <p>強さは {@link CarSpec#rearUnwind}（G の運転補助）。0 にすると、浅いドリフトを内側へ切ったまま
+     * 保てる代わりに、後ろが出たら自分で舵を戻すことになる。</p>
      */
     private static double rearUnwind(CarSpec spec, GroundContact contact, double rearSlip, double speed) {
         double grip = (contact.gripScale(Wheel.REAR_LEFT) + contact.gripScale(Wheel.REAR_RIGHT)) / 2.0;
@@ -1124,7 +1127,7 @@ public final class CarPhysics {
         double over = (Math.abs(rearSlip) / Math.max(peak, 1e-6) - 1.0) / REAR_UNWIND_RANGE;
         // 低速ではスリップ角が分母の下駄で大きく出るうえ、車庫入れの小回りを殺したくない
         double fade = clamp01((speed - REAR_UNWIND_SPEED) / REAR_UNWIND_SPEED);
-        return clamp01(over) * fade;
+        return clamp01(over) * fade * clamp01(spec.rearUnwind());
     }
 
     /**

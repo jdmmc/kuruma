@@ -68,6 +68,7 @@ package com.jdmmc.kurumamod.physics;
  * @param steerGripMargin      切れ角上限に対する余裕。1 を超えるとグリップを超えて切れる（＝滑らせられる）
  * @param visualSlipLimit      滑っている間に、前軸の進む向きから舵を切れる角度 [rad]。0 で無効。
  *                             物理（カウンター中の舵の範囲）と見た目のタイヤ角の両方に効く
+ * @param rearUnwind           後ろが出たときに、曲がる側の舵を戻す補助の強さ。0 で無効、1 で前輪の横力 0 まで戻す
  * @param maxSteerAngle        前輪の最大切れ角 [rad]
  * @param steerRateSeconds     中立からいま使える上限まで舵を入れるのにかかる時間 [s]。0 で即座
  * @param steerReturnSeconds   舵を放してから戻るまでの時間 [s]
@@ -138,6 +139,7 @@ public record CarSpec(
         double tireLoadSensitivity,
         double steerGripMargin,
         double visualSlipLimit,
+        double rearUnwind,
         double maxSteerAngle,
         double steerRateSeconds,
         double steerReturnSeconds,
@@ -1281,6 +1283,9 @@ public record CarSpec(
         private double steerGripMargin = 1.0;
         // 見た目だけの上限。進行方向に対して測るので、通常の走行（数度）には効かない
         private double visualSlipLimit = Math.toRadians(45.0);
+        // 後ろが出たら曲がる側の舵を戻す（CarPhysics#rearUnwind）。惰性で切り続けて回り込むのを止める。
+        // 下げると浅いドリフトを内側へ切ったまま保てる（戻すのは運転者の手になる）
+        private double rearUnwind = 1.0;
         private double maxSteerAngle = Math.toRadians(35.0);
         // キーは 0/100 でも、舵とペダルが動く速さには限りがある。ここを有限にしておくと
         // 「押している長さ」でアナログに操作できるようになる（0 にすると従来の即座）。
@@ -1392,6 +1397,7 @@ public record CarSpec(
             tireLoadSensitivity = spec.tireLoadSensitivity;
             steerGripMargin = spec.steerGripMargin;
             visualSlipLimit = spec.visualSlipLimit;
+            rearUnwind = spec.rearUnwind;
             maxSteerAngle = spec.maxSteerAngle;
             steerRateSeconds = spec.steerRateSeconds;
             steerReturnSeconds = spec.steerReturnSeconds;
@@ -1614,6 +1620,11 @@ public record CarSpec(
             return this;
         }
 
+        public Builder rearUnwind(double value) {
+            rearUnwind = value;
+            return this;
+        }
+
         public Builder steerGripMargin(double value) {
             steerGripMargin = value;
             return this;
@@ -1809,7 +1820,7 @@ public record CarSpec(
                     frontRollSteer, rearRollSteer, frontComplianceSteer, rearComplianceSteer,
                     corneringStiffness, longitudinalStiffness,
                     driveLayout, torqueSplit, tireFriction, tireFalloff, tireLoadSensitivity,
-                    steerGripMargin, visualSlipLimit,
+                    steerGripMargin, visualSlipLimit, rearUnwind,
                     maxSteerAngle, steerRateSeconds, steerReturnSeconds, selfAligning,
                     pedalPressSeconds, pedalReleaseSeconds, handbrakePressSeconds,
                     peakTorque, peakTorqueRpm, peakPowerRpm, idleRpm, redlineRpm,

@@ -41,6 +41,7 @@
   "rear_roll_center": 0.4,
   "rear_roll_steer": 0.08,
   "rear_toe": 0.008726646259971648,
+  "rear_unwind": 0.0,
   "redline_rpm": 7000.0,
   "rolling_resistance": 0.15,
   "self_aligning": 0.8376288659793815,

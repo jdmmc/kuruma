@@ -337,6 +337,10 @@ public final class Tunables {
                                     CarSpec::visualSlipLimit, CarSpec.Builder::visualSlipLimit)
                             .unit(Math.PI / 180.0)
                             .detail(spec -> spec.visualSlipLimit() <= 0.0 ? "OFF" : "ON"),
+                    // スピン防止アシスト。後ろが出たら曲がる側の舵を戻す強さ。0 で浅いドリフトを切ったまま保てる（ドリフトのプリセットは 0）
+                    TunableParameter.linear("rear_unwind", 0.0, 1.0, "%.2f",
+                                    CarSpec::rearUnwind, CarSpec.Builder::rearUnwind)
+                            .detail(spec -> spec.rearUnwind() <= 0.0 ? "OFF" : "ON"),
                     TunableParameter.linear("steer_rate", 0.0, 1.0, "%.2f",
                                     CarSpec::steerRateSeconds, CarSpec.Builder::steerRateSeconds)
                             .detail(spec -> detail(spec.steerRateSeconds() <= 0.0 ? "instant" : "gradual")),
