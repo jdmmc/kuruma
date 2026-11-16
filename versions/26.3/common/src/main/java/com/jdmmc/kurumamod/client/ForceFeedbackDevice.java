@@ -4,9 +4,7 @@ import com.jdmmc.kurumamod.client.input.ControllerInput;
 import com.jdmmc.kurumamod.client.input.ForceFeedback;
 import com.jdmmc.kurumamod.client.input.Rumble;
 import com.jdmmc.kurumamod.entity.CarEntity;
-import com.jdmmc.kurumamod.physics.CarSpec;
 import com.jdmmc.kurumamod.physics.CarState;
-import com.jdmmc.kurumamod.physics.SteeringTorque;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.sdl.SDLError;
@@ -74,8 +72,7 @@ public final class ForceFeedbackDevice implements ForceFeedback.Output {
             return;
         }
         CarState state = car.carCore().state();
-        CarSpec spec = car.carCore().spec();
-        ForceFeedback.tick(SteeringTorque.of(spec, state), Math.hypot(state.forwardSpeed, state.lateralSpeed));
+        ForceFeedback.tick(car.carCore().steeringTorque(), Math.hypot(state.forwardSpeed, state.lateralSpeed));
         Rumble.tick(car.carCore());
     }
 

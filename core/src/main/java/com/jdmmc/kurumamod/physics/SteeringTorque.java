@@ -19,6 +19,11 @@ package com.jdmmc.kurumamod.physics;
  * 限界の手前（前輪のスリップ角 4°）で 0.74、越えると 0.39 とおよそ半分に落ちる（2026-11-13 実測）。
  * <b>正はハンドルを右へ回す向き</b>（{@code CarInput#steerAxis} と同じ）。右へ切って曲がっていれば負（中央へ戻す）、
  * 右旋回で後ろが出れば負のまま（カウンター側へ回す）。</p>
+ *
+ * <p><b>ニューマチックトレールが縮む角度は、その輪の足元のグリップ（路面・濡れ・タイヤの倍率。
+ * {@link GroundContact#gripScale}）で決める。</b>物理（{@code CarPhysics}）の横力のピーク角と同じ。乾いた舗装の値で決めていた頃は、
+ * 氷の上で限界ぎりぎり（0.14G、限界 0.15G）まで曲がっても手応えが舗装と同じで、軽くなるのは限界を大きく越えてからだった
+ * （2026-11-16 に実験で見つけて直した。舗装路では何も変わらない）。</p>
  */
 public final class SteeringTorque {
 
@@ -43,11 +48,11 @@ public final class SteeringTorque {
     /**
      * 今の状態でハンドルに返る力。
      *
+     * @param contact 足元（輪ごとのグリップの倍率を読む）。null なら乾いた舗装として扱う
      * @return -1〜1。正でハンドルを右へ回す向き
      */
-    public static double of(CarSpec spec, CarState state) {
+    public static double of(CarSpec spec, CarState state, GroundContact contact) {
         double peak = spec.tireFriction() / Math.max(spec.effectiveCorneringStiffness(), 1e-6);
-        double zero = peak * TRAIL_ZERO_RATIO;
         double torque = 0.0;
         double reference = 0.0;
         for (Wheel wheel : Wheel.VALUES) {
@@ -55,6 +60,8 @@ public final class SteeringTorque {
                 continue;
             }
             int index = wheel.ordinal();
+            double grip = contact != null ? contact.gripScale(wheel) : 1.0;
+            double zero = peak * Math.max(grip, 0.01) * TRAIL_ZERO_RATIO;
             double alpha = Math.abs(state.wheelSlipAngle[index]);
             double pneumatic = PNEUMATIC_TRAIL * Math.max(0.0, 1.0 - alpha / zero);
             // 横力はタイヤの右向きが正。後ろのトレールで働く右向きの力は、タイヤを左へ回す（＝負）

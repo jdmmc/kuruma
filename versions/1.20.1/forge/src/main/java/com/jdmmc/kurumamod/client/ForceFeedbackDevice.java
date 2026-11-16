@@ -7,9 +7,7 @@ import com.jdmmc.kurumamod.client.input.sdl.SdlControllerDevice;
 import com.jdmmc.kurumamod.client.input.sdl.SdlForceFeedback;
 import com.jdmmc.kurumamod.client.input.sdl.SdlRumble;
 import com.jdmmc.kurumamod.entity.CarEntity;
-import com.jdmmc.kurumamod.physics.CarSpec;
 import com.jdmmc.kurumamod.physics.CarState;
-import com.jdmmc.kurumamod.physics.SteeringTorque;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
@@ -48,8 +46,7 @@ public final class ForceFeedbackDevice {
             return;
         }
         CarState state = car.carCore().state();
-        CarSpec spec = car.carCore().spec();
-        ForceFeedback.tick(SteeringTorque.of(spec, state), Math.hypot(state.forwardSpeed, state.lateralSpeed));
+        ForceFeedback.tick(car.carCore().steeringTorque(), Math.hypot(state.forwardSpeed, state.lateralSpeed));
         Rumble.tick(car.carCore());
     }
 
