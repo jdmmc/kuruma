@@ -22,7 +22,8 @@ public record TunableParameter(
         String format,
         Getter getter,
         Setter setter,
-        @Nullable Detail detail) {
+        @Nullable Detail detail,
+        boolean wheelIgnored) {
 
     /** 諸元から値を読む。 */
     public interface Getter {
@@ -68,21 +69,30 @@ public record TunableParameter(
 
     public static TunableParameter linear(String name, double min, double max, String format,
                                           Getter getter, Setter setter) {
-        return new TunableParameter(name, min, max, Scale.LINEAR, 1.0, format, getter, setter, null);
+        return new TunableParameter(name, min, max, Scale.LINEAR, 1.0, format, getter, setter, null, false);
     }
 
     public static TunableParameter log(String name, double min, double max, String format,
                                        Getter getter, Setter setter) {
-        return new TunableParameter(name, min, max, Scale.LOG, 1.0, format, getter, setter, null);
+        return new TunableParameter(name, min, max, Scale.LOG, 1.0, format, getter, setter, null, false);
     }
 
     /** 表示単位から内部単位への係数を設定する（度→ラジアンなら PI/180）。 */
     public TunableParameter unit(double unitScale) {
-        return new TunableParameter(name, min, max, scale, unitScale, format, getter, setter, detail);
+        return new TunableParameter(name, min, max, scale, unitScale, format, getter, setter, detail, wheelIgnored);
     }
 
     public TunableParameter detail(Detail detail) {
-        return new TunableParameter(name, min, max, scale, unitScale, format, getter, setter, detail);
+        return new TunableParameter(name, min, max, scale, unitScale, format, getter, setter, detail, wheelIgnored);
+    }
+
+    /**
+     * ハンコンの直結（{@code CarInput#directSteer}）では物理が読まない項目にする。
+     * キーボードの 0/100 やパッドの舵を整えるための補助で、手元のハンドル・ペダルの位置を
+     * そのまま使う直結では通らない。調整画面はハンコンで運転している人に、この項目を効かない見た目で出す。
+     */
+    public TunableParameter ignoredByWheel() {
+        return new TunableParameter(name, min, max, scale, unitScale, format, getter, setter, detail, true);
     }
 
     /** 項目名の翻訳キー。 */

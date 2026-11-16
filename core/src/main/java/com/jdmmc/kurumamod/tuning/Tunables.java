@@ -330,8 +330,11 @@ public final class Tunables {
                     // 2 倍が意味を持つ量なので対数割り当て。線形だと 1.0〜2.0 の
                     // いちばん効く領域が目盛りの端に潰れる。
                     // 8.0 まで上げると 20m/s でも最大切れ角まで切れる（＝実質この補助は無効）
+                    // ハンコンの直結で効かないもの（.ignoredByWheel()）は CarPhysics#updateSteering と
+                    // #updatePedals が読まない項目。カウンターの切れ角は見た目のタイヤ角に効くので外さない
                     TunableParameter.log("steer_grip_margin", 0.8, 8.0, "%.2f",
-                            CarSpec::steerGripMargin, CarSpec.Builder::steerGripMargin),
+                            CarSpec::steerGripMargin, CarSpec.Builder::steerGripMargin)
+                            .ignoredByWheel(),
                     // 滑っている間に、前軸の進む向きから切れる角度。物理と見た目の両方に効く
                     TunableParameter.linear("visual_slip_limit", 0, 90, "%.0f",
                                     CarSpec::visualSlipLimit, CarSpec.Builder::visualSlipLimit)
@@ -340,21 +343,28 @@ public final class Tunables {
                     // スピン防止アシスト。後ろが出たら曲がる側の舵を戻す強さ。0 で浅いドリフトを切ったまま保てる（ドリフトのプリセットは 0）
                     TunableParameter.linear("rear_unwind", 0.0, 1.0, "%.2f",
                                     CarSpec::rearUnwind, CarSpec.Builder::rearUnwind)
-                            .detail(spec -> spec.rearUnwind() <= 0.0 ? "OFF" : "ON"),
+                            .detail(spec -> spec.rearUnwind() <= 0.0 ? "OFF" : "ON")
+                            .ignoredByWheel(),
                     TunableParameter.linear("steer_rate", 0.0, 1.0, "%.2f",
                                     CarSpec::steerRateSeconds, CarSpec.Builder::steerRateSeconds)
-                            .detail(spec -> detail(spec.steerRateSeconds() <= 0.0 ? "instant" : "gradual")),
+                            .detail(spec -> detail(spec.steerRateSeconds() <= 0.0 ? "instant" : "gradual"))
+                            .ignoredByWheel(),
                     TunableParameter.linear("steer_return", 0.0, 1.0, "%.2f",
-                            CarSpec::steerReturnSeconds, CarSpec.Builder::steerReturnSeconds),
+                            CarSpec::steerReturnSeconds, CarSpec.Builder::steerReturnSeconds)
+                            .ignoredByWheel(),
                     TunableParameter.linear("self_aligning", 0.0, 1.0, "%.2f",
                                     CarSpec::selfAligning, CarSpec.Builder::selfAligning)
-                            .detail(spec -> detail(spec.selfAligning() <= 0.0 ? "to_center" : "to_heading")),
+                            .detail(spec -> detail(spec.selfAligning() <= 0.0 ? "to_center" : "to_heading"))
+                            .ignoredByWheel(),
                     TunableParameter.linear("pedal_press", 0.0, 1.0, "%.2f",
-                            CarSpec::pedalPressSeconds, CarSpec.Builder::pedalPressSeconds),
+                            CarSpec::pedalPressSeconds, CarSpec.Builder::pedalPressSeconds)
+                            .ignoredByWheel(),
                     TunableParameter.linear("pedal_release", 0.0, 1.0, "%.2f",
-                            CarSpec::pedalReleaseSeconds, CarSpec.Builder::pedalReleaseSeconds),
+                            CarSpec::pedalReleaseSeconds, CarSpec.Builder::pedalReleaseSeconds)
+                            .ignoredByWheel(),
                     TunableParameter.linear("handbrake_press", 0.0, 1.0, "%.2f",
-                            CarSpec::handbrakePressSeconds, CarSpec.Builder::handbrakePressSeconds),
+                            CarSpec::handbrakePressSeconds, CarSpec.Builder::handbrakePressSeconds)
+                            .ignoredByWheel(),
                     TunableParameter.linear("traction_control", 0.0, 1.0, "%.2f",
                                     CarSpec::tractionControl, CarSpec.Builder::tractionControl)
                             .detail(spec -> spec.tractionControl() <= 0.0 ? "OFF" : "ON"))));

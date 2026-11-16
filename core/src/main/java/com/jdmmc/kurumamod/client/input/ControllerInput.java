@@ -607,6 +607,14 @@ public final class ControllerInput {
      * ハンドルをハンコンの直結で扱うか。ハンドルが軸に割り当ててあり、「ハンコン」になっているとき。
      * ボタンに割り当てたハンドルは位置を持たないので直結にしない。
      */
+    /**
+     * いまハンコンの直結で運転しているか（使える・つながっている・ハンドルが直結）。
+     * 調整画面が、直結では効かない項目（{@code TunableParameter#wheelIgnored}）を見分けるのに使う。
+     */
+    public static boolean isWheelDriving() {
+        return isEnabled() && isConnected() && isDirectSteer();
+    }
+
     public static boolean isDirectSteer() {
         ControllerBinding binding = binding(ControllerAction.STEER);
         return binding.type() == ControllerBinding.Type.AXIS && binding.wheel();

@@ -9,6 +9,7 @@ import com.jdmmc.kurumamod.client.ui.UiGraphics;
 import com.jdmmc.kurumamod.client.ui.UiKey;
 import com.jdmmc.kurumamod.client.ui.UiPressable;
 import com.jdmmc.kurumamod.client.ui.UiScreen;
+import com.jdmmc.kurumamod.client.input.ControllerInput;
 import com.jdmmc.kurumamod.client.ui.UiSlider;
 import com.jdmmc.kurumamod.client.ui.UiTooltip;
 import com.jdmmc.kurumamod.client.ui.UiWidget;
@@ -80,6 +81,8 @@ public class CarTuningScreen extends UiScreen {
     private static final int LIST_BOTTOM_GAP = 10;
 
     private static final int COLOR_NAME = 0xFFC8C8C8;
+    /** ハンコンの直結で効かない項目の名前の色 */
+    private static final int COLOR_NAME_WHEEL_IGNORED = 0xFF6E6E6E;
 
     /** 開き直したときに同じタブへ戻れるよう覚えておく。 */
     private static int selectedGroup;
@@ -391,13 +394,94 @@ public class CarTuningScreen extends UiScreen {
             String name = RaceText.translatable(row.parameter.translationKey()).getString();
             boolean changed = !row.parameter.isDefault(CarTuning.spec(), CarTuning.base());
             graphics.drawString(font, font.plainSubstrByWidth(name, row.nameWidth),
-                    panelLeft, row.y + 5, regulationRed(row) ? 0xFFFF5555 : changed ? ScreenStyle.ACCENT : COLOR_NAME, false);
+                    panelLeft, row.y + 5, regulationRed(row) ? 0xFFFF5555
+                            : wheelIgnored(row.parameter) ? COLOR_NAME_WHEEL_IGNORED
+                            : changed ? ScreenStyle.ACCENT : COLOR_NAME, false);
         }
 
         renderScrollBar(graphics);
         renderTabHints(graphics);
         renderRegulationLimits(graphics, mouseX, mouseY);
+        renderWheelIgnored(graphics, mouseX, mouseY);
         renderRowTooltip(graphics, mouseX, mouseY);
+    }
+
+    /** ハンコンの直結で運転していて、この項目が物理に読まれないか（{@link TunableParameter#wheelIgnored}）。 */
+    private static boolean wheelIgnored(TunableParameter parameter) {
+        return parameter.wheelIgnored() && ControllerInput.isWheelDriving();
+    }
+
+    /**
+     * ハンコンの直結で効かない項目を、レースの「固定」と同じく斜線で覆い、ハンドルの印と札を出す。
+     * <b>値は残る</b>（キーボード・パッドへ戻ったときに効く）ので、薄く覆って読めるようにしておく。
+     * スライダーに乗せたら理由を出す。
+     */
+    private void renderWheelIgnored(UiGraphics graphics, int mouseX, int mouseY) {
+        if (!ControllerInput.isWheelDriving()) {
+            return;
+        }
+        boolean hovering = false;
+        for (Row row : rows) {
+            if (!row.visible || !row.parameter.wheelIgnored()) {
+                continue;
+            }
+            // レースで固定された項目は、そちらの錠前を出す（重ねると読めない）
+            com.jdmmc.kurumamod.tuning.Regulation restriction = RaceLobby.restriction();
+            if (restriction != null && editable() && restriction.fixes(row.parameter)) {
+                continue;
+            }
+            ParameterSlider slider = row.slider;
+            int x0 = slider.getX();
+            int x1 = slider.getX() + slider.getWidth();
+            int y0 = slider.getY();
+            int y1 = slider.getY() + slider.getHeight();
+            Slant.hatch(graphics, x0 + 1, y0 + 1, x1 - 1, y1 - 1, 0x66C8C8C8, 0x59000000);
+            int x = x0 + 4;
+            int y = y0 + (y1 - y0 - 9) / 2;
+            int color = 0xFFE8E8E8;
+            steeringWheelIcon(graphics, x, y, color);
+            RaceText tag = RaceText.translatable("screen.kurumamod.tuning.wheel_ignored_tag");
+            int tagX = x + 12;
+            int tagWidth = font.width(tag) + 6;
+            graphics.fill(tagX, y - 1, tagX + tagWidth, y + 9, 0xE6444444);
+            Slant.text(graphics, font, tag, tagX + 3, y, color);
+            hovering |= mouseX >= x0 && mouseX < x1 && mouseY >= y0 && mouseY < y1;
+        }
+        if (hovering) {
+            List<RaceText> lines = new ArrayList<>();
+            lines.add(RaceText.translatable("screen.kurumamod.tuning.wheel_ignored_title")
+                    .withStyle(com.jdmmc.kurumamod.race.RaceColor.YELLOW));
+            lines.addAll(font.split(RaceText.translatable("screen.kurumamod.tuning.wheel_ignored"), TOOLTIP_WIDTH));
+            graphics.renderTooltip(font, lines, mouseX, mouseY);
+        }
+    }
+
+    /** 9×9 のハンドルの印（輪・中心・3 本のスポーク）。 */
+    private static void steeringWheelIcon(UiGraphics graphics, int x, int y, int color) {
+        String[] dots = {
+                "..#####..",
+                ".#.....#.",
+                "#.......#",
+                "#.......#",
+                "####.####",
+                "#..###..#",
+                "#...#...#",
+                ".#..#..#.",
+                "..#####..",
+        };
+        for (int row = 0; row < dots.length; row++) {
+            String line = dots[row];
+            int start = -1;
+            for (int col = 0; col <= line.length(); col++) {
+                boolean on = col < line.length() && line.charAt(col) == '#';
+                if (on && start < 0) {
+                    start = col;
+                } else if (!on && start >= 0) {
+                    graphics.fill(x + start, y + row, x + col, y + row + 1, color);
+                    start = -1;
+                }
+            }
+        }
     }
 
     /** タブごとの「決まりに外れている項目があるか」。値か決まりが変わったときだけ測り直す。 */
@@ -807,9 +891,10 @@ public class CarTuningScreen extends UiScreen {
             // レース中、車の素性として固定された項目は動かせない（バニラの押せないスライダーの見た目になる）
             com.jdmmc.kurumamod.tuning.Regulation restriction = RaceLobby.restriction();
             boolean fixed = restriction != null && restriction.fixes(parameter);
-            slider.active = editable && !fixed;
+            // ハンコンの直結で効かない項目も動かせなくする（値はそのまま残り、キーボード・パッドへ戻れば効く）
+            slider.active = editable && !fixed && !wheelIgnored(parameter);
             // 固定の項目でも、車種の値から変えたまま入った人は R で自分で戻せる（勝手には動かさない）
-            reset.active = editable && !parameter.isDefault(CarTuning.spec(), CarTuning.base());
+            reset.active = editable && !wheelIgnored(parameter) && !parameter.isDefault(CarTuning.spec(), CarTuning.base());
             // 減衰比のように他項目の影響を受ける補足表示があるので、毎フレーム作り直す
             slider.refreshLabel();
         }
