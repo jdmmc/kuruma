@@ -483,14 +483,23 @@ public final class ControllerInput {
      * 割り当ての機器。つながっていなければ null。
      *
      * <p>id で探し、見つからなければ<b>割り当てたときの名前</b>で探す（GUID の取れ方が環境で変わったときの
-     * 手がかり）。機器を覚えていない割り当て（既定・古い保存）は最初の機器。</p>
+     * 手がかり）。機器を覚えていない割り当て（既定・古い保存）は、ゲームパッドとして認識された最初の機器（無ければ null）。</p>
      */
     public static Pad padOf(ControllerBinding binding) {
         if (pads.isEmpty() || !binding.isBound()) {
             return null;
         }
         if (binding.device() == null) {
-            return pads.get(0);
+            // 機器を覚えていない割り当て（既定）は、ゲームパッドとして認識された最初の機器だけに当てる。
+            // 既定の番号はゲームパッドの配置なので、ハンコンや vJoy のような生のジョイスティックに当てると
+            // 別の軸を読む。トリガーの番号（4・5）は生の機器では中央（0）で止まっていることが多く、
+            // 0..1 へ均すと 0.5 になって、アクセルとブレーキが踏まれっぱなしになった
+            for (Pad pad : pads) {
+                if (pad.gamepad()) {
+                    return pad;
+                }
+            }
+            return null;
         }
         for (Pad pad : pads) {
             if (pad.id().equals(binding.device())) {
