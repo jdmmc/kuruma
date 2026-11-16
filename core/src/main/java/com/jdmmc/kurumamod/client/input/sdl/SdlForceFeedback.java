@@ -230,7 +230,7 @@ public final class SdlForceFeedback implements ForceFeedback.Output {
         }
         long joystick = devices.joystickHandle(pad.nativeId());
         if (joystick == 0L) {
-            // GLFW で読んでいた頃の割り当てなど、SDL の側でまだ開いていない
+            // 抜かれた直後など、入力の側がもう閉じている
             return ForceFeedback.Status.NO_DEVICE;
         }
         // 開かずに分かるのはここまで（haptic を開くとオートセンターが切れる）

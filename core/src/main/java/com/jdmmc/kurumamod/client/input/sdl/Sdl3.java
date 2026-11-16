@@ -62,7 +62,6 @@ final class Sdl3 {
     static final int CONSTANT_LENGTH = 20;
     static final int CONSTANT_LEVEL = 30;
 
-    final NativeFunction setHint;
     final NativeFunction initSubSystem;
     final NativeFunction getError;
     final NativeFunction free;
@@ -71,7 +70,6 @@ final class Sdl3 {
     final NativeFunction setJoystickEventsEnabled;
     final NativeFunction getJoystickVendorForId;
     final NativeFunction getJoystickProductForId;
-    final NativeFunction getJoystickNameForId;
     final NativeFunction openJoystick;
     final NativeFunction closeJoystick;
     final NativeFunction isJoystickHaptic;
@@ -105,7 +103,6 @@ final class Sdl3 {
     final NativeFunction getNumJoystickHats;
     final NativeFunction getJoystickHat;
     final NativeFunction getJoystickName;
-    final NativeFunction pumpEvents;
 
     /** 読み込んだ native。<b>参照を持ち続けること</b>（手放しても解放はされないが、念のため）。 */
     @SuppressWarnings({"unused", "FieldCanBeLocal"})
@@ -113,7 +110,6 @@ final class Sdl3 {
 
     private Sdl3(SharedLibrary library) {
         this.library = library;
-        setHint = fn(library, "SDL_SetHint", Type.BOOL, Type.PTR, Type.PTR);
         initSubSystem = fn(library, "SDL_InitSubSystem", Type.BOOL, Type.U32);
         getError = fn(library, "SDL_GetError", Type.PTR);
         free = fn(library, "SDL_free", Type.VOID, Type.PTR);
@@ -122,7 +118,6 @@ final class Sdl3 {
         setJoystickEventsEnabled = fn(library, "SDL_SetJoystickEventsEnabled", Type.VOID, Type.BOOL);
         getJoystickVendorForId = fn(library, "SDL_GetJoystickVendorForID", Type.U16, Type.U32);
         getJoystickProductForId = fn(library, "SDL_GetJoystickProductForID", Type.U16, Type.U32);
-        getJoystickNameForId = fn(library, "SDL_GetJoystickNameForID", Type.PTR, Type.U32);
         openJoystick = fn(library, "SDL_OpenJoystick", Type.PTR, Type.U32);
         closeJoystick = fn(library, "SDL_CloseJoystick", Type.VOID, Type.PTR);
         isJoystickHaptic = fn(library, "SDL_IsJoystickHaptic", Type.BOOL, Type.PTR);
@@ -155,7 +150,6 @@ final class Sdl3 {
         getNumJoystickHats = fn(library, "SDL_GetNumJoystickHats", Type.S32, Type.PTR);
         getJoystickHat = fn(library, "SDL_GetJoystickHat", Type.U8, Type.PTR, Type.S32);
         getJoystickName = fn(library, "SDL_GetJoystickName", Type.PTR, Type.PTR);
-        pumpEvents = fn(library, "SDL_PumpEvents", Type.VOID);
     }
 
     private static NativeFunction fn(SharedLibrary library, String name, Type result, Type... args) {
@@ -209,13 +203,7 @@ final class Sdl3 {
             LOGGER.warn("SDL3 を読み込めませんでした（コントローラは GLFW で読みます）", e);
             return null;
         }
-        // 入力の経路は 26.3（Minecraft の SDL3）と同じ既定のまま。SDL のウィンドウが無いので、
-        // ウィンドウが手前にあるかで入力を捨てないようにだけしておく（手前にあるかはゲームの側で見る）
-        sdl.hint("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1");
-        // Windows で「機器がつながった」の知らせを SDL 自身のスレッドで受ける。SDL のウィンドウもメッセージの汲み出しも
-        // 無いアプリ向けの設定。これを入れた状態で、あとからつないだパッドに 0.4〜1.3 秒で気づき、抜くとすぐ消えた
-        // （2026-11-16。入れないとどうなるかは試していない）
-        sdl.hint("SDL_JOYSTICK_THREAD", "1");
+        // 入力の経路は 26.3（Minecraft の SDL3）と同じ既定のまま（ヒントは置かない）
         if (sdl.initSubSystem.call(SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK) == 0L) {
             LOGGER.warn("SDL3 のゲームパッドを立ち上げられませんでした（コントローラは GLFW で読みます）: {}",
                     sdl.error());
@@ -313,12 +301,6 @@ final class Sdl3 {
     // ------------------------------------------------------------------
     // 呼びやすくしたもの
     // ------------------------------------------------------------------
-
-    private void hint(String name, String value) {
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            setHint.call(MemoryUtil.memAddress(stack.UTF8(name)), MemoryUtil.memAddress(stack.UTF8(value)));
-        }
-    }
 
     /** 最後の失敗の理由。 */
     String error() {
