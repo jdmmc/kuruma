@@ -1,23 +1,102 @@
 {
-  "_comment": "車の見た目。車の JSON に書くのは車体のことだけ（ホイールはホイールの JSON、タイヤの位置は諸元のトレッドとホイールベース）。メッシュはゲージどおりなので designWheelBase は書かない",
-
+  "_comment": "車の見た目。車の JSON に書くのは車体のことだけ（ホイールはホイールの JSON、タイヤの位置は諸元のトレッドとホイールベース）。ホイールベースはゲージどおり（3.12m）なので designWheelBase は書かない",
   "body": {
-    "model": "kurumamod_example_carpack:models/entity/sample.obj",
+    "model": "kurumamod_example_carpack:models/entity/sample.glb",
     "texture": "kurumamod_example_carpack:textures/entity/sample.png"
   },
-
-  "seat": [0.5, -0.25, -0.16],
+  "_designRideHeight": "メッシュを作ったときの車高。実車の比率に合わせてタイヤ半径を 0.36 にしたぶん、ゲージ（0.632）より低い（サス長 0.182 ＋ 半径 0.36）",
+  "designRideHeight": 0.542,
+  "seat": [
+    0.39,
+    -0.45,
+    0.3
+  ],
   "shadowRadius": 1.5,
-
   "_plates": "ナンバーを付ける位置 [m]（車体メッシュの原点が基準）。先頭が既定。どれを使うかはプレイヤーが選ぶ。書かなければ車体の形から自動で置く",
   "plates": {
     "front": [
-      { "id": "center", "pos": [0.0, 0.635, -2.404] },
-      { "id": "left", "pos": [-0.5377, 0.88, -2.404] },
-      { "id": "right", "pos": [0.5377, 0.88, -2.404] }
+      {
+        "id": "center",
+        "pos": [
+          0.0,
+          0.52,
+          -2.662
+        ]
+      }
     ],
     "rear": [
-      { "id": "center", "pos": [0.0, 0.595, 2.504] }
+      {
+        "id": "center",
+        "pos": [
+          0.0,
+          0.6,
+          2.872
+        ]
+      }
     ]
-  }
+  },
+  "_animations": "モデルが glTF（.glb）のときだけ動く。clip は Blender のアクションの名前。mode は target（状態ごとの行き先へ向かう）・map（値の範囲をクリップの頭から尻へ写す）・loop（回り続ける）",
+  "animations": [
+    {
+      "_comment": "リトラクタブルヘッドライト。L で開閉し、6 割開いたら光る",
+      "clip": "PopUp",
+      "mode": "target",
+      "input": "headlight",
+      "targets": {
+        "off": 0.0,
+        "on": 1.0
+      },
+      "lights_from": 0.6
+    },
+    {
+      "_comment": "シフトレバー。段（R=-1・N=0・1〜5）がクリップの頭から尻に当たる",
+      "clip": "Shift",
+      "mode": "map",
+      "input": "gear",
+      "range": [
+        -1,
+        5
+      ]
+    },
+    {
+      "_comment": "アクセルペダル",
+      "clip": "Accel",
+      "mode": "map",
+      "input": "throttle",
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "_comment": "ブレーキペダル",
+      "clip": "BrakePedal",
+      "mode": "map",
+      "input": "brake_pedal",
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "_comment": "クラッチペダル。動くのは、マニュアルにしてクラッチペダルを割り当てた運転者の手元だけ",
+      "clip": "ClutchPedal",
+      "mode": "map",
+      "input": "clutch",
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "_comment": "ダッシュのブースト計の針。ターボを付けているときだけ振れる",
+      "clip": "Boost",
+      "mode": "map",
+      "input": "boost",
+      "range": [
+        0.0,
+        1.0
+      ]
+    }
+  ]
 }

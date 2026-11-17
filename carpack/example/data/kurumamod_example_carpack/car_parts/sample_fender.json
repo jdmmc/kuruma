@@ -1,0 +1,7 @@
+{
+  "_comment": "車体のモデルの中に入れた部品（オブジェクト名 part_fender-sample_fender）。見た目だけ",
+  "slot": "fender",
+  "cars": [
+    "kurumamod_example_carpack:sample"
+  ]
+}

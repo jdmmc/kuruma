@@ -1,4 +1,6 @@
 {
   "car.kurumamod_example_carpack.sample": "サンプルカー",
-  "part.kurumamod_example_carpack.sample_wheel": "サンプルホイール"
+  "part.kurumamod_example_carpack.sample_wheel": "サンプルホイール",
+  "part.kurumamod_example_carpack.sample_wing": "サンプルウイング",
+  "part.kurumamod_example_carpack.sample_fender": "サンプルオーバーフェンダー"
 }

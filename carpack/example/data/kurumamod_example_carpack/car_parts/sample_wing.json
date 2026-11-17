@@ -1,0 +1,10 @@
+{
+  "_comment": "車体のモデルの中に入れた部品（オブジェクト名 part_rear_wing-sample_wing）。付けたときだけ描かれる。aero.rear は後ろのダウンフォース",
+  "slot": "rear_wing",
+  "cars": [
+    "kurumamod_example_carpack:sample"
+  ],
+  "aero": {
+    "rear": 0.25
+  }
+}

@@ -1,4 +1,6 @@
 {
   "car.kurumamod_example_carpack.sample": "Sample Car",
-  "part.kurumamod_example_carpack.sample_wheel": "Sample Wheels"
+  "part.kurumamod_example_carpack.sample_wheel": "Sample Wheels",
+  "part.kurumamod_example_carpack.sample_wing": "Sample Wing",
+  "part.kurumamod_example_carpack.sample_fender": "Sample Over-fenders"
 }
