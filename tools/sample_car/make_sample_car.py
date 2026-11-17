@@ -75,6 +75,8 @@ image.pixels = pixels
 image.filepath_raw = png_path
 image.file_format = 'PNG'
 image.save()
+# .blend には相対パスで覚えさせる（絶対パスにすると、保存した人のフォルダ名が .blend に入る）
+image.filepath = "//" + os.path.relpath(png_path, os.path.dirname(blend_path)).replace("\\", "/")
 
 
 def uv_of(color):
@@ -535,6 +537,13 @@ bpy.ops.object.select_all(action='DESELECT')
 for obj in car.objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = car.objects["body"]
+# ファイルブラウザが覚えているフォルダ（既定はその人のドキュメント）を消す。残すと絶対パスが .blend に入る
+for screen in bpy.data.screens:
+    for area in screen.areas:
+        for space in area.spaces:
+            if space.type == 'FILE_BROWSER' and space.params is not None:
+                space.params.directory = b"/" * 1000   # 先に長い文字で埋める（短い文字を入れるだけだと、後ろに前の中身が残る）
+                space.params.directory = b"//"
 bpy.ops.wm.save_as_mainfile(filepath=blend_path)
 bpy.ops.export_scene.gltf(filepath=glb_path, export_format='GLB', export_image_format='NONE', use_selection=True)
 result = {"blender": bpy.app.version_string, "objects": sorted(o.name for o in car.objects),
