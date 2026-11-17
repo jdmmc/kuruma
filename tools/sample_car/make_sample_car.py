@@ -3,11 +3,13 @@
 車体はローポリの 3 ドアのファストバック（長いノーズにリトラ。寸法は 180SX 後期の 4 面図から）: 少ない断面を直線でつないで面を張り、
 タイヤハウスと室内をブーリアンでくり抜く。屋根とガラスは、同じように張った面を「どの帯か」で屋根・柱・ガラスに分ける。
 
-使い方は 2 通り:
-  - 画面を出さずに: blender --background --python make_sample_car.py -- <.blend> <.glb> <.png>
-  - 開いている Blender の中で: PACK_DIR（見本パック carpack/example のフォルダ）・BLEND_PATH（.blend の置き場所）・GAUGE_SCRIPT（modeling_tools/blender_gauge.py）を
-    グローバルに置いて exec する。ガイドの 1 章のとおり先にゲージを置き、車は "sample_car" コレクションに作る。
-    元からあるオブジェクトは消さない（"Collection" をビューレイヤーから外すだけ）。何度実行してもよい
+使い方は 2 通り。どちらも見本パックのフォルダ（carpack/example）を渡すだけで、書き出し先はそこから決まる
+（modeling_tools/sample_car.blend、assets/…/models/entity/sample.glb、assets/…/textures/entity/sample.png）:
+  - 画面を出さずに: blender --background --factory-startup --python make_sample_car.py -- <見本パックのフォルダ>
+    <b>コミットする .blend はこちらで作る</b>（開いている Blender から保存すると、画面の設定と一緒に絶対パスが入ることがある）
+  - 開いている Blender の中で: PACK_DIR をグローバルに置いて exec する。元からあるオブジェクトは消さない
+    （"Collection" をビューレイヤーから外すだけ）。何度実行してもよい
+ガイドの 1 章のとおり先にゲージ（modeling_tools/blender_gauge.py）を置き、車は "sample_car" コレクションに作る。
 前は -Y、上は +Z。ワールド原点は地面・前後輪の中間・左右の中央（ガイドのゲージどおり）。車の右は -X。
 """
 import bpy, bmesh, os, sys, math
@@ -15,23 +17,25 @@ from mathutils import Vector, Matrix
 
 LIVE = "--" not in sys.argv
 if LIVE:
-    blend_path = BLEND_PATH
-    glb_path = os.path.join(PACK_DIR, "assets", "kurumamod_example_carpack", "models", "entity", "sample.glb")
-    png_path = os.path.join(PACK_DIR, "assets", "kurumamod_example_carpack", "textures", "entity", "sample.png")
+    pack = PACK_DIR
     if bpy.context.mode != 'OBJECT':
         bpy.ops.object.mode_set(mode='OBJECT')
     # 作る先を根のコレクションにしておく（外したコレクションが選ばれていると、プリミティブを足せない）
     bpy.context.view_layer.active_layer_collection = bpy.context.view_layer.layer_collection
-    # ガイドの 1 章: ゲージを置く（kuruma_gauge コレクション。選択できず、書き出しにも入らない）
-    # ゲージの寸法は、この車の諸元（タイヤ半径 0.36・トレッド 1.85。どちらも SCALE=1.2 を掛ける前の値で書く）に直して置く
-    gauge = open(GAUGE_SCRIPT, encoding="utf-8").read()
-    for before, after in (("BASE_TRACK = 1.6667", "BASE_TRACK = 1.85 / 1.2"), ("BASE_WHEEL_RADIUS = 0.375", "BASE_WHEEL_RADIUS = 0.36 / 1.2")):
-        assert before in gauge, before
-        gauge = gauge.replace(before, after)
-    exec(compile(gauge, GAUGE_SCRIPT, "exec"), {"__name__": "gauge"})
 else:
-    blend_path, glb_path, png_path = sys.argv[sys.argv.index("--") + 1:]
+    pack = sys.argv[sys.argv.index("--") + 1]
     bpy.ops.wm.read_factory_settings(use_empty=True)
+blend_path = os.path.join(pack, "modeling_tools", "sample_car.blend")
+glb_path = os.path.join(pack, "assets", "kurumamod_example_carpack", "models", "entity", "sample.glb")
+png_path = os.path.join(pack, "assets", "kurumamod_example_carpack", "textures", "entity", "sample.png")
+# ガイドの 1 章: ゲージを置く（kuruma_gauge コレクション。選択できず、書き出しにも入らない）
+# ゲージの寸法は、この車の諸元（タイヤ半径 0.36・トレッド 1.85。どちらも SCALE=1.2 を掛ける前の値で書く）に直して置く
+gauge_path = os.path.join(pack, "modeling_tools", "blender_gauge.py")
+gauge = open(gauge_path, encoding="utf-8").read()
+for before, after in (("BASE_TRACK = 1.6667", "BASE_TRACK = 1.85 / 1.2"), ("BASE_WHEEL_RADIUS = 0.375", "BASE_WHEEL_RADIUS = 0.36 / 1.2")):
+    assert before in gauge, before
+    gauge = gauge.replace(before, after)
+exec(compile(gauge, "blender_gauge.py", "exec"), {"__name__": "gauge"})
 scene = bpy.context.scene
 scene.render.fps = 24
 
@@ -425,6 +429,9 @@ def lid(side):
     for i in range(cells):
         for a, b in ((i, i + 1), (cells * row + i + 1, cells * row + i), ((i + 1) * row, i * row), (i * row + cells, (i + 1) * row + cells)):
             faces.append((a, b, lower + b, lower + a))
+    if side < 0:
+        # 左右を反転させた側は面の表裏も反転する。巻き方を戻さないと法線が下を向き、ゲームの中で真っ黒になる
+        faces = [tuple(reversed(face)) for face in faces]
     return top + under, faces, "red"
 
 
