@@ -280,8 +280,14 @@ public class ObjMesh implements MeshShape {
      * </ul>
      *
      * @param material その面のマテリアル名。usemtl が無ければ null
+     * @param node     glTF のノードの添字（{@link GltfRig} が動かす単位）。OBJ は -1
      */
-    protected record Group(String name, @Nullable String material, int from, int to) {
+    protected record Group(String name, @Nullable String material, int from, int to, int node) {
+
+        /** ノードを持たない区切り（OBJ）。 */
+        Group(String name, @Nullable String material, int from, int to) {
+            this(name, material, from, to, -1);
+        }
 
         /** この区切りの面の役目の名前。マテリアル名が役目の名前ならそれ、そうでなければオブジェクト名。 */
         String role() {
@@ -1197,6 +1203,201 @@ public class ObjMesh implements MeshShape {
         // GPU に置いた頂点は GC では消えないので、版の ObjModel が先に返す（forEachLoaded）
         FITTED.clear();
         CACHE.clear();
+        // 車ごとのアニメーションの位置は保ち、クリップと結び付けだけ取り直させる
+        CarAnimator.onReload();
+    }
+
+    // ------------------------------------------------------------------
+    // glTF のアニメーション（GltfRig）
+    // ------------------------------------------------------------------
+    //
+    // 頂点は動かす前の姿勢のまま 1 つだけ持ち、書き換えない。動くノードは固い物なので、描くときに
+    // そのノードの面だけ行列に D（GltfRig#pose）を掛ければよい。GPU に置く版も、動くノードごとに頂点を
+    // 1 度だけ置いて「車の姿勢 × D」で描く。毎フレーム変わるのは行列だけ
+
+    /** glTF のノードの木とクリップ。OBJ と、動くノードの無い glTF は null。間引いた版も同じものを持つ。 */
+    @Nullable
+    protected GltfRig rig;
+
+    /** 面ごとのノードの添字（{@link Group#node}）。OBJ は全部 -1。初めて要るときに作る。 */
+    private int[] faceNodes;
+    /** 面が動くノードのものか。 */
+    private boolean[] animatedMask;
+    /** 面のある動くノードの添字。 */
+    private int[] animatedNodeList;
+    /** 面の一覧ごとの「動かない面だけ」「動く面だけ」（{@link #staticOnly}・{@link #animatedOnly}）。 */
+    private final Map<int[], int[][]> splitCache = new java.util.IdentityHashMap<>();
+    /** 面の一覧ごとの区切り（{@link #segments}）。 */
+    private final Map<int[], Segments> segmentCache = new java.util.IdentityHashMap<>();
+    /** 面の一覧ごとの、動くノードごとの面（{@link #facesOfNode}）。 */
+    private final Map<int[], Map<Integer, int[]>> nodeFaceCache = new java.util.IdentityHashMap<>();
+
+    /** ノードの木とクリップ。無ければ null。 */
+    @Nullable
+    public GltfRig rig() {
+        return rig;
+    }
+
+    /** 動くノードがあるか（クリップのある glTF）。 */
+    public boolean isAnimated() {
+        return rig != null;
+    }
+
+    /**
+     * 面の一覧を、続いた同じノードの区切りに分けたもの。
+     *
+     * @param nodes 区切りごとの動くノードの添字。<b>動かない面の区切りは -1</b>（D を掛けずに描く）
+     * @param faces 区切りごとの面
+     */
+    public record Segments(int[] nodes, int[][] faces) {
+    }
+
+    /**
+     * 面の一覧を、描くときに掛ける行列ごとに区切る。動くノードが無ければ区切り 1 つ（-1）。
+     * 一覧の面は読み込みの順に並んでいて、同じノードの面は続いているので、区切りはノードの数ほどしかない。
+     */
+    public Segments segments(int[] faces) {
+        if (rig == null) {
+            return new Segments(new int[]{-1}, new int[][]{faces});
+        }
+        return segmentCache.computeIfAbsent(faces, list -> {
+            ensureFaceNodes();
+            List<Integer> nodes = new ArrayList<>();
+            List<int[]> runs = new ArrayList<>();
+            int start = 0;
+            for (int i = 1; i <= list.length; i++) {
+                if (i == list.length || key(list[i]) != key(list[start])) {
+                    nodes.add(key(list[start]));
+                    runs.add(java.util.Arrays.copyOfRange(list, start, i));
+                    start = i;
+                }
+            }
+            return new Segments(nodes.stream().mapToInt(Integer::intValue).toArray(), runs.toArray(new int[0][]));
+        });
+    }
+
+    /** 区切りの鍵。動くノードならその添字、動かない面は -1。 */
+    private int key(int face) {
+        return animatedMask[face] ? faceNodes[face] : -1;
+    }
+
+    /** 面のある動くノードの添字（GPU に置くときの単位）。無ければ空。 */
+    public int[] animatedNodes() {
+        if (rig == null) {
+            return NO_FACES;
+        }
+        ensureFaceNodes();
+        return animatedNodeList;
+    }
+
+    /** 面の一覧のうち、そのノードの面だけ（動くノードを GPU に置くとき）。 */
+    public int[] facesOfNode(int[] faces, int node) {
+        if (rig == null) {
+            return NO_FACES;
+        }
+        return nodeFaceCache.computeIfAbsent(faces, list -> new HashMap<>()).computeIfAbsent(node, n -> {
+            ensureFaceNodes();
+            return java.util.Arrays.stream(faces).filter(face -> animatedMask[face] && faceNodes[face] == n).toArray();
+        });
+    }
+
+    private void ensureFaceNodes() {
+        if (faceNodes != null) {
+            return;
+        }
+        int[] nodes = new int[faceCount];
+        java.util.Arrays.fill(nodes, -1);
+        boolean[] mask = new boolean[faceCount];
+        java.util.Set<Integer> moving = new java.util.TreeSet<>();
+        for (Group group : groups) {
+            boolean animatedGroup = rig != null && rig.isAnimated(group.node());
+            for (int face = group.from(); face < group.to() && face < faceCount; face++) {
+                nodes[face] = group.node();
+                if (animatedGroup) {
+                    mask[face] = true;
+                    moving.add(group.node());
+                }
+            }
+        }
+        this.animatedMask = mask;
+        this.animatedNodeList = moving.stream().mapToInt(Integer::intValue).toArray();
+        this.faceNodes = nodes;
+    }
+
+    /**
+     * 面の一覧のうち、動かない面だけ。<b>GPU に 1 つにまとめて置くのはこちら</b>（動くノードはノードごとに置く）。
+     * 動くノードが無ければ渡した一覧そのもの。
+     */
+    public int[] staticOnly(int[] faces) {
+        return split(faces)[0];
+    }
+
+    /** 面の一覧のうち、動く面だけ。無ければ空。 */
+    public int[] animatedOnly(int[] faces) {
+        return split(faces)[1];
+    }
+
+    private int[][] split(int[] faces) {
+        if (rig == null) {
+            return new int[][]{faces, NO_FACES};
+        }
+        return splitCache.computeIfAbsent(faces, list -> {
+            ensureFaceNodes();
+            return new int[][]{
+                    java.util.Arrays.stream(list).filter(face -> !animatedMask[face]).toArray(),
+                    java.util.Arrays.stream(list).filter(face -> animatedMask[face]).toArray()};
+        });
+    }
+
+    /**
+     * その名前の形の左右それぞれの中心を、姿勢を当てた位置で（{@link #sideCentersOf(String)} の動く版）。
+     * 左右の振り分けは動かす前の位置で決める（ふたが開いても左右が入れ替わらないように）。
+     *
+     * @param deltas ノードごとの動き。null なら動かす前の位置（{@link #sideCentersOf(String)} と同じ）
+     */
+    public List<Vec3d> sideCentersOf(String name, @Nullable double[][] deltas) {
+        if (deltas == null || rig == null) {
+            return sideCentersOf(name);
+        }
+        ensureFaceNodes();
+        double[] sum = new double[6];
+        int[] count = new int[2];
+        boolean moved = false;
+        for (int face : facesByName.getOrDefault(name, NO_FACES)) {
+            int node = faceNodes[face];
+            double[] d = animatedMask[face] && node >= 0 && node < deltas.length ? deltas[node] : null;
+            moved |= d != null;
+            for (int corner = 0; corner < 4; corner++) {
+                int offset = face * FACE_FLOATS + corner * STRIDE;
+                double x = vertices[offset];
+                double y = vertices[offset + 1];
+                double z = vertices[offset + 2];
+                int side = x < 0.0 ? 0 : 1;
+                if (d != null) {
+                    double px = d[0] * x + d[4] * y + d[8] * z + d[12];
+                    double py = d[1] * x + d[5] * y + d[9] * z + d[13];
+                    double pz = d[2] * x + d[6] * y + d[10] * z + d[14];
+                    x = px;
+                    y = py;
+                    z = pz;
+                }
+                sum[side * 3] += x;
+                sum[side * 3 + 1] += y;
+                sum[side * 3 + 2] += z;
+                count[side]++;
+            }
+        }
+        if (!moved) {
+            return sideCentersOf(name);
+        }
+        List<Vec3d> centers = new ArrayList<>(2);
+        for (int side = 0; side < 2; side++) {
+            if (count[side] > 0) {
+                centers.add(new Vec3d(sum[side * 3] / count[side],
+                        sum[side * 3 + 1] / count[side], sum[side * 3 + 2] / count[side]));
+            }
+        }
+        return centers;
     }
 
     /**
@@ -1225,12 +1426,22 @@ public class ObjMesh implements MeshShape {
     }
 
     protected ObjMesh simplify(double cell) {
+        // 動くノードの頂点は、そのノードの中でだけ寄せる。動かない面の頂点と 1 点に寄せると、
+        // 動いたときに面が裂ける。動くノードは 1 から、動かない面は 0
+        int[] set = new int[faceCount];
+        for (Group group : groups) {
+            if (rig != null && rig.isAnimated(group.node())) {
+                for (int face = group.from(); face < group.to() && face < faceCount; face++) {
+                    set[face] = group.node() + 1;
+                }
+            }
+        }
         // 箱ごとの平均の位置
-        Map<Long, double[]> sums = new HashMap<>();
+        Map<CellKey, double[]> sums = new HashMap<>();
         for (int face = 0; face < faceCount; face++) {
             for (int corner = 0; corner < 4; corner++) {
                 int offset = face * FACE_FLOATS + corner * STRIDE;
-                double[] sum = sums.computeIfAbsent(cellKey(offset, cell), key -> new double[4]);
+                double[] sum = sums.computeIfAbsent(new CellKey(set[face], cellKey(offset, cell)), key -> new double[4]);
                 sum[0] += vertices[offset];
                 sum[1] += vertices[offset + 1];
                 sum[2] += vertices[offset + 2];
@@ -1263,7 +1474,7 @@ public class ObjMesh implements MeshShape {
             int to = outFaces * FACE_FLOATS;
             System.arraycopy(vertices, from, out, to, FACE_FLOATS);
             for (int corner = 0; corner < 4; corner++) {
-                double[] sum = sums.get(cellKey(from + corner * STRIDE, cell));
+                double[] sum = sums.get(new CellKey(set[face], cellKey(from + corner * STRIDE, cell)));
                 int offset = to + corner * STRIDE;
                 out[offset] = (float) (sum[0] / sum[3]);
                 out[offset + 1] = (float) (sum[1] / sum[3]);
@@ -1276,9 +1487,15 @@ public class ObjMesh implements MeshShape {
         List<Group> simplified = new ArrayList<>(groups.size());
         for (Group group : groups) {
             simplified.add(new Group(group.name(), group.material(), kept[Math.min(group.from(), faceCount)],
-                    kept[Math.min(group.to(), faceCount)]));
+                    kept[Math.min(group.to(), faceCount)], group.node()));
         }
-        return create(java.util.Arrays.copyOf(out, outFaces * FACE_FLOATS), simplified);
+        ObjMesh made = create(java.util.Arrays.copyOf(out, outFaces * FACE_FLOATS), simplified);
+        made.rig = rig;
+        return made;
+    }
+
+    /** 間引きの箱。{@code set} は動くノードの番号 + 1（動かない面は 0）。 */
+    protected record CellKey(int set, long cell) {
     }
 
     /** 頂点がどの箱に入るか。座標を箱の番号に直して 1 つの long に詰める。 */
@@ -1330,6 +1547,9 @@ public class ObjMesh implements MeshShape {
     // ------------------------------------------------------------------
 
     protected static ObjMesh load(CarId location) {
+        if (isGltf(location)) {
+            return loadGltf(location);
+        }
         Optional<Assets.Asset> resource = Assets.get().getResource(location);
         if (resource.isEmpty()) {
             LOGGER.error("OBJ モデルが見つかりません: {}", location);
@@ -1342,6 +1562,54 @@ public class ObjMesh implements MeshShape {
             return model;
         } catch (IOException | RuntimeException e) {
             LOGGER.error("OBJ モデルの読み込みに失敗しました: {}", location, e);
+            return empty();
+        }
+    }
+
+    /** glTF のファイルか（{@code .gltf}・{@code .glb}）。それ以外は OBJ として読む。 */
+    public static boolean isGltf(CarId location) {
+        String path = location.getPath().toLowerCase(java.util.Locale.ROOT);
+        return path.endsWith(".gltf") || path.endsWith(".glb");
+    }
+
+    /**
+     * glTF を読む。<b>読んだ後は OBJ と同じ形</b>（{@link GltfMeshes}）なので、ここから先の決まりはすべて OBJ と同じ。
+     * 外部のファイル（{@code .bin}）は同じフォルダから開く。
+     */
+    protected static ObjMesh loadGltf(CarId location) {
+        Optional<Assets.Asset> resource = Assets.get().getResource(location);
+        if (resource.isEmpty()) {
+            LOGGER.error("glTF モデルが見つかりません: {}", location);
+            return empty();
+        }
+        String directory = location.getPath().substring(0, location.getPath().lastIndexOf('/') + 1);
+        try {
+            byte[] bytes;
+            try (java.io.InputStream in = resource.get().open()) {
+                bytes = in.readAllBytes();
+            }
+            GltfScene scene = GltfReader.read(bytes, uri -> {
+                CarId neighbour = CarId.of(location.getNamespace(), directory + uri);
+                Optional<Assets.Asset> file = Assets.get().getResource(neighbour);
+                if (file.isEmpty()) {
+                    throw new IOException("glTF が指すファイルが見つかりません: " + neighbour);
+                }
+                try (java.io.InputStream in = file.get().open()) {
+                    return in.readAllBytes();
+                }
+            }, location.toString());
+            GltfMeshes.Built built = GltfMeshes.build(scene);
+            ObjMesh model = create(built.vertices(), built.groups());
+            GltfRig rig = new GltfRig(scene);
+            if (rig.hasAnimatedNodes()) {
+                model.rig = rig;
+            }
+            LOGGER.info("glTF モデルを読み込みました: {}（{} 面・{} 頂点。四角形に戻した面 {}・三角形のまま {}・ノード {}・クリップ {}）",
+                    location, model.faceCount, model.faceCount * 4, built.quads(), built.triangles(),
+                    scene.nodes().size(), scene.animations().size());
+            return model;
+        } catch (IOException | RuntimeException e) {
+            LOGGER.error("glTF モデルの読み込みに失敗しました: {}", location, e);
             return empty();
         }
     }

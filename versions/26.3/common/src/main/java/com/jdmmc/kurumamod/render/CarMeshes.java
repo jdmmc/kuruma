@@ -157,16 +157,27 @@ public final class CarMeshes {
             drawForPack(model, withoutTire, false, mirrorX, texture, pose, packedLight);
             return;
         }
-        ObjModel.GpuMesh mesh = model.gpuMesh(withoutTire, mirrorX);
-        if (mesh == null) {
-            return;
-        }
         AbstractTexture loaded = Minecraft.getInstance().getTextureManager().getTexture(texture);
         // ライトマップの座標（ブロックの明るさ, 空の明るさ）
         Vector3f light = new Vector3f(packedLight & 0xFFFF, packedLight >>> 16 & 0xFFFF, 0.0F);
-        GpuBufferSlice transforms = RenderSystem.getDynamicUniforms()
-                .writeTransform(new Matrix4f(view), WHITE, light, new Matrix4f(pose.pose()));
-        QUEUE.add(new Draw(transforms, mesh, loaded.getTextureView(), loaded.getSampler(), null, null));
+        ObjModel.GpuMesh mesh = model.gpuMesh(withoutTire, mirrorX);
+        if (mesh != null) {
+            GpuBufferSlice transforms = RenderSystem.getDynamicUniforms()
+                    .writeTransform(new Matrix4f(view), WHITE, light, new Matrix4f(pose.pose()));
+            QUEUE.add(new Draw(transforms, mesh, loaded.getTextureView(), loaded.getSampler(), null, null));
+        }
+        // glTF の動くノード。頂点は動かす前の姿勢で GPU に置いたまま、行列に D を掛けて描く（車体だけ。ホイールは動かさない）
+        if (!withoutTire && !mirrorX) {
+            for (int node : model.animatedNodes()) {
+                ObjModel.GpuMesh nodeMesh = model.gpuNodeMesh(node);
+                if (nodeMesh == null) {
+                    continue;
+                }
+                GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(view),
+                        WHITE, light, new Matrix4f(pose.pose()).mul(model.nodeMatrix(node)));
+                QUEUE.add(new Draw(transforms, nodeMesh, loaded.getTextureView(), loaded.getSampler(), null, null));
+            }
+        }
     }
 
     /**
@@ -179,12 +190,24 @@ public final class CarMeshes {
                                     Identifier texture, PoseStack.Pose pose, int packedLight) {
         boolean shadow = HeadlightVolume.ShaderPacks.renderingShadowPass();
         // 影の面に明るさは関係ない。1 通りにしておけば明るさごとの複製が増えない
-        ObjModel.GpuMesh mesh = model.packMesh(withoutTire, shadowCaster, mirrorX, shadow ? SHADOW_LIGHT : packedLight);
+        int light = shadow ? SHADOW_LIGHT : packedLight;
+        // 影の段のカメラは太陽から見たもの。Iris が RenderSystem のモデルビューへ入れている
+        Matrix4f camera = shadow ? RenderSystem.getModelViewMatrixCopy() : new Matrix4f(view);
+        queueForPack(model.packMesh(withoutTire, shadowCaster, mirrorX, light), texture,
+                new Matrix4f(camera).mul(pose.pose()), shadow);
+        // glTF の動くノード（パックのプログラムのまま、モデルビューに D まで畳み込む）
+        if (!withoutTire && !mirrorX) {
+            for (int node : model.animatedNodes()) {
+                queueForPack(model.packNodeMesh(node, shadowCaster, light), texture,
+                        new Matrix4f(camera).mul(pose.pose()).mul(model.nodeMatrix(node)), shadow);
+            }
+        }
+    }
+
+    private static void queueForPack(ObjModel.GpuMesh mesh, Identifier texture, Matrix4f modelView, boolean shadow) {
         if (mesh == null) {
             return;
         }
-        // 影の段のカメラは太陽から見たもの。Iris が RenderSystem のモデルビューへ入れている
-        Matrix4f modelView = (shadow ? RenderSystem.getModelViewMatrixCopy() : new Matrix4f(view)).mul(pose.pose());
         GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(modelView);
         (shadow ? SHADOW_QUEUE : QUEUE).add(
                 new Draw(transforms, mesh, null, null, RenderTypes.entityCutout(texture).prepare(), modelView));

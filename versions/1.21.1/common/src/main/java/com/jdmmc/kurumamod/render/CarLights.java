@@ -167,8 +167,9 @@ public final class CarLights {
                                     net.minecraft.resources.ResourceLocation texture) {
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(texture));
         java.util.Set<String> shown = shownParts(car, model);
+        boolean headOn = headlightOn(car, CarModel.get(car.getCarId()), model);
         for (String name : model.roleNames(HEAD, shown)) {
-            lens(model, pose, consumer, packedLight, name, HEAD_COLOR, car.isHeadlightOn() ? 1.0F : 0.0F);
+            lens(model, pose, consumer, packedLight, name, HEAD_COLOR, headOn ? 1.0F : 0.0F);
         }
         for (String name : model.roleNames(TAIL, shown)) {
             lens(model, pose, consumer, packedLight, name, TAIL_COLOR,
@@ -184,17 +185,38 @@ public final class CarLights {
         return CarModel.get(car.getCarId()).bodyParts(car.getEffectiveFitment(), body.optionalNames()).shown();
     }
 
-    /** その役目のライトの位置（いつものライトと、見せている部品の中のライト）。 */
-    private static java.util.List<Vec3> lampCenters(ObjModel body, String role, java.util.Set<String> shown) {
+    /**
+     * その役目のライトの位置（いつものライトと、見せている部品の中のライト）。
+     *
+     * @param deltas glTF のアニメーションの姿勢（{@link CarObjRenderer#animationPose}）。リトラが開けばライトも一緒に動く
+     */
+    private static java.util.List<Vec3> lampCenters(ObjModel body, String role, java.util.Set<String> shown,
+                                                    @org.jetbrains.annotations.Nullable double[][] deltas) {
         java.util.List<String> names = body.roleNames(role, shown);
         if (names.size() == 1) {
-            return body.groupSideCenters(names.get(0));
+            return body.groupSideCenters(names.get(0), deltas);
         }
         java.util.List<Vec3> centers = new java.util.ArrayList<>();
         for (String name : names) {
-            centers.addAll(body.groupSideCenters(name));
+            centers.addAll(body.groupSideCenters(name, deltas));
         }
         return centers;
+    }
+
+    /**
+     * ヘッドライトを光らせるか。スイッチが入っていて、リトラ（{@code lights_from}）ならそこまで開いていること。
+     * 消すほうは待たない（スイッチを切った瞬間に消える）。
+     */
+    private static boolean headlightOn(CarEntity car, CarModel carModel, ObjModel body) {
+        if (!car.isHeadlightOn()) {
+            return false;
+        }
+        if (!body.isAnimated()) {
+            return true;
+        }
+        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+        return com.jdmmc.kurumamod.client.model.CarAnimator.headlightsAllowed(car.carCore(), carModel, body,
+                CarObjRenderer.animationSeconds(car, partialTick));
     }
 
     /**
@@ -233,7 +255,8 @@ public final class CarLights {
                                      PoseStack pose, MultiBufferSource buffer) {
         ObjModel body = ObjModel.get(carModel.bodyModel());
         java.util.Set<String> shown = shownParts(car, body);
-        boolean head = car.isHeadlightOn() && !body.roleNames(HEAD, shown).isEmpty();
+        boolean head = headlightOn(car, carModel, body) && !body.roleNames(HEAD, shown).isEmpty();
+        double[][] deltas = CarObjRenderer.animationPose(car, carModel, partialTick);
         boolean tail = (car.isHeadlightOn() || car.isBrakeLightOn()) && !body.roleNames(TAIL, shown).isEmpty();
         boolean reverse = car.isReverseLightOn() && !body.roleNames(REVERSE, shown).isEmpty();
         if (!head && !tail && !reverse) {
@@ -268,7 +291,7 @@ public final class CarLights {
 
         Beam beam = null;
         if (head) {
-            beam = Beam.of(transform(bodyMatrix, lampCenters(body, HEAD, shown)), forward, bodyUp,
+            beam = Beam.of(transform(bodyMatrix, lampCenters(body, HEAD, shown, deltas)), forward, bodyUp,
                     suspensionPitch(car, partialTick));
         }
 
@@ -322,13 +345,13 @@ public final class CarLights {
             boolean braking = car.isBrakeLightOn();
             // ブレーキは昼間でもはっきり見えないと困る。テールだけのときは夜だけ
             float power = braking ? Math.max(0.55F, glow) : glow * 0.55F;
-            for (Vec3 lamp : transform(bodyMatrix, lampCenters(body, TAIL, shown))) {
+            for (Vec3 lamp : transform(bodyMatrix, lampCenters(body, TAIL, shown, deltas))) {
                 renderGlows(matrix, additive, camera, lamp, forward.scale(-1.0), eye,
                         braking ? BRAKE_GLOW_RADIUS : TAIL_GLOW_RADIUS, TAIL_COLOR, power, false);
             }
         }
         if (reverse) {
-            for (Vec3 lamp : transform(bodyMatrix, lampCenters(body, REVERSE, shown))) {
+            for (Vec3 lamp : transform(bodyMatrix, lampCenters(body, REVERSE, shown, deltas))) {
                 renderGlows(matrix, additive, camera, lamp, forward.scale(-1.0), eye,
                         REVERSE_GLOW_RADIUS, REVERSE_COLOR, glow * 0.8F, false);
             }
@@ -352,6 +375,10 @@ public final class CarLights {
         if (!car.isHeadlightOn()) {
             return 0;
         }
+        if (!headlightOn(car, carModel, body)) {
+            // リトラがまだ開ききっていない。ナンバー灯だけ灯す
+            return collectPlateLamp(car, partialTick, camera, out, start, darkness(car));
+        }
         if (body.roleNames(HEAD, shown).isEmpty()) {
             // ヘッドライトの無い車でもナンバー灯は灯る
             return collectPlateLamp(car, partialTick, camera, out, start, darkness(car));
@@ -360,7 +387,8 @@ public final class CarLights {
         CarObjRenderer.applyRotations(car, rig, partialTick);
         CarObjRenderer.applyBodyTransform(carModel, car.getSpec(), rig);
         Matrix4f bodyMatrix = rig.last().pose();
-        Beam beam = Beam.of(transform(bodyMatrix, lampCenters(body, HEAD, shown)),
+        Beam beam = Beam.of(transform(bodyMatrix, lampCenters(body, HEAD, shown,
+                        CarObjRenderer.animationPose(car, carModel, partialTick))),
                 direction(bodyMatrix, 0.0F, 0.0F, -1.0F), direction(bodyMatrix, 0.0F, 1.0F, 0.0F),
                 suspensionPitch(car, partialTick));
         Vec3 origin = car.getPosition(partialTick);

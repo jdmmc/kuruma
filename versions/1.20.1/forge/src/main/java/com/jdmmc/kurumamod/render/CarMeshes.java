@@ -91,14 +91,27 @@ public final class CarMeshes {
             drawForPack(model, withoutTire, false, mirrorX, texture, pose, packedLight);
             return;
         }
-        VertexBuffer mesh = model.gpuMesh(withoutTire, mirrorX);
+        drawMesh(model.gpuMesh(withoutTire, mirrorX), texture, pose.pose(), pose.normal(), packedLight);
+        // glTF の動くノード。頂点は動かす前の姿勢で GPU に置いたまま、行列に D を掛けて描く（車体だけ。ホイールは動かさない）
+        if (!withoutTire && !mirrorX) {
+            for (int node : model.animatedNodes()) {
+                Matrix4f d = model.nodeMatrix(node);
+                drawMesh(model.gpuNodeMesh(node), texture, new Matrix4f(pose.pose()).mul(d),
+                        new org.joml.Matrix3f(pose.normal()).mul(d.normal(new org.joml.Matrix3f())), packedLight);
+            }
+        }
+    }
+
+    /** GPU に置いた面を 1 つ、その行列で描く。 */
+    private static void drawMesh(VertexBuffer mesh, ResourceLocation texture, Matrix4f matrix,
+                                 org.joml.Matrix3f normal, int packedLight) {
         if (mesh == null) {
             return;
         }
         RenderType type = KurumaRenderTypes.carMesh(texture);
         type.setupRenderState();
-        shader.safeGetUniform("MeshMat").set(pose.pose());
-        shader.safeGetUniform("MeshNormalMat").set(pose.normal());
+        shader.safeGetUniform("MeshMat").set(matrix);
+        shader.safeGetUniform("MeshNormalMat").set(normal);
         // ライトマップの座標（ブロックの明るさ, 空の明るさ）。どちらも 0〜240
         shader.safeGetUniform("MeshLight").set((float) (packedLight & 0xFFFF), (float) (packedLight >>> 16 & 0xFFFF));
         mesh.bind();
@@ -117,7 +130,19 @@ public final class CarMeshes {
                                     ResourceLocation texture, PoseStack.Pose pose, int packedLight) {
         // 影の面に明るさは関係ない。1 通りにしておけば明るさごとの複製が増えない
         boolean shadow = HeadlightVolume.ShaderPacks.renderingShadowPass();
-        VertexBuffer mesh = model.packMesh(withoutTire, shadowCaster, mirrorX, shadow ? SHADOW_LIGHT : packedLight);
+        int light = shadow ? SHADOW_LIGHT : packedLight;
+        drawPackMesh(model.packMesh(withoutTire, shadowCaster, mirrorX, light), texture, pose.pose());
+        // glTF の動くノード（パックのプログラムのまま、モデルビューに D まで畳み込む）
+        if (!withoutTire && !mirrorX) {
+            for (int node : model.animatedNodes()) {
+                drawPackMesh(model.packNodeMesh(node, shadowCaster, light), texture,
+                        new Matrix4f(pose.pose()).mul(model.nodeMatrix(node)));
+            }
+        }
+    }
+
+    /** シェーダーパック用に GPU に置いた面を 1 つ、その行列で描く。 */
+    private static void drawPackMesh(VertexBuffer mesh, ResourceLocation texture, Matrix4f matrix) {
         if (mesh == null) {
             return;
         }
@@ -125,7 +150,7 @@ public final class CarMeshes {
         type.setupRenderState();
         ShaderInstance packShader = RenderSystem.getShader();
         if (packShader != null) {
-            Matrix4f modelView = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose.pose());
+            Matrix4f modelView = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(matrix);
             mesh.bind();
             mesh.drawWithShader(modelView, RenderSystem.getProjectionMatrix(), packShader);
             VertexBuffer.unbind();
