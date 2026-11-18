@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player Guide | KurumaMod</title>
+<!-- Google tag (gtag.js)。本番（kuruma.jdm-mc.com）でだけ読み込む -->
+<script>
+if (location.hostname === 'kuruma.jdm-mc.com') {
+  var ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-4NCQ47HCMC';
+  document.head.appendChild(ga);
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4NCQ47HCMC');
+}
+</script>
+<meta name="description" content="How to use KurumaMod: driving, setup, parts and looks, lights and camera, controllers and racing.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="canonical" href="https://kuruma.jdm-mc.com/play.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KurumaMod">
+<meta property="og:title" content="Player Guide | KurumaMod">
+<meta property="og:description" content="How to use KurumaMod: driving, setup, parts and looks, lights and camera, controllers and racing.">
+<meta property="og:url" content="https://kuruma.jdm-mc.com/play.html">
+<meta property="og:image" content="https://kuruma.jdm-mc.com/img/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kurumamod">
+<script>
+// 描く前に言語を決める（英語が既定。?lang=ja か前回の選択で日本語）
+(function () {
+  var lang = 'en';
+  try { lang = localStorage.getItem('kuruma-lang') || lang; } catch (e) {}
+  var q = /[?&]lang=(en|ja)/.exec(location.search);
+  if (q) lang = q[1];
+  document.documentElement.setAttribute('data-lang', lang);
+  document.documentElement.lang = lang;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="play.css">
+</head>
+<body data-title-en="Player Guide | KurumaMod" data-title-ja="プレイヤーガイド | KurumaMod">
+<header class="bar">
+  <div class="wrap">
+    <nav class="menu" aria-label="Main">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-links" aria-label="Menu / メニュー"><span></span></button>
+      <div class="menu-links" id="menu-links">
+        <a href="index.html"><span data-l="en">Home</span><span data-l="ja">トップ</span></a>
+        <a href="start.html"><span data-l="en">Get started</span><span data-l="ja">はじめかた</span></a>
+        <a href="features.html"><span data-l="en">Features</span><span data-l="ja">特徴</span></a>
+        <a href="race.html"><span data-l="en">Racing</span><span data-l="ja">レース</span></a>
+        <a href="shaders.html"><span data-l="en">Shaders</span><span data-l="ja">シェーダー</span></a>
+        <a href="play.html"><span data-l="en">How to play</span><span data-l="ja">遊び方</span></a>
+        <a href="guide.html"><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></a>
+      </div>
+    </nav>
+    <a class="wordmark" href="index.html" aria-label="KurumaMod">KURUMA</a>
+    <div class="tools">
+      <button class="lang" type="button" id="lang-toggle" aria-label="Switch language / 言語を切り替え">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9s1.3-6.4 3.9-9z"/></svg>
+        <span class="lang-t" data-l="en">日本語</span><span class="lang-t" data-l="ja">English</span>
+      </button>
+      <a class="dl" href="start.html#download" aria-label="Download / ダウンロード"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="dl-t"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></span></a>
+    </div>
+  </div>
+</header>
+
+<section class="ghero">
+  <div class="wrap">
+    <div class="crumb"><a href="index.html">KurumaMod</a> / <a href="play.html"><span data-l="en">Player Guide</span><span data-l="ja">プレイヤーガイド</span></a></div>
+    <h1><span data-l="en">Player Guide</span><span data-l="ja">プレイヤーガイド</span></h1>
+    <p><span data-l="en">What each feature does and how to use it, for people who are already driving.</span><span data-l="ja">もう走っている人のための、機能の説明と操作のしかた。</span></p>
+  </div>
+</section>
+<div class="gtabs-bar"><div class="wrap"><nav class="gtabs" aria-label="Player guide chapters"><a href="play.html" aria-current="page"><span data-l="en">Home</span><span data-l="ja">入口</span></a><a href="play-ride.html"><span data-l="en">Ride</span><span data-l="ja">乗る・走る</span></a><a href="play-drive.html"><span data-l="en">Driving</span><span data-l="ja">運転</span></a><a href="play-setup.html"><span data-l="en">Setup</span><span data-l="ja">セッティング</span></a><a href="play-parts.html"><span data-l="en">Parts &amp; looks</span><span data-l="ja">パーツと見た目</span></a><a href="play-view.html"><span data-l="en">Lights &amp; camera</span><span data-l="ja">ライト・カメラ</span></a><a href="play-controller.html"><span data-l="en">Controllers</span><span data-l="ja">コントローラ</span></a><a href="play-race.html"><span data-l="en">Racing</span><span data-l="ja">レース</span></a><a href="play-help.html"><span data-l="en">Help</span><span data-l="ja">困ったとき</span></a><a href="play-server.html"><span data-l="en">Servers</span><span data-l="ja">サーバー</span></a></nav></div></div>
+
+<div class="wrap phome">
+  <section>
+    <h2><span data-l="en">Chapters</span><span data-l="ja">章</span></h2>
+    <p class="plead"><span data-l="en">Each chapter lists its features on the left.</span><span data-l="ja">どの章も、左にその章の機能が並びます。</span></p>
+    <div class="pchapters"><a href="play-ride.html"><span class="pnum"><span data-l="en">Chapter 1</span><span data-l="ja">1 章</span></span><b><span data-l="en">Ride</span><span data-l="ja">乗る・走る</span></b><p><span data-l="en">Getting a car, getting in, your first drive, and putting the car away with its setup.</span><span data-l="ja">車を出す、乗る、最初の運転、そしてセッティングごと車をしまうまで。</span></p></a><a href="play-drive.html"><span class="pnum"><span data-l="en">Chapter 2</span><span data-l="ja">2 章</span></span><b><span data-l="en">Driving</span><span data-l="ja">運転</span></b><p><span data-l="en">Automatic and manual, the handbrake, driving aids, surfaces, and how to read the gauges.</span><span data-l="ja">AT と MT、サイドブレーキ、運転補助、路面、メーターの読み方。</span></p></a><a href="play-setup.html"><span class="pnum"><span data-l="en">Chapter 3</span><span data-l="ja">3 章</span></span><b><span data-l="en">Setup</span><span data-l="ja">セッティング</span></b><p><span data-l="en">What each setting does, fixes by symptom, and presets.</span><span data-l="ja">各項目が何に効くか、症状からの直し方、プリセット。</span></p></a><a href="play-parts.html"><span class="pnum"><span data-l="en">Chapter 4</span><span data-l="ja">4 章</span></span><b><span data-l="en">Parts &amp; looks</span><span data-l="ja">パーツと見た目</span></b><p><span data-l="en">Swap tyres, turbos and wings, and make the car yours with wheels, paint and plates. All of it happens on one screen, while you sit in the car.</span><span data-l="ja">タイヤやターボ、ウイングを付け替え、ホイール・塗装・ナンバーで自分の車に仕上げます。どれも、車に乗ったまま 1 つの画面でできます。</span></p></a><a href="play-view.html"><span class="pnum"><span data-l="en">Chapter 5</span><span data-l="ja">5 章</span></span><b><span data-l="en">Lights &amp; camera</span><span data-l="ja">ライト・カメラ</span></b><p><span data-l="en">Headlights, camera modes, mirrors, gauges, smoke and sound.</span><span data-l="ja">ヘッドライト、カメラ、ミラー、メーター、煙、音。</span></p></a><a href="play-controller.html"><span class="pnum"><span data-l="en">Chapter 6</span><span data-l="ja">6 章</span></span><b><span data-l="en">Controllers</span><span data-l="ja">コントローラ</span></b><p><span data-l="en">Binding a gamepad or a steering wheel, force feedback and the clutch pedal.</span><span data-l="ja">パッドやハンコンの割り当て、フォースフィードバック、クラッチペダル。</span></p></a><a href="play-race.html"><span class="pnum"><span data-l="en">Chapter 7</span><span data-l="ja">7 章</span></span><b><span data-l="en">Racing</span><span data-l="ja">レース</span></b><p><span data-l="en">Timing laps, ghosts, classes, and joining or hosting a race.</span><span data-l="ja">計測、ゴースト、クラス、レースへの参加と主催。</span></p></a><a href="play-help.html"><span class="pnum"><span data-l="en">Chapter 8</span><span data-l="ja">8 章</span></span><b><span data-l="en">Help</span><span data-l="ja">困ったとき</span></b><p><span data-l="en">Shader packs, performance, controllers and servers.</span><span data-l="ja">シェーダーパック、重いとき、コントローラ、サーバー。</span></p></a><a href="play-server.html"><span class="pnum"><span data-l="en">Chapter 9</span><span data-l="ja">9 章</span></span><b><span data-l="en">Servers</span><span data-l="ja">サーバー</span></b><p><span data-l="en">Building courses, collision rules and server settings.</span><span data-l="ja">コースの作り方、当たり判定、サーバーの設定。</span></p></a></div>
+  </section>
+  <section id="keys">
+    <h2><span data-l="en">Key cheat sheet</span><span data-l="ja">キーの早見表</span></h2>
+    <p class="plead"><span data-l="en">These are the defaults. Change them under Options → Controls → Key Binds → KurumaMod.</span><span data-l="ja">初期設定のキーです。変えるときは、設定 → 操作設定 → キー割り当て → KurumaMod から。</span></p>
+    <div class="pkeys"><div><span class="pkey">W</span><span class="pkey">S</span><span><span data-l="en">Throttle / brake</span><span data-l="ja">アクセル／ブレーキ</span></span></div><div><span class="pkey">A</span><span class="pkey">D</span><span><span data-l="en">Steer</span><span data-l="ja">ハンドル</span></span></div><div><span class="pkey">Space</span><span><span data-l="en">Handbrake</span><span data-l="ja">サイドブレーキ</span></span></div><div><span class="pkey">R</span><span class="pkey">F</span><span><span data-l="en">Shift up / down (manual)</span><span data-l="ja">シフトアップ／ダウン（MT）</span></span></div><div><span class="pkey">Shift</span><span><span data-l="en">Get out</span><span data-l="ja">降りる</span></span></div><div><span class="pkey">V</span><span><span data-l="en">Camera mode</span><span data-l="ja">カメラモード</span></span></div><div><span class="pkey">PgUp</span><span class="pkey">PgDn</span><span><span data-l="en">Camera distance</span><span data-l="ja">カメラの距離</span></span></div><div><span class="pkey">L</span><span><span data-l="en">Headlights</span><span data-l="ja">ヘッドライト</span></span></div><div><span class="pkey">G</span><span><span data-l="en">Setup, presets and parts</span><span data-l="ja">セッティング・プリセット・パーツ</span></span></div><div><span class="pkey">H</span><span><span data-l="en">Mod menu</span><span data-l="ja">MOD メニュー</span></span></div><div><span class="pkey">K</span><span><span data-l="en">Time attack and races</span><span data-l="ja">タイムアタック・レース</span></span></div><div><span class="pkey">Ctrl+L</span><span><span data-l="en">Headlight settings</span><span data-l="ja">ヘッドライトの調整</span></span></div><div><span class="pkey">J</span><span><span data-l="en">Controller setup</span><span data-l="ja">コントローラ設定</span></span></div></div>
+  </section>
+  <section id="screens">
+    <h2><span data-l="en">Which key opens what</span><span data-l="ja">どのキーで何が開くか</span></h2>
+    <p class="plead"><span data-l="en">Every screen opens over the game, without pausing it.</span><span data-l="ja">どの画面も、ゲームを止めずに走っている画面の上に開きます。</span></p>
+    <div class="ptable-wrap"><table class="ptable"><thead><tr><th><span data-l="en">Key</span><span data-l="ja">キー</span></th><th><span data-l="en">Screen</span><span data-l="ja">画面</span></th><th><span data-l="en">What you do there</span><span data-l="ja">できること</span></th></tr></thead><tbody><tr><th><span class="pkey">G</span></th><td><span data-l="en">Setup</span><span data-l="ja">セッティング</span></td><td><span data-l="en">Change how the car drives. The Presets and Parts buttons are at the top right.</span><span data-l="ja">車の走りを変える。右上に「プリセット」と「パーツ」のボタンがある</span></td></tr><tr><th><span class="pkey">H</span></th><td><span data-l="en">Mod menu</span><span data-l="ja">MOD メニュー</span></td><td><span data-l="en">Display, gauges, driving, sound and camera preferences.</span><span data-l="ja">表示・メーター・運転・サウンド・カメラの調整</span></td></tr><tr><th><span class="pkey">K</span></th><td><span data-l="en">Time attack and races</span><span data-l="ja">タイムアタック・レース</span></td><td><span data-l="en">See records, pick a class, join or host a race.</span><span data-l="ja">記録を見る、クラスを選ぶ、レースに参加する・開く</span></td></tr><tr><th><span class="pkey">Ctrl+L</span></th><td><span data-l="en">Headlight settings</span><span data-l="ja">ヘッドライトの調整</span></td><td><span data-l="en">Aim, brightness, colour and range of the headlights.</span><span data-l="ja">光軸、明るさ、光の色、届く距離</span></td></tr><tr><th><span class="pkey">J</span></th><td><span data-l="en">Controller setup</span><span data-l="ja">コントローラ設定</span></td><td><span data-l="en">Bind a gamepad or a steering wheel.</span><span data-l="ja">パッドやハンコンの割り当て</span></td></tr></tbody></table></div>
+  </section>
+</div>
+<footer>
+  <div class="wrap">
+    <a class="wordmark" href="index.html">KURUMA</a>
+    <div class="cols">
+      <div><h4>KurumaMod</h4><ul><li><a href="index.html"><span data-l="en">Home</span><span data-l="ja">トップ</span></a></li><li><a href="start.html"><span data-l="en">Get started</span><span data-l="ja">はじめかた</span></a></li><li><a href="features.html"><span data-l="en">Features</span><span data-l="ja">特徴</span></a></li><li><a href="race.html"><span data-l="en">Racing</span><span data-l="ja">レース</span></a></li><li><a href="shaders.html"><span data-l="en">Shaders</span><span data-l="ja">シェーダー</span></a></li><li><a href="play.html"><span data-l="en">Player Guide</span><span data-l="ja">プレイヤーガイド</span></a></li></ul></div>
+      <div><h4><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></h4><ul><li><a href="guide.html"><span data-l="en">Overview</span><span data-l="ja">はじめに</span></a></li><li><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a></li><li><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a></li><li><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a></li><li><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a></li><li><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a></li><li><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></li></ul></div>
+      <div><h4><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></h4><ul><li><a href="https://www.curseforge.com/minecraft/mc-mods/kuruma" target="_blank" rel="noopener">CurseForge</a></li><li><a href="https://modrinth.com/mod/kuruma" target="_blank" rel="noopener">Modrinth</a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumabasiccarpack" target="_blank" rel="noopener">Basic Car Pack</a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumaexamplecarpack" target="_blank" rel="noopener">Example Car Pack</a></li></ul></div>
+      <div><h4><span data-l="en">Community</span><span data-l="ja">コミュニティ</span></h4><ul><li><a href="https://discord.gg/q3YNqaveRd" target="_blank" rel="noopener">Discord</a></li><li><a href="https://x.com/kurumamod" target="_blank" rel="noopener">X @kurumamod</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <p><span data-l="en">KurumaMod is a free Minecraft mod licensed under GPL-3.0-only. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span><span data-l="ja">KurumaMod は GPL-3.0-only の無料の Minecraft MOD です。Minecraft 公式の製品ではなく、Mojang・Microsoft の承認を受けたものでも、関係するものでもありません。</span></p>
+      <p><span data-l="en">Car names refer to the in-game models. This site is not affiliated with any car manufacturer.</span><span data-l="ja">車名はゲーム内の車種名です。このサイトは自動車メーカーとは関係ありません。</span></p>
+    </div>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

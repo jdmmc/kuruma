@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get in, drive, put it away | Player Guide | KurumaMod</title>
+<!-- Google tag (gtag.js)。本番（kuruma.jdm-mc.com）でだけ読み込む -->
+<script>
+if (location.hostname === 'kuruma.jdm-mc.com') {
+  var ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-4NCQ47HCMC';
+  document.head.appendChild(ga);
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4NCQ47HCMC');
+}
+</script>
+<meta name="description" content="Getting a car, getting in, your first drive, and putting the car away with its setup.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="canonical" href="https://kuruma.jdm-mc.com/play-ride.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KurumaMod">
+<meta property="og:title" content="Get in, drive, put it away | Player Guide | KurumaMod">
+<meta property="og:description" content="Getting a car, getting in, your first drive, and putting the car away with its setup.">
+<meta property="og:url" content="https://kuruma.jdm-mc.com/play-ride.html">
+<meta property="og:image" content="https://kuruma.jdm-mc.com/img/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kurumamod">
+<script>
+// 描く前に言語を決める（英語が既定。?lang=ja か前回の選択で日本語）
+(function () {
+  var lang = 'en';
+  try { lang = localStorage.getItem('kuruma-lang') || lang; } catch (e) {}
+  var q = /[?&]lang=(en|ja)/.exec(location.search);
+  if (q) lang = q[1];
+  document.documentElement.setAttribute('data-lang', lang);
+  document.documentElement.lang = lang;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="play.css">
+</head>
+<body data-title-en="Get in, drive, put it away | Player Guide | KurumaMod" data-title-ja="乗る・走る・しまう | プレイヤーガイド | KurumaMod">
+<header class="bar">
+  <div class="wrap">
+    <nav class="menu" aria-label="Main">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-links" aria-label="Menu / メニュー"><span></span></button>
+      <div class="menu-links" id="menu-links">
+        <a href="index.html"><span data-l="en">Home</span><span data-l="ja">トップ</span></a>
+        <a href="start.html"><span data-l="en">Get started</span><span data-l="ja">はじめかた</span></a>
+        <a href="features.html"><span data-l="en">Features</span><span data-l="ja">特徴</span></a>
+        <a href="race.html"><span data-l="en">Racing</span><span data-l="ja">レース</span></a>
+        <a href="shaders.html"><span data-l="en">Shaders</span><span data-l="ja">シェーダー</span></a>
+        <a href="play.html"><span data-l="en">How to play</span><span data-l="ja">遊び方</span></a>
+        <a href="guide.html"><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></a>
+      </div>
+    </nav>
+    <a class="wordmark" href="index.html" aria-label="KurumaMod">KURUMA</a>
+    <div class="tools">
+      <button class="lang" type="button" id="lang-toggle" aria-label="Switch language / 言語を切り替え">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9s1.3-6.4 3.9-9z"/></svg>
+        <span class="lang-t" data-l="en">日本語</span><span class="lang-t" data-l="ja">English</span>
+      </button>
+      <a class="dl" href="start.html#download" aria-label="Download / ダウンロード"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="dl-t"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></span></a>
+    </div>
+  </div>
+</header>
+
+<section class="ghero">
+  <div class="wrap">
+    <div class="crumb"><a href="index.html">KurumaMod</a> / <a href="play.html"><span data-l="en">Player Guide</span><span data-l="ja">プレイヤーガイド</span></a> / <span data-l="en">Ride</span><span data-l="ja">乗る・走る</span></div>
+    <h1><span data-l="en">Get in, drive, put it away</span><span data-l="ja">乗る・走る・しまう</span></h1>
+    <p><span data-l="en">Getting a car, getting in, your first drive, and putting the car away with its setup.</span><span data-l="ja">車を出す、乗る、最初の運転、そしてセッティングごと車をしまうまで。</span></p>
+  </div>
+</section>
+<div class="gtabs-bar"><div class="wrap"><nav class="gtabs" aria-label="Player guide chapters"><a href="play.html"><span data-l="en">Home</span><span data-l="ja">入口</span></a><a href="play-ride.html" aria-current="page"><span data-l="en">Ride</span><span data-l="ja">乗る・走る</span></a><a href="play-drive.html"><span data-l="en">Driving</span><span data-l="ja">運転</span></a><a href="play-setup.html"><span data-l="en">Setup</span><span data-l="ja">セッティング</span></a><a href="play-parts.html"><span data-l="en">Parts &amp; looks</span><span data-l="ja">パーツと見た目</span></a><a href="play-view.html"><span data-l="en">Lights &amp; camera</span><span data-l="ja">ライト・カメラ</span></a><a href="play-controller.html"><span data-l="en">Controllers</span><span data-l="ja">コントローラ</span></a><a href="play-race.html"><span data-l="en">Racing</span><span data-l="ja">レース</span></a><a href="play-help.html"><span data-l="en">Help</span><span data-l="ja">困ったとき</span></a><a href="play-server.html"><span data-l="en">Servers</span><span data-l="ja">サーバー</span></a></nav></div></div>
+
+<div class="wrap play">
+  <aside class="ptoc">
+    <h4><span data-l="en">In this chapter</span><span data-l="ja">この章</span></h4>
+    <ol><li><a href="#spawn"><span data-l="en">Get a car</span><span data-l="ja">車を出す</span></a></li><li><a href="#ride"><span data-l="en">Get in and out</span><span data-l="ja">乗る・降りる</span></a></li><li><a href="#first-drive"><span data-l="en">Your first drive</span><span data-l="ja">最初の運転</span></a></li><li><a href="#pickup"><span data-l="en">Pick the car up</span><span data-l="ja">車をしまう</span></a></li><li><a href="#stuck"><span data-l="en">When the car is stuck</span><span data-l="ja">動けなくなったとき</span></a></li><li><a href="#left"><span data-l="en">Cars you leave behind</span><span data-l="ja">置いていった車</span></a></li></ol>
+    <h4><span data-l="en">Looking for a key?</span><span data-l="ja">キーを探すなら</span></h4>
+    <ol><li><a href="play.html#keys"><span data-l="en">Key cheat sheet</span><span data-l="ja">キーの早見表</span></a></li></ol>
+  </aside>
+  <main class="pmain">
+    <section class="punit" id="spawn"><h2><span data-l="en">Get a car</span><span data-l="ja">車を出す</span></h2><p class="pwhat"><span data-l="en">Cars are items. Take one from the creative inventory and place it on the ground.</span><span data-l="ja">車はアイテムです。クリエイティブのインベントリから取り出して、地面に置きます。</span></p><h3><span data-l="en">STEPS</span><span data-l="ja">手順</span></h3><ol class="phow"><li><p><span data-l="en">Open the creative inventory and go to the KurumaMod tab.</span><span data-l="ja">クリエイティブのインベントリを開き、「KurumaMod」のタブを選びます。</span><span class="psub"><span data-l="en">There is one item for each car.</span><span data-l="ja">車種ごとにアイテムが 1 つずつ並んでいます。</span></span></p><div class="pshot"><img src="img/play-tab.jpg" alt="The KurumaMod tab with one item per car" data-alt-ja="KurumaMod のタブ。車種ごとのアイテムが並ぶ"></div></li><li><p><span data-l="en">Hold the item and right-click the ground.</span><span data-l="ja">アイテムを持って、地面を右クリックします。</span><span class="psub"><span data-l="en">The car appears next to the block you clicked, facing the way you are looking.</span><span data-l="ja">クリックしたブロックの隣に、自分が向いている方向へ向いて出ます。</span></span></p><div class="pshot"><img src="img/play-place.jpg" alt="A car just placed on the ground" data-alt-ja="地面に置いたばかりの車"></div></li></ol><h3><span data-l="en">RELATED</span><span data-l="ja">関連</span></h3><div class="prelated"><a href="start.html#carpacks"><span data-l="en">Add car packs</span><span data-l="ja">カーパックを足す</span></a></div></section><section class="punit" id="ride"><h2><span data-l="en">Get in and out</span><span data-l="ja">乗る・降りる</span></h2><p class="pwhat"><span data-l="en">Right-click the car to get in. Press <span class="pkey">Shift</span> to get out.</span><span data-l="ja">車を右クリックで乗り、<span class="pkey">Shift</span> で降ります。</span></p><h3><span data-l="en">GOOD TO KNOW</span><span data-l="ja">覚えておくこと</span></h3><div class="pfacts"><div><b><span data-l="en">Two seats</span><span data-l="ja">2 人乗り</span></b><span data-l="en">Every car seats two. Whoever gets in first drives.</span><span data-l="ja">どの車も 2 人乗りです。先に乗った人が運転します。</span></div><div><b><span data-l="en">Passengers can look</span><span data-l="ja">助手席は見るだけ</span></b><span data-l="en">A passenger sees the gauges and can open <span class="pkey">G</span>, but cannot change anything. <span class="pkey">L</span> does nothing from the passenger seat.</span><span data-l="ja">助手席でもメーターは見えます。<span class="pkey">G</span> も開けますが、変えることはできません。<span class="pkey">L</span> は助手席では効きません。</span></div><div><b><span data-l="en">Anyone can get in</span><span data-l="ja">誰でも乗れる</span></b><span data-l="en">Cars have no owner. Any player can drive any car.</span><span data-l="ja">車に持ち主はありません。どのプレイヤーも、どの車にも乗れます。</span></div></div></section><section class="punit" id="first-drive"><h2><span data-l="en">Your first drive</span><span data-l="ja">最初の運転</span></h2><p class="pwhat"><span data-l="en">The car starts as an automatic, so these keys are all you need.</span><span data-l="ja">最初はオートマなので、覚えるキーはこれだけです。</span></p><h3><span data-l="en">KEYS</span><span data-l="ja">キー</span></h3><div class="ptable-wrap"><table class="ptable"><thead><tr><th><span data-l="en">Key</span><span data-l="ja">キー</span></th><th><span data-l="en">What it does</span><span data-l="ja">すること</span></th></tr></thead><tbody><tr><th><span class="pkey">W</span></th><td><span data-l="en">Throttle</span><span data-l="ja">アクセル</span></td></tr><tr><th><span class="pkey">S</span></th><td><span data-l="en">Brake. Hold it at a standstill to reverse.</span><span data-l="ja">ブレーキ。止まってから押し続けるとバック</span></td></tr><tr><th><span class="pkey">A</span> <span class="pkey">D</span></th><td><span data-l="en">Steer</span><span data-l="ja">ハンドル</span></td></tr><tr><th><span class="pkey">Space</span></th><td><span data-l="en">Handbrake, while held</span><span data-l="ja">サイドブレーキ（押している間）</span></td></tr><tr><th><span class="pkey">V</span></th><td><span data-l="en">Switch the camera</span><span data-l="ja">カメラの切り替え</span></td></tr><tr><th><span class="pkey">L</span></th><td><span data-l="en">Headlights</span><span data-l="ja">ヘッドライト</span></td></tr></tbody></table></div><h3><span data-l="en">GOOD TO KNOW</span><span data-l="ja">覚えておくこと</span></h3><div class="pfacts"><div><b><span data-l="en">The key list is on screen</span><span data-l="ja">操作の一覧は画面にも出る</span></b><span data-l="en">While you drive, the keys are listed at the bottom right. You can hide the list in the <span class="pkey">H</span> menu.</span><span data-l="ja">運転している間、右下にキーの一覧が出ます。<span class="pkey">H</span> のメニューで消せます。</span></div></div><h3><span data-l="en">RELATED</span><span data-l="ja">関連</span></h3><div class="prelated"><a href="play-drive.html#at"><span data-l="en">Automatic and reversing</span><span data-l="ja">AT とバック</span></a><a href="play.html#keys"><span data-l="en">All keys</span><span data-l="ja">キーの早見表</span></a></div></section><section class="punit" id="pickup"><h2><span data-l="en">Pick the car up</span><span data-l="ja">車をしまう</span></h2><p class="pwhat"><span data-l="en">Sneak and hit the car to put it back in your inventory, with its setup and parts.</span><span data-l="ja">しゃがんで車を殴ると、セッティングとパーツごとインベントリに戻ります。</span></p><h3><span data-l="en">STEPS</span><span data-l="ja">手順</span></h3><ol class="phow"><li><p><span data-l="en">Get out, then hold <span class="pkey">Shift</span> and hit the car.</span><span data-l="ja">車から降り、<span class="pkey">Shift</span> を押しながら車を殴ります。</span><span class="psub"><span data-l="en">The car goes into your inventory. If the inventory is full, it drops at your feet.</span><span data-l="ja">車がインベントリに入ります。いっぱいなら足元に落ちます。</span></span></p><div class="pshot todo"><div><b>img/play-pickup.jpg</b><span data-l="en">The car item with “Setup saved” in its tooltip</span><span data-l="ja">説明欄に「セッティングを保存済み」と出た車のアイテム</span></div></div></li></ol><h3><span data-l="en">WHAT THE ITEM KEEPS</span><span data-l="ja">アイテムに残るもの</span></h3><div class="ptable-wrap"><table class="ptable"><thead><tr><th><span data-l="en">Kept</span><span data-l="ja">残るもの</span></th><th><span data-l="en">Details</span><span data-l="ja">中身</span></th></tr></thead><tbody><tr><th><span data-l="en">Setup</span><span data-l="ja">セッティング</span></th><td><span data-l="en">Everything you changed on the <span class="pkey">G</span> screen</span><span data-l="ja"><span class="pkey">G</span> の画面で変えた値すべて</span></td></tr><tr><th><span data-l="en">Parts</span><span data-l="ja">パーツ</span></th><td><span data-l="en">Fitted parts and their adjustments, such as camber and wing angle</span><span data-l="ja">付けた部品と、キャンバーやウイングの角度などの調整値</span></td></tr><tr><th><span data-l="en">Paint</span><span data-l="ja">塗装</span></th><td><span data-l="en">The colour you chose</span><span data-l="ja">選んだ色</span></td></tr><tr><th><span data-l="en">Licence plate</span><span data-l="ja">ナンバー</span></th><td><span data-l="en">The plate style, the text and where it is mounted</span><span data-l="ja">様式、打った字、付けた位置</span></td></tr></tbody></table></div><h3><span data-l="en">GOOD TO KNOW</span><span data-l="ja">覚えておくこと</span></h3><div class="pfacts"><div><b><span data-l="en">It does not stack</span><span data-l="ja">重ならない</span></b><span data-l="en">A car with a saved setup does not stack with other car items.</span><span data-l="ja">セッティングの入った車は、ほかの車のアイテムと重なりません。</span></div><div><b><span data-l="en">Anyone can break it</span><span data-l="ja">誰でも壊せる</span></b><span data-l="en">Cars have no owner, so another player can pick up or destroy a car you left.</span><span data-l="ja">車に持ち主は無いので、置いていった車はほかのプレイヤーにも回収・破壊できます。</span></div></div></section><section class="punit" id="stuck"><h2><span data-l="en">When the car is stuck</span><span data-l="ja">動けなくなったとき</span></h2><p class="pwhat"><span data-l="en">A car on its side or buried in the ground recovers by itself. There is no key for it.</span><span data-l="ja">横転した車も、地面に埋まった車も、自動で元に戻ります。操作は要りません。</span></p><h3><span data-l="en">WHAT HAPPENS</span><span data-l="ja">起きること</span></h3><div class="ptable-wrap"><table class="ptable"><thead><tr><th><span data-l="en">Situation</span><span data-l="ja">状況</span></th><th><span data-l="en">What the car does</span><span data-l="ja">車の動き</span></th></tr></thead><tbody><tr><th><span data-l="en">On its side or roof</span><span data-l="ja">横転・逆さま</span></th><td><span data-l="en">Once it has nearly stopped for one second, it rolls back onto its wheels.</span><span data-l="ja">ほぼ止まった状態が 1 秒続くと、起き上がります。</span></td></tr><tr><th><span data-l="en">Buried in blocks</span><span data-l="ja">ブロックに埋まった</span></th><td><span data-l="en">It is lifted straight up until it is free.</span><span data-l="ja">抜け出せる高さまで、真上へ持ち上がります。</span></td></tr></tbody></table></div></section><section class="punit" id="left"><h2><span data-l="en">Cars you leave behind</span><span data-l="ja">置いていった車</span></h2><p class="pwhat"><span data-l="en">An empty car is removed after a while. Pick it up if you want to keep it.</span><span data-l="ja">誰も乗っていない車は、しばらくすると消えます。残したい車は回収してください。</span></p><h3><span data-l="en">GOOD TO KNOW</span><span data-l="ja">覚えておくこと</span></h3><div class="pfacts"><div><b><span data-l="en">Gone after 10 minutes</span><span data-l="ja">10 分で消える</span></b><span data-l="en">By default a car nobody has ridden for 10 minutes disappears, and drops nothing. Getting in resets the timer.</span><span data-l="ja">初期設定では、誰も乗らないまま 10 分たった車は、何も落とさずに消えます。乗ると時間は数え直しです。</span></div><div><b><span data-l="en">The server decides</span><span data-l="ja">決めるのはサーバー</span></b><span data-l="en">The time is a server setting. The server can also turn it off.</span><span data-l="ja">この時間はサーバーの設定です。消さない設定にもできます。</span></div><div><b><span data-l="en">Cars hit each other</span><span data-l="ja">車同士は当たる</span></b><span data-l="en">By default cars collide. A server operator can turn that off.</span><span data-l="ja">初期設定では車同士が当たります。サーバーの管理者が切ることもできます。</span></div></div><h3><span data-l="en">RELATED</span><span data-l="ja">関連</span></h3><div class="prelated"><a href="#pickup"><span data-l="en">Pick the car up</span><span data-l="ja">車をしまう</span></a></div></section>
+    <nav class="ppager"><a href="play.html"><small><span data-l="en">Player Guide</span><span data-l="ja">プレイヤーガイド</span></small>← <span data-l="en">Home</span><span data-l="ja">入口</span></a><a href="play-drive.html" style="text-align:right"><small><span data-l="en">Next chapter</span><span data-l="ja">次の章</span></small><span data-l="en">Driving</span><span data-l="ja">運転</span> →</a></nav>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <a class="wordmark" href="index.html">KURUMA</a>
+    <div class="cols">
+      <div><h4>KurumaMod</h4><ul><li><a href="index.html"><span data-l="en">Home</span><span data-l="ja">トップ</span></a></li><li><a href="start.html"><span data-l="en">Get started</span><span data-l="ja">はじめかた</span></a></li><li><a href="features.html"><span data-l="en">Features</span><span data-l="ja">特徴</span></a></li><li><a href="race.html"><span data-l="en">Racing</span><span data-l="ja">レース</span></a></li><li><a href="shaders.html"><span data-l="en">Shaders</span><span data-l="ja">シェーダー</span></a></li><li><a href="play.html"><span data-l="en">Player Guide</span><span data-l="ja">プレイヤーガイド</span></a></li></ul></div>
+      <div><h4><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></h4><ul><li><a href="guide.html"><span data-l="en">Overview</span><span data-l="ja">はじめに</span></a></li><li><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a></li><li><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a></li><li><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a></li><li><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a></li><li><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a></li><li><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></li></ul></div>
+      <div><h4><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></h4><ul><li><a href="https://www.curseforge.com/minecraft/mc-mods/kuruma" target="_blank" rel="noopener">CurseForge</a></li><li><a href="https://modrinth.com/mod/kuruma" target="_blank" rel="noopener">Modrinth</a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumabasiccarpack" target="_blank" rel="noopener">Basic Car Pack</a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumaexamplecarpack" target="_blank" rel="noopener">Example Car Pack</a></li></ul></div>
+      <div><h4><span data-l="en">Community</span><span data-l="ja">コミュニティ</span></h4><ul><li><a href="https://discord.gg/q3YNqaveRd" target="_blank" rel="noopener">Discord</a></li><li><a href="https://x.com/kurumamod" target="_blank" rel="noopener">X @kurumamod</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <p><span data-l="en">KurumaMod is a free Minecraft mod licensed under GPL-3.0-only. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span><span data-l="ja">KurumaMod は GPL-3.0-only の無料の Minecraft MOD です。Minecraft 公式の製品ではなく、Mojang・Microsoft の承認を受けたものでも、関係するものでもありません。</span></p>
+      <p><span data-l="en">Car names refer to the in-game models. This site is not affiliated with any car manufacturer.</span><span data-l="ja">車名はゲーム内の車種名です。このサイトは自動車メーカーとは関係ありません。</span></p>
+    </div>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
