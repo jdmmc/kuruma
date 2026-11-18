@@ -97,23 +97,23 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <span class="lbl">Making a tyre is optional</span>
 <p>If your car pack has no tyre of its own, KurumaMod's standard tyre (Normal) is fitted automatically. This guide is for <b>those who want to design their own tyre</b>.</p>
 </div>
-<p class="ja">タイヤを Blender で作り、OBJ に書き出すまでです。タイヤはホイールとも車体とも別のファイルで作ります。</p>
-<p class="en">This chapter takes a tyre from Blender to an exported OBJ. Tyres are built in a separate file from both the wheel and the body.</p>
+<p class="ja">タイヤを Blender で作り、glTF（<code>.glb</code>）で書き出すまでです。タイヤはホイールとも車体とも別のファイルで作ります。</p>
+<p class="en">This chapter takes a tyre from Blender to an exported glTF file (<code>.glb</code>). Tyres are built in a separate file from both the wheel and the body.</p>
 
 <h3 class="ja">最小のタイヤを作る</h3>
 <h3 class="en">Make a minimal tyre</h3>
 <ol class="steps ja">
 <li><span class="where where-blender">Blender</span><b>新しいファイルで、ゲージを置く。</b><code>Scripting</code> タブで <code>modeling_tools/blender_tire_gauge.py</code> を実行する。同梱のノーマルタイヤの寸法（外側の半径 0.45m・内側の半径 0.334m・幅 0.38m）で、外形の円柱・内側の円柱・踏面の幅・断面・車軸の線・地面が置かれる</li>
 <li><span class="where where-blender">Blender</span><b>外形の円柱に収まるように、タイヤだけを作る。</b>ビードを内径の円柱の両端に合わせる（幅 0.32m はホイールのリムと同じ規格なので、これでどのホイールにも嵌まる）。原点は車軸の中心、回転軸は左右（X）。ホイールは入れない</li>
-<li><span class="where where-blender">Blender</span><b>ゲージを除いてタイヤだけを選び、OBJ に書き出す。</b>「Selected Only」を入れ、「Triangulated Mesh」は入れない（設定の全体は<a href="guide-car.html#s8">車の 5 章</a>と同じ）</li>
-<li><span class="where where-file">ファイル</span><b>書き出したファイルとテクスチャを置く。</b><code>assets/mypack/models/entity/my_tire.obj</code>（<code>.mtl</code> も一緒に）と <code>assets/mypack/textures/entity/my_tire.png</code></li>
+<li><span class="where where-blender">Blender</span><b>ゲージを除いてタイヤだけを選び、glTF（<code>.glb</code>）で書き出す。</b>「Selected Objects」と「Apply Modifiers」を入れる（設定の全体は<a href="guide-car.html#s8">車の 5 章</a>と同じ。Wavefront でも書き出せる）。タイヤにアニメーションを付けても動かない（回すのは MOD）</li>
+<li><span class="where where-file">ファイル</span><b>書き出したファイルとテクスチャを置く。</b><code>assets/mypack/models/entity/my_tire.glb</code> と <code>assets/mypack/textures/entity/my_tire.png</code></li>
 </ol>
 <p class="ja">これで、タイヤのモデルができました。換装画面で選べるようにするのは<a href="#s-tire">2 章</a>です。</p>
 <ol class="steps en">
 <li><span class="where where-blender">Blender</span><b>In a new file, place the gauge.</b> Run <code>modeling_tools/blender_tire_gauge.py</code> from the <code>Scripting</code> tab. Sized after the bundled normal tyre (0.45 m outer radius, 0.334 m inner radius, 0.38 m wide), it places the outer cylinder, the inner cylinder, the tread width, the section, the axle line and the ground</li>
 <li><span class="where where-blender">Blender</span><b>Model the tyre alone, inside the outer cylinder.</b> Put the beads on the ends of the inner cylinder (the 0.32 m width is the same standard as the wheel rims, so it fits every wheel). Origin at the axle centre, spin axis left–right (X). Do not include a wheel</li>
-<li><span class="where where-blender">Blender</span><b>Select only the tyre (not the gauge) and export it as OBJ.</b> Tick "Selected Only" and leave "Triangulated Mesh" off (the full settings are the same as <a href="guide-car.html#s8">chapter 5 of the Car guide</a>)</li>
-<li><span class="where where-file">File</span><b>Put the exported file and the texture in your pack:</b> <code>assets/mypack/models/entity/my_tire.obj</code> (with its <code>.mtl</code>) and <code>assets/mypack/textures/entity/my_tire.png</code></li>
+<li><span class="where where-blender">Blender</span><b>Select only the tyre (not the gauge) and export it as glTF (<code>.glb</code>).</b> Tick "Selected Objects" and "Apply Modifiers" (the full settings are the same as <a href="guide-car.html#s8">chapter 5 of the Car guide</a>; Wavefront works too). Animations on a tyre are not played (the mod spins it)</li>
+<li><span class="where where-file">File</span><b>Put the exported file and the texture in your pack:</b> <code>assets/mypack/models/entity/my_tire.glb</code> and <code>assets/mypack/textures/entity/my_tire.png</code></li>
 </ol>
 <p class="en">The tyre model is done. To make it selectable in the parts screen, go to <a href="#s-tire">chapter 2</a>.</p>
 
@@ -151,7 +151,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p>位置が合わないときは、ホイールの見た目のファイル <code>assets/mypack/car_parts/my_wheel.json</code> の <code>wheel</code> に <code>rimRadius</code> を書きます:</p>
 <pre><code>{
   "wheel": {
-    "model": "mypack:models/entity/my_wheel.obj",
+    "model": "mypack:models/entity/my_wheel.glb",
     "texture": "mypack:textures/entity/my_wheel.png",
     "rimRadius": 0.33
   }
@@ -170,7 +170,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p>If tyres sit wrong, add <code>rimRadius</code> under <code>wheel</code> in the wheel's looks file <code>assets/mypack/car_parts/my_wheel.json</code>:</p>
 <pre><code>{
   "wheel": {
-    "model": "mypack:models/entity/my_wheel.obj",
+    "model": "mypack:models/entity/my_wheel.glb",
     "texture": "mypack:textures/entity/my_wheel.png",
     "rimRadius": 0.33
   }
@@ -209,11 +209,11 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <h3 class="ja">最小のタイヤ部品を作る</h3>
 <h3 class="en">Make a minimal tyre part</h3>
 <ol class="steps ja">
-<li><span class="where where-blender">Blender</span><b>タイヤのモデルを作って置く。</b>作り方は <a href="#s-tire-model">1 章</a>。ここでは <code>assets/mypack/models/entity/my_tire.obj</code> と <code>assets/mypack/textures/entity/my_tire.png</code> に置いたとする</li>
+<li><span class="where where-blender">Blender</span><b>タイヤのモデルを作って置く。</b>作り方は <a href="#s-tire-model">1 章</a>。ここでは <code>assets/mypack/models/entity/my_tire.glb</code> と <code>assets/mypack/textures/entity/my_tire.png</code> に置いたとする</li>
 <li><span class="where where-file">ファイル</span><b>見た目のファイルを置く。</b><code>assets/mypack/car_parts/my_tire.json</code>（部品と同じファイル名）。<b>必ず <code>"tire"</code> の中に書く</b>:
 <pre><code>{
   "tire": {
-    "model": "mypack:models/entity/my_tire.obj",
+    "model": "mypack:models/entity/my_tire.glb",
     "texture": "mypack:textures/entity/my_tire.png"
   }
 }</code></pre></li>
@@ -228,11 +228,11 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 </ol>
 <p class="ja">これで、ゲームの <kbd>G</kbd> →「パーツ」→「タイヤ」のタブに並びます。数字はノーマルタイヤに対する倍率で、この例は舗装で 0.9 倍・砂利で 1.2 倍のグリップです。</p>
 <ol class="steps en">
-<li><span class="where where-blender">Blender</span><b>Build the tyre model and put it in your pack.</b> See <a href="#s-tire-model">chapter 1</a>. Here it is at <code>assets/mypack/models/entity/my_tire.obj</code> and <code>assets/mypack/textures/entity/my_tire.png</code></li>
+<li><span class="where where-blender">Blender</span><b>Build the tyre model and put it in your pack.</b> See <a href="#s-tire-model">chapter 1</a>. Here it is at <code>assets/mypack/models/entity/my_tire.glb</code> and <code>assets/mypack/textures/entity/my_tire.png</code></li>
 <li><span class="where where-file">File</span><b>Add the looks file</b> <code>assets/mypack/car_parts/my_tire.json</code> (same file name as the part). <b>Always write it inside <code>"tire"</code></b>:
 <pre><code>{
   "tire": {
-    "model": "mypack:models/entity/my_tire.obj",
+    "model": "mypack:models/entity/my_tire.glb",
     "texture": "mypack:textures/entity/my_tire.png"
   }
 }</code></pre></li>
@@ -259,8 +259,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 │       │   └── ja_jp.json
 │       ├── models/
 │       │   └── entity/
-│       │       ├── my_tire.obj
-│       │       └── my_tire.mtl
+│       │       └── my_tire.glb
 │       └── textures/
 │           └── entity/
 │               └── my_tire.png
@@ -280,8 +279,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 │       │   └── ja_jp.json
 │       ├── models/
 │       │   └── entity/
-│       │       ├── my_tire.obj
-│       │       └── my_tire.mtl
+│       │       └── my_tire.glb
 │       └── textures/
 │           └── entity/
 │               └── my_tire.png
@@ -483,7 +481,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <h4 class="ja">見た目 — <code>assets/&lt;pack&gt;/car_parts/&lt;part&gt;.json</code>（<code>"tire": { ... }</code> の中。<b>いちばん外側には書けない</b>）</h4>
 <table class="ja">
 <tr><th>キー</th><th>型</th><th>既定値</th><th>意味</th></tr>
-<tr><td><code>model</code></td><td>id</td><td>KurumaMod 標準のタイヤ</td><td>タイヤの OBJ（タイヤだけ。原点は車軸の中心）</td></tr>
+<tr><td><code>model</code></td><td>id</td><td>KurumaMod 標準のタイヤ</td><td>タイヤのモデル（<code>.glb</code>。Wavefront の <code>.obj</code> も可。タイヤだけ。原点は車軸の中心）</td></tr>
 <tr><td><code>texture</code></td><td>id</td><td><code>kurumamod:textures/entity/tire.png</code></td><td>タイヤのテクスチャ</td></tr>
 <tr><td><code>innerRadius</code></td><td>数字</td><td>（測る）</td><td>メッシュのタイヤの内径 [m]。測った値がおかしいときだけ書く</td></tr>
 <tr><td><code>outerRadius</code></td><td>数字</td><td>（測る）</td><td>メッシュのタイヤの外径 [m]。同上</td></tr>
@@ -491,7 +489,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <h4 class="en">Looks — <code>assets/&lt;pack&gt;/car_parts/&lt;part&gt;.json</code> (inside <code>"tire": { ... }</code>; <b>not at the top level</b>)</h4>
 <table class="en">
 <tr><th>Key</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
-<tr><td><code>model</code></td><td>id</td><td>KurumaMod's own tyre</td><td>Tyre OBJ (tyre only, origin at the axle centre)</td></tr>
+<tr><td><code>model</code></td><td>id</td><td>KurumaMod's own tyre</td><td>Tyre model (<code>.glb</code>; a Wavefront <code>.obj</code> works too; tyre only, origin at the axle centre)</td></tr>
 <tr><td><code>texture</code></td><td>id</td><td><code>kurumamod:textures/entity/tire.png</code></td><td>Tyre texture</td></tr>
 <tr><td><code>innerRadius</code></td><td>number</td><td>(measured)</td><td>The mesh's inner tyre radius [m]. Only write it if the measured one is wrong</td></tr>
 <tr><td><code>outerRadius</code></td><td>number</td><td>(measured)</td><td>The mesh's outer tyre radius [m]. Likewise</td></tr>

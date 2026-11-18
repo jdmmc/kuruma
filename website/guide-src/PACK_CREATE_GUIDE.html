@@ -237,7 +237,7 @@ nav.toc a.toc-home{border-left-color:transparent; padding-left:0; margin-bottom:
     <a href="#s4" data-guide="car" class="ja">2. 車体を作る</a><a href="#s4" data-guide="car" class="en">2. Build the body</a>
     <a href="#s5" data-guide="car" class="ja">3. ライト・ガラス・ミラー・ハンドル（名前で決まる機能）</a><a href="#s5" data-guide="car" class="en">3. Lights, glass, mirrors and the steering wheel (names that do things)</a>
     <a href="#s7" data-guide="car" class="ja">4. テクスチャを貼る</a><a href="#s7" data-guide="car" class="en">4. Add a texture</a>
-    <a href="#s8" data-guide="car" class="ja">5. OBJ に書き出す</a><a href="#s8" data-guide="car" class="en">5. Export to OBJ</a>
+    <a href="#s8" data-guide="car" class="ja">5. モデルを書き出す</a><a href="#s8" data-guide="car" class="en">5. Export the model</a>
     <a href="#s9" data-guide="car" class="ja">6. ファイルを配置する</a><a href="#s9" data-guide="car" class="en">6. Place the files</a>
   </div>
   <div class="toc-grp" data-guide="car"><span class="ja">調整</span><span class="en">Adjust</span>
@@ -249,7 +249,8 @@ nav.toc a.toc-home{border-left-color:transparent; padding-left:0; margin-bottom:
   <div class="toc-grp" data-guide="car"><span class="ja">仕上げ</span><span class="en">Finish</span>
     <a href="#s-sound" data-guide="car" class="ja">11. 音を作る<span class="opt">オプション</span></a><a href="#s-sound" data-guide="car" class="en">11. Make sounds<span class="opt">Optional</span></a>
     <a href="#s-spec" data-guide="car" class="ja">12. 諸元（走り）を書く</a><a href="#s-spec" data-guide="car" class="en">12. Write the spec (how it drives)</a>
-    <a href="#s-chk-car" data-guide="car" class="ja">13. チェックリスト</a><a href="#s-chk-car" data-guide="car" class="en">13. Checklist</a>
+    <a href="#s-anim" data-guide="car" class="ja">13. アニメーションを付ける（glTF）<span class="opt">オプション</span></a><a href="#s-anim" data-guide="car" class="en">13. Add animations (glTF)<span class="opt">Optional</span></a>
+    <a href="#s-chk-car" data-guide="car" class="ja">14. チェックリスト</a><a href="#s-chk-car" data-guide="car" class="en">14. Checklist</a>
   </div>
   <div class="toc-grp" data-guide="car"><span class="ja">付録</span><span class="en">Reference</span>
     <a href="#sc" data-guide="car" class="ja">付録 A. 諸元の全項目</a><a href="#sc" data-guide="car" class="en">Appendix A. Spec keys</a>
@@ -339,6 +340,7 @@ nav.toc a.toc-home{border-left-color:transparent; padding-left:0; margin-bottom:
 <tr><td>ハンドルの位置・傾きを直したい</td><td><a href="#s-steer">車の 10 章</a></td></tr>
 <tr><td>エンジン音を変えたい</td><td><a href="#s-sound">車の 11 章</a></td></tr>
 <tr><td>走り（加速・曲がりかた）を決めたい</td><td><a href="#s-spec">車の 12 章</a></td></tr>
+<tr><td>リトラやレバーにアニメーションを付けたい（glTF）</td><td><a href="#s-anim">車の 13 章</a></td></tr>
 <tr><td>諸元に書ける項目を全部見たい</td><td><a href="#sc">車の付録 A</a></td></tr>
 <tr><td>ウイング・バンパーなどの外装パーツを作りたい</td><td><a href="#s-body">パーツの 1 章</a></td></tr>
 <tr><td>マフラーを作りたい</td><td><a href="#s-exhaust">パーツの 2 章</a></td></tr>
@@ -372,6 +374,7 @@ nav.toc a.toc-home{border-left-color:transparent; padding-left:0; margin-bottom:
 <tr><td>Fix the steering wheel position or angle</td><td><a href="#s-steer">Car guide, chapter 10</a></td></tr>
 <tr><td>Change the engine sound</td><td><a href="#s-sound">Car guide, chapter 11</a></td></tr>
 <tr><td>Set how it drives (acceleration, handling)</td><td><a href="#s-spec">Car guide, chapter 12</a></td></tr>
+<tr><td>Animate pop-ups, levers and the like (glTF)</td><td><a href="#s-anim">Car guide, chapter 13</a></td></tr>
 <tr><td>See every spec key</td><td><a href="#sc">Car guide, appendix A</a></td></tr>
 <tr><td>Make body parts such as wings and bumpers</td><td><a href="#s-body">Parts guide, chapter 1</a></td></tr>
 <tr><td>Make an exhaust</td><td><a href="#s-exhaust">Parts guide, chapter 2</a></td></tr>
@@ -508,7 +511,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 │   │   ├── en_us.json
 │   │   └── ja_jp.json
 │   ├── models/entity/              ← モデル
-│   │   ├── sample.obj, sample.mtl
+│   │   ├── sample.glb
 │   │   └── wheel-sample.obj, wheel-sample.mtl
 │   ├── textures/entity/            ← テクスチャ
 │   │   ├── sample.png
@@ -535,7 +538,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 │   │   ├── en_us.json
 │   │   └── ja_jp.json
 │   ├── models/entity/              &lt;- models
-│   │   ├── sample.obj, sample.mtl
+│   │   ├── sample.glb
 │   │   └── wheel-sample.obj, wheel-sample.mtl
 │   ├── textures/entity/            &lt;- textures
 │   │   ├── sample.png
@@ -616,7 +619,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <ol class="steps ja">
 <li><span class="where where-blender">Blender</span><b>ゲージを置く。</b>→ <a href="#s3">1 章</a></li>
 <li><span class="where where-blender">Blender</span><b>車体をモデリングする。</b> → <a href="#s4">2 章</a></li>
-<li><span class="where where-blender">Blender</span><b>車体を Wavefront (<code>.obj</code>/<code>.mtl</code>) で書き出す。</b> → <a href="#s8">5 章</a></li>
+<li><span class="where where-blender">Blender</span><b>モデルを書き出す。</b> → <a href="#s8">5 章</a></li>
 <li><span class="where where-file">ファイル</span><b>車の JSON を配置する。</b> → <a href="#s9">6 章</a></li>
 <li><span class="where where-file">ファイル</span><b>車の諸元を設定する。</b> → <a href="#s-spec">12 章</a></li>
 <li><span class="where where-file">ファイル</span><b>フォルダの中身を jar に固めて、<code>mods/</code> に入れる。</b> → <a href="#s-jar">配布の 1 章</a></li>
@@ -625,7 +628,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <ol class="steps en">
 <li><span class="where where-blender">Blender</span><b>Place the gauge.</b> → <a href="#s3">chapter 1</a></li>
 <li><span class="where where-blender">Blender</span><b>Model the body.</b> → <a href="#s4">chapter 2</a></li>
-<li><span class="where where-blender">Blender</span><b>Export the body as Wavefront (<code>.obj</code>/<code>.mtl</code>).</b> → <a href="#s8">chapter 5</a></li>
+<li><span class="where where-blender">Blender</span><b>Export the model.</b> → <a href="#s8">chapter 5</a></li>
 <li><span class="where where-file">File</span><b>Place the car JSON.</b> → <a href="#s9">chapter 6</a></li>
 <li><span class="where where-file">File</span><b>Set the car's spec.</b> → <a href="#s-spec">chapter 12</a></li>
 <li><span class="where where-file">File</span><b>Zip the folder's contents into a jar and put it in <code>mods/</code>.</b> → <a href="#s-jar">chapter 1 of Shipping</a></li>
@@ -1013,13 +1016,13 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <details class="more ja">
 <summary>ポリゴン数の目安を知りたい</summary>
 <div class="more-body">
-<p>あまり気にしなくてかまいません。同梱の S15 の車体は約 3,200 面、ホイール（TE37）は約 1,200 面、タイヤは約 380 面です。面は四角形のままにしておくと軽く描けます（<a href="#s8">5 章</a>）。</p>
+<p>あまり気にしなくてかまいません。同梱の S15 の車体は約 3,200 面、ホイール（TE37）は約 1,200 面、タイヤは約 380 面です。面は四角形のまま作って構いません（三角形に割る必要はありません。<a href="#s8">5 章</a>）。</p>
 </div>
 </details>
 <details class="more en">
 <summary>How many polygons?</summary>
 <div class="more-body">
-<p>Don't worry much about it. The bundled S15 body is about 3,200 faces, the wheel (TE37) about 1,200 and the tyre about 380. Keeping faces as quads draws faster (<a href="#s8">chapter 5</a>).</p>
+<p>Don't worry much about it. The bundled S15 body is about 3,200 faces, the wheel (TE37) about 1,200 and the tyre about 380. Model in quads as usual; there is no need to triangulate (<a href="#s8">chapter 5</a>).</p>
 </div>
 </details>
 
@@ -1030,7 +1033,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <li><b>走るとタイヤがボディを突き抜ける</b> … タイヤハウスがゲージのタイヤに合っていない</li>
 <li><b>車体が地面に埋まる・浮く</b> … 原点を車体の底に置いている。地面の高さ（Z = 0）へ動かす</li>
 <li><b>タイヤが前後にずれる</b> … 原点が前後輪の中間にない。全長の中心に置いていないか見る</li>
-<li><b>前後が逆・左右が鏡像</b> … 書き出しの <code>Forward Axis</code> を触った（<a href="#s8">5 章</a>）</li>
+<li><b>前後が逆・左右が鏡像</b> … 車の前が −Y を向いていない。Wavefront で書き出したなら、書き出しの <code>Forward Axis</code> を触った（<a href="#s8">5 章</a>）</li>
 </ul>
 </div>
 </details>
@@ -1041,7 +1044,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <li><b>Tyres poke through the body when driving</b> — the arches don't match the gauge wheels</li>
 <li><b>The body sinks into the ground or floats</b> — the origin is at the underside of the body. Move it to ground level (Z = 0)</li>
 <li><b>The wheels sit too far forward or back</b> — the origin is not halfway between the axles. Check you didn't use the middle of the overall length</li>
-<li><b>Front and back swapped, or mirrored</b> — <code>Forward Axis</code> was changed on export (<a href="#s8">chapter 5</a>)</li>
+<li><b>Front and back swapped, or mirrored</b> — the front of the car is not facing −Y. If you exported Wavefront, <code>Forward Axis</code> was changed on export (<a href="#s8">chapter 5</a>)</li>
 </ul>
 </div>
 </details>
@@ -1309,7 +1312,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <ul>
 <li><b>オブジェクト名とマテリアル名が違う働きを指すときは、マテリアル名が勝ちます。</b>役目の名前でないマテリアル（<code>body</code> など）なら、オブジェクト名の働きのまま</li>
 <li>名前の後ろの <code>.001</code> は無視されます。<code>light_tail.001</code> もテールランプ</li>
-<li>書き出しの「マテリアル」の「書き出し」は入れたまま（既定で入っています）。外すと名前が OBJ に入りません</li>
+<li>マテリアルの名前は、書き出した <code>.glb</code> にいつも入ります（Wavefront で書き出すときは、「マテリアル」の「書き出し」を入れたままにします。既定で入っています）</li>
 </ul>
 <table>
 <tr><th>オブジェクト名</th><th>面のマテリアル</th><th>その面</th></tr>
@@ -1332,7 +1335,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <ul>
 <li><b>When the object name and the material name ask for different roles, the material wins.</b> A material without a role name (<code>body</code>, say) leaves the object's role in place</li>
 <li>A trailing <code>.001</code> is ignored: <code>light_tail.001</code> is still a tail light</li>
-<li>Keep "Export Materials" ticked in the OBJ exporter (it is on by default), or the names never reach the OBJ</li>
+<li>Material names always go into the exported <code>.glb</code> (when exporting as Wavefront, keep "Export Materials" ticked; it is on by default)</li>
 </ul>
 <table>
 <tr><th>Object name</th><th>Face material</th><th>That face</th></tr>
@@ -1373,14 +1376,14 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <summary>ガラスの濃さを変えたい</summary>
 <div class="more-body">
 <p>窓にマテリアルを割り当てて、その <b>Alpha</b> を下げます（例 0.2 でもっと薄く、0.6 で濃く）。その値がそのまま濃さになります。Alpha が 1 のまま、またはマテリアルが無ければ 0.35 です。</p>
-<p>書き出した <code>.mtl</code> を OBJ と一緒に置いてください。濃さはこのファイルが運びます。</p>
+<p>濃さは <code>.glb</code> の中のマテリアルが運びます。読むのはマテリアルが半透明（<code>alphaMode</code> が <code>BLEND</code>）として書き出されたときだけで、そうでなければ 0.35 になります。Wavefront では <code>.mtl</code> が運ぶので、<code>.obj</code> と一緒に置いてください。</p>
 </div>
 </details>
 <details class="more en">
 <summary>Change how dark the glass is</summary>
 <div class="more-body">
 <p>Give the window a material and turn its <b>Alpha</b> down (0.2 for lighter, 0.6 for darker). That value is the opacity. With Alpha left at 1, or no material at all, it is 0.35.</p>
-<p>Keep the exported <code>.mtl</code> next to the OBJ; it carries the opacity.</p>
+<p>The opacity travels in the material inside the <code>.glb</code>. It is only read when the material is exported as transparent (<code>alphaMode</code> <code>BLEND</code>); otherwise it is 0.35. With Wavefront the <code>.mtl</code> carries it, so keep it next to the <code>.obj</code>.</p>
 </div>
 </details>
 
@@ -1465,7 +1468,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <li><b>ライトを足したところが穴になる</b> … <code>light_head</code> / <code>light_tail</code> / <code>light_reverse</code> 以外の <code>light_</code> 名を付けた</li>
 <li><b>レンズがチラつく</b> … レンズの面が車体と同じ面にある。1〜2mm 浮かせる</li>
 <li><b>レンズの色がおかしい</b> … 展開した UV が、テクスチャの塗っていない場所を指している。1 点に潰して白い画素に置くか、テクスチャに色を塗る</li>
-<li><b>窓が透けない</b> … 名前が <code>glass</code> で始まっていない（<code>glasshouse</code> のように続けていないか）。マテリアルの Alpha を使っているなら <code>.mtl</code> を一緒に置いたか</li>
+<li><b>窓が透けない</b> … 名前が <code>glass</code> で始まっていない（<code>glasshouse</code> のように続けていないか）。マテリアルの Alpha を使っているなら、マテリアルが半透明で書き出されているか（Wavefront なら <code>.mtl</code> を一緒に置いたか）</li>
 <li><b>ミラーが映らない</b> … <kbd>H</kbd> で入れたか。描画設定が「最高（Fabulous）」のときと、シェーダーパックを使っているときは映らない（暗いガラスになる）</li>
 <li><b>左右のミラーに同じ景色が映る</b> … ミラーモディファイアで 1 つのオブジェクトのまま。適用してから分ける</li>
 <li><b>ドアミラーが真後ろしか映さない</b> … 鏡が車の中心から 0.35m 以内にあり、ルームミラーとして扱われている</li>
@@ -1480,7 +1483,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <li><b>A hole where you added a light</b> — you used a <code>light_</code> name other than <code>light_head</code> / <code>light_tail</code> / <code>light_reverse</code></li>
 <li><b>The lens flickers</b> — the lens sits flush with the body. Float it 1–2 mm</li>
 <li><b>The lens is the wrong colour</b> — its unwrapped UVs point at an unpainted part of the texture. Collapse them onto a white pixel, or paint the texture</li>
-<li><b>Windows aren't see-through</b> — the name doesn't start with <code>glass</code> (or runs straight on, like <code>glasshouse</code>). If you use material Alpha, is the <code>.mtl</code> next to the OBJ?</li>
+<li><b>Windows aren't see-through</b> — the name doesn't start with <code>glass</code> (or runs straight on, like <code>glasshouse</code>). If you use material Alpha, was the material exported as transparent? (For Wavefront, is the <code>.mtl</code> next to the <code>.obj</code>?)</li>
 <li><b>Mirrors show nothing</b> — did you turn them on in <kbd>H</kbd>? They don't reflect with graphics set to "Fabulous" or with a shader pack (you get dark glass)</li>
 <li><b>Both door mirrors show the same view</b> — they are still one object via a mirror modifier. Apply it and separate them</li>
 <li><b>A door mirror only looks straight back</b> — it is within 0.35 m of the centreline, so it is treated as the rear-view mirror</li>
@@ -1501,8 +1504,8 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <span class="lbl">Making a wheel is optional</span>
 <p>If your car pack has no wheel of its own, KurumaMod's standard wheel (the TE37) is fitted automatically. This guide is for <b>those who want to design their own wheel</b>.</p>
 </div>
-<p class="ja">ホイールを Blender で作り、OBJ に書き出すまでです。ホイールは車体とは別のファイルで作ります。</p>
-<p class="en">This chapter takes a wheel from Blender to an exported OBJ. Wheels are built in a separate file from the body.</p>
+<p class="ja">ホイールを Blender で作り、glTF（<code>.glb</code>）で書き出すまでです。ホイールは車体とは別のファイルで作ります。</p>
+<p class="en">This chapter takes a wheel from Blender to an exported glTF file (<code>.glb</code>). Wheels are built in a separate file from the body.</p>
 
 <h3 class="ja">最小のホイールを作る</h3>
 <h3 class="en">Make a minimal wheel</h3>
@@ -1511,8 +1514,8 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <li><span class="where where-blender">Blender</span><b>円柱に収まるように、リムだけを作る。</b>両端のフランジを円柱の端の面に合わせる。幅はどのホイールも同じ 0.32m（規格）なので、細い・太いを作り分けない（太さは換装画面のスライダーで変える）。原点は車軸の中心、つまりリムの幅の真ん中に置く。円柱から作るなら、先に <kbd>R</kbd> <kbd>Y</kbd> <kbd>9</kbd> <kbd>0</kbd> で回して軸を左右（X）へ向ける</li>
 <li><span class="where where-blender">Blender</span><b>ホイールの表（デザイン面）を +X へ向ける。</b>ゲージの矢印の側。作るのは左側用の 1 つだけ</li>
 <li><span class="where where-blender">Blender</span><b>タイヤは作らない。</b>タイヤは描くときに自動で嵌まる（換装画面で選んだタイヤ、選んでいなければ KurumaMod 標準のタイヤ）</li>
-<li><span class="where where-blender">Blender</span><b>ゲージを除いてホイールだけを選び、OBJ に書き出す。</b>「Selected Only」を入れ、「Triangulated Mesh」は入れない（設定の全体は<a href="#s8">車の 5 章</a>と同じ）</li>
-<li><span class="where where-file">ファイル</span><b>書き出したファイルとテクスチャを置く。</b><code>assets/mypack/models/entity/my_wheel.obj</code>（<code>.mtl</code> も一緒に）と <code>assets/mypack/textures/entity/my_wheel.png</code></li>
+<li><span class="where where-blender">Blender</span><b>ゲージを除いてホイールだけを選び、glTF（<code>.glb</code>）で書き出す。</b>「Selected Objects」と「Apply Modifiers」を入れる（設定の全体は<a href="#s8">車の 5 章</a>と同じ。Wavefront でも書き出せる）。ホイールにアニメーションを付けても動かない（回すのは MOD）</li>
+<li><span class="where where-file">ファイル</span><b>書き出したファイルとテクスチャを置く。</b><code>assets/mypack/models/entity/my_wheel.glb</code> と <code>assets/mypack/textures/entity/my_wheel.png</code></li>
 </ol>
 <p class="ja">これで、ホイールのモデルができました。換装画面で選べるようにするのは <a href="#s-parts">2 章</a>、自分の車に最初から履かせるのは下の「自分の車に最初から履かせたい」です。</p>
 <ol class="steps en">
@@ -1520,8 +1523,8 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <li><span class="where where-blender">Blender</span><b>Model only the rim, inside the cylinder,</b> with both flanges on the cylinder's end faces. Every wheel has the same 0.32 m width (a fixed standard), so do not build narrow or wide rims; width is set with the slider in the parts screen. Put the origin at the axle centre, which is the middle of the rim's width. If you start from a cylinder, first rotate it with <kbd>R</kbd> <kbd>Y</kbd> <kbd>9</kbd> <kbd>0</kbd> so its axis runs left–right (X)</li>
 <li><span class="where where-blender">Blender</span><b>Point the face of the wheel (the design side) towards +X</b>, the side the gauge arrow points to. Build the left-hand wheel only</li>
 <li><span class="where where-blender">Blender</span><b>Do not model a tyre.</b> One is fitted automatically when drawn: the tyre picked in the parts screen, or KurumaMod's standard tyre if none is picked</li>
-<li><span class="where where-blender">Blender</span><b>Select only the wheel (not the gauge) and export it as OBJ.</b> Tick "Selected Only" and leave "Triangulated Mesh" off (the full settings are the same as <a href="#s8">chapter 5 of the Car guide</a>)</li>
-<li><span class="where where-file">File</span><b>Put the exported file and the texture in your pack:</b> <code>assets/mypack/models/entity/my_wheel.obj</code> (with its <code>.mtl</code>) and <code>assets/mypack/textures/entity/my_wheel.png</code></li>
+<li><span class="where where-blender">Blender</span><b>Select only the wheel (not the gauge) and export it as glTF (<code>.glb</code>).</b> Tick "Selected Objects" and "Apply Modifiers" (the full settings are the same as <a href="#s8">chapter 5 of the Car guide</a>; Wavefront works too). Animations on a wheel are not played (the mod spins it)</li>
+<li><span class="where where-file">File</span><b>Put the exported file and the texture in your pack:</b> <code>assets/mypack/models/entity/my_wheel.glb</code> and <code>assets/mypack/textures/entity/my_wheel.png</code></li>
 </ol>
 <p class="en">The wheel model is done. To make it selectable in the parts screen, go to <a href="#s-parts">chapter 2</a>; to fit it to your own car from the start, see "Fit it to my own car" below.</p>
 
@@ -1604,7 +1607,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <summary>ゲージと違う大きさで作りたい</summary>
 <div class="more-body">
 <p>大きさは自由です。作った半径（m）を、ホイールの見た目のファイル <code>assets/mypack/car_parts/my_wheel.json</code>（<a href="#s-parts">2 章</a>）の <code>wheel</code> の中に <code>"designRadius"</code> で書きます。ゲームは、この値と車のタイヤ半径の比で拡大して描きます。書かなければゲージの 0.45 とみなします。</p>
-<pre><code>"wheel": { "model": "mypack:models/entity/my_wheel.obj",
+<pre><code>"wheel": { "model": "mypack:models/entity/my_wheel.glb",
            "texture": "mypack:textures/entity/my_wheel.png",
            "designRadius": 0.30 }</code></pre>
 <p>ゲーム内の調整画面でタイヤ半径を変えると、見た目もそのまま追従します。タイヤは接地したまま、車体だけが上がります（リフトアップ）。</p>
@@ -1615,7 +1618,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <summary>Build it at a different size from the gauge</summary>
 <div class="more-body">
 <p>Any size is fine. Write the radius you built at (in m) as <code>"designRadius"</code> inside <code>wheel</code> in the wheel's looks file <code>assets/mypack/car_parts/my_wheel.json</code> (<a href="#s-parts">chapter 2</a>). The game scales the mesh by the ratio between this value and the car's tyre radius. Left out, it is taken as the gauge's 0.45.</p>
-<pre><code>"wheel": { "model": "mypack:models/entity/my_wheel.obj",
+<pre><code>"wheel": { "model": "mypack:models/entity/my_wheel.glb",
            "texture": "mypack:textures/entity/my_wheel.png",
            "designRadius": 0.30 }</code></pre>
 <p>Change the tyre radius in the in-game tuning screen and the model follows: the tyres stay on the ground and the body rises (a lift-up).</p>
@@ -1685,7 +1688,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <li><b>1 か所にタイヤが 2 本描かれる</b> … 左右 2 つ作っている。左側用の 1 つだけにする</li>
 <li><b>タイヤがリムに食い込む・リムとの間に隙間がある</b> … リムの幅がゲージの円柱と合っていない。フランジを円柱の両端の面に合わせる</li>
 <li><b>タイヤが二重に描かれる</b> … リムと一緒にタイヤも作っている。タイヤを消してリムだけにする</li>
-<li><b>全体が白い</b> … <code>.mtl</code> を置いていないか、マテリアルが無い。形が正しければ問題ない（色の付け方は<a href="#s7">車の 4 章</a>）</li>
+<li><b>全体が白い</b> … マテリアルが無い（Wavefront なら <code>.mtl</code> を置いていない）。形が正しければ問題ない（色の付け方は<a href="#s7">車の 4 章</a>）</li>
 </ul>
 </div>
 </details>
@@ -1700,7 +1703,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <li><b>Two tyres drawn in one place</b> — you modelled both sides. Keep only the left-hand one</li>
 <li><b>The tyre cuts into the rim, or there is a gap between them</b> — the rim's width does not match the gauge cylinder. Put the flanges on the cylinder's end faces</li>
 <li><b>Two tyres drawn on one wheel</b> — you modelled a tyre along with the rim. Delete it and keep only the rim</li>
-<li><b>Everything is white</b> — no <code>.mtl</code>, or no material. Harmless if the shape is right (colouring is in <a href="#s7">chapter 4 of the Car guide</a>)</li>
+<li><b>Everything is white</b> — no material (or, with Wavefront, no <code>.mtl</code>). Harmless if the shape is right (colouring is in <a href="#s7">chapter 4 of the Car guide</a>)</li>
 </ul>
 </div>
 </details>
@@ -1718,7 +1721,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <li><span class="where where-blender">Blender</span><b>車体を UV 展開して、PNG のテクスチャに色を塗る。</b>大きさは自由</li>
 <li><span class="where where-blender">Blender</span><b>マテリアルを使っているなら、Base Color を白（1.0）にする。</b></li>
 <li><span class="where where-file">ファイル</span><b>PNG を置き、見た目の JSON で指す。</b><code>assets/mypack/textures/entity/mycar.png</code> に置いて、<code>assets/mypack/vehicles/mycar.json</code> の <code>body</code> に書く:
-<pre><code>"body": { "model": "mypack:models/entity/mycar.obj",
+<pre><code>"body": { "model": "mypack:models/entity/mycar.glb",
           "texture": "mypack:textures/entity/mycar.png" }</code></pre></li>
 </ol>
 <p class="ja">これで、ゲームで <kbd>F3</kbd>+<kbd>T</kbd> を押すと車体にテクスチャが貼られます。</p>
@@ -1726,15 +1729,15 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <li><span class="where where-blender">Blender</span><b>UV-unwrap the body and paint a PNG texture.</b> Any resolution</li>
 <li><span class="where where-blender">Blender</span><b>If you use materials, set Base Color to white (1.0).</b></li>
 <li><span class="where where-file">File</span><b>Put the PNG in place and point the look JSON at it.</b> Save it as <code>assets/mypack/textures/entity/mycar.png</code> and write it into <code>body</code> in <code>assets/mypack/vehicles/mycar.json</code>:
-<pre><code>"body": { "model": "mypack:models/entity/mycar.obj",
+<pre><code>"body": { "model": "mypack:models/entity/mycar.glb",
           "texture": "mypack:textures/entity/mycar.png" }</code></pre></li>
 </ol>
 <p class="en">Press <kbd>F3</kbd>+<kbd>T</kbd> in game and the body is textured.</p>
 
 <h3 id="paint" class="ja">色違いを選べるようにする（塗装）<span class="ver">1.9.0〜</span></h3>
 <h3 id="paint-en" class="en">Let players pick the colour (paints)<span class="ver">1.9.0+</span></h3>
-<p class="ja">車体のテクスチャを色違いで何枚か用意すると、プレイヤーが換装画面の「塗装」タブで色を選べるようになります。選んだ色は<b>マルチプレイの他の人にも見え</b>、車をアイテムにして回収しても残ります。モデル（OBJ）は 1 つのままで、テクスチャだけを差し替えます。</p>
-<p class="en">Make a few colour versions of the body texture and players can pick one on the <b>Paint</b> tab of the parts screen. The chosen colour is <b>seen by everyone in multiplayer</b> and stays when the car is picked up as an item. The model (OBJ) stays the same; only the texture is swapped.</p>
+<p class="ja">車体のテクスチャを色違いで何枚か用意すると、プレイヤーが換装画面の「塗装」タブで色を選べるようになります。選んだ色は<b>マルチプレイの他の人にも見え</b>、車をアイテムにして回収しても残ります。モデルは 1 つのままで、テクスチャだけを差し替えます。</p>
+<p class="en">Make a few colour versions of the body texture and players can pick one on the <b>Paint</b> tab of the parts screen. The chosen colour is <b>seen by everyone in multiplayer</b> and stays when the car is picked up as an item. The model stays the same; only the texture is swapped.</p>
 <ol class="steps ja">
 <li><span class="where where-file">ファイル</span><b>テクスチャを複製して、車体の色の部分だけを塗り替える。</b>UV の配置は変えないこと（同じモデルに貼るため）。窓・ライト・ミラーも同じテクスチャから色を取るので、そこは元のまま残す</li>
 <li><span class="where where-file">ファイル</span><b>PNG を並べて置く。</b>例: <code>assets/mypack/textures/entity/mycar_red.png</code>、<code>mycar_black.png</code></li>
@@ -1835,13 +1838,13 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <details class="more ja">
 <summary>テクスチャを使わず、マテリアルの色だけで塗り分けたい</summary>
 <div class="more-body">
-<p>できます。マテリアルの Base Color が、テクスチャの色に掛け合わされて出ます。テクスチャを白一色にしておけば、マテリアルの色がそのまま出ます。書き出した <code>.mtl</code> を OBJ と一緒に置いてください。色はこのファイルが運びます。</p>
+<p>できます。マテリアルの Base Color が、テクスチャの色に掛け合わされて出ます。テクスチャを白一色にしておけば、マテリアルの色がそのまま出ます。色は <code>.glb</code> の中に入ります（Wavefront なら <code>.mtl</code> が運ぶので、<code>.obj</code> と一緒に置いてください）。</p>
 </div>
 </details>
 <details class="more en">
 <summary>Colour it with material colours only, no texture</summary>
 <div class="more-body">
-<p>You can. A material's Base Color is multiplied over the texture, so with an all-white texture the material colour comes through as is. Keep the exported <code>.mtl</code> next to the OBJ; it carries the colours.</p>
+<p>You can. A material's Base Color is multiplied over the texture, so with an all-white texture the material colour comes through as is. The colours go inside the <code>.glb</code> (with Wavefront the <code>.mtl</code> carries them, so keep it next to the <code>.obj</code>).</p>
 </div>
 </details>
 
@@ -1850,7 +1853,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <div class="more-body">
 <ul>
 <li><b>テクスチャが暗い</b> … マテリアルの Base Color が Blender の既定の 0.8 グレーのまま。白にする</li>
-<li><b>マテリアルの色が出ず、全体が白い</b> … <code>.mtl</code> を OBJ と一緒に置いていない。マテリアルを使わないつもりなら、それで問題ない</li>
+<li><b>マテリアルの色が出ず、全体が白い</b> … マテリアルが割り当たっていない（Wavefront なら、<code>.mtl</code> を <code>.obj</code> と一緒に置いていない）。マテリアルを使わないつもりなら、それで問題ない</li>
 <li><b>テクスチャが変わらない</b> … <kbd>F3</kbd>+<kbd>T</kbd> を押したか。<code>texture</code> のパスと名前空間（<code>mypack:</code>）が合っているか</li>
 <li><b>塗装を選んでも色が変わらない</b> … 車体の色をマテリアルの Base Color で付けていると、テクスチャを替えても同じ色が掛け合わされたままになる。色はテクスチャ側に持たせ、Base Color は白にする</li>
 <li><b>「塗装」タブが出ない</b> … <code>paints</code> が 2 つ以上あるか。<code>id</code> に大文字や空白が入っているとその塗装は読み飛ばされる（ログに理由が出る）</li>
@@ -1863,7 +1866,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <div class="more-body">
 <ul>
 <li><b>The texture comes out dark</b> — the material's Base Color is still Blender's default 0.8 grey. Set it to white</li>
-<li><b>Material colours don't show; everything is white</b> — the <code>.mtl</code> is not next to the OBJ. If you don't use materials, that is fine</li>
+<li><b>Material colours don't show; everything is white</b> — no material is assigned (or, with Wavefront, the <code>.mtl</code> is not next to the <code>.obj</code>). If you don't use materials, that is fine</li>
 <li><b>The texture doesn't change</b> — did you press <kbd>F3</kbd>+<kbd>T</kbd>? Do the <code>texture</code> path and namespace (<code>mypack:</code>) match?</li>
 <li><b>Picking a paint doesn't change the colour</b> — if the body colour comes from the material's Base Color, it is still multiplied over the new texture. Keep the colour in the texture and set Base Color to white</li>
 <li><b>No Paint tab</b> — are there two or more <code>paints</code>? A paint whose <code>id</code> has capitals or spaces is skipped (the log says why)</li>
@@ -1874,27 +1877,45 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 </section>
 
 <section id="s8" data-guide="car">
-<h2 class="ja"><span class="num">5</span>OBJ に書き出す</h2>
-<h2 class="en"><span class="num">5</span>Export to OBJ</h2>
-<p class="ja">Blender の車体を、ゲームが読む OBJ ファイルにする章です。入れるチェックは 1 つだけで、あとは既定のままにします。</p>
-<p class="en">This chapter turns the Blender body into the OBJ file the game reads. You tick one box and leave everything else at its default.</p>
+<h2 class="ja"><span class="num">5</span>モデルを書き出す</h2>
+<h2 class="en"><span class="num">5</span>Export the model</h2>
+<p class="ja">Blender の車体を、ゲームが読む glTF ファイル（<code>.glb</code>）にする章です。変える設定は 3 つだけで、あとは既定のままにします。</p>
+<p class="en">This chapter turns the Blender body into the glTF file (<code>.glb</code>) the game reads. You change three settings and leave everything else at its default.</p>
+<div class="box tip ja">
+<span class="lbl">Wavefront（.obj）でも大丈夫です</span>
+<p>これまでの形式の Wavefront（<code>.obj</code> と <code>.mtl</code>）も、今までどおり読めます。作ってあるパックを書き出し直す必要はありません。見た目と重さはどちらも同じです。違いは 2 つだけです。</p>
+<ul>
+<li><b>アニメーションを付けられるのは glTF だけ</b>（<a href="#s-anim">13 章</a>）</li>
+<li><b>glTF を読めるのは KurumaMod 2.2.0 以降。</b>それより前の版でも動かしたいパックは Wavefront にします</li>
+</ul>
+<p>Wavefront での書き出し方は、下の「Wavefront（.obj）で書き出したい」にあります。</p>
+</div>
+<div class="box tip en">
+<span class="lbl">WAVEFRONT (.OBJ) STILL WORKS</span>
+<p>The older format, Wavefront (<code>.obj</code> plus <code>.mtl</code>), is still read as before. You don't need to re-export a pack you have already made. Both look and perform the same. There are only two differences.</p>
+<ul>
+<li><b>Only glTF can be animated</b> (<a href="#s-anim">chapter 13</a>)</li>
+<li><b>glTF needs KurumaMod 2.2.0 or later.</b> Use Wavefront for a pack that must also work on older versions</li>
+</ul>
+<p>How to export Wavefront is under "Export as Wavefront (.obj)" below.</p>
+</div>
 
 <h3 class="ja">やること</h3>
 <h3 class="en">What to do</h3>
 <ol class="steps ja">
 <li><span class="where where-blender">Blender</span><b>車体を全部選ぶ（<kbd>A</kbd>）。</b>ゲージは選ばれない</li>
-<li><span class="where where-blender">Blender</span><b><code>ファイル</code> → <code>エクスポート</code> → <code>Wavefront (.obj)</code> を開く。</b></li>
-<li><span class="where where-blender">Blender</span><b>右のパネルで <code>Selected Only</code> を入れる。ほかの設定は触らない。</b>下の表のとおりになっているか見る</li>
-<li><span class="where where-blender">Blender</span><b>ファイル名を付けて書き出す。</b>例 <code>mycar.obj</code></li>
-<li><span class="where where-file">ファイル</span><b>できた <code>.obj</code> と <code>.mtl</code> を、両方 <code>assets/mypack/models/entity/</code> に置く。</b></li>
+<li><span class="where where-blender">Blender</span><b><code>ファイル</code> → <code>エクスポート</code> → <code>glTF 2.0 (.glb/.gltf)</code> を開く。</b></li>
+<li><span class="where where-blender">Blender</span><b>右のパネルで、下の表の 3 つを合わせる。ほかの設定は触らない。</b></li>
+<li><span class="where where-blender">Blender</span><b>ファイル名を付けて書き出す。</b>例 <code>mycar.glb</code></li>
+<li><span class="where where-file">ファイル</span><b>できた <code>.glb</code> を <code>assets/mypack/models/entity/</code> に置く。</b>ファイルはこの 1 つだけ</li>
 </ol>
 <p class="ja">これで、見た目の JSON（<a href="#s9">6 章</a>）の <code>body.model</code> から指せる車体ができます。</p>
 <ol class="steps en">
 <li><span class="where where-blender">Blender</span><b>Select the whole body (<kbd>A</kbd>).</b> The gauge is not selected</li>
-<li><span class="where where-blender">Blender</span><b>Open <code>File</code> → <code>Export</code> → <code>Wavefront (.obj)</code>.</b></li>
-<li><span class="where where-blender">Blender</span><b>Tick <code>Selected Only</code> in the right-hand panel. Don't touch anything else.</b> Check it matches the table below</li>
-<li><span class="where where-blender">Blender</span><b>Name the file and export.</b> For example <code>mycar.obj</code></li>
-<li><span class="where where-file">File</span><b>Put both the <code>.obj</code> and the <code>.mtl</code> in <code>assets/mypack/models/entity/</code>.</b></li>
+<li><span class="where where-blender">Blender</span><b>Open <code>File</code> → <code>Export</code> → <code>glTF 2.0 (.glb/.gltf)</code>.</b></li>
+<li><span class="where where-blender">Blender</span><b>Set the three things in the table below in the right-hand panel. Don't touch anything else.</b></li>
+<li><span class="where where-blender">Blender</span><b>Name the file and export.</b> For example <code>mycar.glb</code></li>
+<li><span class="where where-file">File</span><b>Put the <code>.glb</code> in <code>assets/mypack/models/entity/</code>.</b> It is the only file</li>
 </ol>
 <p class="en">You now have a body that <code>body.model</code> in the look JSON (<a href="#s9">chapter 6</a>) can point at.</p>
 
@@ -1902,20 +1923,22 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <h3 class="en">Export settings</h3>
 <table class="ja">
 <tr><th>項目</th><th>どうする</th></tr>
-<tr><td>Selected Only<br><span class="sub">（古い版では Selection Only）</span></td><td><b>入れる</b>（ゲージを書き出さないため）</td></tr>
-<tr><td>Forward Axis / Up Axis</td><td><b>触らない</b>（−Z / Y のまま）</td></tr>
-<tr><td>Apply Modifiers</td><td>触らない（入ったまま）。ミラーモディファイアがこれで適用される</td></tr>
-<tr><td>Triangulated Mesh<br><span class="sub">（古い版では Triangulate Faces）</span></td><td>触らない（入れない）。四角形のままのほうが軽い</td></tr>
-<tr><td>マテリアルの「書き出し」</td><td>触らない（入ったまま）。マテリアルの名前と色が <code>.mtl</code> に入る</td></tr>
+<tr><td>Format</td><td><b><code>glTF Binary (.glb)</code> にする</b>（全部が 1 つのファイルに入る）</td></tr>
+<tr><td>Include → Limit to → Selected Objects</td><td><b>入れる</b>（ゲージを書き出さないため）</td></tr>
+<tr><td>Mesh → Apply Modifiers</td><td><b>入れる</b>（ミラーモディファイアがこれで適用される。入れないと片側しか出ない）</td></tr>
+<tr><td>Material → Images</td><td>触らなくてよい。<code>None</code> にするとファイルが軽くなる（テクスチャは JSON の <code>body.texture</code> から読むため）</td></tr>
+<tr><td>Animation</td><td>触らない（入ったまま）。付けたアクションがそのまま入る（<a href="#s-anim">13 章</a>）</td></tr>
 </table>
 <table class="en">
 <tr><th>Setting</th><th>Do this</th></tr>
-<tr><td>Selected Only<br><span class="sub">(older versions: Selection Only)</span></td><td><b>Tick it</b> (keeps the gauge out)</td></tr>
-<tr><td>Forward Axis / Up Axis</td><td><b>Leave alone</b> (−Z / Y)</td></tr>
-<tr><td>Apply Modifiers</td><td>Leave alone (on). This applies the mirror modifier</td></tr>
-<tr><td>Triangulated Mesh<br><span class="sub">(older versions: Triangulate Faces)</span></td><td>Leave alone (off). Quads draw faster</td></tr>
-<tr><td>Materials: Export</td><td>Leave alone (on). Material names and colours go into the <code>.mtl</code></td></tr>
+<tr><td>Format</td><td><b>Set it to <code>glTF Binary (.glb)</code></b> (everything goes into one file)</td></tr>
+<tr><td>Include → Limit to → Selected Objects</td><td><b>Tick it</b> (keeps the gauge out)</td></tr>
+<tr><td>Mesh → Apply Modifiers</td><td><b>Tick it</b> (this applies the mirror modifier; without it only one half comes out)</td></tr>
+<tr><td>Material → Images</td><td>No need to touch. <code>None</code> makes the file smaller (the texture comes from <code>body.texture</code> in the JSON)</td></tr>
+<tr><td>Animation</td><td>Leave alone (on). Your actions go in as they are (<a href="#s-anim">chapter 13</a>)</td></tr>
 </table>
+<p class="ja">マテリアルの名前と色は <code>.glb</code> の中に入ります。テクスチャは glTF の中からはまだ読まないので、<code>body.texture</code> に書きます（<a href="#s7">4 章</a>）。</p>
+<p class="en">Material names and colours go inside the <code>.glb</code>. Textures inside the glTF are not read yet, so set <code>body.texture</code> (<a href="#s7">chapter 4</a>).</p>
 
 <h3 class="ja">必要なときだけ</h3>
 <h3 class="en">Only when you need it</h3>
@@ -1923,54 +1946,77 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <details class="more ja">
 <summary>ホイールやタイヤも書き出したい</summary>
 <div class="more-body">
-<p>ホイールとタイヤは車体とは<b>別のファイル</b>に書き出します（例 <code>my_wheel.obj</code>・<code>my_tire.obj</code>）。設定は車体と同じです。作り方は<a href="#s6">ホイールの 1 章</a>・<a href="#s-tire-model">タイヤの 1 章</a>にあります。KurumaMod のホイールとタイヤを使うなら、書き出す必要はありません。</p>
+<p>ホイールとタイヤは車体とは<b>別のファイル</b>に書き出します（例 <code>my_wheel.glb</code>・<code>my_tire.glb</code>）。設定は車体と同じです。作り方は<a href="#s6">ホイールの 1 章</a>・<a href="#s-tire-model">タイヤの 1 章</a>にあります。KurumaMod のホイールとタイヤを使うなら、書き出す必要はありません。</p>
 </div>
 </details>
 <details class="more en">
 <summary>Export wheels or tyres too</summary>
 <div class="more-body">
-<p>Wheels and tyres go into <b>files separate from the body</b> (e.g. <code>my_wheel.obj</code>, <code>my_tire.obj</code>), with the same settings as the body. How to make them is in <a href="#s6">chapter 1 of the Wheel guide</a> and <a href="#s-tire-model">chapter 1 of the Tyre guide</a>. If you use KurumaMod's wheels and tyres, there is nothing to export.</p>
+<p>Wheels and tyres go into <b>files separate from the body</b> (e.g. <code>my_wheel.glb</code>, <code>my_tire.glb</code>), with the same settings as the body. How to make them is in <a href="#s6">chapter 1 of the Wheel guide</a> and <a href="#s-tire-model">chapter 1 of the Tyre guide</a>. If you use KurumaMod's wheels and tyres, there is nothing to export.</p>
+</div>
+</details>
+
+<details class="more ja" id="wavefront">
+<summary>Wavefront（.obj）で書き出したい</summary>
+<div class="more-body">
+<p>これまでの形式です。アニメーションの無い車や、2.2.0 より前の KurumaMod でも動かしたいパックに使えます。このガイドで <code>.glb</code> と書いてある所は、そのまま <code>.obj</code> に読み替えられます（JSON の <code>model</code> も <code>.obj</code> を指す）。</p>
+<ol class="steps">
+<li><span class="where where-blender">Blender</span><b>車体を全部選ぶ（<kbd>A</kbd>）。</b></li>
+<li><span class="where where-blender">Blender</span><b><code>ファイル</code> → <code>エクスポート</code> → <code>Wavefront (.obj)</code> を開く。</b></li>
+<li><span class="where where-blender">Blender</span><b>右のパネルで <code>Selected Only</code> を入れる。ほかの設定は触らない。</b></li>
+<li><span class="where where-blender">Blender</span><b>ファイル名を付けて書き出す。</b>例 <code>mycar.obj</code></li>
+<li><span class="where where-file">ファイル</span><b>できた <code>.obj</code> と <code>.mtl</code> を、両方 <code>assets/mypack/models/entity/</code> に置く。</b></li>
+</ol>
+<table>
+<tr><th>項目</th><th>どうする</th></tr>
+<tr><td>Selected Only<br><span class="sub">（古い版では Selection Only）</span></td><td><b>入れる</b>（ゲージを書き出さないため）</td></tr>
+<tr><td>Forward Axis / Up Axis</td><td><b>触らない</b>（−Z / Y のまま）</td></tr>
+<tr><td>Apply Modifiers</td><td>触らない（入ったまま）。ミラーモディファイアがこれで適用される</td></tr>
+<tr><td>Triangulated Mesh<br><span class="sub">（古い版では Triangulate Faces）</span></td><td>触らない（入れない）</td></tr>
+<tr><td>マテリアルの「書き出し」</td><td>触らない（入ったまま）。マテリアルの名前と色が <code>.mtl</code> に入る</td></tr>
+</table>
+<ul>
+<li><b><code>.mtl</code> は <code>.obj</code> と同じ場所に置く。</b>マテリアルの色・ガラスの濃さ・マテリアル名で付けたライトなどの働きは、このファイルが運びます。どれも使っていなければ消してもかまいません（全体がテクスチャの色そのままになります）</li>
+<li><b><code>Forward Axis</code> を触らない。</b>設定には <code>−Z Forward</code> と書いてありますが、Blender の前（−Y）は +Z になって出てきます。この読み替えは MOD が済ませています。変えると前後と左右がまとめて裏返り、車体は左右対称なので気づけず、あとで「タイヤの向きだけおかしい」という形で出てきます</li>
+</ul>
+</div>
+</details>
+<details class="more en" id="wavefront-en">
+<summary>Export as Wavefront (.obj)</summary>
+<div class="more-body">
+<p>This is the older format. Use it for cars with no animations, or for packs that must also work on KurumaMod older than 2.2.0. Wherever this guide says <code>.glb</code>, you can read <code>.obj</code> instead (and point the JSON <code>model</code> at the <code>.obj</code>).</p>
+<ol class="steps">
+<li><span class="where where-blender">Blender</span><b>Select the whole body (<kbd>A</kbd>).</b></li>
+<li><span class="where where-blender">Blender</span><b>Open <code>File</code> → <code>Export</code> → <code>Wavefront (.obj)</code>.</b></li>
+<li><span class="where where-blender">Blender</span><b>Tick <code>Selected Only</code> in the right-hand panel. Don't touch anything else.</b></li>
+<li><span class="where where-blender">Blender</span><b>Name the file and export.</b> For example <code>mycar.obj</code></li>
+<li><span class="where where-file">File</span><b>Put both the <code>.obj</code> and the <code>.mtl</code> in <code>assets/mypack/models/entity/</code>.</b></li>
+</ol>
+<table>
+<tr><th>Setting</th><th>Do this</th></tr>
+<tr><td>Selected Only<br><span class="sub">(older versions: Selection Only)</span></td><td><b>Tick it</b> (keeps the gauge out)</td></tr>
+<tr><td>Forward Axis / Up Axis</td><td><b>Leave alone</b> (−Z / Y)</td></tr>
+<tr><td>Apply Modifiers</td><td>Leave alone (on). This applies the mirror modifier</td></tr>
+<tr><td>Triangulated Mesh<br><span class="sub">(older versions: Triangulate Faces)</span></td><td>Leave alone (off)</td></tr>
+<tr><td>Materials: Export</td><td>Leave alone (on). Material names and colours go into the <code>.mtl</code></td></tr>
+</table>
+<ul>
+<li><b>Keep the <code>.mtl</code> next to the <code>.obj</code>.</b> It carries material colours, glass opacity, and roles given by material names (lights and so on). If you use none of those, you may delete it (everything then shows the texture as is)</li>
+<li><b>Don't touch <code>Forward Axis</code>.</b> The dialog says <code>−Z Forward</code>, but Blender's front (−Y) actually comes out as +Z, and the mod already accounts for that. Changing it flips front–back and left–right together; a symmetric body gives no clue it has been mirrored, and it shows up later as "only the wheels point the wrong way"</li>
+</ul>
 </div>
 </details>
 
 <details class="more ja">
-<summary><code>.mtl</code> は要るのか知りたい</summary>
+<summary>三角形や凹んだ面が気になる</summary>
 <div class="more-body">
-<p><code>.mtl</code> は、マテリアルの色・ガラスの濃さ・マテリアル名で付けたライトなどの働きを運びます。どれも使っていなければ消してもかまいません。消すと全体が白（テクスチャの色そのまま）になります。</p>
+<p>glTF は三角形しか持てないので、Blender が面を三角形に割って書き出します。MOD が読み込むときに四角形へ組み直すので、重くはなりません。自分で三角形にしておく必要はありません。5 角形以上の面は、凹んでいても正しく割られます。</p>
 </div>
 </details>
 <details class="more en">
-<summary>Do I need the <code>.mtl</code>?</summary>
+<summary>Triangles and concave faces</summary>
 <div class="more-body">
-<p>The <code>.mtl</code> carries material colours, glass opacity, and roles given by material names (lights and so on). If you use none of those, you may delete it; everything then turns white (the texture as is).</p>
-</div>
-</details>
-
-<details class="more ja">
-<summary>三角形にして書き出したい・凹んだ面がある</summary>
-<div class="more-body">
-<p>三角形にしても描けますが、重くなるだけです。5 角形以上の面は、凹んでいても MOD が正しく割ります。全体を三角形にする必要はありません。</p>
-</div>
-</details>
-<details class="more en">
-<summary>Triangulate on export, or the model has concave faces</summary>
-<div class="more-body">
-<p>Triangulating still works; it just makes the model heavier. The mod splits faces with five or more corners correctly, even concave ones. There is no need to triangulate everything.</p>
-</div>
-</details>
-
-<details class="more ja">
-<summary>仕組みを知りたい（なぜ Forward Axis を触ってはいけないか）</summary>
-<div class="more-body">
-<p>設定には <code>−Z Forward</code> と書いてありますが、Blender の前（−Y）は OBJ では +Z になって出てきます。この読み替えは MOD が済ませているので、既定のままで車は正しく前を向きます。</p>
-<p><code>Forward Axis</code> を変えると、前後と左右がまとめて裏返ります。車体は左右対称なので鏡像になっても気づけず、あとで「タイヤの向きだけおかしい」という形で出てきます。</p>
-</div>
-</details>
-<details class="more en">
-<summary>How it works (why not to touch Forward Axis)</summary>
-<div class="more-body">
-<p>The dialog says <code>−Z Forward</code>, but Blender's front (−Y) actually comes out as +Z in the OBJ. The mod already accounts for that, so the defaults give a car facing the right way.</p>
-<p>Changing <code>Forward Axis</code> flips front–back and left–right together. A symmetric body gives no clue it has been mirrored; it shows up later as "only the wheels point the wrong way".</p>
+<p>glTF only holds triangles, so Blender splits faces into triangles on export. The mod puts them back into quads when loading, so nothing gets heavier, and there is no need to triangulate yourself. Faces with five or more corners are split correctly, even concave ones.</p>
 </div>
 </details>
 
@@ -1978,12 +2024,13 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <summary>うまくいかないとき</summary>
 <div class="more-body">
 <ul>
-<li><b>前後が逆・左右が鏡像</b> … <code>Forward Axis</code> を変えた。既定（−Z / Y）へ戻して書き出し直す</li>
-<li><b>ゲージが一緒に書き出された</b> … <code>Selected Only</code> を入れ忘れた。ゲージ（<code>gauge_</code>）は描かれないので害はないが、入れて書き出し直す</li>
-<li><b>片側しかない</b> … ミラーモディファイアが適用されていない。<code>Apply Modifiers</code> を入れたままにする</li>
-<li><b>付け替える部品（<code>part_…</code>）が出ない</b> … 非表示のまま書き出した。非表示のオブジェクトは選べないので OBJ に入らない。全部表示にしてから選ぶ（<a href="#s-body">パーツの 1 章</a>）</li>
-<li><b>マテリアルの色やガラスの濃さが出ない</b> … <code>.mtl</code> を OBJ と同じ場所に置いていない</li>
+<li><b>片側しかない</b> … ミラーモディファイアが適用されていない。<code>Apply Modifiers</code> を入れて書き出し直す</li>
+<li><b>ゲージが一緒に書き出された</b> … <code>Selected Objects</code> を入れ忘れた。ゲージ（<code>gauge_</code>）は描かれないので害はないが、入れて書き出し直す</li>
+<li><b>付け替える部品（<code>part_…</code>）が出ない</b> … 非表示のまま書き出した。非表示のオブジェクトは選べないので書き出したファイルに入らない。全部表示にしてから選ぶ（<a href="#s-body">パーツの 1 章</a>）</li>
+<li><b>車が出ない・読めない</b> … KurumaMod が 2.2.0 より前。glTF を読めないので、MOD を上げるか Wavefront で書き出す</li>
 <li><b>面がねじれる・抜ける</b> … 平面から大きく曲がった面か、辺が交差した面がある。Blender でその面だけ割る</li>
+<li><b>（Wavefront）前後が逆・左右が鏡像</b> … <code>Forward Axis</code> を変えた。既定（−Z / Y）へ戻して書き出し直す</li>
+<li><b>（Wavefront）マテリアルの色やガラスの濃さが出ない</b> … <code>.mtl</code> を <code>.obj</code> と同じ場所に置いていない</li>
 </ul>
 </div>
 </details>
@@ -1991,12 +2038,13 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <summary>When it doesn't work</summary>
 <div class="more-body">
 <ul>
-<li><b>Front and back swapped, or mirrored</b> — <code>Forward Axis</code> was changed. Put it back to −Z / Y and export again</li>
-<li><b>The gauge was exported too</b> — <code>Selected Only</code> was off. Gauge objects (<code>gauge_</code>) are never drawn, so it is harmless, but tick it and export again</li>
-<li><b>Only one half of the car</b> — the mirror modifier was not applied. Keep <code>Apply Modifiers</code> on</li>
-<li><b>A swappable part (<code>part_…</code>) never appears</b> — it was hidden when you exported. Hidden objects cannot be selected, so they are left out of the OBJ. Unhide everything before selecting (<a href="#s-body">chapter 1 of the Parts guide</a>)</li>
-<li><b>Material colours or glass opacity missing</b> — the <code>.mtl</code> is not next to the OBJ</li>
+<li><b>Only one half of the car</b> — the mirror modifier was not applied. Tick <code>Apply Modifiers</code> and export again</li>
+<li><b>The gauge was exported too</b> — <code>Selected Objects</code> was off. Gauge objects (<code>gauge_</code>) are never drawn, so it is harmless, but tick it and export again</li>
+<li><b>A swappable part (<code>part_…</code>) never appears</b> — it was hidden when you exported. Hidden objects cannot be selected, so they are left out of the exported file. Unhide everything before selecting (<a href="#s-body">chapter 1 of the Parts guide</a>)</li>
+<li><b>The car doesn't appear or load</b> — KurumaMod is older than 2.2.0 and can't read glTF. Update the mod or export as Wavefront</li>
 <li><b>Faces twist or disappear</b> — a face is badly non-planar or has crossing edges. Split just that face in Blender</li>
+<li><b>(Wavefront) Front and back swapped, or mirrored</b> — <code>Forward Axis</code> was changed. Put it back to −Z / Y and export again</li>
+<li><b>(Wavefront) Material colours or glass opacity missing</b> — the <code>.mtl</code> is not next to the <code>.obj</code></li>
 </ul>
 </div>
 </details>
@@ -2014,10 +2062,10 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <p class="en">Here the pack is called <code>mypack</code> and the car <code>ae86</code>.</p>
 <ol class="steps ja">
 <li><span class="where where-file">ファイル</span><b>自分のカーパックフォルダを用意する。</b> → <a href="#s-pack">準備の 1 章</a></li>
-<li><span class="where where-file">ファイル</span><b>モデルとテクスチャを置く。</b><code>assets/mypack/models/entity/ae86.obj</code>（<code>.mtl</code> も一緒に）と <code>assets/mypack/textures/entity/ae86.png</code></li>
+<li><span class="where where-file">ファイル</span><b>モデルとテクスチャを置く。</b><code>assets/mypack/models/entity/ae86.glb</code> と <code>assets/mypack/textures/entity/ae86.png</code></li>
 <li><span class="where where-file">ファイル</span><b>見た目の JSON を書く。</b><code>assets/mypack/vehicles/sample.json</code> を <code>ae86.json</code> に改名して、中身をこうする:
 <pre><code>{
-  "body":  { "model": "mypack:models/entity/ae86.obj",
+  "body":  { "model": "mypack:models/entity/ae86.glb",
              "texture": "mypack:textures/entity/ae86.png" }
 }</code></pre></li>
 <li><span class="where where-file">ファイル</span><b>諸元の JSON を書く。</b><code>data/mypack/cars/sample.json</code> を <code>ae86.json</code> に改名して、中身をこうする（走りは<a href="#s-spec">12 章</a>で詰める）:
@@ -2030,10 +2078,10 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <p class="ja">これで、クリエイティブタブに「AE86」が並び、自分の車体で走ります。</p>
 <ol class="steps en">
 <li><span class="where where-file">File</span><b>Set up your own car pack folder.</b> → <a href="#s-pack">chapter 1 of Setup</a></li>
-<li><span class="where where-file">File</span><b>Add the model and texture:</b> <code>assets/mypack/models/entity/ae86.obj</code> (with its <code>.mtl</code>) and <code>assets/mypack/textures/entity/ae86.png</code></li>
+<li><span class="where where-file">File</span><b>Add the model and texture:</b> <code>assets/mypack/models/entity/ae86.glb</code> and <code>assets/mypack/textures/entity/ae86.png</code></li>
 <li><span class="where where-file">File</span><b>Write the looks JSON.</b> Rename <code>assets/mypack/vehicles/sample.json</code> to <code>ae86.json</code> and make it:
 <pre><code>{
-  "body":  { "model": "mypack:models/entity/ae86.obj",
+  "body":  { "model": "mypack:models/entity/ae86.glb",
              "texture": "mypack:textures/entity/ae86.png" }
 }</code></pre></li>
 <li><span class="where where-file">File</span><b>Write the spec JSON.</b> Rename <code>data/mypack/cars/sample.json</code> to <code>ae86.json</code> and make it (tune the handling in <a href="#s-spec">chapter 12</a>):
@@ -2060,8 +2108,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 │       │   └── ja_jp.json
 │       ├── models/
 │       │   └── entity/
-│       │       ├── ae86.obj
-│       │       └── ae86.mtl
+│       │       └── ae86.glb
 │       ├── textures/
 │       │   └── entity/
 │       │       └── ae86.png
@@ -2084,8 +2131,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 │       │   └── ja_jp.json
 │       ├── models/
 │       │   └── entity/
-│       │       ├── ae86.obj
-│       │       └── ae86.mtl
+│       │       └── ae86.glb
 │       ├── textures/
 │       │   └── entity/
 │       │       └── ae86.png
@@ -2123,8 +2169,8 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <pre><code>.minecraft/resourcepacks/MyCar/
 ├── pack.mcmeta
 └── assets/kurumamod/
-    ├── models/entity/car.obj      ← 自分の車体（.mtl も一緒に）
-    ├── models/entity/tire.obj     ← 自分のタイヤ（全車に効く）
+    ├── models/entity/car.glb      ← 自分の車体
+    ├── models/entity/tire.obj     ← 自分のタイヤ（全車に効く。付属のタイヤを上書きするので、この名前のまま Wavefront で）
     ├── textures/entity/car.png
     └── vehicles/car.json          ← 見た目の JSON（書き方は最小のカーパックと同じ）</code></pre></li>
 <li><code>pack.mcmeta</code> を書く:
@@ -2146,8 +2192,8 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <pre><code>.minecraft/resourcepacks/MyCar/
 ├── pack.mcmeta
 └── assets/kurumamod/
-    ├── models/entity/car.obj      &lt;- your body (keep the .mtl with it)
-    ├── models/entity/tire.obj     &lt;- your tyre (applies to every car)
+    ├── models/entity/car.glb      &lt;- your body
+    ├── models/entity/tire.obj     &lt;- your tyre (applies to every car; it replaces the bundled tyre, so keep this name and export it as Wavefront)
     ├── textures/entity/car.png
     └── vehicles/car.json          &lt;- looks JSON (written as in the minimal car pack)</code></pre></li>
 <li>Write <code>pack.mcmeta</code>:
@@ -2166,7 +2212,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <div class="more-body">
 <p>ゲージ（<a href="#s3">1 章</a>）にぴったり合わせて作ったなら、何も書かなくて済みます。合わせられなかったときは、見た目の JSON（<code>assets/mypack/vehicles/ae86.json</code>）のいちばん外側に、<b>メッシュを実際に作った寸法</b>を書きます。</p>
 <pre><code>{
-  "body":  { "model": "mypack:models/entity/ae86.obj",
+  "body":  { "model": "mypack:models/entity/ae86.glb",
              "texture": "mypack:textures/entity/ae86.png" },
 
   "designWheelBase": 3.12,
@@ -2193,7 +2239,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <div class="more-body">
 <p>If you built exactly to the gauge (<a href="#s3">chapter 1</a>), there is nothing to write. If not, write <b>the sizes you actually built the mesh at</b> at the top level of the looks JSON (<code>assets/mypack/vehicles/ae86.json</code>):</p>
 <pre><code>{
-  "body":  { "model": "mypack:models/entity/ae86.obj",
+  "body":  { "model": "mypack:models/entity/ae86.glb",
              "texture": "mypack:textures/entity/ae86.png" },
 
   "designWheelBase": 3.12,
@@ -2249,7 +2295,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <p>置き場所は <code>assets/&lt;パック&gt;/vehicles/&lt;車&gt;.json</code>。書かなかった項目は既定値になります。</p>
 <table>
 <tr><th>キー</th><th>既定値</th><th>意味</th></tr>
-<tr><td><code>body.model</code></td><td>既定の車</td><td>車体の OBJ</td></tr>
+<tr><td><code>body.model</code></td><td>既定の車</td><td>車体のモデル（<code>.glb</code>。Wavefront の <code>.obj</code> も可）</td></tr>
 <tr><td><code>body.texture</code></td><td>既定の車</td><td>車体のテクスチャ</td></tr>
 <tr><td><code>body.offset</code></td><td><code>[0,0,0]</code></td><td>車体をずらす [m]（+X 右・+Y 上・−Z 前）</td></tr>
 <tr><td><code>body.scale</code></td><td><code>1.0</code></td><td>車体の大きさの微調整。数字 1 つか <code>[x,y,z]</code>。上へ伸びる</td></tr>
@@ -2275,7 +2321,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <p>The file is <code>assets/&lt;pack&gt;/vehicles/&lt;car&gt;.json</code>. Anything you leave out takes the default.</p>
 <table>
 <tr><th>Key</th><th>Default</th><th>Meaning</th></tr>
-<tr><td><code>body.model</code></td><td>built-in car</td><td>Body OBJ</td></tr>
+<tr><td><code>body.model</code></td><td>built-in car</td><td>Body model (<code>.glb</code>; a Wavefront <code>.obj</code> works too)</td></tr>
 <tr><td><code>body.texture</code></td><td>built-in car</td><td>Body texture</td></tr>
 <tr><td><code>body.offset</code></td><td><code>[0,0,0]</code></td><td>Shift the body [m] (+X right, +Y up, −Z forward)</td></tr>
 <tr><td><code>body.scale</code></td><td><code>1.0</code></td><td>Fine size adjustment; one number or <code>[x,y,z]</code>. Grows upward</td></tr>
@@ -2344,7 +2390,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <tr><td><code>kurumamod_example_carpack:sample</code></td><td>車体メッシュ・テクスチャ・灯火まで自前で持つ、一通り揃った車</td></tr>
 <tr><td><code>kurumamod_example_carpack:sample_wheel</code></td><td>自前のメッシュを持つホイールの部品（<a href="#s-parts">ホイールの 2 章</a>）</td></tr>
 </table>
-<p>ホイールの部品が要らなければ、<code>assets/mypack/car_parts/</code> と <code>data/mypack/car_parts/</code> のファイル、<code>wheel-sample.obj</code>・<code>.mtl</code>、lang の <code>part.…</code> の行を消します。使わなくなった <code>sample.obj</code> なども消してかまいません。</p>
+<p>ホイールの部品が要らなければ、<code>assets/mypack/car_parts/</code> と <code>data/mypack/car_parts/</code> のファイル、<code>wheel-sample.obj</code>・<code>.mtl</code>、lang の <code>part.…</code> の行を消します。使わなくなった <code>sample.glb</code> なども消してかまいません。</p>
 <p>隣の <code>carpack/basic/</code> はプレイヤーへ配っている公式パックで、作りは同じです。出来上がったパックに何が入るかを見るのに向いています。</p>
 </div>
 </details>
@@ -2356,7 +2402,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <tr><td><code>kurumamod_example_carpack:sample</code></td><td>A complete car — its own body mesh, texture and lights</td></tr>
 <tr><td><code>kurumamod_example_carpack:sample_wheel</code></td><td>A wheel part with its own mesh (<a href="#s-parts">chapter 2 of the Wheel guide</a>)</td></tr>
 </table>
-<p>If you do not want the wheel part, delete the files in <code>assets/mypack/car_parts/</code> and <code>data/mypack/car_parts/</code>, <code>wheel-sample.obj</code> and its <code>.mtl</code>, and the <code>part.…</code> lines in lang. Unused files such as <code>sample.obj</code> can go too.</p>
+<p>If you do not want the wheel part, delete the files in <code>assets/mypack/car_parts/</code> and <code>data/mypack/car_parts/</code>, <code>wheel-sample.obj</code> and its <code>.mtl</code>, and the <code>part.…</code> lines in lang. Unused files such as <code>sample.glb</code> can go too.</p>
 <p><code>carpack/basic/</code> next door is the official pack that ships to players, built the same way — a good look at what a finished pack contains.</p>
 </div>
 </details>
@@ -3282,9 +3328,222 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 </details>
 </section>
 
+<section id="s-anim" data-guide="car">
+<h2 class="ja"><span class="num">13</span>アニメーションを付ける（glTF）<span class="opt">オプション</span><span class="ver">2.2.0〜</span></h2>
+<h2 class="en"><span class="num">13</span>Add animations (glTF)<span class="opt">Optional</span><span class="ver">2.2.0+</span></h2>
+<p class="ja">glTF（<code>.glb</code>）のモデルは、Blender で付けたアニメーションを、車の状態に合わせて再生できます。リトラクタブルヘッドライト、シフトレバー、ペダル、メーターの針などです。この章はオプションです。Wavefront（<code>.obj</code>）の車にはアニメーションを付けられません。</p>
+<p class="en">A glTF model (<code>.glb</code>) can play the animations you made in Blender along with the car: pop-up headlights, the gear lever, the pedals, gauge needles and so on. This chapter is optional. Wavefront (<code>.obj</code>) cars cannot be animated.</p>
+<p class="ja">見本のサンプルカー（<code>models/entity/sample.glb</code>）がこの章の見本です。元の <code>.blend</code> は <code>modeling_tools/sample_car.blend</code> にあります。</p>
+<p class="en">The example pack's sample car (<code>models/entity/sample.glb</code>) is the worked example for this chapter. Its <code>.blend</code> is in <code>modeling_tools/sample_car.blend</code>.</p>
+
+<h3 id="anim-export" class="ja">glTF で書き出す</h3>
+<h3 id="anim-export-en" class="en">Export as glTF</h3>
+<p class="ja">書き出し方は <a href="#s8">5 章</a>のとおりです。付けたアクションはそのままアニメーションとして書き出され、<b>アクションの名前がクリップの名前</b>になります（NLA に載せる必要はありません）。</p>
+<p class="en">Export as in <a href="#s8">chapter 5</a>. Your actions are exported as animations as they are, and <b>each action's name becomes the clip name</b> (you don't need to push them to the NLA).</p>
+<ul class="ja">
+<li>左右で別のオブジェクトにして <code>light_head.001</code> のように番号が付いても、<code>light_head</code> で始まれば同じ役目です</li>
+<li>アニメーションで動く部品の子にした Empty（<code>beam_head</code>）も、選んでから書き出します</li>
+</ul>
+<ul class="en">
+<li>If left and right are separate objects and Blender numbers them (<code>light_head.001</code>), anything that starts with <code>light_head</code> still counts</li>
+<li>Select the Empties (<code>beam_head</code>) parented to animated parts as well before exporting</li>
+</ul>
+<p class="ja"><code>vehicles/&lt;車&gt;.json</code> の <code>body.model</code> は <code>.glb</code> を指します。</p>
+<p class="en"><code>body.model</code> in <code>vehicles/&lt;car&gt;.json</code> points at the <code>.glb</code>.</p>
+<pre class="ja"><code>"body": {
+  "model": "mypack:models/entity/ae86.glb",
+  "texture": "mypack:textures/entity/ae86.png"
+}</code></pre>
+<pre class="en"><code>"body": {
+  "model": "mypack:models/entity/ae86.glb",
+  "texture": "mypack:textures/entity/ae86.png"
+}</code></pre>
+<div class="box warn ja">
+<span class="lbl">テクスチャは今も JSON から</span>
+<p>glTF のマテリアルに貼ったテクスチャはまだ読みません。<code>body.texture</code> を書き、書き出しの「画像」は「なし」にしておくとファイルが軽くなります。塗装（<code>paints</code>）もこれまでどおり JSON で差し替えます。</p>
+</div>
+<div class="box warn en">
+<span class="lbl">TEXTURES STILL COME FROM THE JSON</span>
+<p>Textures on glTF materials are not read yet. Write <code>body.texture</code>, and set the exporter's "Images" to "None" to keep the file small. Paints (<code>paints</code>) still swap the texture from the JSON as before.</p>
+</div>
+<p class="ja">再生できるのは<b>固い物が回る・動く・伸び縮みする</b>アニメーションだけです。骨で頂点を曲げるもの（スキン）と形の変形（シェイプキー）は読みません。ドア・ボンネット・リトラ・ウイング・レバー・針は、どれも固い物が蝶番で動くだけなので足ります。</p>
+<p class="en">Only <b>rigid</b> animation is played: objects that rotate, move or scale. Skinning (bones bending vertices) and shape keys are not read. Doors, bonnets, pop-ups, wings, levers and needles are all rigid things on a hinge, so this covers them.</p>
+
+<h3 id="anim-make" class="ja">アニメーションを作る</h3>
+<h3 id="anim-make-en" class="en">Make the animation</h3>
+<ol class="steps ja">
+<li><span class="where where-blender">Blender</span><b>動かす部分を別のオブジェクトにし、原点を回転の中心（蝶番）に置く。</b>glTF はこの原点を回す中心として持ちます</li>
+<li><span class="where where-blender">Blender</span><b>一緒に動くものはそのオブジェクトの子にする。</b>リトラなら、ふたの子にレンズ（<code>light_head</code>）を入れると一緒に上がります</li>
+<li><span class="where where-blender">Blender</span><b>アクションの最初のキーを「0」、最後のキーを「1」の姿にする。</b>リトラなら最初が閉じ、最後が全開。名前を付けます（<code>PopUp</code>）</li>
+</ol>
+<ol class="steps en">
+<li><span class="where where-blender">Blender</span><b>Make the moving piece its own object and put its origin on the pivot (the hinge).</b> glTF keeps the origin as the point it turns about</li>
+<li><span class="where where-blender">Blender</span><b>Parent whatever moves with it to that object.</b> For a pop-up, parent the lens (<code>light_head</code>) to the lid and it rises with it</li>
+<li><span class="where where-blender">Blender</span><b>Make the first key the "0" pose and the last key the "1" pose.</b> For a pop-up, closed first and fully open last. Give the action a name (<code>PopUp</code>)</li>
+</ol>
+<p class="ja">ゲームの中では、クリップの長さを 0〜1 にならした位置で動きを扱います。0 が最初のキー、1 が最後のキーです。</p>
+<p class="en">In the game a clip is handled as a position from 0 to 1 along its length: 0 is the first key and 1 is the last.</p>
+
+<h3 id="anim-json" class="ja">アニメーションを何で動かすかを書く</h3>
+<h3 id="anim-json-en" class="en">Say what drives the animation</h3>
+<p class="ja"><code>vehicles/&lt;車&gt;.json</code> に <code>animations</code> を足し、クリップごとに 1 つずつ書きます。動かし方（<code>mode</code>）は 3 つです。</p>
+<p class="en">Add <code>animations</code> to <code>vehicles/&lt;car&gt;.json</code>, one entry per clip. There are three ways to drive one (<code>mode</code>).</p>
+<table class="ja">
+<tr><th><code>mode</code></th><th>動き</th><th>例</th></tr>
+<tr><td><code>target</code></td><td>入力が入っているか切れているかで決まる行き先へ、クリップの速さで向かう。途中で変わればその場から折り返す</td><td>リトラ、ドア</td></tr>
+<tr><td><code>map</code></td><td>入力の値の範囲（<code>range</code>）を、クリップの 0〜1 に写す</td><td>レバー、ペダル、針</td></tr>
+<tr><td><code>loop</code></td><td>入力が入っている間、繰り返し回る。切れたらその位置で止まる</td><td>回るもの</td></tr>
+</table>
+<table class="en">
+<tr><th><code>mode</code></th><th>What it does</th><th>For</th></tr>
+<tr><td><code>target</code></td><td>Heads at the clip's own speed to a target set by whether the input is on or off. If that changes halfway, it turns back from where it is</td><td>Pop-ups, doors</td></tr>
+<tr><td><code>map</code></td><td>Maps a range of the input's value (<code>range</code>) onto 0 to 1 of the clip</td><td>Levers, pedals, needles</td></tr>
+<tr><td><code>loop</code></td><td>Plays over and over while the input is on, and stops where it is when it goes off</td><td>Things that spin</td></tr>
+</table>
+<p class="ja"><code>input</code> に書けるもの:</p>
+<p class="en">What <code>input</code> can be:</p>
+<table class="ja">
+<tr><th><code>input</code></th><th>中身</th><th>使える <code>mode</code></th></tr>
+<tr><td><code>headlight</code></td><td>ヘッドライト（<kbd>L</kbd>）</td><td><code>target</code>・<code>loop</code></td></tr>
+<tr><td><code>brake</code></td><td>ブレーキランプ（<code>map</code> ではブレーキの踏み込み）</td><td>全部</td></tr>
+<tr><td><code>reverse</code></td><td>R に入っている</td><td><code>target</code>・<code>loop</code></td></tr>
+<tr><td><code>speed</code></td><td>速度 [km/h]（前後を問わない）</td><td><code>map</code></td></tr>
+<tr><td><code>rpm</code></td><td>エンジンの回転数</td><td><code>map</code></td></tr>
+<tr><td><code>throttle</code>・<code>brake_pedal</code></td><td>アクセル・ブレーキの踏み込み（0〜1）</td><td><code>map</code></td></tr>
+<tr><td><code>clutch</code></td><td>クラッチの踏み込み（0〜1）。<b>動くのは、マニュアルでクラッチペダルを割り当てた運転者の手元だけ</b>（周りの人には動かない）</td><td><code>map</code></td></tr>
+<tr><td><code>boost</code></td><td>ターボのブースト（0〜1）。ターボが無ければ 0</td><td><code>map</code></td></tr>
+<tr><td><code>steer</code></td><td>前輪の切れ角 [度]（右が正）</td><td><code>map</code></td></tr>
+<tr><td><code>gear</code></td><td>段（R が −1、N が 0、1 速から上）</td><td><code>map</code></td></tr>
+</table>
+<table class="en">
+<tr><th><code>input</code></th><th>What it is</th><th><code>mode</code></th></tr>
+<tr><td><code>headlight</code></td><td>Headlights (<kbd>L</kbd>)</td><td><code>target</code>, <code>loop</code></td></tr>
+<tr><td><code>brake</code></td><td>Brake lights (with <code>map</code>, how far the brake is pressed)</td><td>All</td></tr>
+<tr><td><code>reverse</code></td><td>In reverse</td><td><code>target</code>, <code>loop</code></td></tr>
+<tr><td><code>speed</code></td><td>Speed in km/h (either direction)</td><td><code>map</code></td></tr>
+<tr><td><code>rpm</code></td><td>Engine rpm</td><td><code>map</code></td></tr>
+<tr><td><code>throttle</code>, <code>brake_pedal</code></td><td>How far the throttle and brake are pressed (0 to 1)</td><td><code>map</code></td></tr>
+<tr><td><code>clutch</code></td><td>How far the clutch is pressed (0 to 1). <b>It only moves for a driver who has a clutch pedal bound on a manual car</b>, and only on their screen</td><td><code>map</code></td></tr>
+<tr><td><code>boost</code></td><td>Turbo boost (0 to 1). 0 without a turbo</td><td><code>map</code></td></tr>
+<tr><td><code>steer</code></td><td>Front wheel angle in degrees (right is positive)</td><td><code>map</code></td></tr>
+<tr><td><code>gear</code></td><td>Gear (R is −1, N is 0, then 1 and up)</td><td><code>map</code></td></tr>
+</table>
+<p class="ja"><code>input</code> を書かなければ、いつも入っていることになります（<code>loop</code> ならずっと回る）。</p>
+<p class="en">Leave <code>input</code> out and it counts as always on (a <code>loop</code> spins all the time).</p>
+<p class="ja">見本のサンプルカーの書き方:</p>
+<p class="en">How the sample car does it:</p>
+<pre class="ja"><code>"animations": [
+  { "clip": "PopUp", "mode": "target", "input": "headlight",
+    "targets": { "off": 0.0, "on": 1.0 }, "lights_from": 0.6 },
+  { "clip": "Shift", "mode": "map", "input": "gear", "range": [-1, 5] },
+  { "clip": "Accel", "mode": "map", "input": "throttle", "range": [0.0, 1.0] },
+  { "clip": "Boost", "mode": "map", "input": "boost", "range": [0.0, 1.0] }
+]</code></pre>
+<pre class="en"><code>"animations": [
+  { "clip": "PopUp", "mode": "target", "input": "headlight",
+    "targets": { "off": 0.0, "on": 1.0 }, "lights_from": 0.6 },
+  { "clip": "Shift", "mode": "map", "input": "gear", "range": [-1, 5] },
+  { "clip": "Accel", "mode": "map", "input": "throttle", "range": [0.0, 1.0] },
+  { "clip": "Boost", "mode": "map", "input": "boost", "range": [0.0, 1.0] }
+]</code></pre>
+<table class="ja">
+<tr><th>項目</th><th>意味</th></tr>
+<tr><td><code>clip</code></td><td>Blender のアクションの名前</td></tr>
+<tr><td><code>targets</code></td><td><code>target</code> の行き先。<code>off</code> が入力が切れているとき、<code>on</code> が入っているとき（0〜1）。書かなければ 0 と 1</td></tr>
+<tr><td><code>range</code></td><td><code>map</code> の、位置 0 と位置 1 になる入力の値。<code>[200, 80]</code> のように逆向きにも書ける</td></tr>
+<tr><td><code>speed</code></td><td>再生の速さの倍率（<code>target</code> の向かう速さ、<code>loop</code> の回る速さ）。既定は 1（Blender で付けた長さのまま）</td></tr>
+<tr><td><code>lights_from</code></td><td><code>input</code> が <code>headlight</code> の <code>target</code> だけ。ここまで開いたらライトが点く（0〜1）。書かなければスイッチを入れた瞬間に点く</td></tr>
+</table>
+<table class="en">
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td><code>clip</code></td><td>The name of the action in Blender</td></tr>
+<tr><td><code>targets</code></td><td>Where a <code>target</code> heads: <code>off</code> while the input is off, <code>on</code> while it is on (0 to 1). 0 and 1 if left out</td></tr>
+<tr><td><code>range</code></td><td>For <code>map</code>, the input values that land on position 0 and position 1. It can run backwards, as in <code>[200, 80]</code></td></tr>
+<tr><td><code>speed</code></td><td>Playback speed multiplier (how fast a <code>target</code> moves and a <code>loop</code> spins). 1 by default, the length you gave it in Blender</td></tr>
+<tr><td><code>lights_from</code></td><td>Only for a <code>target</code> whose <code>input</code> is <code>headlight</code>. The lamps come on once it is open this far (0 to 1). Without it they come on the moment the switch goes on</td></tr>
+</table>
+<p class="ja">ライトはスイッチを切った瞬間に消え、それからふたが閉じます。車が見えた瞬間（乗り込んだとき・遠くから近づいたとき）は、開く途中を見せずに行き先の姿から始まります。</p>
+<p class="en">The lamps go out the moment the switch goes off, and then the lids close. When a car first comes into view (you get in, or it comes in from far away) it starts in its target pose rather than playing the opening.</p>
+
+<h3 id="anim-player" class="ja">開き具合をプレイヤーに決めさせる（半目）</h3>
+<h3 id="anim-player-en" class="en">Let players choose how far it opens (sleepy eyes)</h3>
+<p class="ja"><code>targets</code> の <code>off</code> か <code>on</code> を数ではなく <code>player</code> で書くと、その行き先をプレイヤーが換装画面（<kbd>G</kbd> のパーツ）で決められます。サンプルカーは、点けたときにどこまで開くか（半目）を選ばせています。</p>
+<p class="en">Write <code>off</code> or <code>on</code> in <code>targets</code> as a <code>player</code> entry instead of a number, and players set that target in the parts screen (<kbd>G</kbd>). The sample car lets players choose how far the pop-ups open when lit ("sleepy eyes").</p>
+<pre class="ja"><code>"targets": {
+  "off": 0.0,
+  "on": { "player": "mypack:popup", "range": [0.3, 1.0], "default": 1.0 }
+}</code></pre>
+<pre class="en"><code>"targets": {
+  "off": 0.0,
+  "on": { "player": "mypack:popup", "range": [0.3, 1.0], "default": 1.0 }
+}</code></pre>
+<ul class="ja">
+<li><code>player</code> … 名前。<b>パックの名前空間を付ける</b>（<code>mypack:popup</code>）。64 字まで</li>
+<li><code>range</code> … プレイヤーが動かせる範囲（0〜1）。蝶番は等速で開くとは限らないので、見た目で決めてください</li>
+<li><code>default</code> … まだ決めていないときの位置。書かなければ <code>range</code> の下の端</li>
+<li>画面の名前は lang に <code>anim.&lt;名前空間&gt;.&lt;名前&gt;</code> で書きます（<code>"anim.mypack.popup": "リトラの開き"</code>）</li>
+</ul>
+<ul class="en">
+<li><code>player</code> — the name. <b>Prefix it with your pack's namespace</b> (<code>mypack:popup</code>). Up to 64 characters</li>
+<li><code>range</code> — how far the player can move it (0 to 1). Hinges don't always open evenly, so pick it by eye</li>
+<li><code>default</code> — where it sits until the player picks. The low end of <code>range</code> if left out</li>
+<li>Put the on-screen name in lang as <code>anim.&lt;namespace&gt;.&lt;name&gt;</code> (<code>"anim.mypack.popup": "Pop-up height"</code>)</li>
+</ul>
+<p class="ja">換装画面では動く部分に札が立ち、押すとスライダーが出ます。調整している間は、ライトの状態にかかわらずその位置で見せます。決めた値は車・回収したアイテム・プリセットに残り、周りの人にも同じに見えます。<b>1 台につき 16 個まで</b>です。</p>
+<p class="en">In the parts screen a tag stands on the moving piece, and pressing it brings up a slider. While adjusting, the piece is shown at that position whatever the lights are doing. The choice is kept in the car, the picked-up item and presets, and other players see it too. <b>Up to 16 per car.</b></p>
+<p class="ja"><code>lights_from</code> より手前に開き幅を決めた場合は、そこまで開いたところでライトが点きます。</p>
+<p class="en">If the player sets the opening below <code>lights_from</code>, the lamps come on once the lids reach it.</p>
+
+<h3 id="anim-beam" class="ja">光の向きを部品に付ける（<code>beam_head</code>）</h3>
+<h3 id="anim-beam-en" class="en">Aim the light with the part (<code>beam_head</code>)</h3>
+<p class="ja">光の出る位置に <b>Empty（表示は「単一の矢印」）</b>を置き、名前を <code>beam_head</code> で始めると、そこがヘッドライトの光源になります。左右で 2 つ置けます（<code>beam_head</code>・<code>beam_head.001</code>）。</p>
+<p class="en">Put an <b>Empty (display "Single Arrow")</b> where the light comes out and give it a name that starts with <code>beam_head</code>, and it becomes a headlight source. You can have one each side (<code>beam_head</code>, <code>beam_head.001</code>).</p>
+<ol class="steps ja">
+<li><span class="where where-blender">Blender</span>全開の姿勢で、矢印を<b>水平・真正面</b>に向ける</li>
+<li><span class="where where-blender">Blender</span>アニメーションで動く部品（リトラのふた）の子にする</li>
+</ol>
+<ol class="steps en">
+<li><span class="where where-blender">Blender</span>In the fully open pose, point the arrow <b>level and straight ahead</b></li>
+<li><span class="where where-blender">Blender</span>Parent it to the animated piece (the pop-up lid)</li>
+</ol>
+<p class="ja">こうすると、霧の中に見える光の筋がふたと一緒に傾きます（開く途中は振り上がり、半目なら下を向く）。<b>路面を照らす向きはいつも車の正面</b>で、プレイヤーが <kbd>Ctrl</kbd>+<kbd>L</kbd> で決めた下向きがさらに足されます。</p>
+<p class="en">The light shafts you see in fog then tilt with the lid (swinging up as it opens, pointing down when half open). <b>The light on the road always points straight ahead of the car</b>, plus the downward aim each player sets with <kbd>Ctrl</kbd>+<kbd>L</kbd>.</p>
+<ul class="ja">
+<li><code>beam_head</code> が 1 つでもあれば、ヘッドライトの光源の位置はすべて Empty で決まります（レンズの形からは測りません）</li>
+<li>無ければこれまでどおり、位置はレンズの形から、向きは車の正面です</li>
+<li><b><code>light_head</code> の名前にしないこと。</b><code>light_</code> で始まる名前は光る面（レンズ）の決まりです</li>
+<li>テール・バックの <code>beam_tail</code>・<code>beam_reverse</code> はまだありません</li>
+</ul>
+<ul class="en">
+<li>If there is any <code>beam_head</code>, every headlight source is placed by the Empties (nothing is measured from the lens shape)</li>
+<li>Without one, things work as before: the position comes from the lens shape and the direction is straight ahead</li>
+<li><b>Don't name it <code>light_head</code>.</b> Names that start with <code>light_</code> are for glowing surfaces (lenses)</li>
+<li><code>beam_tail</code> and <code>beam_reverse</code> don't exist yet</li>
+</ul>
+
+<h3 id="anim-limits" class="ja">決まりと、まだできないこと</h3>
+<h3 id="anim-limits-en" class="en">Rules, and what it can't do yet</h3>
+<ul class="ja">
+<li><b>ハンドルにはアニメーションを付けない。</b><code>steering</code> で始まるオブジェクトは、MOD が形から軸を読んで回します（<a href="#steering">ハンドルを回す</a>）</li>
+<li>アニメーションで動くのは見た目だけです。当たり判定・札の位置・ナンバーの自動配置は、動かす前の姿で測ります</li>
+<li>アニメーションで動く部品の上のミラーは、映す向きが動きません</li>
+<li>スイッチ（好きなキーでアニメーションを動かす）はまだありません</li>
+<li>書き間違い（glTF に無いクリップ、知らない <code>input</code>、0〜1 の外の値）はログに 1 行ずつ出ます。直したら <kbd>F3</kbd>+<kbd>T</kbd></li>
+<li><b>glTF の車は、glTF を読める版（2.2.0 以降）の KurumaMod でしか出ません。</b>配るときは依存する版を上げてください（<a href="#s-jar">配布の 1 章</a>）</li>
+</ul>
+<ul class="en">
+<li><b>Don't animate the steering wheel.</b> Objects that start with <code>steering</code> are turned by the mod from their shape (<a href="#steering-en">Make the steering wheel turn</a>)</li>
+<li>Only the looks move. Collision, tag positions and automatic plate placement use the pose before anything moves</li>
+<li>A mirror on an animated piece doesn't change where it looks</li>
+<li>There are no switches (driving a clip from a key of your choice) yet</li>
+<li>Mistakes (a clip missing from the glTF, an unknown <code>input</code>, a value outside 0 to 1) each get a line in the log. Press <kbd>F3</kbd>+<kbd>T</kbd> after fixing</li>
+<li><b>A glTF car only shows up on a KurumaMod that reads glTF (2.2.0 or later).</b> Raise the version your pack depends on before you ship it (<a href="#s-jar">Shipping, chapter 1</a>)</li>
+</ul>
+</section>
+
 <section id="s-chk-car" data-guide="car">
-<h2 class="ja"><span class="num">13</span>チェックリスト</h2>
-<h2 class="en"><span class="num">13</span>Checklist</h2>
+<h2 class="ja"><span class="num">14</span>チェックリスト</h2>
+<h2 class="en"><span class="num">14</span>Checklist</h2>
 <p class="ja">見落としやすいところを並べます。症状が出てから探すときは<a href="#s11">配布の 3 章</a>へ。</p>
 <p class="en">What is easy to miss. If something is already wrong, go to <a href="#s11">chapter 3 of Shipping</a>.</p>
 
@@ -3314,20 +3573,18 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 <h3 class="ja">書き出しの画面</h3>
 <h3 class="en">In the export dialog</h3>
 <ul class="chk ja">
-<li><code>Selected Only</code> を入れた（ゲージが混ざらない）</li>
-<li><code>Triangulated Mesh</code> を入れていない</li>
-<li><code>Forward Axis</code> / <code>Up Axis</code> を触っていない</li>
-<li>「マテリアル」の「書き出し」が入っている（既定で入っている）</li>
+<li>形式が <code>glTF Binary (.glb)</code> になっている</li>
+<li><code>Selected Objects</code> を入れた（ゲージが混ざらない）</li>
+<li><code>Apply Modifiers</code> を入れた（ミラーモディファイアが適用される）</li>
 <li>車体とタイヤを別のファイルに書き出した</li>
-<li><code>.mtl</code> も一緒に置いた</li>
+<li>Wavefront で書き出したときは、<code>Selected Only</code> を入れ、<code>Forward Axis</code> / <code>Up Axis</code> を触らず、<code>.mtl</code> も一緒に置いた</li>
 </ul>
 <ul class="chk en">
-<li><code>Selected Only</code> ticked, so the gauge stays out</li>
-<li><code>Triangulated Mesh</code> left off</li>
-<li><code>Forward Axis</code> / <code>Up Axis</code> untouched</li>
-<li>"Materials" → "Export" ticked (it is by default)</li>
+<li>The format is <code>glTF Binary (.glb)</code></li>
+<li><code>Selected Objects</code> ticked, so the gauge stays out</li>
+<li><code>Apply Modifiers</code> ticked, so the mirror modifier is applied</li>
 <li>Body and wheel exported to separate files</li>
-<li>The <code>.mtl</code> kept alongside</li>
+<li>If you exported Wavefront: <code>Selected Only</code> ticked, <code>Forward Axis</code> / <code>Up Axis</code> untouched, and the <code>.mtl</code> kept alongside</li>
 </ul>
 
 <h3 class="ja">ゲームで見る前</h3>
@@ -3381,13 +3638,13 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 <h3 class="ja">最小のホイール部品を作る</h3>
 <h3 class="en">Make a minimal wheel part</h3>
 <ol class="steps ja">
-<li><span class="where where-blender">Blender</span><b>ホイールのモデルを作って置く。</b>作り方は <a href="#s6">1 章</a>。ここでは <code>assets/mypack/models/entity/my_wheel.obj</code> と <code>assets/mypack/textures/entity/my_wheel.png</code> に置いたとする</li>
+<li><span class="where where-blender">Blender</span><b>ホイールのモデルを作って置く。</b>作り方は <a href="#s6">1 章</a>。ここでは <code>assets/mypack/models/entity/my_wheel.glb</code> と <code>assets/mypack/textures/entity/my_wheel.png</code> に置いたとする</li>
 <li><span class="where where-file">ファイル</span><b>部品のファイルを置く。</b><code>data/mypack/car_parts/my_wheel.json</code>（ファイル名が部品名）:
 <pre><code>{ "slot": "wheel" }</code></pre></li>
 <li><span class="where where-file">ファイル</span><b>見た目のファイルを置く。</b><code>assets/mypack/car_parts/my_wheel.json</code>（部品と同じファイル名）。ゲージどおりに作ったなら、大きさは書かなくてよい:
 <pre><code>{
   "wheel": {
-    "model": "mypack:models/entity/my_wheel.obj",
+    "model": "mypack:models/entity/my_wheel.glb",
     "texture": "mypack:textures/entity/my_wheel.png"
   }
 }</code></pre></li>
@@ -3395,13 +3652,13 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 </ol>
 <p class="ja">これで、ゲームの <kbd>G</kbd> →「パーツ」→「ホイール」のタブに並びます。</p>
 <ol class="steps en">
-<li><span class="where where-blender">Blender</span><b>Build the wheel model and put it in your pack.</b> See <a href="#s6">chapter 1</a>. Here it is at <code>assets/mypack/models/entity/my_wheel.obj</code> and <code>assets/mypack/textures/entity/my_wheel.png</code></li>
+<li><span class="where where-blender">Blender</span><b>Build the wheel model and put it in your pack.</b> See <a href="#s6">chapter 1</a>. Here it is at <code>assets/mypack/models/entity/my_wheel.glb</code> and <code>assets/mypack/textures/entity/my_wheel.png</code></li>
 <li><span class="where where-file">File</span><b>Add the part file</b> <code>data/mypack/car_parts/my_wheel.json</code> (the file name is the part name):
 <pre><code>{ "slot": "wheel" }</code></pre></li>
 <li><span class="where where-file">File</span><b>Add the looks file</b> <code>assets/mypack/car_parts/my_wheel.json</code> (same file name as the part). If you built to the gauge, there is no size to write:
 <pre><code>{
   "wheel": {
-    "model": "mypack:models/entity/my_wheel.obj",
+    "model": "mypack:models/entity/my_wheel.glb",
     "texture": "mypack:textures/entity/my_wheel.png"
   }
 }</code></pre></li>
@@ -3421,8 +3678,7 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 │       │   └── ja_jp.json
 │       ├── models/
 │       │   └── entity/
-│       │       ├── my_wheel.obj
-│       │       └── my_wheel.mtl
+│       │       └── my_wheel.glb
 │       └── textures/
 │           └── entity/
 │               └── my_wheel.png
@@ -3442,8 +3698,7 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 │       │   └── ja_jp.json
 │       ├── models/
 │       │   └── entity/
-│       │       ├── my_wheel.obj
-│       │       └── my_wheel.mtl
+│       │       └── my_wheel.glb
 │       └── textures/
 │           └── entity/
 │               └── my_wheel.png
@@ -3530,7 +3785,7 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 <p>見た目のファイル <code>assets/mypack/car_parts/my_wheel.json</code> の <code>wheel</code> に書きます。換装画面のスライダーの最初の位置になり、プレイヤーが「R」を押すとここへ戻ります。</p>
 <pre><code>{
   "wheel": {
-    "model": "mypack:models/entity/my_wheel.obj",
+    "model": "mypack:models/entity/my_wheel.glb",
     "texture": "mypack:textures/entity/my_wheel.png",
     "offset": [0.02, 0.0, 0.0],
     "scale": [1.3, 1.0, 1.0],
@@ -3552,7 +3807,7 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 <p>Write them under <code>wheel</code> in the looks file <code>assets/mypack/car_parts/my_wheel.json</code>. They become where the parts-screen sliders start, and "R" returns to them.</p>
 <pre><code>{
   "wheel": {
-    "model": "mypack:models/entity/my_wheel.obj",
+    "model": "mypack:models/entity/my_wheel.glb",
     "texture": "mypack:textures/entity/my_wheel.png",
     "offset": [0.02, 0.0, 0.0],
     "scale": [1.3, 1.0, 1.0],
@@ -3713,7 +3968,7 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 │   │   ├── en_us.json
 │   │   └── ja_jp.json
 │   ├── models/entity/             ← モデル
-│   │   └── zzz.obj, zzz.mtl
+│   │   └── zzz.glb
 │   ├── textures/entity/           ← テクスチャ
 │   │   └── zzz.png
 │   └── vehicles/zzz.json
@@ -3736,7 +3991,7 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 │   │   ├── en_us.json
 │   │   └── ja_jp.json
 │   ├── models/entity/             &lt;- models
-│   │   └── zzz.obj, zzz.mtl
+│   │   └── zzz.glb
 │   ├── textures/entity/           &lt;- textures
 │   │   └── zzz.png
 │   └── vehicles/zzz.json
@@ -3753,7 +4008,7 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 <ul>
 <li><code>modeling_tools/</code> と <code>sound_tools/</code>（作るための道具）</li>
 <li>見本のホイール部品：<code>assets/mypack/car_parts/</code> と <code>data/mypack/car_parts/</code> の <code>sample_wheel.json</code>、<code>models/entity/wheel-sample.obj</code>・<code>.mtl</code>、<code>textures/entity/wheel-sample.png</code>、lang の <code>part.mypack.sample_wheel</code> の行</li>
-<li>見本の車を使わないなら：<code>data/mypack/cars/sample.json</code>、<code>assets/mypack/vehicles/sample.json</code>、<code>models/entity/sample.obj</code>・<code>.mtl</code>、<code>textures/entity/sample.png</code>、lang の <code>car.mypack.sample</code> の行</li>
+<li>見本の車を使わないなら：<code>data/mypack/cars/sample.json</code>、<code>assets/mypack/vehicles/sample.json</code>、<code>models/entity/sample.glb</code>、<code>textures/entity/sample.png</code>、lang の <code>car.mypack.sample</code> の行</li>
 <li>いちばん上に <code>PACK_CREATE_GUIDE.html</code> があれば、それも（古い見本に入っている説明書き）</li>
 </ul></li>
 <li><span class="where where-file">ファイル</span><b>カーパックフォルダの<em>中</em>で、中身を jar に固める。</b>どちらか 1 つ:
@@ -3774,7 +4029,7 @@ Rename-Item ..\mypack.zip mypack.jar</code></pre></li>
 <ul>
 <li><code>modeling_tools/</code> and <code>sound_tools/</code> (tools for making packs)</li>
 <li>The example wheel part: <code>sample_wheel.json</code> in <code>assets/mypack/car_parts/</code> and <code>data/mypack/car_parts/</code>, <code>models/entity/wheel-sample.obj</code> and <code>.mtl</code>, <code>textures/entity/wheel-sample.png</code>, and the <code>part.mypack.sample_wheel</code> line in lang</li>
-<li>If you don't use the example car: <code>data/mypack/cars/sample.json</code>, <code>assets/mypack/vehicles/sample.json</code>, <code>models/entity/sample.obj</code> and <code>.mtl</code>, <code>textures/entity/sample.png</code>, and the <code>car.mypack.sample</code> line in lang</li>
+<li>If you don't use the example car: <code>data/mypack/cars/sample.json</code>, <code>assets/mypack/vehicles/sample.json</code>, <code>models/entity/sample.glb</code>, <code>textures/entity/sample.png</code>, and the <code>car.mypack.sample</code> line in lang</li>
 <li><code>PACK_CREATE_GUIDE.html</code> at the top, if there is one (the guide shipped in older examples)</li>
 </ul></li>
 <li><span class="where where-file">File</span><b>From <em>inside</em> your car pack folder, pack its contents into a jar.</b> Use one of these:
@@ -3947,9 +4202,9 @@ Changes apply to your client only, until you close the game.</p>
 <tr><td>タイヤが大きすぎ／小さすぎ</td><td>ゲージと違う大きさのホイールなら、ホイールの部品の見た目の JSON の <code>wheel</code> の中の <code>designRadius</code> をメッシュの実寸にする（<a href="#se-wheel">ホイールの付録 A</a>）。車体に対してタイヤが大きいなら、諸元の <code>wheel_radius</code>・<code>track_width</code> を合わせる（<a href="#s-car-fit">車の 7 章</a>）</td></tr>
 <tr><td>タイヤが横倒し／転がりかたが変</td><td>回転軸を X に。原点を車軸の中心に</td></tr>
 <tr><td>右のタイヤだけ内側を向く</td><td>左側用として作る。表を +X へ</td></tr>
-<tr><td>前後が逆／左右が鏡像</td><td>書き出しの <code>Forward Axis</code> を既定に戻す</td></tr>
+<tr><td>前後が逆／左右が鏡像</td><td>車の前を −Y に向ける。Wavefront なら、書き出しの <code>Forward Axis</code> を既定に戻す</td></tr>
 <tr><td>面がねじれる／抜ける</td><td>大きく曲がった面か、辺が交差した面がある。その面だけ Blender で割る</td></tr>
-<tr><td>ゲージが車と一緒に書き出される</td><td>描かれないので害はない。気になるなら書き出しで <code>Selected Only</code> を入れる</td></tr>
+<tr><td>ゲージが車と一緒に書き出される</td><td>描かれないので害はない。気になるなら書き出しで <code>Selected Objects</code> を入れる</td></tr>
 </table>
 <table class="en">
 <tr><th>Symptom</th><th>Fix</th></tr>
@@ -3959,9 +4214,9 @@ Changes apply to your client only, until you close the game.</p>
 <tr><td>Wheels too big / too small</td><td>For a wheel not built to the gauge, set <code>designRadius</code> inside <code>wheel</code> in the wheel part's looks JSON to your mesh's real size (<a href="#se-wheel">Wheel guide, Appendix A</a>). If the tyres are too big for the body, match <code>wheel_radius</code> and <code>track_width</code> in the spec (<a href="#s-car-fit">Car guide, chapter 7</a>)</td></tr>
 <tr><td>Wheels lie on their side / roll oddly</td><td>Make X the spin axis. Put the origin at the axle centre</td></tr>
 <tr><td>Only the right wheels face inward</td><td>Build it as the left wheel, face towards +X</td></tr>
-<tr><td>Front and back swapped / mirrored</td><td>Put <code>Forward Axis</code> in the exporter back to the default</td></tr>
+<tr><td>Front and back swapped / mirrored</td><td>Face the front of the car towards −Y. With Wavefront, put <code>Forward Axis</code> in the exporter back to the default</td></tr>
 <tr><td>Faces look twisted or missing</td><td>A face is badly bent or its edges cross. Split just that face in Blender</td></tr>
-<tr><td>The gauge is exported with the car</td><td>Harmless; it is never drawn. Tick <code>Selected Only</code> on export if it bothers you</td></tr>
+<tr><td>The gauge is exported with the car</td><td>Harmless; it is never drawn. Tick <code>Selected Objects</code> on export if it bothers you</td></tr>
 </table>
 
 <h3 class="ja">色・ガラス・ライト・ミラー</h3>
@@ -3969,8 +4224,8 @@ Changes apply to your client only, until you close the game.</p>
 <table class="ja">
 <tr><th>症状</th><th>直しかた</th></tr>
 <tr><td>テクスチャが暗い</td><td>マテリアルの Base Color を白に（既定の 0.8 グレーのまま）</td></tr>
-<tr><td>全体が真っ白</td><td><code>.mtl</code> が無いか、マテリアルが無い。形が正しければ問題ない</td></tr>
-<tr><td>窓が透けない</td><td>オブジェクト名かマテリアル名を <code>glass</code> で始める。<code>.mtl</code> を一緒に置く</td></tr>
+<tr><td>全体が真っ白</td><td>マテリアルが無い（Wavefront なら <code>.mtl</code> が無い）。形が正しければ問題ない</td></tr>
+<tr><td>窓が透けない</td><td>オブジェクト名かマテリアル名を <code>glass</code> で始める（Wavefront なら <code>.mtl</code> も一緒に置く）</td></tr>
 <tr><td>マテリアルで割り当てたのに光らない／透けない</td><td>書き出しの「マテリアル」→「書き出し」を入れる。名前を <code>light_</code>・<code>glass</code>・<code>mirror_</code> で始める</td></tr>
 <tr><td>ライトなのに透ける（役目が思ったのと違う）</td><td>オブジェクト名よりマテリアル名が優先される。マテリアル名を直す。ログに <code>…を優先します</code> と出る</td></tr>
 <tr><td>ライトを足したところが穴になる</td><td><code>light_</code> で始まる名前は <code>light_head</code>・<code>light_tail</code>・<code>light_reverse</code> の 3 つだけ。オブジェクト名もマテリアル名も</td></tr>
@@ -3984,8 +4239,8 @@ Changes apply to your client only, until you close the game.</p>
 <table class="en">
 <tr><th>Symptom</th><th>Fix</th></tr>
 <tr><td>Texture looks dark</td><td>Set the material Base Color to white (it is still the default 0.8 grey)</td></tr>
-<tr><td>Everything is white</td><td>No <code>.mtl</code>, or no material. Harmless if the shape is right</td></tr>
-<tr><td>Windows are not see-through</td><td>Start the object or material name with <code>glass</code>. Keep the <code>.mtl</code> alongside</td></tr>
+<tr><td>Everything is white</td><td>No material (or, with Wavefront, no <code>.mtl</code>). Harmless if the shape is right</td></tr>
+<tr><td>Windows are not see-through</td><td>Start the object or material name with <code>glass</code> (with Wavefront, keep the <code>.mtl</code> alongside)</td></tr>
 <tr><td>A material doesn't light up / go see-through</td><td>Tick "Materials" → "Export" in the exporter. Start the name with <code>light_</code>, <code>glass</code> or <code>mirror_</code></td></tr>
 <tr><td>A light turns see-through (the wrong role)</td><td>The material name wins over the object name. Fix the material name. The log notes it</td></tr>
 <tr><td>A hole where you added a light</td><td>Only three <code>light_</code> names exist: <code>light_head</code>, <code>light_tail</code>, <code>light_reverse</code> — for objects and materials alike</td></tr>
@@ -4001,7 +4256,7 @@ Changes apply to your client only, until you close the game.</p>
 <h3 class="en">Parts</h3>
 <table class="ja">
 <tr><th>症状</th><th>直しかた</th></tr>
-<tr><td>換装画面に外装パーツ・マフラーのタブが出ない</td><td>OBJ に <code>part_</code> のオブジェクトが入っていない。非表示のまま書き出していないか、名前が <code>part_&lt;場所&gt;-&lt;部品名&gt;</code> か見る（<a href="#s-body">パーツの 1 章</a>）</td></tr>
+<tr><td>換装画面に外装パーツ・マフラーのタブが出ない</td><td>車体のモデルに <code>part_</code> のオブジェクトが入っていない。非表示のまま書き出していないか、名前が <code>part_&lt;場所&gt;-&lt;部品名&gt;</code> か見る（<a href="#s-body">パーツの 1 章</a>）</td></tr>
 <tr><td>タブはあるのに部品が並ばない</td><td><code>data/&lt;パック&gt;/car_parts/</code> に部品の JSON を置き、<code>slot</code> を書く。オブジェクト名の部品名をファイル名に揃える。<code>cars</code> にその車を入れる</td></tr>
 <tr><td>付け替えても純正の部分が残る</td><td>純正の部分が <code>body</code> と一体になっている。別のオブジェクトにして部品にする</td></tr>
 <tr><td>初期装備を書いたら、その車ごと増えなくなった</td><td><code>default_parts</code> を <code>values</code> の中に書いている。<code>values</code> と同じ、いちばん外側に書く</td></tr>
@@ -4015,7 +4270,7 @@ Changes apply to your client only, until you close the game.</p>
 </table>
 <table class="en">
 <tr><th>Symptom</th><th>Fix</th></tr>
-<tr><td>No tab for body parts or exhausts in the parts screen</td><td>The OBJ has no <code>part_</code> object. Check it was not hidden when you exported, and that it is named <code>part_&lt;slot&gt;-&lt;part&gt;</code> (<a href="#s-body">Parts guide, chapter 1</a>)</td></tr>
+<tr><td>No tab for body parts or exhausts in the parts screen</td><td>The body model has no <code>part_</code> object. Check it was not hidden when you exported, and that it is named <code>part_&lt;slot&gt;-&lt;part&gt;</code> (<a href="#s-body">Parts guide, chapter 1</a>)</td></tr>
 <tr><td>The tab is there but the part is not listed</td><td>Put the part JSON in <code>data/&lt;pack&gt;/car_parts/</code> with a <code>slot</code>. Match the part name in the object name to the file name. Include the car in <code>cars</code></td></tr>
 <tr><td>The stock piece stays whatever is fitted</td><td>It is merged into <code>body</code>. Make it a separate object and a part</td></tr>
 <tr><td>After adding default parts, the whole car disappeared</td><td><code>default_parts</code> is inside <code>values</code>. Move it to the top level, next to <code>values</code></td></tr>
@@ -4067,23 +4322,23 @@ Changes apply to your client only, until you close the game.</p>
 <span class="lbl">Making a tyre is optional</span>
 <p>If your car pack has no tyre of its own, KurumaMod's standard tyre (Normal) is fitted automatically. This guide is for <b>those who want to design their own tyre</b>.</p>
 </div>
-<p class="ja">タイヤを Blender で作り、OBJ に書き出すまでです。タイヤはホイールとも車体とも別のファイルで作ります。</p>
-<p class="en">This chapter takes a tyre from Blender to an exported OBJ. Tyres are built in a separate file from both the wheel and the body.</p>
+<p class="ja">タイヤを Blender で作り、glTF（<code>.glb</code>）で書き出すまでです。タイヤはホイールとも車体とも別のファイルで作ります。</p>
+<p class="en">This chapter takes a tyre from Blender to an exported glTF file (<code>.glb</code>). Tyres are built in a separate file from both the wheel and the body.</p>
 
 <h3 class="ja">最小のタイヤを作る</h3>
 <h3 class="en">Make a minimal tyre</h3>
 <ol class="steps ja">
 <li><span class="where where-blender">Blender</span><b>新しいファイルで、ゲージを置く。</b><code>Scripting</code> タブで <code>modeling_tools/blender_tire_gauge.py</code> を実行する。同梱のノーマルタイヤの寸法（外側の半径 0.45m・内側の半径 0.334m・幅 0.38m）で、外形の円柱・内側の円柱・踏面の幅・断面・車軸の線・地面が置かれる</li>
 <li><span class="where where-blender">Blender</span><b>外形の円柱に収まるように、タイヤだけを作る。</b>ビードを内径の円柱の両端に合わせる（幅 0.32m はホイールのリムと同じ規格なので、これでどのホイールにも嵌まる）。原点は車軸の中心、回転軸は左右（X）。ホイールは入れない</li>
-<li><span class="where where-blender">Blender</span><b>ゲージを除いてタイヤだけを選び、OBJ に書き出す。</b>「Selected Only」を入れ、「Triangulated Mesh」は入れない（設定の全体は<a href="#s8">車の 5 章</a>と同じ）</li>
-<li><span class="where where-file">ファイル</span><b>書き出したファイルとテクスチャを置く。</b><code>assets/mypack/models/entity/my_tire.obj</code>（<code>.mtl</code> も一緒に）と <code>assets/mypack/textures/entity/my_tire.png</code></li>
+<li><span class="where where-blender">Blender</span><b>ゲージを除いてタイヤだけを選び、glTF（<code>.glb</code>）で書き出す。</b>「Selected Objects」と「Apply Modifiers」を入れる（設定の全体は<a href="#s8">車の 5 章</a>と同じ。Wavefront でも書き出せる）。タイヤにアニメーションを付けても動かない（回すのは MOD）</li>
+<li><span class="where where-file">ファイル</span><b>書き出したファイルとテクスチャを置く。</b><code>assets/mypack/models/entity/my_tire.glb</code> と <code>assets/mypack/textures/entity/my_tire.png</code></li>
 </ol>
 <p class="ja">これで、タイヤのモデルができました。換装画面で選べるようにするのは<a href="#s-tire">2 章</a>です。</p>
 <ol class="steps en">
 <li><span class="where where-blender">Blender</span><b>In a new file, place the gauge.</b> Run <code>modeling_tools/blender_tire_gauge.py</code> from the <code>Scripting</code> tab. Sized after the bundled normal tyre (0.45 m outer radius, 0.334 m inner radius, 0.38 m wide), it places the outer cylinder, the inner cylinder, the tread width, the section, the axle line and the ground</li>
 <li><span class="where where-blender">Blender</span><b>Model the tyre alone, inside the outer cylinder.</b> Put the beads on the ends of the inner cylinder (the 0.32 m width is the same standard as the wheel rims, so it fits every wheel). Origin at the axle centre, spin axis left–right (X). Do not include a wheel</li>
-<li><span class="where where-blender">Blender</span><b>Select only the tyre (not the gauge) and export it as OBJ.</b> Tick "Selected Only" and leave "Triangulated Mesh" off (the full settings are the same as <a href="#s8">chapter 5 of the Car guide</a>)</li>
-<li><span class="where where-file">File</span><b>Put the exported file and the texture in your pack:</b> <code>assets/mypack/models/entity/my_tire.obj</code> (with its <code>.mtl</code>) and <code>assets/mypack/textures/entity/my_tire.png</code></li>
+<li><span class="where where-blender">Blender</span><b>Select only the tyre (not the gauge) and export it as glTF (<code>.glb</code>).</b> Tick "Selected Objects" and "Apply Modifiers" (the full settings are the same as <a href="#s8">chapter 5 of the Car guide</a>; Wavefront works too). Animations on a tyre are not played (the mod spins it)</li>
+<li><span class="where where-file">File</span><b>Put the exported file and the texture in your pack:</b> <code>assets/mypack/models/entity/my_tire.glb</code> and <code>assets/mypack/textures/entity/my_tire.png</code></li>
 </ol>
 <p class="en">The tyre model is done. To make it selectable in the parts screen, go to <a href="#s-tire">chapter 2</a>.</p>
 
@@ -4121,7 +4376,7 @@ Changes apply to your client only, until you close the game.</p>
 <p>位置が合わないときは、ホイールの見た目のファイル <code>assets/mypack/car_parts/my_wheel.json</code> の <code>wheel</code> に <code>rimRadius</code> を書きます:</p>
 <pre><code>{
   "wheel": {
-    "model": "mypack:models/entity/my_wheel.obj",
+    "model": "mypack:models/entity/my_wheel.glb",
     "texture": "mypack:textures/entity/my_wheel.png",
     "rimRadius": 0.33
   }
@@ -4140,7 +4395,7 @@ Changes apply to your client only, until you close the game.</p>
 <p>If tyres sit wrong, add <code>rimRadius</code> under <code>wheel</code> in the wheel's looks file <code>assets/mypack/car_parts/my_wheel.json</code>:</p>
 <pre><code>{
   "wheel": {
-    "model": "mypack:models/entity/my_wheel.obj",
+    "model": "mypack:models/entity/my_wheel.glb",
     "texture": "mypack:textures/entity/my_wheel.png",
     "rimRadius": 0.33
   }
@@ -4181,11 +4436,11 @@ Changes apply to your client only, until you close the game.</p>
 <h3 class="ja">最小のタイヤ部品を作る</h3>
 <h3 class="en">Make a minimal tyre part</h3>
 <ol class="steps ja">
-<li><span class="where where-blender">Blender</span><b>タイヤのモデルを作って置く。</b>作り方は <a href="#s-tire-model">1 章</a>。ここでは <code>assets/mypack/models/entity/my_tire.obj</code> と <code>assets/mypack/textures/entity/my_tire.png</code> に置いたとする</li>
+<li><span class="where where-blender">Blender</span><b>タイヤのモデルを作って置く。</b>作り方は <a href="#s-tire-model">1 章</a>。ここでは <code>assets/mypack/models/entity/my_tire.glb</code> と <code>assets/mypack/textures/entity/my_tire.png</code> に置いたとする</li>
 <li><span class="where where-file">ファイル</span><b>見た目のファイルを置く。</b><code>assets/mypack/car_parts/my_tire.json</code>（部品と同じファイル名）。<b>必ず <code>"tire"</code> の中に書く</b>:
 <pre><code>{
   "tire": {
-    "model": "mypack:models/entity/my_tire.obj",
+    "model": "mypack:models/entity/my_tire.glb",
     "texture": "mypack:textures/entity/my_tire.png"
   }
 }</code></pre></li>
@@ -4200,11 +4455,11 @@ Changes apply to your client only, until you close the game.</p>
 </ol>
 <p class="ja">これで、ゲームの <kbd>G</kbd> →「パーツ」→「タイヤ」のタブに並びます。数字はノーマルタイヤに対する倍率で、この例は舗装で 0.9 倍・砂利で 1.2 倍のグリップです。</p>
 <ol class="steps en">
-<li><span class="where where-blender">Blender</span><b>Build the tyre model and put it in your pack.</b> See <a href="#s-tire-model">chapter 1</a>. Here it is at <code>assets/mypack/models/entity/my_tire.obj</code> and <code>assets/mypack/textures/entity/my_tire.png</code></li>
+<li><span class="where where-blender">Blender</span><b>Build the tyre model and put it in your pack.</b> See <a href="#s-tire-model">chapter 1</a>. Here it is at <code>assets/mypack/models/entity/my_tire.glb</code> and <code>assets/mypack/textures/entity/my_tire.png</code></li>
 <li><span class="where where-file">File</span><b>Add the looks file</b> <code>assets/mypack/car_parts/my_tire.json</code> (same file name as the part). <b>Always write it inside <code>"tire"</code></b>:
 <pre><code>{
   "tire": {
-    "model": "mypack:models/entity/my_tire.obj",
+    "model": "mypack:models/entity/my_tire.glb",
     "texture": "mypack:textures/entity/my_tire.png"
   }
 }</code></pre></li>
@@ -4231,8 +4486,7 @@ Changes apply to your client only, until you close the game.</p>
 │       │   └── ja_jp.json
 │       ├── models/
 │       │   └── entity/
-│       │       ├── my_tire.obj
-│       │       └── my_tire.mtl
+│       │       └── my_tire.glb
 │       └── textures/
 │           └── entity/
 │               └── my_tire.png
@@ -4252,8 +4506,7 @@ Changes apply to your client only, until you close the game.</p>
 │       │   └── ja_jp.json
 │       ├── models/
 │       │   └── entity/
-│       │       ├── my_tire.obj
-│       │       └── my_tire.mtl
+│       │       └── my_tire.glb
 │       └── textures/
 │           └── entity/
 │               └── my_tire.png
@@ -4459,7 +4712,7 @@ Changes apply to your client only, until you close the game.</p>
 <h3 class="en">Make a minimal part</h3>
 <ol class="steps ja">
 <li><span class="where where-blender">Blender</span><b>車体の .blend の中に、部品を別のオブジェクトとして作る。</b>名前は <code>part_&lt;場所&gt;-&lt;部品名&gt;</code>（例 <code>part_rear_wing-gt_wing</code>）。場所は下の表から選ぶ</li>
-<li><span class="where where-blender">Blender</span><b>付け替え候補の部品を全部表示にして、車体と一緒に 1 つの OBJ に書き出す。</b></li>
+<li><span class="where where-blender">Blender</span><b>付け替え候補の部品を全部表示にして、車体と一緒に 1 つの <code>.glb</code> に書き出す。</b></li>
 <li><span class="where where-file">ファイル</span><b>部品のファイルを置く。</b><code>data/mypack/car_parts/gt_wing.json</code>（ファイル名が部品名）:
 <pre><code>{ "slot": "rear_wing" }</code></pre></li>
 <li><span class="where where-lang">lang</span><b>表示名を lang に書く。</b><code>"part.mypack.gt_wing": "GT ウイング"</code></li>
@@ -4467,7 +4720,7 @@ Changes apply to your client only, until you close the game.</p>
 <p class="ja">これで、ゲームの <kbd>G</kbd> →「パーツ」に、その場所のタブと部品が並びます。</p>
 <ol class="steps en">
 <li><span class="where where-blender">Blender</span><b>Model the part as a separate object inside the car's .blend.</b> Name it <code>part_&lt;slot&gt;-&lt;part&gt;</code> (e.g. <code>part_rear_wing-gt_wing</code>); pick the slot from the table below</li>
-<li><span class="where where-blender">Blender</span><b>Unhide every selectable part and export them together with the body, as one OBJ.</b></li>
+<li><span class="where where-blender">Blender</span><b>Unhide every selectable part and export them together with the body, as one <code>.glb</code>.</b></li>
 <li><span class="where where-file">File</span><b>Add the part file</b> <code>data/mypack/car_parts/gt_wing.json</code> (the file name is the part name):
 <pre><code>{ "slot": "rear_wing" }</code></pre></li>
 <li><span class="where where-lang">lang</span><b>Add the display name to lang.</b> <code>"part.mypack.gt_wing": "GT Wing"</code></li>
@@ -4623,13 +4876,13 @@ Changes apply to your client only, until you close the game.</p>
 </details>
 
 <details class="more ja">
-<summary>仕組みを知りたい（なぜ全部を 1 つの OBJ に入れるのか）</summary>
+<summary>仕組みを知りたい（なぜ全部を 1 つのファイルに入れるのか）</summary>
 <div class="more-body">
-<p>ゲームは、車体の OBJ の中に入っている部品のオブジェクトを、<b>表示・非表示で切り替えているだけ</b>です。付けている部品のオブジェクトだけを描き、残りは描きません。そのため:</p>
+<p>ゲームは、車体のモデルの中に入っている部品のオブジェクトを、<b>表示・非表示で切り替えているだけ</b>です。付けている部品のオブジェクトだけを描き、残りは描きません。そのため:</p>
 <ul>
-<li>OBJ に入っていない部品は出せない。部品だけを別のファイルにして、あとから足すことはできない</li>
-<li>非表示のまま書き出したオブジェクトは OBJ に入らないので、出せない</li>
-<li>部品を 1 つ増やしたら、車体の OBJ を書き出し直す</li>
+<li>車体のモデルに入っていない部品は出せない。部品だけを別のファイルにして、あとから足すことはできない</li>
+<li>非表示のまま書き出したオブジェクトはファイルに入らないので、出せない</li>
+<li>部品を 1 つ増やしたら、車体のモデルを書き出し直す</li>
 <li>ほかの人の車には、部品パックだけでは外装パーツを足せない</li>
 </ul>
 </div>
@@ -4646,13 +4899,13 @@ Changes apply to your client only, until you close the game.</p>
 </div>
 </details>
 <details class="more en">
-<summary>How it works (why everything goes into one OBJ)</summary>
+<summary>How it works (why everything goes into one file)</summary>
 <div class="more-body">
-<p>The game <b>only shows or hides</b> part objects that are already inside the car's OBJ. It draws the objects of the fitted parts and skips the rest. So:</p>
+<p>The game <b>only shows or hides</b> part objects that are already inside the car's model. It draws the objects of the fitted parts and skips the rest. So:</p>
 <ul>
-<li>A part that is not in the OBJ cannot appear. You cannot ship a part as a separate file and add it later</li>
-<li>An object exported while hidden is not in the OBJ, so it cannot appear either</li>
-<li>Adding a part means exporting the car's OBJ again</li>
+<li>A part that is not in the body model cannot appear. You cannot ship a part as a separate file and add it later</li>
+<li>An object exported while hidden is not in the file, so it cannot appear either</li>
+<li>Adding a part means exporting the car's model again</li>
 <li>A parts-only pack cannot add body parts to someone else's car</li>
 </ul>
 </div>
@@ -4661,7 +4914,7 @@ Changes apply to your client only, until you close the game.</p>
 <summary>When it doesn't work</summary>
 <div class="more-body">
 <ul>
-<li><b>Don't export with objects hidden.</b> With "Selected Only", hidden objects cannot be selected and drop out</li>
+<li><b>Don't export with objects hidden.</b> With "Selected Objects", hidden objects cannot be selected and drop out</li>
 <li>Make stock pieces separate objects too. Anything left merged into <code>body</code> stays, whatever is fitted</li>
 <li>Faces inside a part with a <code>light_tail</code> material light up with the part (<a href="#s5">chapter 3 of the Car guide</a>)</li>
 <li><code>cars</code> limits which cars can fit it. The display name is <code>part.&lt;pack&gt;.&lt;part&gt;</code></li>
@@ -4680,7 +4933,7 @@ Changes apply to your client only, until you close the game.</p>
 <h3 class="en">Make a minimal exhaust</h3>
 <ol class="steps ja">
 <li><span class="where where-blender">Blender</span><b>車体の .blend の中に、マフラーを別のオブジェクトとして作る。</b>名前は <code>part_exhaust-&lt;部品名&gt;</code>（例 <code>part_exhaust-titanium</code>）</li>
-<li><span class="where where-blender">Blender</span><b>付け替え候補のマフラーを全部表示にして、車体と一緒に 1 つの OBJ に書き出す。</b></li>
+<li><span class="where where-blender">Blender</span><b>付け替え候補のマフラーを全部表示にして、車体と一緒に 1 つの <code>.glb</code> に書き出す。</b></li>
 <li><span class="where where-file">ファイル</span><b>部品のファイルを置く。</b><code>data/mypack/car_parts/titanium.json</code>:
 <pre><code>{ "slot": "exhaust" }</code></pre></li>
 <li><span class="where where-lang">lang</span><b>表示名を lang に書く。</b><code>"part.mypack.titanium": "チタンマフラー"</code></li>
@@ -4688,7 +4941,7 @@ Changes apply to your client only, until you close the game.</p>
 <p class="ja">これで、ゲームの <kbd>G</kbd> →「パーツ」→「マフラー」のタブに並びます。このままでは音はその車のままです。</p>
 <ol class="steps en">
 <li><span class="where where-blender">Blender</span><b>Model the exhaust as a separate object inside the car's .blend.</b> Name it <code>part_exhaust-&lt;part&gt;</code> (e.g. <code>part_exhaust-titanium</code>)</li>
-<li><span class="where where-blender">Blender</span><b>Unhide every selectable exhaust and export them together with the body, as one OBJ.</b></li>
+<li><span class="where where-blender">Blender</span><b>Unhide every selectable exhaust and export them together with the body, as one <code>.glb</code>.</b></li>
 <li><span class="where where-file">File</span><b>Add the part file</b> <code>data/mypack/car_parts/titanium.json</code>:
 <pre><code>{ "slot": "exhaust" }</code></pre></li>
 <li><span class="where where-lang">lang</span><b>Add the display name to lang.</b> <code>"part.mypack.titanium": "Titanium exhaust"</code></li>
@@ -4809,7 +5062,7 @@ Changes apply to your client only, until you close the game.</p>
 <summary>うまくいかないとき</summary>
 <div class="more-body">
 <ul>
-<li><b>「マフラー」のタブが出ない</b> … OBJ にそのオブジェクトが入っていない。非表示のまま書き出していないか見る</li>
+<li><b>「マフラー」のタブが出ない</b> … 車体のモデルにそのオブジェクトが入っていない。非表示のまま書き出していないか見る</li>
 <li><b>差し替えた音が鳴らず、いつもの音のまま</b> … <code>sound</code> の名前が <code>sounds.json</code> に無い。ログに警告が 1 行出ている</li>
 <li><b><code>pitch</code> を 1 より大きくしても高くならない</b> … Minecraft の音程の上限に当たっている。高い音源を <code>sound</code> で差し替える</li>
 </ul>
@@ -4819,7 +5072,7 @@ Changes apply to your client only, until you close the game.</p>
 <summary>When it doesn't work</summary>
 <div class="more-body">
 <ul>
-<li><b>No "Exhaust" tab</b> — the object is not in the OBJ. Check it was not hidden when you exported</li>
+<li><b>No "Exhaust" tab</b> — the object is not in the body model. Check it was not hidden when you exported</li>
 <li><b>Your sound does not play; it is the usual one</b> — the <code>sound</code> name is missing from <code>sounds.json</code>. A warning is in the log</li>
 <li><b><code>pitch</code> above 1 does not raise it</b> — Minecraft's pitch ceiling. Replace the source with a higher one via <code>sound</code></li>
 </ul>
@@ -5146,7 +5399,7 @@ Changes apply to your client only, until you close the game.</p>
 <li><b>UV は表の全体に 0〜1 で張る。</b>絵の縦横比はプレートに合わせる</li>
 </ul></li>
 <li>字の位置は、スクリプトが置く <code>text_&lt;欄&gt;</code> の板で決める。<b>板そのものは描かれません</b>（位置・大きさ・向きだけを読み、その上に字を描く）。<b>欄の名前は JSON の <code>fields</code> と揃える</b>（<code>text_number</code> なら <code>"number"</code>）。字をメッシュで作らない（型押しも MOD が描く）</li>
-<li>プレートと <code>text_</code> の板を選んで OBJ に書き出し、<code>assets/mypack/models/plate/my_plate.obj</code> に置く。見た目の JSON の <code>model</code> を <code>"mypack:models/plate/my_plate.obj"</code> にする</li>
+<li>プレートと <code>text_</code> の板を選んで glTF で書き出し、<code>assets/mypack/models/plate/my_plate.glb</code> に置く。見た目の JSON の <code>model</code> を <code>"mypack:models/plate/my_plate.glb"</code> にする</li>
 </ol>
 <p>影はプレートを囲む箱で描かれます。角の丸みや絵の抜きは影に出ません。</p>
 </div>
@@ -5165,7 +5418,7 @@ Changes apply to your client only, until you close the game.</p>
 <li><b>Map the UVs across the whole face, 0 to 1.</b> Match the picture's aspect to the plate</li>
 </ul></li>
 <li>The text positions come from the <code>text_&lt;field&gt;</code> boards the script places. <b>The boards themselves are not drawn</b> (only their position, size and angle are read, and the text is drawn on top). <b>Field names must match <code>fields</code> in the JSON</b> (<code>text_number</code> is <code>"number"</code>). Do not model the letters (the pressed-in look is drawn by the mod too)</li>
-<li>Select the plate and the <code>text_</code> boards, export them as an OBJ to <code>assets/mypack/models/plate/my_plate.obj</code>, and set <code>model</code> in the looks JSON to <code>"mypack:models/plate/my_plate.obj"</code></li>
+<li>Select the plate and the <code>text_</code> boards, export them as glTF to <code>assets/mypack/models/plate/my_plate.glb</code>, and set <code>model</code> in the looks JSON to <code>"mypack:models/plate/my_plate.glb"</code></li>
 </ol>
 <p>The shadow is drawn as a box around the plate; rounded corners and cut-outs in the picture do not show in it.</p>
 </div>
@@ -5582,7 +5835,7 @@ Changes apply to your client only, until you close the game.</p>
 <h4 class="ja">見た目 — <code>assets/&lt;pack&gt;/car_parts/&lt;part&gt;.json</code>（<code>"wheel": { ... }</code> の中。入れ子を省いて、いちばん外側に書いてもよい）</h4>
 <table class="ja">
 <tr><th>キー</th><th>型</th><th>既定値</th><th>意味</th></tr>
-<tr><td><code>model</code></td><td>id</td><td>その車の純正ホイールのもの</td><td>ホイールの OBJ</td></tr>
+<tr><td><code>model</code></td><td>id</td><td>その車の純正ホイールのもの</td><td>ホイールのモデル（<code>.glb</code>。Wavefront の <code>.obj</code> も可）</td></tr>
 <tr><td><code>texture</code></td><td>id</td><td>その車の純正ホイールのもの</td><td>ホイールのテクスチャ</td></tr>
 <tr><td><code>designRadius</code></td><td>数字</td><td><code>0.45</code>（ゲージ）。<code>model</code> を書かない部品はその車の純正ホイールのもの</td><td><b>メッシュが何 m の半径で作られているか</b>。ゲージどおりなら書かない</td></tr>
 <tr><td><code>offset</code></td><td><code>[x,y,z]</code></td><td>その車の純正ホイールのもの（無ければ 0）</td><td>平行移動 [m]。X は外向き。X はオフセットのスライダーの既定値（−0.05 〜 0.10。外れたら端へ丸める）</td></tr>
@@ -5593,7 +5846,7 @@ Changes apply to your client only, until you close the game.</p>
 <h4 class="en">Looks — <code>assets/&lt;pack&gt;/car_parts/&lt;part&gt;.json</code> (inside <code>"wheel": { ... }</code>, or at the top level without the nesting)</h4>
 <table class="en">
 <tr><th>Key</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
-<tr><td><code>model</code></td><td>id</td><td>the car's stock wheel's</td><td>Wheel OBJ</td></tr>
+<tr><td><code>model</code></td><td>id</td><td>the car's stock wheel's</td><td>Wheel model (<code>.glb</code>; a Wavefront <code>.obj</code> works too)</td></tr>
 <tr><td><code>texture</code></td><td>id</td><td>the car's stock wheel's</td><td>Wheel texture</td></tr>
 <tr><td><code>designRadius</code></td><td>number</td><td><code>0.45</code> (the gauge). A part without <code>model</code> takes the car's stock wheel's</td><td><b>The radius the mesh was built at, in m</b>. Leave it out if you followed the gauge</td></tr>
 <tr><td><code>offset</code></td><td><code>[x,y,z]</code></td><td>the car's stock wheel's (0 if none)</td><td>Translation [m]. X points outward; it is the offset slider's default (−0.05 to 0.10, clamped)</td></tr>
@@ -5641,7 +5894,7 @@ Changes apply to your client only, until you close the game.</p>
 <h4 class="ja">見た目 — <code>assets/&lt;pack&gt;/car_parts/&lt;part&gt;.json</code>（<code>"tire": { ... }</code> の中。<b>いちばん外側には書けない</b>）</h4>
 <table class="ja">
 <tr><th>キー</th><th>型</th><th>既定値</th><th>意味</th></tr>
-<tr><td><code>model</code></td><td>id</td><td>KurumaMod 標準のタイヤ</td><td>タイヤの OBJ（タイヤだけ。原点は車軸の中心）</td></tr>
+<tr><td><code>model</code></td><td>id</td><td>KurumaMod 標準のタイヤ</td><td>タイヤのモデル（<code>.glb</code>。Wavefront の <code>.obj</code> も可。タイヤだけ。原点は車軸の中心）</td></tr>
 <tr><td><code>texture</code></td><td>id</td><td><code>kurumamod:textures/entity/tire.png</code></td><td>タイヤのテクスチャ</td></tr>
 <tr><td><code>innerRadius</code></td><td>数字</td><td>（測る）</td><td>メッシュのタイヤの内径 [m]。測った値がおかしいときだけ書く</td></tr>
 <tr><td><code>outerRadius</code></td><td>数字</td><td>（測る）</td><td>メッシュのタイヤの外径 [m]。同上</td></tr>
@@ -5649,7 +5902,7 @@ Changes apply to your client only, until you close the game.</p>
 <h4 class="en">Looks — <code>assets/&lt;pack&gt;/car_parts/&lt;part&gt;.json</code> (inside <code>"tire": { ... }</code>; <b>not at the top level</b>)</h4>
 <table class="en">
 <tr><th>Key</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
-<tr><td><code>model</code></td><td>id</td><td>KurumaMod's own tyre</td><td>Tyre OBJ (tyre only, origin at the axle centre)</td></tr>
+<tr><td><code>model</code></td><td>id</td><td>KurumaMod's own tyre</td><td>Tyre model (<code>.glb</code>; a Wavefront <code>.obj</code> works too; tyre only, origin at the axle centre)</td></tr>
 <tr><td><code>texture</code></td><td>id</td><td><code>kurumamod:textures/entity/tire.png</code></td><td>Tyre texture</td></tr>
 <tr><td><code>innerRadius</code></td><td>number</td><td>(measured)</td><td>The mesh's inner tyre radius [m]. Only write it if the measured one is wrong</td></tr>
 <tr><td><code>outerRadius</code></td><td>number</td><td>(measured)</td><td>The mesh's outer tyre radius [m]. Likewise</td></tr>
@@ -5726,7 +5979,7 @@ Changes apply to your client only, until you close the game.</p>
 <h4 class="ja">ナンバーの見た目 — <code>assets/&lt;pack&gt;/car_parts/&lt;part&gt;.json</code>（<code>"plate": { ... }</code> の中）</h4>
 <table class="ja">
 <tr><th>キー</th><th>型</th><th>既定値</th><th>意味</th></tr>
-<tr><td><code>model</code></td><td>パス</td><td><b>必須</b></td><td>プレートのメッシュ（OBJ）。同梱の形は <code>kurumamod:models/plate/jp.obj</code>・<code>eu.obj</code>・<code>uk.obj</code>・<code>us.obj</code></td></tr>
+<tr><td><code>model</code></td><td>パス</td><td><b>必須</b></td><td>プレートのモデル（<code>.glb</code>。Wavefront の <code>.obj</code> も可）。同梱の形は <code>kurumamod:models/plate/jp.obj</code>・<code>eu.obj</code>・<code>uk.obj</code>・<code>us.obj</code></td></tr>
 <tr><td><code>texture</code></td><td>パス</td><td><b>必須</b></td><td>地の絵。字は描かない</td></tr>
 <tr><td><code>texture_rear</code></td><td>パス</td><td>（<code>texture</code> と同じ）</td><td>後ろにだけ使う絵</td></tr>
 <tr><td><code>scale</code></td><td>数字</td><td><code>1.2</code></td><td>描く大きさの倍率（0.1〜3）</td></tr>
@@ -5740,7 +5993,7 @@ Changes apply to your client only, until you close the game.</p>
 <h4 class="en">Plate looks — <code>assets/&lt;pack&gt;/car_parts/&lt;part&gt;.json</code> (inside <code>"plate": { ... }</code>)</h4>
 <table class="en">
 <tr><th>Key</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
-<tr><td><code>model</code></td><td>path</td><td><b>required</b></td><td>The plate mesh (OBJ). Built-in shapes: <code>kurumamod:models/plate/jp.obj</code>, <code>eu.obj</code>, <code>uk.obj</code>, <code>us.obj</code></td></tr>
+<tr><td><code>model</code></td><td>path</td><td><b>required</b></td><td>The plate model (<code>.glb</code>; a Wavefront <code>.obj</code> works too). Built-in shapes: <code>kurumamod:models/plate/jp.obj</code>, <code>eu.obj</code>, <code>uk.obj</code>, <code>us.obj</code></td></tr>
 <tr><td><code>texture</code></td><td>path</td><td><b>required</b></td><td>The background picture, without text</td></tr>
 <tr><td><code>texture_rear</code></td><td>path</td><td>(same as <code>texture</code>)</td><td>Picture used only at the rear</td></tr>
 <tr><td><code>scale</code></td><td>number</td><td><code>1.2</code></td><td>Drawing size multiplier (0.1 to 3)</td></tr>
