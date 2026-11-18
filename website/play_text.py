@@ -15,7 +15,7 @@ units が空の章は、入口に「準備中」として並ぶだけでペー�
   related 関連。(リンク先, (英, 日)) の並び
 """
 
-from play_text_race import HELP, RACE, SERVER
+from play_text_race import HELP, RACE, RACE_INTRO, SERVER
 from play_text_setup import SETUP
 from play_text_view import CONTROLLER, VIEW
 
@@ -462,9 +462,9 @@ PARTS = [
     },
     {
         "id": "wheels",
-        "title": ("Wheels: camber and fitment", "ホイール（角度と出面）"),
+        "title": ("Wheels", "ホイール"),
         "what": ("Choose the wheels, then set their camber, offset and width with three sliders.",
-                 "ホイールを選び、3 本のスライダーで寝かせ具合・出面・太さを決めます。"),
+                 "ホイールを選び、3 本のスライダーでキャンバー・オフセット・太さを決めます。"),
         "open": [("key", "G"), ("where", ("Parts", "パーツ")), ("where", ("the Wheel tag", "「ホイール」の札"))],
         "tables": [{
             "title": ("THE SLIDERS", "スライダー"),
@@ -566,7 +566,7 @@ CHAPTERS = [
     {"file": "play-controller.html", "tab": ("Controllers", "コントローラ"), "title": ("Controllers and wheels", "コントローラとハンコン"),
      "sub": ("Binding a gamepad or a steering wheel, force feedback and the clutch pedal.", "パッドやハンコンの割り当て、フォースフィードバック、クラッチペダル。"), "units": CONTROLLER},
     {"file": "play-race.html", "tab": ("Racing", "レース"), "title": ("Time attack and races", "タイムアタックとレース"),
-     "sub": ("Timing laps, ghosts, classes, and joining or hosting a race.", "計測、ゴースト、クラス、レースへの参加と主催。"), "units": RACE},
+     "sub": ("Timing laps, ghosts, classes, and joining or hosting a race.", "計測、ゴースト、クラス、レースへの参加と主催。"), "units": RACE, "intro": RACE_INTRO},
     {"file": "play-help.html", "tab": ("Help", "困ったとき"), "title": ("Troubleshooting", "困ったとき"),
      "sub": ("Shader packs, performance, controllers and servers.", "シェーダーパック、重いとき、コントローラ、サーバー。"), "units": HELP},
     {"file": "play-server.html", "tab": ("Servers", "サーバー"), "title": ("For server owners", "サーバーを開く人へ"),

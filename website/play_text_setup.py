@@ -44,7 +44,7 @@ SETUP = [
         "facts": [
             (("Yellow means changed", "黄色は変えた項目"), ("A setting you have changed shows its name in yellow.", "初期から変えた項目は、名前が黄色になります。")),
             (("R goes back to this car", "R はその車の値へ戻す"), ("R returns one setting to the value this car model comes with.", "R は、その項目を、乗っている車種の元の値へ戻します。")),
-            (("Reset All resets parts too", "「すべて戻す」はパーツも戻す"), ("Reset All also refits the stock parts and clears wheel camber, offset and width.", "「すべて既定値に戻す」は、パーツも純正に戻し、ホイールの角度・出面・太さも消します。")),
+            (("Reset All resets parts too", "「すべて戻す」はパーツも戻す"), ("Reset All also refits the stock parts and clears wheel camber, offset and width.", "「すべて既定値に戻す」は、パーツも純正に戻し、ホイールのキャンバー・オフセット・太さも消します。")),
             (("Saved with the car", "車ごとに覚える"), ("Each car keeps its own setup, and keeps it when you pick the car up with Shift + hit.", "セッティングは車 1 台ごとです。Shift ＋ 殴るで回収しても残ります。")),
             (("Passengers can look", "助手席は見るだけ"), ("A passenger sees the driver's setup but cannot change it.", "助手席では、運転している人のセッティングを見られますが、変えられません。")),
         ],
