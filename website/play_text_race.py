@@ -1,0 +1,476 @@
+"""プレイヤーガイドの 7 章（タイムアタックとレース）・8 章（困ったとき）・9 章（サーバーを開く人へ）の文。
+play_text.py が取り込む。
+
+書いてある挙動と数値は、コードと docs/ で確かめたもの（2026-11-18）。書き方の決まりは play_text.py の冒頭。
+"""
+
+RACE = [
+    {
+        "id": "timeattack",
+        "title": ("Time a lap", "タイムを計る"),
+        "what": ("Drive across a course's start line and the timing starts by itself. There is nothing to press.",
+                 "コースのスタートラインを走って越えるだけで、計測が始まります。押すものはありません。"),
+        "steps": [
+            {"text": ("Drive across the start line in the course's direction.", "コースの走る向きに、スタートラインを越えます。"),
+             "sub": ("The first crossing starts a warm-up lap. “WARM UP” shows at the top right.", "1 回目はウォームアップの周です。右上に「WARM UP」と出ます。"),
+             "shot": ("race-timeattack", ("Time attack on screen", "タイムアタック中の画面"))},
+            {"text": ("Cross the line again. Timing starts from here.", "もう一度ラインを越えます。ここから計測が始まります。"),
+             "sub": ("A band across the screen says the timing has started.", "画面の中央に、計測開始の帯が出ます。")},
+            {"text": ("Pass every checkpoint in order and cross the line to complete a lap.", "チェックポイントを順に全部通ってラインを越えると、1 周になります。")},
+        ],
+        "tables": [{
+            "title": ("ON SCREEN", "画面に出るもの"),
+            "head": [("Where", "場所"), ("What it shows", "出るもの")],
+            "rows": [
+                (("Top right", "右上"), ("This lap's clock, your class, the gap at the last checkpoint, your last lap and best lap", "いまの周の時計、クラス、直前のチェックポイントでの差、前の周とベスト")),
+                (("Top left", "左上"), ("Sector times and the gap to your best", "区間ごとのタイムと、自己ベストとの差")),
+                (("Top centre", "上の中央"), ("At each checkpoint, whether you are ahead of or behind your best", "チェックポイントを通るたびに、自己ベストより速いか遅いか")),
+            ],
+        }],
+        "facts": [
+            (("A lap that does not count", "数えない周"), ("If you miss a checkpoint, the lap is not counted and the screen says which one. Go through it and the next lap counts.", "チェックポイントを飛ばすと、その周は数えず、どれを飛ばしたかが出ます。そこを通れば、次の周は成立します。")),
+            (("Get out and it stops", "降りると止まる"), ("Timing ends if you stay out of the car for 30 seconds.", "車から降りたまま 30 秒たつと、計測をやめます。")),
+            (("Stop it yourself", "自分でやめる"), ("Press [[K]] and use the stop button on the Time attack tab.", "[[K]] を押し、「タイムアタック」のタブの「計測をやめる」を押します。")),
+            (("Only the driver is timed", "計るのは運転者だけ"), ("A passenger is not timed.", "助手席の人は計測されません。")),
+        ],
+        "related": [("#records", ("See the records", "記録を見る")), ("#ghost", ("Ghost", "ゴースト"))],
+    },
+    {
+        "id": "records",
+        "title": ("See the records", "記録を見る"),
+        "what": ("Each course keeps a ranking of everyone's best lap.", "コースごとに、みんなのベストラップの順位が残ります。"),
+        "open": [("key", "K"), ("where", ("Time attack", "「タイムアタック」"))],
+        "shot": ("play-records", ("The Time attack tab with a ranking", "「タイムアタック」のタブ。順位が並ぶ")),
+        "facts": [
+            (("Pick the track to look at", "見るコースを選ぶ"), ("The track list chooses which ranking you see. The course you drive is decided by the start line you cross.", "コースの一覧で選ぶのは、見る順位です。走るコースは、越えたスタートラインで決まります。")),
+            (("Top five and you", "上位 5 人と自分"), ("The list shows the top five and your own row, with the gap to first place.", "上位 5 人と自分の行が、1 位との差と一緒に出ます。")),
+            (("Two rankings", "順位は 2 つ"), ("One with no class, and one for the class you have chosen.", "クラスなしの順位と、選んでいるクラスの順位の 2 つです。")),
+            (("Operators delete records", "消せるのは管理者"), ("Only a server operator can delete a record.", "記録を消せるのは、サーバーの管理者だけです。")),
+        ],
+    },
+    {
+        "id": "class",
+        "title": ("Classes", "クラス"),
+        "what": ("A class is a named set of rules. Choose one, and your laps are ranked against cars built to the same rules.",
+                 "クラスは、名前の付いた決まりのセットです。選ぶと、同じ決まりの車どうしで順位が付きます。"),
+        "open": [("key", "K"), ("where", ("Time attack", "「タイムアタック」")), ("where", ("the Class list", "「クラス」の一覧"))],
+        "facts": [
+            (("Choosing is declaring", "選んだ時点で有効"), ("The class applies from the moment you pick it, on every course. Pick “No class” to drop it.", "選んだ時点から、どのコースでも有効です。やめるときは「クラスなし」を選びます。")),
+            (("Your setup is limited", "セッティングが縛られる"), ("While a class is chosen, the Setup and Parts screens stay inside its rules.", "クラスを選んでいる間は、セッティングとパーツが、その決まりの中に制限されます。")),
+            (("A car that does not qualify", "条件を満たさない車"), ("If your car breaks the class rules, timing does not start, and a message says so.", "車が決まりを満たしていないと、計測は始まらず、その理由が出ます。")),
+            (("Both rankings", "両方の順位に入る"), ("A lap in a class counts for the class ranking and the no-class ranking.", "クラスで走った周は、クラスの順位とクラスなしの順位の両方に入ります。")),
+            (("Operators make classes", "作るのは管理者"), ("Classes are created by a server operator.", "クラスを作れるのは、サーバーの管理者です。")),
+        ],
+        "related": [("#regulation", ("Regulations", "レギュレーション")), ("play-setup.html#rules", ("Setup during a race", "レース中のセッティング"))],
+    },
+    {
+        "id": "ghost",
+        "title": ("Ghost", "ゴースト"),
+        "what": ("Your best lap drives alongside you as a see-through car.", "自分のベストラップが、半透明の車として一緒に走ります。"),
+        "open": [("key", "H"), ("where", ("Display", "「表示」")), ("where", ("Time attack ghost", "「タイムアタックのゴースト」"))],
+        "shot": ("race-ghost", ("A ghost car ahead on the track", "コースの前を走るゴースト")),
+        "facts": [
+            (("Your own best only", "自分のベストだけ"), ("The ghost is always your own best lap, never another player's.", "走るのは、いつも自分のベストです。ほかのプレイヤーの記録は出ません。")),
+            (("You cannot hit it", "当たらない"), ("The ghost has no collision, and makes no sound, smoke or light.", "ゴーストには当たりません。音も煙も光も出しません。")),
+            (("Not in races", "レース中は出ない"), ("Ghosts appear in time attack only.", "ゴーストが出るのは、タイムアタックのときだけです。")),
+            (("Kept on your computer", "自分のパソコンに保存"), ("Ghosts are stored on your own computer.", "ゴーストは、自分のパソコンにだけ保存されます。")),
+        ],
+    },
+    {
+        "id": "join",
+        "title": ("Join a race", "レースに参加する"),
+        "what": ("When someone opens a race, an invitation appears. Press [[K]] and join.",
+                 "誰かがレースを開くと、案内が出ます。[[K]] を押して参加します。"),
+        "open": [("key", "K"), ("where", ("Join", "「参加する」"))],
+        "steps": [
+            {"text": ("Wait for the invitation: a message in chat and a box at the right of the screen.", "案内を待ちます。チャットのメッセージと、画面の右の枠で知らされます。"),
+             "shot": ("race-invite", ("The race invitation", "レースの案内"))},
+            {"text": ("Press [[K]]. The race screen opens. Press Join.", "[[K]] を押すとレースの画面が開きます。「参加する」を押します。"),
+             "sub": ("Pressing [[K]] alone does not enter you.", "[[K]] を押しただけでは、参加になりません。")},
+            {"text": ("Sit in the driver's seat of your car, and wait for the host to start.", "自分の車の運転席に乗って、主催者のスタートを待ちます。"),
+             "sub": ("If your car breaks the rules, the screen shows what to fix on the [[G]] screen.", "車が決まりを破っていると、[[G]] の画面で直す所が出ます。")},
+        ],
+        "facts": [
+            (("No late entry", "途中参加はできない"), ("You cannot join once the start lights have begun.", "スタートの信号が始まったあとは、参加できません。")),
+            (("Leave or watch", "抜ける・観戦する"), ("The same screen has buttons to leave the race or to spectate.", "同じ画面に、「抜ける」と「観戦する」のボタンがあります。")),
+            (("Same world only", "同じワールドだけ"), ("You must be in the world where the race was opened.", "レースが開かれたワールドにいる必要があります。")),
+        ],
+        "related": [("#signal", ("Start and finish", "スタートとゴール"))],
+    },
+    {
+        "id": "signal",
+        "title": ("Start and finish", "スタートとゴール"),
+        "what": ("Five red lights come on one by one. When they go out, the race is on.",
+                 "赤い灯が 1 つずつ 5 つ点き、消えた瞬間がスタートです。"),
+        "shot": ("race-hud", ("The race display: the order on the left, the clock on the right", "レース中の画面。左に順位、右に時計")),
+        "tables": [{
+            "title": ("FROM START TO FINISH", "スタートからゴールまで"),
+            "head": [("When", "場面"), ("What happens", "起きること")],
+            "rows": [
+                (("Start lights", "信号"), ("One light per second, up to five. They go out after a random 1.0 to 2.5 s. Your controls are locked until then.", "1 秒に 1 つ、5 つまで点く。そのあと 1.0〜2.5 秒のどこかで消える。消えるまで、運転の操作は効かない")),
+                (("During the race", "走行中"), ("The order is at the top left, with the gap to the leader. The clock and your best are at the top right.", "左上に順位と先頭との差。右上に時計とベスト")),
+                (("Final lap", "最終周"), ("A band announces the final lap", "最終周を知らせる帯が出る")),
+                (("Finish", "ゴール"), ("A band shows your place and time", "順位とタイムの帯が出る")),
+                (("Results", "リザルト"), ("Once everyone is in, the results show for 15 s. [[Esc]] closes them.", "全員がそろうと、リザルトが 15 秒出る。[[Esc]] で閉じられる")),
+            ],
+        }],
+        "facts": [
+            (("No jump starts", "フライングは起きない"), ("The car cannot move while the lights are on, so there is no penalty to worry about.", "信号の間は車が動かないので、フライングを気にする必要はありません。")),
+            (("Laps", "周回"), ("The host sets 1 to 99 laps.", "周回数は、主催者が 1〜99 周で決めます。")),
+        ],
+    },
+    {
+        "id": "retire",
+        "title": ("Retiring, disqualification and spectating", "リタイア・失格・観戦"),
+        "what": ("Getting out to right your car is fine. Staying out is not.", "車を立て直すために降りるのは大丈夫です。降りたままだとリタイアになります。"),
+        "tables": [{
+            "title": ("WHAT ENDS YOUR RACE", "レースが終わる条件"),
+            "head": [("What you did", "したこと"), ("Result", "結果")],
+            "rows": [
+                (("Pressed Leave during the race", "走行中に「抜ける」を押した"), ("Retired", "リタイア")),
+                (("Stayed out of the car for 60 s", "降りたまま 60 秒たった"), ("Retired. A countdown shows from 30 s. Getting back in resets it.", "リタイア。残り 30 秒から数字が出る。車に戻れば数え直し")),
+                (("Were not driving at the start", "スタートの瞬間に運転していなかった"), ("Retired", "リタイア")),
+                (("Logged out or changed dimension after the start", "スタートのあとにログアウトした・別の次元へ移った"), ("Retired", "リタイア")),
+                (("Changed to a car outside the rules", "決まりの外の車に乗り換えた"), ("Disqualified", "失格")),
+                (("Car broke the rules when the host pressed Start", "スタートが押された時点で、車が決まりを破っていた"), ("Moved to spectating. You still see the lights, the order and the results.", "観戦に回る。信号・順位・リザルトは見られる")),
+            ],
+        }],
+        "facts": [
+            (("After the flag", "ゴールのあと"), ("Once you have finished, your result stands. You cannot be removed or leave.", "ゴールしたあとは結果が確定します。外されることも、抜けることもありません。")),
+        ],
+    },
+    {
+        "id": "host",
+        "title": ("Host a race", "レースを開く"),
+        "what": ("Anyone can host. Pick a course and the laps, set the rules, and start when everyone is in.",
+                 "レースは誰でも開けます。コースと周回数、決まりを選び、参加者がそろったらスタートします。"),
+        "open": [("key", "K"), ("where", ("Host a race", "「レースを開く」"))],
+        "steps": [
+            {"text": ("Choose the track and the number of laps.", "コースと周回数を選びます。"),
+             "shot": ("race-setup", ("The Host a race tab", "「レースを開く」のタブ"))},
+            {"text": ("Set the rules, or load a class.", "決まりを決めるか、クラスを読み込みます。"),
+             "sub": ("With no changes, only the car's basic dimensions and tyre character are fixed.", "何も変えなければ、車の寸法やタイヤの性質など、車の素性だけが固定されます。")},
+            {"text": ("Press Open race. Everyone on the server gets the invitation.", "「レースを開く」を押します。サーバーの全員に案内が届きます。"),
+             "sub": ("You are entered automatically.", "自分は自動で参加になります。")},
+            {"text": ("Watch the entry list on the right, then press Start.", "右の参加者の一覧を見て、「スタート」を押します。"),
+             "sub": ("Each entrant shows as legal, in breach, or not in a car.", "参加者ごとに、適合・違反・未乗車が出ます。"),
+             "shot": ("race-host", ("The entry list with each car's verdict", "参加者の一覧と、車ごとの判定"))},
+        ],
+        "facts": [
+            (("One race per world", "1 つのワールドに 1 レース"), ("A world can have one race at a time.", "1 つのワールドで同時に開けるレースは、1 つです。")),
+            (("Change it until the start", "スタートまでは変えられる"), ("Laps and rules can be changed while entries are open, not once the race is running.", "周回数と決まりは、受付中なら変えられます。走り始めたら変えられません。")),
+            (("Remove an entrant", "参加者を外す"), ("Select an entrant and use the remove button. You cannot remove yourself or someone who has finished.", "参加者を選んで「エントリーから外す」を押します。自分と、ゴールした人は外せません。")),
+            (("Cancel or end", "中止・終える"), ("Cancel before the start. Once running, End the race shows the results as they stand.", "スタートの前なら「中止」。走り始めたあとは「レースを終える」で、その時点の結果が出ます。")),
+            (("If the host leaves", "主催者がいなくなったら"), ("Before the start the race is cancelled. During the race it carries on, and an operator or any remaining entrant can end it.", "スタートの前ならレースは中止です。走行中なら続き、管理者か残った参加者が終えられます。")),
+        ],
+        "related": [("#regulation", ("Regulations", "レギュレーション"))],
+    },
+    {
+        "id": "regulation",
+        "title": ("Regulations", "レギュレーション"),
+        "what": ("Rules that every car in a race or class must meet. They limit the Setup and Parts screens.",
+                 "レースやクラスで、すべての車が満たす決まりです。セッティングとパーツに制限が掛かります。"),
+        "tables": [{
+            "title": ("THE RULES", "決まりの項目"),
+            "head": [("Rule", "項目"), ("What it limits", "制限するもの")],
+            "rows": [
+                (("Fixed car basics", "車の素性を固定"), ("Dimensions, drivetrain efficiency, rolling resistance, drag, shift time, engine inertia and tyre character stay at the car model's values", "寸法・伝達効率・転がり抵抗・空気抵抗・変速の時間・エンジンの慣性・タイヤの性質を、車種の値に固定する")),
+                (("Power cap", "最高出力の上限"), ("Horsepower, including the turbo and parts", "馬力（ターボと部品込み）")),
+                (("Minimum weight", "車重の下限"), ("The car's mass", "車の重さ")),
+                (("Power-to-weight", "パワーウエイトレシオの下限"), ("Mass divided by power", "車重 ÷ 最高出力")),
+                (("Grip cap", "グリップの上限"), ("Grip on tarmac, including tyre parts", "舗装でのグリップ（タイヤの部品込み）")),
+                (("Downforce cap", "ダウンフォースの上限"), ("Front plus rear at 200 km/h, including aero parts", "200km/h での前後の合計（空力部品込み）")),
+                (("Drive layout", "駆動方式"), ("Which of FF, FR and 4WD are allowed", "FF・FR・4WD のうち、許されるもの")),
+                (("Forced induction", "過給機"), ("Whether a turbo may be fitted", "ターボを付けてよいか")),
+                (("Driving aids", "運転補助"), ("Whether TCS and ABS are allowed", "TCS と ABS を使ってよいか")),
+            ],
+        }],
+        "facts": [
+            (("See your verdict", "判定は画面に出る"), ("The race screen shows whether your car is legal, and what is over if it is not.", "レースの画面に、自分の車が適合か違反か、違反ならどれだけ外れているかが出ます。")),
+            (("Fix it before the start", "スタートまでに直す"), ("A car in breach when the host presses Start does not race.", "スタートが押されたときに違反している車は、出走できません。")),
+        ],
+        "related": [("play-setup.html#rules", ("Setup during a race", "レース中のセッティング")), ("play-parts.html#rules", ("When a part is refused", "部品を換えられないとき"))],
+    },
+    {
+        "id": "gates",
+        "title": ("Course gates", "コースのゲート"),
+        "what": ("Start lines and checkpoints show as gates. You can thin them out or hide them.",
+                 "スタートラインとチェックポイントは、ゲートとして見えます。減らすことも消すこともできます。"),
+        "open": [("key", "H"), ("where", ("Display", "「表示」")), ("where", ("Course gates", "「コースのゲートの表示」"))],
+        "tables": [{
+            "title": ("CHOICES", "選べる表示"),
+            "head": [("Choice", "選択"), ("What you see", "見えるもの")],
+            "rows": [
+                (("Full", "フル"), ("The posts and the plane between them", "柱と、その間の面")),
+                (("Posts only", "ポールのみ"), ("Just the posts", "柱だけ")),
+                (("Hidden", "非表示"), ("Nothing", "何も出さない")),
+            ],
+        }],
+        "facts": [
+            (("Which gates show", "どのゲートが出るか"), ("In a race or a timed lap you see that course's gates. Otherwise you see only the start lines.", "レース中と計測中は、そのコースのゲートが出ます。それ以外のときは、スタートラインだけが出ます。")),
+        ],
+    },
+]
+
+HELP = [
+    {
+        "id": "shaders",
+        "title": ("Using shader packs", "シェーダーパックと一緒に使う"),
+        "what": ("KurumaMod works with shader packs on the combinations below. Lights and smoke have their own settings for packs.",
+                 "下の組み合わせで、シェーダーパックと一緒に使えます。ライトと煙には、パック用の設定があります。"),
+        "tables": [{
+            "title": ("TESTED COMBINATIONS", "確かめた組み合わせ"),
+            "head": [("Minecraft and loader", "Minecraft とローダー"), ("Shader mod", "シェーダーの MOD"), ("Also needs", "一緒に入れる MOD")],
+            "rows": [
+                (("1.20.1 Forge", "1.20.1 Forge"), ("Oculus", "Oculus"), ("Embeddium", "Embeddium")),
+                (("1.21.1 NeoForge", "1.21.1 NeoForge"), ("Iris", "Iris"), ("Sodium", "Sodium")),
+                (("1.21.1 Fabric", "1.21.1 Fabric"), ("Iris", "Iris"), ("Sodium", "Sodium")),
+                (("26.3 Fabric", "26.3 Fabric"), ("Iris", "Iris"), ("Sodium", "Sodium")),
+                (("26.3 NeoForge, Forge", "26.3 NeoForge・Forge"), ("Not available yet", "まだ使えない"), ("—", "—")),
+            ],
+            "note": ("On 26.3, set the graphics backend to OpenGL to use a shader pack.", "26.3 でシェーダーパックを使うときは、描画を OpenGL にします。"),
+        }, {
+            "title": ("SETTINGS FOR PACKS", "パック用の設定"),
+            "head": [("Setting", "項目"), ("Where", "場所"), ("Use it when", "使う場面")],
+            "rows": [
+                (("Light with shader packs", "シェーダーパック使用中も光を描く"), ("[[Ctrl+L]]", "[[Ctrl+L]]"), ("Turn off to leave only the lenses glowing", "切ると、レンズが光るだけになる")),
+                (("Light rendering", "ライトの描き方"), ("[[Ctrl+L]]", "[[Ctrl+L]]"), ("If the light does not show with your pack, switch to drawing over the shader", "パックによって光が見えないときは、「シェーダーの上から重ねる」にする")),
+                (("Contrast, Tint removal, Add color", "コントラスト、色かぶり取り、色を足す"), ("[[Ctrl+L]]", "[[Ctrl+L]]"), ("If the lit road looks washed out or the wrong colour", "照らされた路面が白っぽい・色がおかしいとき")),
+                (("Volumetric smoke with packs", "パック使用中も体積で描く"), ("[[H]] › Smoke &amp; marks", "[[H]] › 「煙・タイヤ痕」"), ("Turn off to use particle smoke while a pack is on", "切ると、パック使用中だけ粒の煙になる")),
+                (("Smoke brightness with packs", "パック使用中の煙の明るさ"), ("[[H]] › Smoke &amp; marks", "[[H]] › 「煙・タイヤ痕」"), ("If the smoke glows too white or sinks too dark", "煙だけ白く浮く・暗く沈むとき")),
+            ],
+        }],
+        "facts": [
+            (("No mirrors with a pack", "ミラーは映らない"), ("Mirrors turn off while a shader pack is on.", "シェーダーパックを使っている間、ミラーは映りません。")),
+        ],
+        "related": [("shaders.html", ("Shader packs", "シェーダーパックのページ")), ("play-view.html#light-settings", ("Headlight settings", "ライトの調整"))],
+    },
+    {
+        "id": "slow",
+        "title": ("When the game runs slowly", "重いとき"),
+        "what": ("These settings cost the most. Try them from the top.", "重さに効く設定を、効きの大きい順に並べました。上から試してください。"),
+        "tables": [{
+            "title": ("WHAT TO TURN DOWN", "下げる・切る項目"),
+            "head": [("Setting", "項目"), ("Where", "場所"), ("Effect", "効果")],
+            "rows": [
+                (("Rear view in mirrors", "ミラーに後方を映す"), ("[[H]] › Display", "[[H]] › 「表示」"), ("Off by default. On, it nearly doubles the drawing load.", "初期は切。入れると、描画の重さがほぼ 2 倍になる")),
+                (("Smoke style", "煙の描き方"), ("[[H]] › Smoke &amp; marks", "[[H]] › 「煙・タイヤ痕」"), ("Particles are lighter than volumetric smoke", "「粒」は「体積」より軽い")),
+                (("Smoke quality", "煙の品質"), ("[[H]] › Smoke &amp; marks", "[[H]] › 「煙・タイヤ痕」"), ("Lower is lighter", "低いほど軽い")),
+                (("Amount, Smoke lifetime", "煙と土煙の量、煙が残る長さ"), ("[[H]] › Smoke &amp; marks", "[[H]] › 「煙・タイヤ痕」"), ("Less smoke, gone sooner", "煙が減り、早く消える")),
+                (("Skid mark time", "タイヤ痕の長さ（秒）"), ("[[H]] › Smoke &amp; marks", "[[H]] › 「煙・タイヤ痕」"), ("Shorter keeps fewer marks on screen", "短くすると、画面に残る跡が減る")),
+                (("Cars with light", "光を描く台数"), ("[[Ctrl+L]]", "[[Ctrl+L]]"), ("Fewer cars light the road. Their lenses still glow.", "路面を照らす車が減る。レンズは光ったまま")),
+                (("Light range", "光の届く距離"), ("[[Ctrl+L]]", "[[Ctrl+L]]"), ("Shorter is lighter", "短いほど軽い")),
+            ],
+        }],
+        "related": [("play-view.html#effects", ("Smoke and skid marks", "煙とタイヤ痕")), ("play-view.html#mirrors", ("Mirrors", "ミラー"))],
+    },
+    {
+        "id": "pad",
+        "title": ("Controller not found", "コントローラが出ないとき"),
+        "what": ("Open the controller screen with [[J]] and check these in order.", "[[J]] でコントローラ設定を開き、順に確かめます。"),
+        "tables": [{
+            "title": ("WHAT TO CHECK", "確かめること"),
+            "head": [("What you see", "見えるもの"), ("What to do", "すること")],
+            "rows": [
+                (("“No controller found”", "「コントローラが見つかりません」"), ("Check the cable and that Windows sees the device. A device plugged in later is picked up in a few seconds.", "ケーブルと、Windows に機器が見えているかを確かめる。あとからつないだ機器は、数秒で読まれる")),
+                (("A row says “not connected”", "行に「未接続」と出る"), ("The device that row was bound to is missing. Reconnect it or bind the row again.", "その行に割り当てた機器がつながっていない。つなぎ直すか、割り当て直す")),
+                (("The pad worked before an update", "前は動いていたパッドが動かない"), ("Bindings saved by an older version may no longer match. Bind the controls again.", "古い版で保存した割り当てが合わなくなることがある。割り当て直す")),
+                (("An Xbox pad vanished after installing vJoy", "vJoy を入れたら Xbox パッドが消えた"), ("In Device Manager, set the pad's driver back to “XINPUT compatible HID device”.", "デバイスマネージャーで、パッドのドライバーを「XINPUT 互換 HID デバイス」に戻す")),
+                (("No force feedback", "フォースフィードバックが出ない"), ("The FFB page says why. Common causes: the steering is not set to Wheel (direct), the wheel is in Xbox mode, or another program is using it.", "「FFB」のページに理由が出る。多いのは、ハンドルが「直結」になっていない、ハンコンが Xbox モード、ほかのソフトが使っている")),
+            ],
+        }],
+        "related": [("play-controller.html#connect", ("Connect a controller", "つなぐ"))],
+    },
+    {
+        "id": "gone",
+        "title": ("My car is gone", "車が消えた"),
+        "what": ("A car disappears for one of three reasons.", "車が消える理由は 3 つあります。"),
+        "tables": [{
+            "title": ("WHY", "理由"),
+            "head": [("What happened", "起きたこと"), ("Why", "理由"), ("Next time", "次からは")],
+            "rows": [
+                (("It vanished when I hit it", "殴ったら消えた"), ("Hitting a car without Shift destroys it and leaves nothing.", "Shift を押さずに殴ると、車は何も残さず消える"), ("Hold [[Shift]] and hit to pick it up with its setup", "[[Shift]] を押しながら殴ると、セッティングごと回収できる")),
+                (("It was gone when I came back", "戻ったら無かった"), ("An empty car is removed after 10 minutes by default.", "誰も乗っていない車は、初期設定では 10 分で消える"), ("Pick the car up before you leave it", "離れる前に回収する")),
+                (("Someone else took it", "ほかの人に持っていかれた"), ("Cars have no owner. Anyone can drive, pick up or destroy them.", "車に持ち主は無い。誰でも乗れて、回収も破壊もできる"), ("Keep cars you care about in your inventory", "大事な車はインベントリに入れておく")),
+            ],
+        }],
+        "related": [("play-ride.html#pickup", ("Pick the car up", "車をしまう"))],
+    },
+    {
+        "id": "pack",
+        "title": ("A car or part looks different", "車や部品の見た目が変わった"),
+        "what": ("A car pack is missing. Put it back and everything returns.", "カーパックが入っていません。入れ直すと、元に戻ります。"),
+        "tables": [{
+            "title": ("WITHOUT THE PACK", "パックが無いと"),
+            "head": [("What", "対象"), ("What you see", "見え方")],
+            "rows": [
+                (("A car from the pack", "パックの車"), ("It shows as the stock car", "本体の車として出る")),
+                (("A part from the pack", "パックの部品"), ("It shows as the stock part", "純正の見た目になる")),
+                (("A paint from the pack", "パックの塗装"), ("It shows in the car's first colour", "その車の先頭の色になる")),
+            ],
+        }],
+        "facts": [
+            (("Nothing is lost", "消えてはいない"), ("The car remembers what it had. Reinstall the pack and it comes back.", "車は、何が付いていたかを覚えています。パックを入れ直すと戻ります。")),
+        ],
+    },
+    {
+        "id": "server",
+        "title": ("Cannot join a server", "サーバーに入れない"),
+        "what": ("The server and your game need the same version of KurumaMod.", "サーバーと自分のゲームで、KurumaMod の版を揃える必要があります。"),
+        "facts": [
+            (("Match the mod version", "MOD の版を揃える"), ("If the versions differ, the connection is refused. Install the version the server uses.", "版が違うと、接続の時点で弾かれます。サーバーと同じ版を入れてください。")),
+            (("Match the car packs", "カーパックも揃える"), ("Install the same car packs as the server, so cars and parts look right.", "車と部品が正しく見えるように、サーバーと同じカーパックを入れます。")),
+            (("Fabric needs Fabric API", "Fabric は Fabric API が要る"), ("On Fabric, Fabric API must be installed too.", "Fabric では、Fabric API も入れる必要があります。")),
+        ],
+        "related": [("start.html#download", ("Download", "ダウンロード"))],
+    },
+    {
+        "id": "pulled",
+        "title": ("The car is pulled back", "車が引き戻される"),
+        "what": ("On a server, your car can snap back when it and another car disagree about where they are.",
+                 "サーバーでは、自分の車とほかの車の位置が食い違うと、車が引き戻されることがあります。"),
+        "facts": [
+            (("It happens near other cars", "ほかの車の近くで起きる"), ("It shows up when you drive into a car whose position on your screen is behind.", "画面の上で位置が遅れている車に当たりにいくと、起きます。")),
+            (("The server can turn collisions off", "当たりを切れる"), ("A server operator can switch car-to-car collisions off.", "サーバーの管理者は、車同士の当たりを切ることができます。")),
+            (("Locked at the start lights", "信号の間は動けない"), ("If the car will not move at all, check whether a race start is in progress.", "まったく動かないときは、レースのスタートの信号中でないかを確かめてください。")),
+        ],
+        "related": [("play-server.html#collide", ("Car-to-car collisions", "車同士の当たり"))],
+    },
+    {
+        "id": "contact",
+        "title": ("Still stuck?", "それでも直らないとき"),
+        "what": ("Ask on Discord. Say which Minecraft version and loader you use, and what you did just before.",
+                 "Discord で聞いてください。Minecraft の版とローダー、直前にしたことを書いてもらえると早く分かります。"),
+        "related": [("https://discord.gg/q3YNqaveRd", ("KurumaMod on Discord", "KurumaMod の Discord"))],
+    },
+]
+
+SERVER = [
+    {
+        "id": "install",
+        "title": ("What to install", "入れるもの"),
+        "what": ("KurumaMod and the car packs go on both the server and every player's game.",
+                 "KurumaMod とカーパックは、サーバーと、参加する全員のゲームの両方に入れます。"),
+        "tables": [{
+            "title": ("WHERE EACH THING GOES", "どこに入れるか"),
+            "head": [("What", "入れるもの"), ("Server", "サーバー"), ("Players", "プレイヤー"), ("Why", "理由")],
+            "rows": [
+                (("KurumaMod", "KurumaMod"), ("Yes", "要る"), ("Yes", "要る"), ("Versions must match, or the connection is refused", "版が違うと、接続の時点で弾かれる")),
+                (("Car packs", "カーパック"), ("Yes", "要る"), ("Yes", "要る"), ("The server reads how cars drive. Players' games read how they look.", "サーバーは車の走りを読み、プレイヤーのゲームは見た目を読む")),
+                (("Fabric API", "Fabric API"), ("On Fabric", "Fabric のとき"), ("On Fabric", "Fabric のとき"), ("Required by the Fabric version", "Fabric 版に必要")),
+            ],
+        }],
+        "facts": [
+            (("One pack file for all", "パックのファイルは共通"), ("The same car pack jar works on every Minecraft version and loader.", "カーパックの jar は、どの版・どのローダーでも同じものが使えます。")),
+            (("26.3 starts with a whitelist", "26.3 はホワイトリストが有効"), ("A 26.3 dedicated server has its whitelist on by default.", "26.3 の専用サーバーは、最初からホワイトリストが有効になっています。")),
+        ],
+        "related": [("start.html#download", ("Download", "ダウンロード"))],
+    },
+    {
+        "id": "course",
+        "title": ("Build a course", "コースを作る"),
+        "what": ("A course is a start line plus checkpoints. An operator marks each line by standing at its two ends.",
+                 "コースは、スタートラインとチェックポイントでできています。管理者が、線の両端に立って印を付けます。"),
+        "steps": [
+            {"text": ("Stand at one end of the start line and run <code>/kuruma-admin point</code>. Do the same at the other end.",
+                      "スタートラインの片方の端に立って <code>/kuruma-admin point</code> を打ちます。もう片方の端でも同じように打ちます。")},
+            {"text": ("Face the way cars will drive, and run <code>/kuruma-admin course create &lt;name&gt;</code>.",
+                      "車が走る向きを向いて、<code>/kuruma-admin course create &lt;名前&gt;</code> を打ちます。"),
+             "sub": ("The way you are looking becomes the direction of the line.", "そのとき向いている方向が、線を通る向きになります。")},
+            {"text": ("For each checkpoint, mark its two ends with <code>point</code> again, then run <code>/kuruma-admin course checkpoint &lt;name&gt;</code>.",
+                      "チェックポイントごとに、また <code>point</code> で両端を打ち、<code>/kuruma-admin course checkpoint &lt;名前&gt;</code> を打ちます。"),
+             "sub": ("Add them in the order cars pass them.", "車が通る順に足していきます。")},
+        ],
+        "tables": [{
+            "title": ("COMMANDS", "コマンド"),
+            "head": [("Command", "コマンド"), ("What it does", "すること")],
+            "rows": [
+                (("<code>/kuruma-admin point</code>", "<code>/kuruma-admin point</code>"), ("Marks one end of a line where you stand", "立っている場所を、線の端として印を付ける")),
+                (("<code>course create &lt;name&gt;</code>", "<code>course create &lt;名前&gt;</code>"), ("Creates the course with its start line. On an existing name it redraws the line and removes all checkpoints.", "スタートラインと一緒にコースを作る。すでにある名前なら線を引き直し、チェックポイントは全部消える")),
+                (("<code>course checkpoint &lt;name&gt;</code>", "<code>course checkpoint &lt;名前&gt;</code>"), ("Adds a checkpoint at the end", "チェックポイントを末尾に足す")),
+                (("<code>course direction &lt;name&gt;</code>", "<code>course direction &lt;名前&gt;</code>"), ("Sets the start line's direction to where you are looking", "スタートラインを通る向きを、いま向いている方向に直す")),
+                (("<code>course laps &lt;name&gt; &lt;1-99&gt;</code>", "<code>course laps &lt;名前&gt; &lt;1〜99&gt;</code>"), ("Sets the default number of laps for races. It starts at 3.", "レースの初期の周回数を決める。最初は 3")),
+                (("<code>course remove &lt;name&gt;</code>", "<code>course remove &lt;名前&gt;</code>"), ("Deletes the course", "コースを消す")),
+                (("<code>course list</code>", "<code>course list</code>"), ("Lists the courses with their laps and checkpoints", "コースの一覧（周回数とチェックポイントの数）を出す")),
+            ],
+            "note": ("All of these need operator permission. The <code>course</code> commands start with <code>/kuruma-admin</code>.",
+                     "どれも管理者（OP）の権限が要ります。<code>course</code> のコマンドは、頭に <code>/kuruma-admin</code> を付けます。"),
+        }],
+        "facts": [
+            (("Limits", "上限"), ("Up to 32 checkpoints per course, and 256 courses per dimension. Names are one word, up to 32 characters.", "チェックポイントは 1 コース 32 本まで、コースは 1 つの次元に 256 個まで。名前は 1 語で 32 文字まで。")),
+            (("Keep start lines apart", "スタートラインは離す"), ("A start line must be at least 5 blocks from another course's start line.", "スタートラインは、ほかのコースのスタートラインから 5 ブロック以上離します。")),
+            (("Changing a line wipes records", "線を変えると記録が消える"), ("Redrawing a line, adding a checkpoint or changing the direction deletes that course's records.", "線の引き直し、チェックポイントの追加、向きの変更をすると、そのコースの記録は消えます。")),
+            (("Not while a race is on", "レース中は変えられない"), ("A course cannot be changed or removed while a race on it is open or running.", "そのコースでレースを受付中・走行中の間は、変更も削除もできません。")),
+        ],
+        "related": [("play-race.html#timeattack", ("Time a lap", "タイムを計る"))],
+    },
+    {
+        "id": "collide",
+        "title": ("Car-to-car collisions", "車同士の当たり"),
+        "what": ("Cars collide by default. An operator can switch that off for the whole server.",
+                 "初期設定では、車同士が当たります。管理者は、サーバー全体でこれを切れます。"),
+        "tables": [{
+            "title": ("COMMAND", "コマンド"),
+            "head": [("Command", "コマンド"), ("What it does", "すること")],
+            "rows": [
+                (("<code>/kuruma-admin collide</code>", "<code>/kuruma-admin collide</code>"), ("Shows the current setting", "いまの設定を出す")),
+                (("<code>/kuruma-admin collide false</code>", "<code>/kuruma-admin collide false</code>"), ("Cars pass through each other", "車同士がすり抜ける")),
+                (("<code>/kuruma-admin collide true</code>", "<code>/kuruma-admin collide true</code>"), ("Cars collide", "車同士が当たる")),
+            ],
+        }],
+        "facts": [
+            (("Applies at once", "すぐ効く"), ("The change is sent to every player and written to the server's config file.", "変更は全員に配られ、サーバーの設定ファイルにも書き込まれます。")),
+        ],
+    },
+    {
+        "id": "config",
+        "title": ("Server settings", "サーバーの設定"),
+        "what": ("Two settings live in config/kurumamod-common.toml on the server.", "サーバーの config/kurumamod-common.toml に、設定が 2 つあります。"),
+        "tables": [{
+            "title": ("SETTINGS", "項目"),
+            "head": [("Key", "キー"), ("Default", "初期"), ("What it does", "すること")],
+            "rows": [
+                (("<code>abandonedCarLifetimeSeconds</code>", "<code>abandonedCarLifetimeSeconds</code>"), ("600", "600"), ("Seconds before a car nobody rides is removed. 0 never removes cars. Up to 86400.", "誰も乗っていない車を消すまでの秒数。0 で消さない。上限は 86400")),
+                (("<code>carCollision</code>", "<code>carCollision</code>"), ("true", "true"), ("Whether cars collide. The collide command changes it too.", "車同士が当たるか。collide のコマンドでも変わる")),
+            ],
+        }],
+        "facts": [
+            (("Read at startup", "読むのは起動のとき"), ("Edits to the file take effect the next time the server starts.", "ファイルを直した内容は、次にサーバーを起動したときに効きます。")),
+            (("The server's values win", "効くのはサーバーの値"), ("Players have a file of the same name, but on a server the server's values apply.", "プレイヤー側にも同じ名前のファイルがありますが、サーバーではサーバーの値が効きます。")),
+        ],
+    },
+    {
+        "id": "records",
+        "title": ("Records and classes", "記録とクラス"),
+        "what": ("Courses, lap records and classes are saved with the world. Operators manage them from the [[K]] screen.",
+                 "コース・記録・クラスは、ワールドと一緒に保存されます。管理者は [[K]] の画面から管理します。"),
+        "tables": [{
+            "title": ("WHAT AN OPERATOR CAN DO", "管理者ができること"),
+            "head": [("Task", "したいこと"), ("How", "やり方")],
+            "rows": [
+                (("Delete one record", "記録を 1 件消す"), ("[[K]] › Time attack, press × on the row, then press it again", "[[K]] › 「タイムアタック」で、行の × を押し、もう一度押す")),
+                (("Delete a course's records", "コースの記録を全部消す"), ("Redraw the course's line, or remove the course", "コースの線を引き直すか、コースを消す")),
+                (("Make a class", "クラスを作る"), ("[[K]] › Classes. The tab shows for operators only.", "[[K]] › 「クラス」。このタブは管理者にだけ出る")),
+                (("Change or delete a class", "クラスを変える・消す"), ("On the same tab. This deletes that class's records for everyone, and asks twice.", "同じタブから。そのクラスの記録が全員ぶん消えるので、確認が 2 回出る")),
+                (("End a race whose host left", "主催者がいなくなったレースを終える"), ("[[K]], then End on the race screen", "[[K]] を押し、レースの画面の「終える」")),
+            ],
+        }],
+        "facts": [
+            (("Up to 64 classes", "クラスは 64 個まで"), ("Class names can be up to 32 characters.", "クラスの名前は 32 文字までです。")),
+            (("Times are not tamper-proof", "記録は改ざんを防げない"), ("Each player's game works out its own driving, so a modified game can fake a lap time. Treat public rankings accordingly.", "車の動きは各プレイヤーのゲームが計算するので、改造したゲームはタイムを偽れます。公開の順位として扱うときは、その前提で見てください。")),
+        ],
+        "related": [("play-race.html#class", ("Classes", "クラス")), ("play-race.html#host", ("Host a race", "レースを開く"))],
+    },
+    {
+        "id": "notes",
+        "title": ("Good to tell your players", "プレイヤーに伝えておくこと"),
+        "what": ("A few rules of the mod that surprise people on a shared server.", "みんなで遊ぶサーバーで、知らないと驚く決まりです。"),
+        "facts": [
+            (("Cars have no owner", "車に持ち主は無い"), ("Anyone can drive, pick up or destroy any car.", "誰でも、どの車にも乗れて、回収も破壊もできます。")),
+            (("Empty cars are removed", "空の車は消える"), ("After the time set in the server settings, 10 minutes by default.", "サーバーの設定の時間（初期は 10 分）がたつと消えます。")),
+            (("Shift + hit keeps the setup", "Shift ＋ 殴るで設定が残る"), ("Hitting without Shift destroys the car.", "Shift を押さずに殴ると、車は消えます。")),
+            (("Anyone can host a race", "レースは誰でも開ける"), ("Hosting needs no permission. One race per world at a time.", "レースを開くのに権限は要りません。1 つのワールドに同時に 1 つです。")),
+        ],
+        "related": [("play-ride.html#pickup", ("Pick the car up", "車をしまう"))],
+    },
+]

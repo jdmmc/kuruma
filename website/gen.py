@@ -90,6 +90,7 @@ HEAD = """<!doctype html>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="pages.css">
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="play.css">
 </head>
 <body data-title-en="{title}" data-title-ja="{title_ja}">
 """
@@ -104,6 +105,7 @@ HEADER = f"""<header class="bar">
         <a href="features.html">{T("Features", "特徴")}</a>
         <a href="race.html">{T("Racing", "レース")}</a>
         <a href="shaders.html">{T("Shaders", "シェーダー")}</a>
+        <a href="play.html">{T("How to play", "遊び方")}</a>
         <a href="guide.html">{T("Car Pack Guide", "作成ガイド")}</a>
       </div>
     </nav>
@@ -123,7 +125,7 @@ FOOTER = f"""<footer>
   <div class="wrap">
     <a class="wordmark" href="index.html">KURUMA</a>
     <div class="cols">
-      <div><h4>KurumaMod</h4><ul><li><a href="index.html">{T("Home", "トップ")}</a></li><li><a href="start.html">{T("Get started", "はじめかた")}</a></li><li><a href="features.html">{T("Features", "特徴")}</a></li><li><a href="race.html">{T("Racing", "レース")}</a></li><li><a href="shaders.html">{T("Shaders", "シェーダー")}</a></li></ul></div>
+      <div><h4>KurumaMod</h4><ul><li><a href="index.html">{T("Home", "トップ")}</a></li><li><a href="start.html">{T("Get started", "はじめかた")}</a></li><li><a href="features.html">{T("Features", "特徴")}</a></li><li><a href="race.html">{T("Racing", "レース")}</a></li><li><a href="shaders.html">{T("Shaders", "シェーダー")}</a></li><li><a href="play.html">{T("Player Guide", "プレイヤーガイド")}</a></li></ul></div>
       <div><h4>{T("Car Pack Guide", "作成ガイド")}</h4><ul><li><a href="guide.html">{T("Overview", "はじめに")}</a></li><li><a href="guide-prep.html">{T("Setup", "準備")}</a></li><li><a href="guide-car.html">{T("Car", "車")}</a></li><li><a href="guide-parts.html">{T("Parts", "パーツ")}</a></li><li><a href="guide-wheel.html">{T("Wheel", "ホイール")}</a></li><li><a href="guide-tire.html">{T("Tyre", "タイヤ")}</a></li><li><a href="guide-ship.html">{T("Shipping", "配布")}</a></li></ul></div>
       <div><h4>{T("Download", "ダウンロード")}</h4><ul><li><a href="{CF}">CurseForge</a></li><li><a href="{MR}">Modrinth</a></li><li><a href="{CF_BASIC}">Basic Car Pack</a></li><li><a href="{CF_EXAMPLE}">Example Car Pack</a></li></ul></div>
       <div><h4>{T("Community", "コミュニティ")}</h4><ul><li><a href="{DISCORD}">Discord</a></li><li><a href="{X}">X @kurumamod</a></li></ul></div>
@@ -1171,6 +1173,14 @@ def build_guide():
 
 
 build_guide()
+
+
+# ---------- プレイヤーガイド ----------
+# もう遊んでいる人向けの、機能の説明と操作方法。型は play.py、文は play_text.py、スタイルは play.css
+sys.path.insert(0, str(HERE))
+import play
+
+play.build(page, T)
 
 
 # サイトマップ。page() で書き出したページをそのまま並べるので、ページを足せば自動で載る。
