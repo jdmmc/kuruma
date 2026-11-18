@@ -124,7 +124,25 @@ public final class PartFitment {
     }
 
     /** 何も付けていない状態。<b>＝車種の既定の見た目。</b> */
-    public static final PartFitment EMPTY = new PartFitment(new EnumMap<>(PartSlot.class), null, PlateLook.EMPTY);
+    public static final PartFitment EMPTY = new PartFitment(new EnumMap<>(PartSlot.class), null, PlateLook.EMPTY,
+            Map.of());
+
+    /**
+     * 動きの位置（{@link #move}）の範囲。<b>クリップの中の位置</b>で、0 が最初、1 が最後。
+     * 作者が決めた範囲（{@code targets.off.range}）へは、描く側が丸める——その範囲は {@code assets/} にあって
+     * サーバーは知らないので、サーバーは 0〜1 へ丸めて覚えるだけ。
+     */
+    public static final double MOVE_MIN = 0.0;
+    public static final double MOVE_MAX = 1.0;
+    /** 動きの名前の長さの上限と、1 台が覚える数の上限。改造クライアントが NBT と通信を膨らませないように。 */
+    public static final int MOVE_NAME_MAX_LENGTH = 64;
+    public static final int MOVES_MAX = 16;
+
+    /** 動きの名前として受け付けられる形か（名前空間付きの id。{@code mypack:popup}）。 */
+    public static boolean isValidMove(@Nullable String name) {
+        return name != null && name.length() <= MOVE_NAME_MAX_LENGTH && name.indexOf(':') > 0
+                && CarId.parse(name) != null;
+    }
 
     /**
      * 塗装の id の長さの上限。<b>サーバーは一覧を知らないので、形だけ見て押し込む。</b>
@@ -158,6 +176,8 @@ public final class PartFitment {
      * （どのプレートを付けたか）とは別物</b>なので、名前を分けてある。
      */
     private static final String KEY_PLATE = "plate_look";
+    /** NBT とプリセットの、動きの位置（名前 → 位置）のキー。塗装と同じく場所の名前と同じ階層に置く。 */
+    private static final String KEY_MOVES = "moves";
     private static final String KEY_PLATE_TEXT = "text";
     private static final String KEY_PLATE_FRONT = "front";
     private static final String KEY_PLATE_REAR = "rear";
@@ -215,15 +235,66 @@ public final class PartFitment {
     private final String paint;
     /** ナンバーの中身（打った字と付ける位置）。null にはしない。 */
     private final PlateLook plate;
+    /**
+     * パックが宣言した動きの位置（名前 → クリップの中の位置）。リトラの半目など、{@code vehicles/<car>.json} の
+     * {@code animations} が {@code "player"} と書いた行き先をプレイヤーが決めたもの。<b>決めたぶんだけ</b>持つ
+     * （無ければ作者の既定値）。書き換えない。名前の順に並ぶ。
+     */
+    private final Map<String, Double> moves;
 
-    private PartFitment(EnumMap<PartSlot, Setting> parts, @Nullable String paint, PlateLook plate) {
+    private PartFitment(EnumMap<PartSlot, Setting> parts, @Nullable String paint, PlateLook plate,
+                        Map<String, Double> moves) {
         this.parts = parts;
         this.paint = paint;
         this.plate = plate;
+        this.moves = moves;
     }
 
-    private static PartFitment of(EnumMap<PartSlot, Setting> parts, @Nullable String paint, PlateLook plate) {
-        return parts.isEmpty() && paint == null && plate.isEmpty() ? EMPTY : new PartFitment(parts, paint, plate);
+    private static PartFitment of(EnumMap<PartSlot, Setting> parts, @Nullable String paint, PlateLook plate,
+                                  Map<String, Double> moves) {
+        return parts.isEmpty() && paint == null && plate.isEmpty() && moves.isEmpty() ? EMPTY
+                : new PartFitment(parts, paint, plate, moves);
+    }
+
+    /**
+     * その動きの位置（クリップの中の位置 0〜1）。プレイヤーが決めていなければ null（＝作者の既定値）。
+     *
+     * @param name 動きの名前（{@code animations} の {@code "player"}。名前空間付き）
+     */
+    @Nullable
+    public Double move(String name) {
+        return moves.get(name);
+    }
+
+    /** 決めてある動きの位置すべて（名前 → 位置）。書き換えられない。 */
+    public Map<String, Double> moves() {
+        return moves;
+    }
+
+    /**
+     * 動きの位置を 1 つだけ入れ替える。
+     *
+     * <p>塗装と同じく、<b>サーバーは名前を突き合わせない</b>（動きの一覧は {@code assets/} にある）。形の合わない名前と、
+     * 上限（{@link #MOVES_MAX}）を超える新しい名前は捨てる。カーパックを外しても値は覚えておく。</p>
+     *
+     * @param value 位置。<b>null で「決めるのをやめる」</b>（作者の既定値へ戻る）
+     */
+    public PartFitment withMove(String name, @Nullable Double value) {
+        if (!isValidMove(name) || (value != null && !Double.isFinite(value))) {
+            return this;
+        }
+        if (value == null ? !moves.containsKey(name) : moves.size() >= MOVES_MAX && !moves.containsKey(name)) {
+            return this;
+        }
+        java.util.TreeMap<String, Double> next = new java.util.TreeMap<>(moves);
+        if (value == null) {
+            next.remove(name);
+        } else {
+            next.put(name, clamp(value, MOVE_MIN, MOVE_MAX));
+        }
+        EnumMap<PartSlot, Setting> same = new EnumMap<>(PartSlot.class);
+        same.putAll(parts);
+        return of(same, paint, plate, java.util.Collections.unmodifiableMap(next));
     }
 
     /**
@@ -240,7 +311,7 @@ public final class PartFitment {
     public PartFitment withPlate(PlateLook plate) {
         EnumMap<PartSlot, Setting> next = new EnumMap<>(PartSlot.class);
         next.putAll(parts);
-        return of(next, paint, plate == null ? PlateLook.EMPTY : plate);
+        return of(next, paint, plate == null ? PlateLook.EMPTY : plate, moves);
     }
 
     /** 塗装の id（{@code vehicles/<car>.json} の {@code paints[].id}）。null なら車種の既定の色。 */
@@ -257,7 +328,7 @@ public final class PartFitment {
     public PartFitment withPaint(@Nullable String paint) {
         EnumMap<PartSlot, Setting> next = new EnumMap<>(PartSlot.class);
         next.putAll(parts);
-        return of(next, sanitizePaint(paint), plate);
+        return of(next, sanitizePaint(paint), plate, moves);
     }
 
     /** その場所の状態。何もしていなければ {@link Setting#NONE}（null は返さない）。 */
@@ -303,7 +374,7 @@ public final class PartFitment {
     }
 
     public boolean isEmpty() {
-        return parts.isEmpty() && paint == null && plate.isEmpty();
+        return parts.isEmpty() && paint == null && plate.isEmpty() && moves.isEmpty();
     }
 
     /**
@@ -341,7 +412,7 @@ public final class PartFitment {
                 next.put(slot, changed);
             }
         }
-        return of(next, paint, plate);
+        return of(next, paint, plate, moves);
     }
 
     /**
@@ -369,7 +440,7 @@ public final class PartFitment {
         } else {
             next.put(slot, setting);
         }
-        return of(next, paint, plate);
+        return of(next, paint, plate, moves);
     }
 
     /**
@@ -474,6 +545,26 @@ public final class PartFitment {
             savePlate(plateTag, plate);
             tag.put(KEY_PLATE, plateTag);
         }
+        if (!moves.isEmpty()) {
+            RaceTag movesTag = tag.child();
+            moves.forEach(movesTag::putDouble);
+            tag.put(KEY_MOVES, movesTag);
+        }
+    }
+
+    /** 読めない名前・値は落とし、数は上限で止める。 */
+    private static Map<String, Double> loadMoves(RaceTag tag) {
+        java.util.TreeMap<String, Double> moves = new java.util.TreeMap<>();
+        for (String name : tag.keys()) {
+            if (moves.size() >= MOVES_MAX) {
+                break;
+            }
+            double value = tag.getDouble(name);
+            if (isValidMove(name) && !tag.isString(name) && !tag.isCompound(name) && Double.isFinite(value)) {
+                moves.put(name, clamp(value, MOVE_MIN, MOVE_MAX));
+            }
+        }
+        return moves.isEmpty() ? Map.of() : java.util.Collections.unmodifiableMap(moves);
     }
 
     private static void savePlate(RaceTag tag, PlateLook plate) {
@@ -519,7 +610,8 @@ public final class PartFitment {
         }
         String paint = tag.isString(KEY_PAINT) ? sanitizePaint(tag.getString(KEY_PAINT)) : null;
         PlateLook plate = tag.isCompound(KEY_PLATE) ? loadPlate(tag.getCompound(KEY_PLATE)) : PlateLook.EMPTY;
-        return of(parts, paint, plate);
+        Map<String, Double> moves = tag.isCompound(KEY_MOVES) ? loadMoves(tag.getCompound(KEY_MOVES)) : Map.of();
+        return of(parts, paint, plate, moves);
     }
 
     /**
@@ -593,6 +685,12 @@ public final class PartFitment {
             }
             root.add(entry.getKey().getSerializedName(), slot);
         }
+        // 動きの位置（半目など）は見た目の調整値なので、ホイールの調整値と同じくプリセットに入れる
+        if (!moves.isEmpty()) {
+            JsonObject movesJson = new JsonObject();
+            moves.forEach(movesJson::addProperty);
+            root.add(KEY_MOVES, movesJson);
+        }
         return root;
     }
 
@@ -616,7 +714,18 @@ public final class PartFitment {
                 parts.put(slot, setting);
             }
         }
-        return of(parts, null, PlateLook.EMPTY);
+        java.util.TreeMap<String, Double> moves = new java.util.TreeMap<>();
+        if (root.has(KEY_MOVES) && root.get(KEY_MOVES).isJsonObject()) {
+            JsonObject movesJson = root.getAsJsonObject(KEY_MOVES);
+            for (String name : movesJson.keySet()) {
+                Double value = jsonNumber(movesJson, name, MOVE_MIN, MOVE_MAX);
+                if (value != null && isValidMove(name) && moves.size() < MOVES_MAX) {
+                    moves.put(name, value);
+                }
+            }
+        }
+        return of(parts, null, PlateLook.EMPTY,
+                moves.isEmpty() ? Map.of() : java.util.Collections.unmodifiableMap(moves));
     }
 
     @Nullable
@@ -640,6 +749,28 @@ public final class PartFitment {
             buf.writeUtf(paint, PAINT_MAX_LENGTH);
         }
         writePlate(buf, plate);
+        buf.writeVarInt(moves.size());
+        moves.forEach((name, value) -> {
+            buf.writeUtf(name, MOVE_NAME_MAX_LENGTH);
+            buf.writeDouble(value);
+        });
+    }
+
+    /** 送り手は信用できない。数・長さを上限で止め、形の合わない名前は落とし、値は範囲へ押し込む。 */
+    private static Map<String, Double> readMoves(RaceBuf buf) {
+        int count = buf.readVarInt();
+        if (count < 0 || count > MOVES_MAX) {
+            throw buf.invalid("動きの位置が多すぎます: " + count);
+        }
+        java.util.TreeMap<String, Double> moves = new java.util.TreeMap<>();
+        for (int i = 0; i < count; i++) {
+            String name = buf.readUtf(MOVE_NAME_MAX_LENGTH);
+            double value = buf.readDouble();
+            if (isValidMove(name) && Double.isFinite(value)) {
+                moves.put(name, clamp(value, MOVE_MIN, MOVE_MAX));
+            }
+        }
+        return moves.isEmpty() ? Map.of() : java.util.Collections.unmodifiableMap(moves);
     }
 
     public static void writePlate(RaceBuf buf, PlateLook plate) {
@@ -683,7 +814,8 @@ public final class PartFitment {
         }
         // 送り手は信用できない。形の合わない id は既定の色に読み替える
         String paint = buf.readBoolean() ? sanitizePaint(buf.readUtf(PAINT_MAX_LENGTH)) : null;
-        return of(parts, paint, readPlate(buf));
+        PlateLook plate = readPlate(buf);
+        return of(parts, paint, plate, readMoves(buf));
     }
 
     public static void writeSetting(RaceBuf buf, Setting setting) {
@@ -745,17 +877,18 @@ public final class PartFitment {
     public boolean equals(Object other) {
         return this == other
                 || (other instanceof PartFitment fitment && parts.equals(fitment.parts)
-                && Objects.equals(paint, fitment.paint) && plate.equals(fitment.plate));
+                && Objects.equals(paint, fitment.paint) && plate.equals(fitment.plate)
+                && moves.equals(fitment.moves));
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(parts, paint, plate);
+        return Objects.hash(parts, paint, plate, moves);
     }
 
     @Override
     public String toString() {
         return "PartFitment" + parts + (paint == null ? "" : " paint=" + paint)
-                + (plate.isEmpty() ? "" : " plate=" + plate);
+                + (plate.isEmpty() ? "" : " plate=" + plate) + (moves.isEmpty() ? "" : " moves=" + moves);
     }
 }

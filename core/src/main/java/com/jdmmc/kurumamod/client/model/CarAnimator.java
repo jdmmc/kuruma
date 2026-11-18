@@ -39,7 +39,50 @@ public final class CarAnimator {
     /** ログに出した「クリップが無い」（モデルとクリップの組）。同じことを毎フレーム出さない。 */
     private static final Set<String> WARNED = new HashSet<>();
 
+    /** 換装画面で位置を調整している車と、その動きの名前。調整していなければ null。 */
+    @Nullable
+    private static CarCore previewCar;
+    @Nullable
+    private static String previewMove;
+
     private CarAnimator() {
+    }
+
+    /**
+     * 換装画面で動きの位置（半目など）を調整している間、<b>入力（ライトの状態など）にかかわらずその位置で見せる</b>。
+     * 点けたまま開くと全開のままで、スライダーを動かしても何も変わらないように見えるため。
+     * 画面が毎フレーム置き、閉じるとき（と札を替えたとき）に null で外す。外すと本来の行き先へクリップの速さで戻る。
+     *
+     * @param car  調整している車。null で外す
+     * @param move 動きの名前（{@code animations} の {@code "player"}）
+     */
+    public static void setPreview(@Nullable CarCore car, @Nullable String move) {
+        previewCar = car == null || move == null ? null : car;
+        previewMove = car == null ? null : move;
+    }
+
+    /**
+     * 行き先の位置。プレイヤーが決める行き先なら、車の装着状態（{@code PartFitment#move}）から読み、作者の範囲へ丸める。
+     * 決めていなければ作者の既定値。
+     */
+    public static double targetValue(CarCore car, CarAnimation.Target target) {
+        if (target.player() == null) {
+            return target.value();
+        }
+        Double chosen = car.fitment().move(target.player());
+        return chosen == null ? target.value() : Mth.clamp(chosen, target.min(), target.max());
+    }
+
+    /** その結び付けを、いま調整中の位置で見せるなら、その行き先。そうでなければ null。 */
+    @Nullable
+    private static CarAnimation.Target previewed(CarCore car, CarAnimation binding) {
+        if (car != previewCar || previewMove == null) {
+            return null;
+        }
+        if (previewMove.equals(binding.off().player())) {
+            return binding.off();
+        }
+        return previewMove.equals(binding.on().player()) ? binding.on() : null;
     }
 
     /** 1 台ぶんの状態。 */
@@ -137,16 +180,21 @@ public final class CarAnimator {
             double position = state.positions[i];
             switch (binding.mode()) {
                 case TARGET -> {
-                    double target = (active(car, binding.input()) ? binding.on() : binding.off()).value();
-                    if (fresh || duration <= 0.0) {
+                    CarAnimation.Target shown = previewed(car, binding);
+                    double target = targetValue(car, shown != null ? shown
+                            : active(car, binding.input()) ? binding.on() : binding.off());
+                    // 調整中はスライダーに付いてくるよう、その位置へ飛ばす
+                    if (fresh || duration <= 0.0 || shown != null) {
                         position = target;
                     } else {
                         // クリップの速さで向かう（0 から 1 までちょうどクリップの長さ ÷ speed 秒）
                         double move = step * binding.speed() / duration;
                         position = position < target ? Math.min(target, position + move) : Math.max(target, position - move);
                     }
+                    // 点いたときの行き先をプレイヤーが lights_from より手前（半目）に決めていたら、そこまで開いたら光る。
+                    // そうしないと、半目の車はいつまでも光らない
                     if (binding.input() == CarAnimation.Input.HEADLIGHT && binding.lightsFrom() > 0.0
-                            && position < binding.lightsFrom()) {
+                            && position < Math.min(binding.lightsFrom(), targetValue(car, binding.on())) - 1.0e-6) {
                         lights = false;
                     }
                 }

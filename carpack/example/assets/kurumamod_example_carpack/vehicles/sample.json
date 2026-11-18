@@ -38,13 +38,13 @@
   "_animations": "モデルが glTF（.glb）のときだけ動く。clip は Blender のアクションの名前。mode は target（状態ごとの行き先へ向かう）・map（値の範囲をクリップの頭から尻へ写す）・loop（回り続ける）",
   "animations": [
     {
-      "_comment": "リトラクタブルヘッドライト。L で開閉し、6 割開いたら光る",
+      "_comment": "リトラクタブルヘッドライト。L で開閉し、6 割開いたら光る。点けたときにどこまで開くか（半目）は、プレイヤーが換装画面で 30〜100% の間で決められる（名前は lang の anim.<pack>.popup）",
       "clip": "PopUp",
       "mode": "target",
       "input": "headlight",
       "targets": {
         "off": 0.0,
-        "on": 1.0
+        "on": { "player": "kurumamod_example_carpack:popup", "range": [0.3, 1.0], "default": 1.0 }
       },
       "lights_from": 0.6
     },

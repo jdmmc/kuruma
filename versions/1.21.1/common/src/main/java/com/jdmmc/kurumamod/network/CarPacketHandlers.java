@@ -75,6 +75,22 @@ public final class CarPacketHandlers {
         KurumaNetwork.sendToPlayersTrackingEntity(car, new CarImpactPacket(car.getId(), impact));
     }
 
+    /** {@link CarMoveRequestPacket}（"car_move_request"）が届いたとき。 */
+    public static void handleCarMoveRequest(CarMoveRequestPacket packet, PacketContext context) {
+        context.enqueueWork(() -> {
+            ServerPlayer sender = context.player() instanceof ServerPlayer p ? p : null;
+            if (sender == null) {
+                return;
+            }
+            Entity entity = sender.level().getEntity(packet.entityId());
+            if (!(entity instanceof CarEntity car) || car.getControllingPassenger() != sender) {
+                return;
+            }
+            // 名前の形と位置の範囲は withMove が見る。setFitment がそのまま周囲のクライアントへ配る
+            car.setFitment(car.getFitment().withMove(packet.name(), packet.value()));
+        });
+    }
+
     /** {@link CarPaintRequestPacket}（"car_paint_request"）が届いたとき。 */
     public static void handleCarPaintRequest(CarPaintRequestPacket packet, PacketContext context) {
         context.enqueueWork(() -> {

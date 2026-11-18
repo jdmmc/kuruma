@@ -458,6 +458,20 @@ make("popup_lid", [lid(1), lid(-1)] + closed([wedge((LID_X[0] + 0.02, LID_X[1] -
      origin=HINGE, parent=popup)
 make("light_head", closed(both((LID_X[0] + 0.05, LID_X[1] - 0.05), (edge.y, edge.y + 0.02), (edge.z - 0.185, edge.z - 0.02), "white")),
      origin=HINGE, parent=popup)
+# 光の出る位置と向き（矢印の Empty。名前は beam_head で始める）。開いた姿でレンズの真ん中から水平に真正面（-Y）を向くように置き、
+# 閉じた姿へ倒してふたの子にする。ふたと一緒に動くので、開いている途中は光が振り上がり、半目なら下を照らす
+for index, side in enumerate((1, -1)):
+    beam = bpy.data.objects.new("beam_head" if index == 0 else "beam_head.001", None)
+    beam.empty_display_type = 'SINGLE_ARROW'
+    beam.empty_display_size = 0.3
+    at = Vector((side * LID_MID, edge.y, edge.z - 0.10))
+    turn = Matrix.Translation(HINGE) @ Matrix.Rotation(math.radians(OPEN), 4, 'X') @ Matrix.Translation(-HINGE)
+    beam.parent = popup
+    beam.location = (turn @ at) - HINGE
+    # 矢印は Empty のローカル +Z。X まわりに 90 度で -Y（前）を向く。そこへ閉じた姿のぶん（OPEN）を足す
+    beam.rotation_mode = 'XYZ'
+    beam.rotation_euler = (math.radians(90.0 + OPEN), 0.0, 0.0)
+    car.objects.link(beam)
 popup.rotation_mode = 'XYZ'
 
 # --- 付け替える部品（リアウイング。両端の脚で立つ、車幅いっぱいの板） ---

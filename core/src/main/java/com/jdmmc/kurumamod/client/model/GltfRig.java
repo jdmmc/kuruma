@@ -93,6 +93,26 @@ public final class GltfRig {
         return index == null ? 0.0 : scene.animations().get(index).duration();
     }
 
+    /**
+     * そのクリップが動かすノード（動かされるノードとその子孫）か。クリップが無ければ偽。
+     * 換装画面の札を、そのクリップで動く部分に立てるのに使う。
+     */
+    public boolean movedBy(String clip, int node) {
+        Integer index = clipsByName.get(clip);
+        if (index == null || node < 0 || node >= animated.length) {
+            return false;
+        }
+        int count = scene.nodes().size();
+        for (int n = node, guard = 0; n >= 0 && guard <= count; n = scene.nodes().get(n).parent(), guard++) {
+            for (GltfScene.Channel channel : scene.animations().get(index).channels()) {
+                if (channel.node() == n) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** クリップの名前（ファイルの順）。 */
     public List<String> clipNames() {
         return scene.animations().stream().map(GltfScene.Animation::name).toList();

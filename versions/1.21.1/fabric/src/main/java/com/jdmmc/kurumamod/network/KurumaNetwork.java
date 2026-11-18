@@ -50,6 +50,7 @@ public final class KurumaNetwork {
         toClient(CorePackets.CAR_PART_TYPES.type(), CorePackets.CAR_PART_TYPES.codec());
         toClient(CorePackets.CAR_PARTS.type(), CorePackets.CAR_PARTS.codec());
         toServer(CorePackets.CAR_PART_REQUEST.type(), CorePackets.CAR_PART_REQUEST.codec(), p -> p::handle);
+        toServer(CorePackets.CAR_MOVE_REQUEST.type(), CorePackets.CAR_MOVE_REQUEST.codec(), p -> p::handle);
         toServer(CorePackets.CAR_PAINT_REQUEST.type(), CorePackets.CAR_PAINT_REQUEST.codec(), p -> p::handle);
         toServer(CorePackets.CAR_PLATE_REQUEST.type(), CorePackets.CAR_PLATE_REQUEST.codec(), p -> p::handle);
         toClient(CorePackets.RACE_LOBBY.type(), CorePackets.RACE_LOBBY.codec());

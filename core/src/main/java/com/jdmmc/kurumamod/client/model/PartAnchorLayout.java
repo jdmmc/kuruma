@@ -35,7 +35,47 @@ public final class PartAnchorLayout {
         double distance(Frame frame, double[] point);
     }
 
+    /**
+     * プレイヤーが位置を決められる動き（リトラの半目など）の札を立てる画面の位置。名前は {@code animations} の
+     * {@code "player"}。{@link #layout} が部位と一緒に測り直す（版の {@code PartAnchors} を通さずに済むよう、ここに持つ）。
+     */
+    private static final Map<String, float[]> MOVES = new java.util.HashMap<>();
+
+    /** その動きの札を立てる画面の位置 {x, y}。まだ測っていない・写せなければ null。 */
+    public static float[] moveAnchor(String name) {
+        return MOVES.get(name);
+    }
+
     private PartAnchorLayout() {
+    }
+
+    /**
+     * 乗っている車の、プレイヤーが決められる動きの位置を測る。<b>そのクリップで動く面を囲む箱の中心</b>
+     * （動かす前の姿勢。左右に 1 つずつあるリトラなら車の中心線上になる）。
+     */
+    private static void layoutMoves(Projector projector) {
+        MOVES.clear();
+        com.jdmmc.kurumamod.client.DrivenCar car = com.jdmmc.kurumamod.client.CarClient.get().driving();
+        if (car == null) {
+            return;
+        }
+        CarModel model = CarModel.get(car.getCarId());
+        if (model.animations().isEmpty()) {
+            return;
+        }
+        ObjMesh body = ObjMesh.get(model.bodyModel());
+        for (CarAnimation animation : model.animations()) {
+            for (CarAnimation.Target target : new CarAnimation.Target[]{animation.off(), animation.on()}) {
+                if (target.player() == null || MOVES.containsKey(target.player())) {
+                    continue;
+                }
+                double[] center = body.clipCenter(animation.clip());
+                float[] point = center == null ? null : projector.project(Frame.BODY, center[0], center[1], center[2]);
+                if (point != null) {
+                    MOVES.put(target.player(), point);
+                }
+            }
+        }
     }
 
     /**
@@ -50,6 +90,7 @@ public final class PartAnchorLayout {
     public static float[][] layout(Projector projector, CarSpec spec, double[] suspension, double[] bodyBox,
                                    double[] front, double[] rear, Map<PartSlot, float[]> out) {
         float[] center = projector.project(Frame.CAR, 0.0, 0.3, 0.0);
+        layoutMoves(projector);
 
         // タイヤ。ホイールは前輪、タイヤは後輪に立てて、2 枚の札が同じ点を指さないようにする
         put(out, PartSlot.WHEEL, nearer(projector, Frame.CAR, wheelPoint(spec, suspension, Wheel.FRONT_RIGHT, 0.0),

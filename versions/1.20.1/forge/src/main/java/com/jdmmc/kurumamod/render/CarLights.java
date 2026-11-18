@@ -204,6 +204,27 @@ public final class CarLights {
     }
 
     /**
+     * ヘッドライトの光の束。glTF の車体が {@code beam_head} の Empty を持っていれば、<b>位置と、霧の中の光線の向きを
+     * その Empty から</b>決める（リトラのふたの子なら一緒に動く）。路面を照らす向きは変えない（車体の前方）。
+     * 無ければ今までどおり、位置はレンズの形から、向きは車体の前方。
+     */
+    private static Beam headBeam(ObjModel body, java.util.Set<String> shown,
+                                 @org.jetbrains.annotations.Nullable double[][] deltas, Matrix4f bodyMatrix,
+                                 Vec3 forward, Vec3 bodyUp, double suspensionPitch) {
+        List<double[]> arrows = body.beams(HEAD, deltas);
+        if (arrows.isEmpty()) {
+            return Beam.of(transform(bodyMatrix, lampCenters(body, HEAD, shown, deltas)), forward, bodyUp, suspensionPitch);
+        }
+        List<Vec3> points = new java.util.ArrayList<>(arrows.size());
+        List<Vec3> directions = new java.util.ArrayList<>(arrows.size());
+        for (double[] arrow : arrows) {
+            points.add(new Vec3(arrow[0], arrow[1], arrow[2]));
+            directions.add(direction(bodyMatrix, (float) arrow[3], (float) arrow[4], (float) arrow[5]));
+        }
+        return Beam.of(transform(bodyMatrix, points), directions, forward, bodyUp, suspensionPitch);
+    }
+
+    /**
      * ヘッドライトを光らせるか。スイッチが入っていて、リトラ（{@code lights_from}）ならそこまで開いていること。
      * 消すほうは待たない（スイッチを切った瞬間に消える）。
      */
@@ -291,8 +312,7 @@ public final class CarLights {
 
         Beam beam = null;
         if (head) {
-            beam = Beam.of(transform(bodyMatrix, lampCenters(body, HEAD, shown, deltas)), forward, bodyUp,
-                    suspensionPitch(car, partialTick));
+            beam = headBeam(body, shown, deltas, bodyMatrix, forward, bodyUp, suspensionPitch(car, partialTick));
         }
 
         // 掛け算の層は加算の層より先に、まとめて流す。種類の違うバッファを交互に取ると、
@@ -329,15 +349,15 @@ public final class CarLights {
                 : buffer.getBuffer(KurumaRenderTypes.LIGHT_ADDITIVE);
         if (beam != null && !screenSpace) {
             float volume = VOLUME_DAYLIGHT + (1.0F - VOLUME_DAYLIGHT) * darkness;
-            for (Vec3 lamp : beam.lamps) {
-                renderVolume(matrix, additive, beam, lamp, eye, origin, volume);
+            for (Beam one : beam.each()) {
+                renderVolume(matrix, additive, one, one.lamps.get(0), eye, origin, volume);
             }
         }
 
         float glow = GLOW_DAYLIGHT + (1.0F - GLOW_DAYLIGHT) * darkness;
         if (head) {
-            for (Vec3 lamp : beam.lamps) {
-                renderGlows(matrix, additive, camera, lamp, forward, eye, HEAD_GLOW_RADIUS,
+            for (Beam one : beam.each()) {
+                renderGlows(matrix, additive, camera, one.lamps.get(0), one.axis, eye, HEAD_GLOW_RADIUS,
                         beamColor(), glow, true);
             }
         }
@@ -387,14 +407,15 @@ public final class CarLights {
         CarObjRenderer.applyRotations(car, rig, partialTick);
         CarObjRenderer.applyBodyTransform(carModel, car.getSpec(), rig);
         Matrix4f bodyMatrix = rig.last().pose();
-        Beam beam = Beam.of(transform(bodyMatrix, lampCenters(body, HEAD, shown,
-                        CarObjRenderer.animationPose(car, carModel, partialTick))),
-                direction(bodyMatrix, 0.0F, 0.0F, -1.0F), direction(bodyMatrix, 0.0F, 1.0F, 0.0F),
-                suspensionPitch(car, partialTick));
+        Beam beam = headBeam(body, shown, CarObjRenderer.animationPose(car, carModel, partialTick), bodyMatrix,
+                direction(bodyMatrix, 0.0F, 0.0F, -1.0F), direction(bodyMatrix, 0.0F, 1.0F, 0.0F), suspensionPitch(car, partialTick));
         Vec3 origin = car.getPosition(partialTick);
         float strength = darkness(car);
         int count = 0;
-        for (Vec3 lamp : beam.lamps) {
+        // 路面を照らす光軸は全灯で同じ（車体の前方）。beam_head の Empty の向きは、霧の中の光線を下へ傾ける角度
+        // （列 2 の w）としてだけ渡す
+        for (Beam one : beam.each()) {
+            Vec3 lamp = one.lamps.get(0);
             if (start + count >= out.length) {
                 break;
             }
@@ -405,7 +426,7 @@ public final class CarLights {
             Matrix4f m = new Matrix4f();
             m.setColumn(0, new Vector4f((float) at.x, (float) at.y, (float) at.z, (float) reach));
             m.setColumn(1, new Vector4f((float) beam.axis.x, (float) beam.axis.y, (float) beam.axis.z, strength));
-            m.setColumn(2, new Vector4f((float) beam.right.x, (float) beam.right.y, (float) beam.right.z, 0.0F));
+            m.setColumn(2, new Vector4f((float) beam.right.x, (float) beam.right.y, (float) beam.right.z, (float) one.tilt));
             m.setColumn(3, new Vector4f((float) beam.up.x, (float) beam.up.y, (float) beam.up.z, 0.0F));
             out[start + count] = m;
             count++;
@@ -492,14 +513,38 @@ public final class CarLights {
         HeadlightGround.Field field;
         /** 光軸と照度の計算（core）。 */
         private final HeadlightAim aim;
+        /** {@link #each} で分けた 1 灯の、路面を照らす光軸から光線が下へ傾いている角度 [rad]。束そのものは 0。 */
+        double tilt;
 
         private Beam(List<Vec3> lamps, HeadlightAim aim) {
+            this(lamps, aim, vec3(aim.mid), vec3(aim.axis), vec3(aim.right), vec3(aim.up));
+        }
+
+        private Beam(List<Vec3> lamps, HeadlightAim aim, Vec3 mid, Vec3 axis, Vec3 right, Vec3 up) {
             this.lamps = lamps;
             this.aim = aim;
-            this.mid = vec3(aim.mid);
-            this.axis = vec3(aim.axis);
-            this.right = vec3(aim.right);
-            this.up = vec3(aim.up);
+            this.mid = mid;
+            this.axis = axis;
+            this.right = right;
+            this.up = up;
+        }
+
+        /**
+         * 1 灯ずつに分けたもの。<b>向きはその灯の光線の向き</b>（{@code beam_head} の Empty があればその向き。無ければ
+         * 路面を照らす光軸と同じ）。光の筋と光芒が使う。路面を照らす向きは元の束の {@link #axis}（全灯で同じ）。
+         * 路面の形（{@link #field}）は元の束のものを引き継ぐ。
+         */
+        List<Beam> each() {
+            List<Beam> singles = new java.util.ArrayList<>(lamps.size());
+            for (int i = 0; i < lamps.size(); i++) {
+                HeadlightAim.Ray ray = aim.rays.get(i);
+                Beam one = new Beam(List.of(lamps.get(i)), aim, lamps.get(i), vec3(ray.axis()), vec3(ray.right()),
+                        vec3(ray.up()));
+                one.field = field;
+                one.tilt = ray.tilt();
+                singles.add(one);
+            }
+            return singles;
         }
 
         /**
@@ -507,11 +552,24 @@ public final class CarLights {
          *                        {@link HeadlightBeam#LEVELING} の割合だけ打ち消す
          */
         static Beam of(List<Vec3> lamps, Vec3 forward, Vec3 bodyUp, double suspensionPitch) {
+            return of(lamps, null, forward, bodyUp, suspensionPitch);
+        }
+
+        /** @param directions 1 灯ずつの向き（{@code lamps} と同じ並び）。null なら全灯が車体の前方 */
+        static Beam of(List<Vec3> lamps, @org.jetbrains.annotations.Nullable List<Vec3> directions, Vec3 forward,
+                       Vec3 bodyUp, double suspensionPitch) {
             List<Vec3d> points = new java.util.ArrayList<>(lamps.size());
             for (Vec3 lamp : lamps) {
                 points.add(vec3d(lamp));
             }
-            return new Beam(lamps, HeadlightAim.of(points, vec3d(forward), vec3d(bodyUp), suspensionPitch));
+            List<Vec3d> arrows = null;
+            if (directions != null) {
+                arrows = new java.util.ArrayList<>(directions.size());
+                for (Vec3 direction : directions) {
+                    arrows.add(vec3d(direction));
+                }
+            }
+            return new Beam(lamps, HeadlightAim.of(points, arrows, vec3d(forward), vec3d(bodyUp), suspensionPitch));
         }
 
         /** 点 (x, y, z) の面（法線 n）が受ける照度。2 灯の合計（{@link HeadlightAim#illuminance}）。 */

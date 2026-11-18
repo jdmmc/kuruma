@@ -1276,6 +1276,98 @@ public class ObjMesh implements MeshShape {
         });
     }
 
+    /** 光源の Empty の名前の頭。{@code beam_head}・{@code beam_tail}・{@code beam_reverse}（{@code .001} が付いてもよい）。 */
+    public static final String BEAM_PREFIX = "beam_";
+
+    /** 役目ごとの、光源の Empty のノードの添字（{@link #beams}）。 */
+    private final Map<String, int[]> beamNodes = new HashMap<>();
+
+    /**
+     * その役目の光源の Empty（glTF の {@code beam_head} など）の、位置と矢印の向き。メッシュの座標で {x, y, z, dx, dy, dz}。
+     * <b>1 つも無ければ空</b>（呼ぶ側は今までどおり、位置をレンズの形から、向きを車体の前方から決める）。OBJ はいつも空。
+     *
+     * <p>矢印は Empty のローカル +Y（Blender の「単一の矢印」の向き）。リトラのふたの子にしてあれば、
+     * 姿勢（{@code deltas}）に付いて位置も向きも動く。</p>
+     *
+     * @param role   役目の名前（{@code light_head} など）
+     * @param deltas ノードごとの動き。null なら動かす前の姿勢
+     */
+    public List<double[]> beams(String role, @Nullable double[][] deltas) {
+        if (rig == null || !role.startsWith(LIGHT_PREFIX)) {
+            return List.of();
+        }
+        int[] nodes = beamNodes.computeIfAbsent(role, name -> {
+            String prefix = BEAM_PREFIX + name.substring(LIGHT_PREFIX.length());
+            List<GltfScene.Node> all = rig.scene().nodes();
+            return java.util.stream.IntStream.range(0, all.size())
+                    .filter(i -> all.get(i).name() != null && beamName(all.get(i).name(), prefix)
+                            && rig.restPointAndArrow(i) != null)
+                    .toArray();
+        });
+        if (nodes.length == 0) {
+            return List.of();
+        }
+        List<double[]> beams = new ArrayList<>(nodes.length);
+        for (int node : nodes) {
+            double[] rest = rig.restPointAndArrow(node);
+            double[] d = deltas != null && node < deltas.length ? deltas[node] : null;
+            if (d == null) {
+                beams.add(rest);
+                continue;
+            }
+            double[] point = GltfMath.transformPoint(d, rest[0], rest[1], rest[2]);
+            double[] arrow = GltfMath.transformDirection(d, rest[3], rest[4], rest[5]);
+            beams.add(new double[]{point[0], point[1], point[2], arrow[0], arrow[1], arrow[2]});
+        }
+        return beams;
+    }
+
+    /** {@code beam_head}・{@code beam_head.001}・{@code beam_head_left} は当たり、{@code beam_headlamp} は外す。 */
+    private static boolean beamName(String name, String prefix) {
+        String lower = name.toLowerCase(java.util.Locale.ROOT);
+        if (!lower.startsWith(prefix)) {
+            return false;
+        }
+        return lower.length() == prefix.length() || !Character.isLetterOrDigit(lower.charAt(prefix.length()));
+    }
+
+    /** クリップごとの {@link #clipCenter}。面の無いクリップは長さ 0 の配列で覚える。 */
+    private final Map<String, double[]> clipCenters = new HashMap<>();
+
+    /**
+     * そのクリップで動く面を囲む箱の中心（動かす前の姿勢・メッシュの座標）。換装画面の札を立てる位置。
+     * クリップが無い・動く面が無ければ null。
+     */
+    @Nullable
+    public double[] clipCenter(String clip) {
+        if (rig == null) {
+            return null;
+        }
+        double[] center = clipCenters.computeIfAbsent(clip, name -> {
+            double[] min = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE};
+            double[] max = {-Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+            boolean any = false;
+            for (Group group : groups) {
+                if (!rig.movedBy(name, group.node())) {
+                    continue;
+                }
+                for (int face = group.from(); face < group.to() && face < faceCount; face++) {
+                    for (int corner = 0; corner < 4; corner++) {
+                        int offset = face * FACE_FLOATS + corner * STRIDE;
+                        for (int axis = 0; axis < 3; axis++) {
+                            min[axis] = Math.min(min[axis], vertices[offset + axis]);
+                            max[axis] = Math.max(max[axis], vertices[offset + axis]);
+                        }
+                        any = true;
+                    }
+                }
+            }
+            return any ? new double[]{(min[0] + max[0]) * 0.5, (min[1] + max[1]) * 0.5, (min[2] + max[2]) * 0.5}
+                    : new double[0];
+        });
+        return center.length == 0 ? null : center;
+    }
+
     /** 区切りの鍵。動くノードならその添字、動かない面は -1。 */
     private int key(int face) {
         return animatedMask[face] ? faceNodes[face] : -1;

@@ -168,6 +168,11 @@ final class McCarClient implements CarClient {
             }
 
             @Override
+            public com.jdmmc.kurumamod.car.CarCore carCore() {
+                return car.carCore();
+            }
+
+            @Override
             public boolean same(DrivenCar other) {
                 return other != null && other.getId() == car.getId();
             }

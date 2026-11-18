@@ -182,6 +182,22 @@ float emitted(mat4 L, vec3 v, float soften) {
     return pattern(tx, ty, soften) * blocked * L[1].w;
 }
 
+// 霧の光線と煙に使う向きのランプ。L[2].w は、路面を照らす光軸から下へ傾ける角度 [rad]
+// （glTF の beam_head の Empty の向き。リトラが半目なら下を向く）。路面の照り返しと影は傾けない
+// ——路面は点いたライトがいつも正面を照らし、角度で変わって見えるのは霧の中の光線だけ
+mat4 tilted(mat4 L) {
+    float angle = L[2].w;
+    if (abs(angle) < 0.0005 || L[3].w > 0.5) {
+        return L;
+    }
+    float c = cos(angle);
+    float s = sin(angle);
+    mat4 T = L;
+    T[1].xyz = L[1].xyz * c - L[3].xyz * s;
+    T[3].xyz = L[3].xyz * c + L[1].xyz * s;
+    return T;
+}
+
 float shadowDistance(int index, ivec2 texel) {
     int tile = int(ShadowSize.y) / max(LampCount, 1);
     texel = clamp(texel, ivec2(0), ivec2(int(ShadowSize.x) - 1, tile - 1));
@@ -524,8 +540,9 @@ void main() {
         if (L[3].w > 0.5) {
             continue; // ナンバー灯は光線を出さない
         }
+        mat4 F = tilted(L);
         vec3 origin = L[0].xyz;
-        vec3 axis = L[1].xyz;
+        vec3 axis = F[1].xyz;
         // 光の届く範囲を包む球と視線が交わる区間だけ刻む。刻みがそこへ集まるので、
         // 少ない歩数でも光線の中が粗くならない
         float reach = min(min(VOLUME_LENGTH, LightRange), L[0].w + 0.8);
@@ -548,7 +565,7 @@ void main() {
             float t = t0 + (float(s) + jitter) * dt;
             vec3 p = rayDir * t;
             vec3 v = p - origin;
-            float strength = emitted(L, v, VOLUME_SOFTEN);
+            float strength = emitted(F, v, VOLUME_SOFTEN);
             if (strength <= 0.0) {
                 continue;
             }
@@ -581,7 +598,7 @@ void main() {
         for (int i = 0; i < LampCount; i++) {
             mat4 L = lamp(i);
             vec3 v = p - L[0].xyz;
-            float strength = emitted(L, v, VOLUME_SOFTEN) * shadow(i, L, v, false);
+            float strength = emitted(tilted(L), v, VOLUME_SOFTEN) * shadow(i, L, v, false);
             if (strength <= 0.0) {
                 continue;
             }
