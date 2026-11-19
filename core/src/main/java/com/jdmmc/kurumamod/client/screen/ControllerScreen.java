@@ -296,6 +296,9 @@ public class ControllerScreen extends UiScreen {
         addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.kerb",
                 ControllerInput.feedbackKerb(), ControllerInput::setFeedbackKerb));
         y += ROW_HEIGHT;
+        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.slip",
+                ControllerInput.feedbackSlip(), ControllerInput::setFeedbackSlip));
+        y += ROW_HEIGHT;
         addRenderableWidget(UiButton.builder(
                         RaceText.translatable(ControllerInput.feedbackInvert()
                                 ? "screen.kurumamod.controller.feedback.inverted"

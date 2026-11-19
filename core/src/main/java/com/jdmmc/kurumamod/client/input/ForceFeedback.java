@@ -43,9 +43,14 @@ import com.jdmmc.kurumamod.physics.Wheel;
  *   <li><b>縁石エフェクト</b>（{@link #kerbLevel}）… 縁石（タグ {@code kurumamod:curb}）に乗っている間、左右へ交互に小さく押す。
  *       1 ブロックごとに 1 回（{@link #KERB_HZ_MIN}〜{@link #KERB_HZ_MAX} 回/秒）で、行って戻るので車の向きは変えない。
  *       前輪が乗っていれば満額、後輪だけなら半分。<b>変化の速さの上限を通したあとに足す</b>——通すと 0.25 秒かけて
- *       立ち上がるので、脈が速いほど削られて消える。その代わり振れ幅を別に抑える（ゲインの {@link #KERB_GAIN_SHARE}、
- *       かつ機器の最大の {@link #KERB_MAX}。小さな往復で、大きな力がいきなり来るのとは違う）。立ち上がり・即座の停止・
+ *       立ち上がるので、脈が速いほど削られて消える。その代わり振れ幅を別に抑える（ゲインの {@link #EFFECT_GAIN_SHARE}、
+ *       かつ機器の最大の {@link #EFFECT_MAX}。小さな往復で、大きな力がいきなり来るのとは違う）。立ち上がり・即座の停止・
  *       強さの上限はそのまま掛かる</li>
+ *   <li><b>スリップエフェクト</b>（{@link #slipLevel}。AC の Slip effect）… タイヤが滑っている間、{@link #SLIP_HZ} 回/秒で
+ *       細かく左右に震わせる。空転・ロック・前輪の横滑り（アンダー）は満額、後輪の横滑りは {@link #SLIP_REAR_SHARE}。
+ *       <b>滑っている間ずっと</b>震える（パッドの振動のような「慣れ」は入れない。ハンコンでは滑りの量を伝える手がかりなので）。
+ *       縁石と同じく速さの上限を通したあとに足し、振れ幅も同じに抑える。縁石と合わせても {@link #EFFECT_MAX} まで。
+ *       <b>震わせる細かさは fps で決まる</b>（毎フレーム送るので、30fps では 15 回/秒が上限）</li>
  * </ul>
  */
 public final class ForceFeedback {
@@ -99,12 +104,16 @@ public final class ForceFeedback {
     /** 1 回ぶんの押す長さ [s]。脈の間隔の {@link #KERB_PULSE_SHARE} までに収める。 */
     static final double KERB_PULSE_SECONDS = 0.055;
     static final double KERB_PULSE_SHARE = 0.55;
-    /** 縁石エフェクト 100% のときの振れ幅（ゲインに対する割合）。 */
-    static final double KERB_GAIN_SHARE = 0.5;
-    /** 縁石エフェクトの振れ幅の上限（機器の最大に対する割合）。ゲインを上げてもこれより大きくはしない。 */
-    static final double KERB_MAX = 0.15;
+    /** 縁石・スリップエフェクト 100% のときの振れ幅（ゲインに対する割合）。 */
+    static final double EFFECT_GAIN_SHARE = 0.5;
+    /** 縁石・スリップエフェクトの振れ幅の上限（機器の最大に対する割合。合わせてもこれまで）。ゲインを上げてもこれより大きくしない。 */
+    static final double EFFECT_MAX = 0.15;
     /** 後輪だけが乗っているときの割合。 */
     static final double KERB_REAR_SHARE = 0.5;
+    /** スリップエフェクトの震える速さ [回/秒]。縁石（4〜11）と混ざらない細かさ。60fps で 1 往復に 2.4 フレーム。 */
+    static final double SLIP_HZ = 25.0;
+    /** 後輪の横滑りの割合（空転・ロック・前輪の横滑りを 1 として）。ドリフトの間ずっと強く震えないように。 */
+    static final double SLIP_REAR_SHARE = 0.6;
 
     /**
      * 力を出す口。版が {@link #setOutput} で置く。
@@ -228,6 +237,10 @@ public final class ForceFeedback {
     /** 縁石の脈の位相（0〜1）と、次の 1 回を押す向き。 */
     private static double kerbPhase;
     private static double kerbSign = 1.0;
+    /** タイヤの滑り（FFB 用に 1 つ持つ）と、いまの滑りの強さ（0〜1）、震えの位相（0〜1）。 */
+    private static final TireSlip SLIP = new TireSlip();
+    private static double slip;
+    private static double slipPhase;
 
     private ForceFeedback() {
     }
@@ -258,6 +271,8 @@ public final class ForceFeedback {
             driving = false;
             target = 0.0;
             kerbSpeed = 0.0;
+            slip = 0.0;
+            SLIP.reset();
             return;
         }
         CarState state = car.state();
@@ -269,8 +284,10 @@ public final class ForceFeedback {
                 rear |= !wheel.isFront();
             }
         }
+        SLIP.update(car);
+        double slipping = Math.max(Math.max(SLIP.spin(), SLIP.frontSlide()), SLIP.rearSlide() * SLIP_REAR_SHARE);
         drive(car.steeringTorque(ControllerInput.feedbackCaster()), Math.hypot(state.forwardSpeed, state.lateralSpeed),
-                front ? 1.0 : rear ? KERB_REAR_SHARE : 0.0);
+                front ? 1.0 : rear ? KERB_REAR_SHARE : 0.0, slipping);
     }
 
     /**
@@ -279,13 +296,15 @@ public final class ForceFeedback {
      * @param aligning 物理のセルフアライニングトルク（-1〜1）
      * @param speed    車の速さ [m/s]
      * @param kerb     縁石に乗っている輪の割合（前輪なら 1、後輪だけなら {@link #KERB_REAR_SHARE}、乗っていなければ 0）
+     * @param slipping タイヤの滑りの強さ（0〜1）
      */
-    static void drive(double aligning, double speed, double kerb) {
+    static void drive(double aligning, double speed, double kerb, double slipping) {
         driving = true;
         target = targetOf(aligning, speed, ControllerInput.value(ControllerAction.STEER),
                 ControllerInput.beyondLockDegrees());
         kerbShare = kerb;
         kerbSpeed = kerb > 0.0 && speed > KERB_MIN_SPEED ? speed : 0.0;
+        slip = Double.isFinite(slipping) ? Math.max(0.0, Math.min(1.0, slipping)) : 0.0;
     }
 
     /**
@@ -360,9 +379,11 @@ public final class ForceFeedback {
         double sign = ControllerInput.feedbackInvert() ? -1.0 : 1.0;
         double goal = sign * withMinimumForce(target, ControllerInput.feedbackMinimumForce() * fade, limit);
         current = approach(current, goal, dt);
-        // 縁石は変化の速さの上限を通したあとに足す（振れ幅は kerbLevel が抑える）。合わせても強さの上限は越えない
-        double kerb = kerbLevel(dt, ControllerInput.feedbackKerb(), limit);
-        double level = Math.max(-limit, Math.min(limit, current + kerb));
+        // 縁石・滑りは変化の速さの上限を通したあとに足す（振れ幅は合わせて EFFECT_MAX まで）。合わせても強さの上限は越えない
+        double effects = kerbLevel(dt, ControllerInput.feedbackKerb(), limit)
+                + slipLevel(dt, ControllerInput.feedbackSlip(), limit);
+        effects = Math.max(-EFFECT_MAX, Math.min(EFFECT_MAX, effects));
+        double level = Math.max(-limit, Math.min(limit, current + effects));
         try {
             output.send(pad, level);
         } catch (RuntimeException | LinkageError e) {
@@ -391,6 +412,23 @@ public final class ForceFeedback {
     }
 
     /**
+     * スリップエフェクトの今の値（機器の最大に対する割合）。滑っていなければ 0。毎フレーム呼ぶ（位相を進める）。
+     * 半周期ごとに向きを入れ替える矩形の震え（細かい往復なので、正弦にしてもフレームの刻みで角が立つ）。
+     *
+     * @param setting スリップエフェクトの設定（0〜1）
+     * @param limit   強さ（ゲイン × 立ち上がり）
+     */
+    private static double slipLevel(double dt, double setting, double limit) {
+        if (slip <= 0.0 || setting <= 0.0) {
+            slipPhase = 0.0;
+            return 0.0;
+        }
+        slipPhase = (slipPhase + dt * SLIP_HZ) % 1.0;
+        double amplitude = Math.min(EFFECT_MAX, limit * EFFECT_GAIN_SHARE) * setting * slip;
+        return slipPhase < 0.5 ? amplitude : -amplitude;
+    }
+
+    /**
      * 縁石エフェクトの今の値（機器の最大に対する割合）。縁石に乗っていなければ 0。毎フレーム呼ぶ（脈の位相を進める）。
      * 1 回ごとに押す向きを左右で入れ替え、押している間に少し抜く（当たった瞬間がいちばん強い）。
      *
@@ -416,7 +454,7 @@ public final class ForceFeedback {
             return 0.0;
         }
         double grow = 0.7 + 0.3 * Math.min(1.0, kerbSpeed / 20.0);
-        double amplitude = Math.min(KERB_MAX, limit * KERB_GAIN_SHARE) * setting * kerbShare * grow;
+        double amplitude = Math.min(EFFECT_MAX, limit * EFFECT_GAIN_SHARE) * setting * kerbShare * grow;
         return kerbSign * amplitude * (1.0 - 0.35 * since / pulse);
     }
 

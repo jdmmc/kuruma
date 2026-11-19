@@ -309,6 +309,7 @@ CONTROLLER = [
                 (("Centring force (caster)", "戻す力（キャスター）"), ("0–200%", "0〜200%"), ("100%", "100%")),
                 (("Minimum force", "最小加重"), ("0–20%", "0〜20%"), ("0%", "0%")),
                 (("Kerb effect", "縁石エフェクト"), ("0–100%", "0〜100%"), ("30%", "30%")),
+                (("Slip effect", "スリップエフェクト"), ("0–100%", "0〜100%"), ("0%", "0%")),
                 (("Direction", "FFB 反転"), ("Normal / reversed", "オフ／オン"), ("Normal", "オフ")),
             ],
         }, {
@@ -320,6 +321,7 @@ CONTROLLER = [
                 (("The rear slides", "後ろが流れたとき"), ("Turns towards the counter-steer", "カウンターの向きへ回る")),
                 (("At full lock", "切りきったとき"), ("Pushes back", "押し返す")),
                 (("On a kerb", "縁石に乗ったとき"), ("Shakes left and right", "左右に小刻みに揺れる")),
+                (("Tyres sliding (with Slip effect on)", "タイヤが滑っているとき（スリップエフェクトを上げたとき）"), ("Buzzes", "細かく震える")),
             ],
         }],
         "facts": [

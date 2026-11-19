@@ -739,6 +739,7 @@
   "screen.kurumamod.controller.feedback.caster": "Возврат руля (кастер): %s%%",
   "screen.kurumamod.controller.feedback.minimum_force": "Минимальная сила: %s%%",
   "screen.kurumamod.controller.feedback.kerb": "Эффект поребриков: %s%%",
+  "screen.kurumamod.controller.feedback.slip": "Эффект пробуксовки: %s%%",
   "screen.kurumamod.controller.feedback.normal": "Направление: обычное",
   "screen.kurumamod.controller.feedback.inverted": "Направление: обратное",
   "screen.kurumamod.controller.rumble.on": "Вибрация: вкл",

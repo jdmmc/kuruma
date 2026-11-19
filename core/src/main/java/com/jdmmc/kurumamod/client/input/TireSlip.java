@@ -1,0 +1,101 @@
+package com.jdmmc.kurumamod.client.input;
+
+import com.jdmmc.kurumamod.car.CarCore;
+import com.jdmmc.kurumamod.physics.CarSpec;
+import com.jdmmc.kurumamod.physics.CarState;
+import com.jdmmc.kurumamod.physics.Wheel;
+
+/**
+ * タイヤの滑りの強さ（0〜1）を毎ティック読む。パッドの振動（{@link Rumble}）とフォースフィードバックのスリップエフェクト
+ * （{@link ForceFeedback}）が 1 つずつ持つ（続いたティック数を数えるので、状態は使う側ごと）。
+ *
+ * <ul>
+ *   <li>空転・ロック（{@link #spin}）… 接地している輪の縦の滑り率が {@link #SPIN_START} を越えたぶん</li>
+ *   <li>横滑り（{@link #frontSlide}・{@link #rearSlide}）… 前輪・後輪のスリップ角が横力のピークを越えたぶん（3 m/s 以上）</li>
+ * </ul>
+ *
+ * <p><b>階段・半ブロックの坂で鳴り続けないように</b>（段を越えるたびに輪が浮いて一瞬空転する）、荷重が停車時の
+ * {@link #MIN_LOAD} より軽い輪は見ず、{@link #HOLD_TICKS} ティック続いた滑りだけ数える。</p>
+ */
+final class TireSlip {
+
+    /** ホイールスピン・ロックが始まる滑り率と、最大になるまでの幅。 */
+    static final double SPIN_START = 0.12;
+    static final double SPIN_RANGE = 0.3;
+    /** 横滑りが最大になるまでの幅（ピーク角に対する比で、ピークを越えたぶん）。 */
+    static final double SLIDE_RANGE = 1.5;
+    /** 横滑りを見る下限の速さ [m/s]。 */
+    static final double SLIDE_MIN_SPEED = 3.0;
+    /** 滑りとして数えるまでに続かなければならないティック数。段で輪が浮いた一瞬の空転を外す。 */
+    static final int HOLD_TICKS = 3;
+    /** これより荷重の軽い輪（停車時に対する割合）の滑りは見ない。浮きかけ・跳ねている輪は空転して当たり前。 */
+    static final double MIN_LOAD = 0.5;
+
+    private double spin;
+    private double frontSlide;
+    private double rearSlide;
+    private int spinTicks;
+    private int frontTicks;
+    private int rearTicks;
+
+    /** 運転していない。数えていたものを捨てる。 */
+    void reset() {
+        spin = 0.0;
+        frontSlide = 0.0;
+        rearSlide = 0.0;
+        spinTicks = 0;
+        frontTicks = 0;
+        rearTicks = 0;
+    }
+
+    /** 毎ティック（車の物理が進んだあと）。 */
+    void update(CarCore car) {
+        CarState state = car.state();
+        CarSpec spec = car.spec();
+        double speed = Math.hypot(state.forwardSpeed, state.lateralSpeed);
+        double peak = spec.tireFriction() / Math.max(spec.effectiveCorneringStiffness(), 1e-6);
+        double s = 0.0;
+        double front = 0.0;
+        double rear = 0.0;
+        for (Wheel wheel : Wheel.VALUES) {
+            int i = wheel.ordinal();
+            if (state.wheelLoad[i] < MIN_LOAD * spec.staticWheelLoad(wheel)) {
+                continue;
+            }
+            s = Math.max(s, (Math.abs(state.wheelSlipRatio[i]) - SPIN_START) / SPIN_RANGE);
+            if (speed > SLIDE_MIN_SPEED) {
+                double slide = (Math.abs(state.wheelSlipAngle[i]) / peak - 1.0) / SLIDE_RANGE;
+                if (wheel.isFront()) {
+                    front = Math.max(front, slide);
+                } else {
+                    rear = Math.max(rear, slide);
+                }
+            }
+        }
+        spinTicks = s > 0.0 ? spinTicks + 1 : 0;
+        frontTicks = front > 0.0 ? frontTicks + 1 : 0;
+        rearTicks = rear > 0.0 ? rearTicks + 1 : 0;
+        spin = spinTicks >= HOLD_TICKS ? clamp01(s) : 0.0;
+        frontSlide = frontTicks >= HOLD_TICKS ? clamp01(front) : 0.0;
+        rearSlide = rearTicks >= HOLD_TICKS ? clamp01(rear) : 0.0;
+    }
+
+    /** 空転・ロック（0〜1）。 */
+    double spin() {
+        return spin;
+    }
+
+    /** 前輪の横滑り（0〜1。アンダー）。 */
+    double frontSlide() {
+        return frontSlide;
+    }
+
+    /** 後輪の横滑り（0〜1。オーバー・ドリフト）。 */
+    double rearSlide() {
+        return rearSlide;
+    }
+
+    private static double clamp01(double value) {
+        return Double.isFinite(value) ? Math.max(0.0, Math.min(1.0, value)) : 0.0;
+    }
+}

@@ -129,6 +129,8 @@ public final class ControllerInput {
     private static double feedbackMinimumForce;
     /** 縁石エフェクトの強さ（0〜1）。 */
     private static double feedbackKerb = ControllerInput.FEEDBACK_KERB_DEFAULT;
+    /** スリップエフェクトの強さ（0〜1）。既定 0。 */
+    private static double feedbackSlip;
     // パッドの振動の設定（Rumble が読む）
     private static boolean rumbleEnabled = true;
     /** 振動の種類ごとの有効・強さ（0〜1。モーターの最大に対する割合）。 */
@@ -270,6 +272,22 @@ public final class ControllerInput {
         save();
     }
 
+    /** スリップエフェクト（AC の Slip effect）の強さ（0〜1）。 */
+    public static double feedbackSlip() {
+        load();
+        return feedbackSlip;
+    }
+
+    public static void setFeedbackSlip(double value) {
+        load();
+        feedbackSlip = clamp01(value, 0.0);
+        save();
+    }
+
+    private static double clamp01(double value, double fallback) {
+        return Double.isFinite(value) ? Math.max(0.0, Math.min(1.0, value)) : fallback;
+    }
+
     private static double clampCaster(double value) {
         return Double.isFinite(value) ? Math.max(0.0, Math.min(FEEDBACK_CASTER_MAX, value)) : 1.0;
     }
@@ -359,6 +377,9 @@ public final class ControllerInput {
                     double kerb = ffb.get("kerb").getAsDouble();
                     feedbackKerb = Double.isFinite(kerb) ? Math.max(0.0, Math.min(1.0, kerb)) : FEEDBACK_KERB_DEFAULT;
                 }
+                if (ffb.has("slip")) {
+                    feedbackSlip = clamp01(ffb.get("slip").getAsDouble(), 0.0);
+                }
             }
             if (root.has("rumble")) {
                 JsonObject rumble = root.getAsJsonObject("rumble");
@@ -422,6 +443,7 @@ public final class ControllerInput {
         ffb.addProperty("caster", feedbackCaster);
         ffb.addProperty("minimum_force", feedbackMinimumForce);
         ffb.addProperty("kerb", feedbackKerb);
+        ffb.addProperty("slip", feedbackSlip);
         root.add("force_feedback", ffb);
         JsonObject rumble = new JsonObject();
         rumble.addProperty("enabled", rumbleEnabled);
