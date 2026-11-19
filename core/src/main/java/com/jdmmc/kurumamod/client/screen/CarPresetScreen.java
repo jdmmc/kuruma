@@ -360,15 +360,7 @@ public class CarPresetScreen extends UiScreen {
     }
 
     private void renderScrollBar(UiGraphics graphics, int listHeight) {
-        int total = rows.size();
-        if (total <= visibleRows) {
-            return;
-        }
-        int left = panelLeft + PANEL_WIDTH + 8;
-        graphics.fill(left, LIST_TOP, left + 3, LIST_TOP + listHeight, 0x40FFFFFF);
-        int thumb = Math.max(12, listHeight * visibleRows / total);
-        int top = LIST_TOP + (listHeight - thumb) * scroll / (total - visibleRows);
-        graphics.fill(left, top, left + 3, top + thumb, 0xC0FFFFFF);
+        ScreenStyle.scrollBar(graphics, panelLeft + PANEL_WIDTH + 8, LIST_TOP, listHeight, rows.size(), visibleRows, scroll);
     }
 
     @Override

@@ -687,16 +687,8 @@ public class CarTuningScreen extends UiScreen {
     }
 
     private void renderScrollBar(UiGraphics graphics) {
-        int total = rows.size();
-        if (total <= visibleRows) {
-            return;
-        }
         int listHeight = visibleRows * ROW_HEIGHT;
-        int left = panelLeft + PANEL_WIDTH + 8;
-        graphics.fill(left, listTop, left + 3, listTop + listHeight, 0x40FFFFFF);
-        int thumb = Math.max(12, listHeight * visibleRows / total);
-        int top = listTop + (listHeight - thumb) * scroll / (total - visibleRows);
-        graphics.fill(left, top, left + 3, top + thumb, 0xC0FFFFFF);
+        ScreenStyle.scrollBar(graphics, panelLeft + PANEL_WIDTH + 8, listTop, listHeight, rows.size(), visibleRows, scroll);
     }
 
     /** タブがまだ先にあることを出す。<b>出さないと 1 画面に収まっていると読める。</b> */

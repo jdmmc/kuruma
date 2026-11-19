@@ -47,6 +47,29 @@ public final class ScreenStyle {
                 || screen instanceof com.jdmmc.kurumamod.client.screen.CarPresetScreen;
     }
 
+    /** スクロールのつまみの幅。 */
+    public static final int SCROLL_BAR_WIDTH = 3;
+
+    /**
+     * 一覧の右に出すスクロールバー。<b>つまみは黄色（{@link #ACCENT}）、溝は行の下敷きと同じ黒</b>
+     * （docs/ui-style.md）。全部が収まっているときは何も描かない。
+     *
+     * @param top       一覧の上端
+     * @param height    一覧の高さ（見えている行のぶん）
+     * @param total     行の数
+     * @param visible   見えている行の数
+     * @param scroll    いちばん上に見えている行の番号
+     */
+    public static void scrollBar(UiGraphics graphics, int left, int top, int height, int total, int visible, int scroll) {
+        if (total <= visible) {
+            return;
+        }
+        graphics.fill(left, top, left + SCROLL_BAR_WIDTH, top + height, ROW_ALT);
+        int thumb = Math.max(12, height * visible / total);
+        int thumbTop = top + (height - thumb) * scroll / (total - visible);
+        graphics.fill(left, thumbTop, left + SCROLL_BAR_WIDTH, thumbTop + thumb, ACCENT);
+    }
+
     /**
      * タイルの箱。<b>選んでいるものは黄色い帯と黄色い枠になる。</b>
      *
