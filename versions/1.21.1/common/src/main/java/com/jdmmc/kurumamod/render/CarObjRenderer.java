@@ -21,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import com.jdmmc.kurumamod.client.model.CarModel;
+import com.jdmmc.kurumamod.client.model.CarAnimator;
 import com.jdmmc.kurumamod.client.model.CarPartModel;
 import com.jdmmc.kurumamod.client.model.CarRig;
 import com.jdmmc.kurumamod.client.screen.SeatScreen;
@@ -266,6 +267,24 @@ public class CarObjRenderer extends EntityRenderer<CarEntity> {
         pose.mulPose(Axis.ZP.rotationDegrees(-car.getRenderRoll(partialTick) * Mth.RAD_TO_DEG));
     }
 
+    /**
+     * その車のこのフレームの、glTF のアニメーションの姿勢（{@link CarAnimator}）。動くものが無ければ null。
+     * 同じフレームの中で何度呼んでも計算は 1 回（車体・影の段・灯を集める段で呼ぶ）。
+     */
+    @Nullable
+    static double[][] animationPose(CarEntity car, CarModel model, float partialTick) {
+        ObjModel body = ObjModel.get(model.bodyModel());
+        if (!body.isAnimated()) {
+            return null;
+        }
+        return CarAnimator.pose(car.carCore(), model, body, animationSeconds(car, partialTick));
+    }
+
+    /** アニメーションの時刻 [秒]。ゲームの時刻なので、どのクライアントでも揃い、ポーズ中は止まる。 */
+    static double animationSeconds(CarEntity car, float partialTick) {
+        return (car.level().getGameTime() + (double) partialTick) / 20.0;
+    }
+
     /** ここより遠い車は頂点を間引いた版で描く [ブロック]（{@link ObjModel#lod}）。 */
     private static final double LOD_NEAR = 24.0;
     private static final double LOD_FAR = 64.0;
@@ -288,6 +307,10 @@ public class CarObjRenderer extends EntityRenderer<CarEntity> {
 
     private void renderBody(CarEntity car, CarModel model, CarSpec spec, PoseStack pose,
                             MultiBufferSource buffer, int packedLight, int lod) {
+        // glTF のアニメーションの姿勢を置く。<b>この車を描き始めるたびに置き直すこと</b>——メッシュは車種ごとに 1 つで、
+        // 前に描いた同じ車種の車の姿勢が残っている。頂点は書き換えず、動くノードの面だけ行列に D を掛けて描く
+        // （ObjModel#renderFaces・CarMeshes#draw）。ガラス・灯火もこの姿勢のまま描く。アイコンは動かす前の姿勢
+        ObjModel.setPose(ObjModel.get(model.bodyModel()), icon ? null : animationPose(car, model, partialTick));
         pose.pushPose();
         applyBodyTransform(model, spec, pose);
         // 塗装で変わる。灯火・鏡・ガラスも同じテクスチャから色を取る

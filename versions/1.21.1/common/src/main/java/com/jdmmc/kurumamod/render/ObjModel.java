@@ -102,6 +102,11 @@ public final class ObjModel extends ObjMesh {
         return sideCentersOf(name).stream().map(ObjModel::vec).toList();
     }
 
+    /** 姿勢を当てた位置で（{@link ObjMesh#sideCentersOf(String, double[][])}）。リトラが開けばライトも動く。 */
+    public List<Vec3> groupSideCenters(String name, @Nullable double[][] deltas) {
+        return sideCentersOf(name, deltas).stream().map(ObjModel::vec).toList();
+    }
+
     /** その名前の形の向き（{@link ObjMesh#normalOf}）。 */
     public Vec3 groupNormal(String name) {
         return vec(normalOf(name));
@@ -231,12 +236,20 @@ public final class ObjModel extends ObjMesh {
         if (gpuMeshes[index] != null || gpuEmpty[index]) {
             return gpuMeshes[index];
         }
-        int[] faces = withoutTire ? opaqueRimFaces : opaqueFaces;
+        // glTF の動くノードの面は外す（ノードごとに gpuNodeMesh へ置き、行列で動かして描く）
+        int[] faces = staticOnly(withoutTire ? opaqueRimFaces : opaqueFaces);
         if (faces.length == 0) {
             gpuEmpty[index] = true;
             return null;
         }
-        float flip = mirrorX ? -1.0F : 1.0F;
+        VertexBuffer buffer = buildGpu(faces, mirrorX ? -1.0F : 1.0F);
+        gpuMeshes[index] = buffer;
+        return buffer;
+    }
+
+
+    /** 面を GPU のバッファへ 1 度だけ積む（メッシュの座標のまま。明るさとオーバーレイは外から渡すので 0）。 */
+    private VertexBuffer buildGpu(int[] faces, float flip) {
         int[] corners = cornerOrder(flip);
         BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
         for (int face : faces) {
@@ -256,9 +269,48 @@ public final class ObjModel extends ObjMesh {
         buffer.bind();
         buffer.upload(builder.buildOrThrow());
         VertexBuffer.unbind();
-        gpuMeshes[index] = buffer;
         return buffer;
     }
+
+    /**
+     * glTF の動くノード 1 つぶんの不透明な面を GPU に置いたもの（動かす前の姿勢の頂点。1 度だけ積む）。
+     * {@link CarMeshes} が「車の姿勢 × そのノードの動き」の行列で描く。面が無ければ null。
+     */
+    VertexBuffer gpuNodeMesh(int node) {
+        VertexBuffer mesh = nodeMeshes.get(node);
+        if (mesh != null || nodeMeshes.containsKey(node)) {
+            return mesh;
+        }
+        int[] faces = facesOfNode(opaqueFaces, node);
+        mesh = faces.length == 0 ? null : buildGpu(faces, 1.0F);
+        nodeMeshes.put(node, mesh);
+        return mesh;
+    }
+
+    /** シェーダーパック用（{@link #packMesh}）の、動くノード 1 つぶん。 */
+    VertexBuffer packNodeMesh(int node, boolean shadowCaster, int packedLight) {
+        long key = (long) packedLight << 32 | (long) node << 1 | (shadowCaster ? 1 : 0);
+        if (packNodeMeshes.containsKey(key)) {
+            return packNodeMeshes.get(key);
+        }
+        int[] faces = facesOfNode(shadowCaster ? opaqueShadowFaces : opaqueFaces, node);
+        VertexBuffer buffer = null;
+        if (faces.length > 0) {
+            BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
+            renderPlain(faces, new Matrix4f(), new Matrix3f(), 1.0F, builder, packedLight,
+                    OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
+            buffer.bind();
+            buffer.upload(builder.buildOrThrow());
+            VertexBuffer.unbind();
+        }
+        packNodeMeshes.put(key, buffer);
+        return buffer;
+    }
+
+    /** 動くノードごとに GPU に置いた面。 */
+    private final Map<Integer, VertexBuffer> nodeMeshes = new HashMap<>();
+    private final Map<Long, VertexBuffer> packNodeMeshes = new HashMap<>();
 
     /**
      * シェーダーパック用に GPU に置いた不透明な面。<b>ワールドの描画の最中に呼ぶこと</b>（その間だけ、
@@ -275,12 +327,13 @@ public final class ObjModel extends ObjMesh {
         if (mesh != null) {
             return mesh;
         }
-        int[] faces = shadowCaster ? opaqueShadowFaces : withoutTire ? opaqueRimFaces : opaqueFaces;
+        // glTF の動くノードの面は外す（packNodeMesh）
+        int[] faces = staticOnly(shadowCaster ? opaqueShadowFaces : withoutTire ? opaqueRimFaces : opaqueFaces);
         if (faces.length == 0) {
             return null;
         }
         BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
-        renderFaces(faces, new Matrix4f(), new Matrix3f(), mirrorX ? -1.0F : 1.0F, builder, packedLight,
+        renderPlain(faces, new Matrix4f(), new Matrix3f(), mirrorX ? -1.0F : 1.0F, builder, packedLight,
                 OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
         buffer.bind();
@@ -294,6 +347,18 @@ public final class ObjModel extends ObjMesh {
     private void releaseGpu() {
         packMeshes.values().forEach(VertexBuffer::close);
         packMeshes.clear();
+        nodeMeshes.values().forEach(mesh -> {
+            if (mesh != null) {
+                mesh.close();
+            }
+        });
+        nodeMeshes.clear();
+        packNodeMeshes.values().forEach(mesh -> {
+            if (mesh != null) {
+                mesh.close();
+            }
+        });
+        packNodeMeshes.clear();
         for (ObjMesh lod : lods) {
             if (lod != null) {
                 ((ObjModel) lod).releaseGpu();
@@ -435,6 +500,78 @@ public final class ObjModel extends ObjMesh {
     }
 
     private void renderFaces(int[] faces, Matrix4f matrix, Matrix3f normal, float flip, VertexConsumer consumer,
+                             int packedLight, int packedOverlay,
+                             float tintRed, float tintGreen, float tintBlue, float alpha) {
+        double[][] deltas = currentDeltas();
+        if (deltas == null) {
+            renderPlain(faces, matrix, normal, flip, consumer, packedLight, packedOverlay,
+                    tintRed, tintGreen, tintBlue, alpha);
+            return;
+        }
+        // glTF の動くノードは固い物なので、そのノードの面だけ行列に D を掛けて描く（頂点は書き換えない）
+        Segments segments = segments(faces);
+        for (int i = 0; i < segments.nodes().length; i++) {
+            int node = segments.nodes()[i];
+            double[] d = node >= 0 && node < deltas.length ? deltas[node] : null;
+            if (d == null) {
+                renderPlain(segments.faces()[i], matrix, normal, flip, consumer, packedLight, packedOverlay,
+                        tintRed, tintGreen, tintBlue, alpha);
+            } else {
+                Matrix4f moved = new Matrix4f(matrix).mul(matrixOf(d));
+                renderPlain(segments.faces()[i], moved, new Matrix3f(normal).mul(normalOf(d)), flip, consumer,
+                        packedLight, packedOverlay, tintRed, tintGreen, tintBlue, alpha);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // glTF のアニメーションの姿勢
+    // ------------------------------------------------------------------
+
+    /**
+     * いま描いている車の姿勢（{@link CarObjRenderer} が車ごとに置く）。<b>ゴーストの濃さ（{@link #alphaScale}）と同じ置き方</b>で、
+     * 描画は 1 本のスレッドなので static でよい。{@link #poseRig} が自分の rig と同じメッシュ（その車体と間引いた版）にだけ効く。
+     */
+    @Nullable
+    private static com.jdmmc.kurumamod.client.model.GltfRig poseRig;
+    @Nullable
+    private static double[][] poseDeltas;
+
+    /** この車体の姿勢を置く。null なら動かす前の姿勢。<b>車を描き始めるたびに置き直すこと。</b> */
+    public static void setPose(@Nullable ObjModel body, @Nullable double[][] deltas) {
+        poseRig = body == null ? null : body.rig();
+        poseDeltas = deltas;
+    }
+
+    /** 自分に効く姿勢。動かす前の姿勢なら null。 */
+    @Nullable
+    double[][] currentDeltas() {
+        return rig != null && rig == poseRig ? poseDeltas : null;
+    }
+
+    /** そのノードのいまの動き（GPU に置いたノードを描くとき）。動かす前の姿勢なら単位行列。 */
+    Matrix4f nodeMatrix(int node) {
+        double[][] deltas = currentDeltas();
+        double[] d = deltas != null && node >= 0 && node < deltas.length ? deltas[node] : null;
+        return d == null ? new Matrix4f() : matrixOf(d);
+    }
+
+    /** D（列優先の 16 個）を行列へ。 */
+    static Matrix4f matrixOf(double[] d) {
+        float[] values = new float[16];
+        for (int i = 0; i < 16; i++) {
+            values[i] = (float) d[i];
+        }
+        return new Matrix4f().set(values);
+    }
+
+    /** D で法線を回す行列（逆の転置。拡大が入っていても法線が面に垂直なまま残る）。 */
+    static Matrix3f normalOf(double[] d) {
+        return matrixOf(d).normal(new Matrix3f());
+    }
+
+    /** 素のまま描く（姿勢を見ない）。GPU に置くときと、動かない区切り。 */
+    private void renderPlain(int[] faces, Matrix4f matrix, Matrix3f normal, float flip, VertexConsumer consumer,
                              int packedLight, int packedOverlay,
                              float tintRed, float tintGreen, float tintBlue, float alpha) {
         alpha *= alphaScale;

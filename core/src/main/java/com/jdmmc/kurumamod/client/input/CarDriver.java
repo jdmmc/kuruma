@@ -324,6 +324,20 @@ public final class CarDriver {
     }
 
     /**
+     * 動きの位置（リトラの半目など）を<b>要求</b>する。運転していなければ何もしない。調整値と同じく、画面は手元で先に
+     * 反映している（弾かれることが無く、範囲へ丸められるだけなので）。
+     *
+     * @param name  動きの名前（{@code animations} の {@code "player"}）
+     * @param value クリップの中の位置（0〜1）。null で作者の既定値へ戻す
+     */
+    public static void requestMove(String name, @Nullable Double value) {
+        Car car = driving;
+        if (car != null) {
+            client().sendToServer(new com.jdmmc.kurumamod.network.CarMoveRequestPacket(car.carEntityId(), name, value));
+        }
+    }
+
+    /**
      * ナンバーの中身（打った字と付ける位置）を<b>要求</b>する。運転していなければ何もしない。
      * サーバーが様式の決まりとフィルタに通してから {@code CarPartsPacket} で配り直す。
      */

@@ -104,6 +104,17 @@ def build(page, T):
             out += "</div>"
         return out + "</section>"
 
+    def intro(chapter):
+        # 章の冒頭: この章で何ができるかを、写真と一言・行き先つきの一覧で見せる
+        it = chapter.get("intro")
+        if not it:
+            return ""
+        out = '<section class="pintro">' + shot(it["shot"], wide=True) if it.get("shot") else '<section class="pintro">'
+        out += f'<p class="plead">{inline(it["lead"])}</p><ul class="pcan">'
+        for anchor, head, body in it["points"]:
+            out += f'<li><a href="#{anchor}"><b>{T(*head)}</b><span>{inline(body)}</span></a></li>'
+        return out + "</ul></section>"
+
     # ---- 章のページ
     for index, chapter in enumerate(written):
         toc = "".join(f'<li><a href="#{u["id"]}">{T(*u["title"])}</a></li>' for u in chapter["units"])
@@ -124,6 +135,7 @@ def build(page, T):
     <ol><li><a href="play.html#keys">{T("Key cheat sheet", "キーの早見表")}</a></li></ol>
   </aside>
   <main class="pmain">
+    {intro(chapter)}
     {"".join(unit(u) for u in chapter["units"])}
     {pager}
   </main>

@@ -59,6 +59,12 @@ public interface CarClient {
     void setClipboard(String text);
 
     /**
+     * ブラウザでリンクを開く。<b>バニラと同じく、先に「このリンクを開きますか？」の確認画面を出す</b>
+     * （{@code ConfirmLinkScreen}。コピーもできる）。閉じたら、いま開いている画面に戻る。
+     */
+    void openLink(String url);
+
+    /**
      * 画面を閉じて、開く前の画面（{@code parent}。版のバニラの画面。null ならゲームへ）に戻る。
      * MOD 一覧の「Config」から開いたときは MOD 一覧へ戻る。
      */

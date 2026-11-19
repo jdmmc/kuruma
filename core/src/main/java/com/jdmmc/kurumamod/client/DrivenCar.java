@@ -30,6 +30,9 @@ public interface DrivenCar {
 
     boolean hasBlowoff();
 
+    /** 車の中身（アニメーションの調整中の見せ方を、この車にだけ効かせるのに使う）。 */
+    com.jdmmc.kurumamod.car.CarCore carCore();
+
     /** 同じ車か（包み直しても同じエンティティなら true）。 */
     boolean same(DrivenCar other);
 }

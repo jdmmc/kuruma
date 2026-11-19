@@ -70,10 +70,18 @@ public class ControllerScreen extends UiScreen {
 
     private static final int COLOR_LISTEN_ROW = 0x40FFC83C;
     private static final int COLOR_BAR_BG = 0x80000000;
-    private static final int COLOR_BAR = 0xFF7FD8FF;
-    private static final int COLOR_WARN = 0xFFFFB060;
+    /**
+     * 入力のバー・値（%）・機器の数。<b>左の一覧で選んでいるタブと同じ黄色</b>（{@link ScreenStyle#ACCENT}）にして、
+     * 画面の色を黒と黄色の 2 つに揃える（以前の水色は、黄色と並んで目に付きすぎた）。
+     */
+    private static final int COLOR_BAR = ScreenStyle.ACCENT;
+    /**
+     * 警告（FFB・振動が使えない理由、ハンドルの回転角が足りない）。<b>オレンジだと、使えるときの黄色と
+     * 見分けられない</b>ので、割り当てが無いときと同じ赤みの色にする。
+     */
+    private static final int COLOR_WARN = 0xFFE08080;
     private static final int COLOR_MISSING = 0xFFE08080;
-    private static final int COLOR_VALUE = 0xFF7FD8FF;
+    private static final int COLOR_VALUE = ScreenStyle.ACCENT;
 
     /** H シフターの段の並び（ゲートの図の左から）。 */
     private static final ControllerAction[] GEARS = {

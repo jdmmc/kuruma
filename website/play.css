@@ -79,3 +79,13 @@ table.ptable tbody th { font-weight: 600; white-space: nowrap; }
 .pkeys { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 32px; }
 .pkeys > div { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .pkeys .pkey + .pkey { margin-left: -6px; }
+
+/* 章の冒頭: この章でできること */
+.pintro { padding: 0; margin-bottom: clamp(40px, 5vw, 64px); }
+.pintro .pshot.wide { margin: 0 0 20px; }
+.pintro .plead { font-size: 18px; margin: 0 0 20px; }
+.pcan { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.pcan a { display: block; height: 100%; padding: 14px 16px; border-radius: 12px; background: var(--mist); color: var(--black); }
+.pcan a:hover { background: #e3e6ea; }
+.pcan b { display: block; font-weight: 600; margin-bottom: 4px; }
+.pcan span { display: block; font-size: 14px; color: var(--grey); line-height: 1.6; }

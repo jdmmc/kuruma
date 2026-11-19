@@ -110,7 +110,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 │   │   ├── en_us.json
 │   │   └── ja_jp.json
 │   ├── models/entity/             ← モデル
-│   │   └── zzz.obj, zzz.mtl
+│   │   └── zzz.glb
 │   ├── textures/entity/           ← テクスチャ
 │   │   └── zzz.png
 │   └── vehicles/zzz.json
@@ -133,7 +133,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 │   │   ├── en_us.json
 │   │   └── ja_jp.json
 │   ├── models/entity/             &lt;- models
-│   │   └── zzz.obj, zzz.mtl
+│   │   └── zzz.glb
 │   ├── textures/entity/           &lt;- textures
 │   │   └── zzz.png
 │   └── vehicles/zzz.json
@@ -150,7 +150,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <ul>
 <li><code>modeling_tools/</code> と <code>sound_tools/</code>（作るための道具）</li>
 <li>見本のホイール部品：<code>assets/mypack/car_parts/</code> と <code>data/mypack/car_parts/</code> の <code>sample_wheel.json</code>、<code>models/entity/wheel-sample.obj</code>・<code>.mtl</code>、<code>textures/entity/wheel-sample.png</code>、lang の <code>part.mypack.sample_wheel</code> の行</li>
-<li>見本の車を使わないなら：<code>data/mypack/cars/sample.json</code>、<code>assets/mypack/vehicles/sample.json</code>、<code>models/entity/sample.obj</code>・<code>.mtl</code>、<code>textures/entity/sample.png</code>、lang の <code>car.mypack.sample</code> の行</li>
+<li>見本の車を使わないなら：<code>data/mypack/cars/sample.json</code>、<code>assets/mypack/vehicles/sample.json</code>、<code>models/entity/sample.glb</code>、<code>textures/entity/sample.png</code>、lang の <code>car.mypack.sample</code> の行</li>
 <li>いちばん上に <code>PACK_CREATE_GUIDE.html</code> があれば、それも（古い見本に入っている説明書き）</li>
 </ul></li>
 <li><span class="where where-file">ファイル</span><b>カーパックフォルダの<em>中</em>で、中身を jar に固める。</b>どちらか 1 つ:
@@ -171,7 +171,7 @@ Rename-Item ..\mypack.zip mypack.jar</code></pre></li>
 <ul>
 <li><code>modeling_tools/</code> and <code>sound_tools/</code> (tools for making packs)</li>
 <li>The example wheel part: <code>sample_wheel.json</code> in <code>assets/mypack/car_parts/</code> and <code>data/mypack/car_parts/</code>, <code>models/entity/wheel-sample.obj</code> and <code>.mtl</code>, <code>textures/entity/wheel-sample.png</code>, and the <code>part.mypack.sample_wheel</code> line in lang</li>
-<li>If you don't use the example car: <code>data/mypack/cars/sample.json</code>, <code>assets/mypack/vehicles/sample.json</code>, <code>models/entity/sample.obj</code> and <code>.mtl</code>, <code>textures/entity/sample.png</code>, and the <code>car.mypack.sample</code> line in lang</li>
+<li>If you don't use the example car: <code>data/mypack/cars/sample.json</code>, <code>assets/mypack/vehicles/sample.json</code>, <code>models/entity/sample.glb</code>, <code>textures/entity/sample.png</code>, and the <code>car.mypack.sample</code> line in lang</li>
 <li><code>PACK_CREATE_GUIDE.html</code> at the top, if there is one (the guide shipped in older examples)</li>
 </ul></li>
 <li><span class="where where-file">File</span><b>From <em>inside</em> your car pack folder, pack its contents into a jar.</b> Use one of these:
@@ -340,9 +340,9 @@ Changes apply to your client only, until you close the game.</p>
 <tr><td>タイヤが大きすぎ／小さすぎ</td><td>ゲージと違う大きさのホイールなら、ホイールの部品の見た目の JSON の <code>wheel</code> の中の <code>designRadius</code> をメッシュの実寸にする（<a href="guide-wheel.html#se-wheel">ホイールの付録 A</a>）。車体に対してタイヤが大きいなら、諸元の <code>wheel_radius</code>・<code>track_width</code> を合わせる（<a href="guide-car.html#s-car-fit">車の 7 章</a>）</td></tr>
 <tr><td>タイヤが横倒し／転がりかたが変</td><td>回転軸を X に。原点を車軸の中心に</td></tr>
 <tr><td>右のタイヤだけ内側を向く</td><td>左側用として作る。表を +X へ</td></tr>
-<tr><td>前後が逆／左右が鏡像</td><td>書き出しの <code>Forward Axis</code> を既定に戻す</td></tr>
+<tr><td>前後が逆／左右が鏡像</td><td>車の前を −Y に向ける。Wavefront なら、書き出しの <code>Forward Axis</code> を既定に戻す</td></tr>
 <tr><td>面がねじれる／抜ける</td><td>大きく曲がった面か、辺が交差した面がある。その面だけ Blender で割る</td></tr>
-<tr><td>ゲージが車と一緒に書き出される</td><td>描かれないので害はない。気になるなら書き出しで <code>Selected Only</code> を入れる</td></tr>
+<tr><td>ゲージが車と一緒に書き出される</td><td>描かれないので害はない。気になるなら書き出しで <code>Selected Objects</code> を入れる</td></tr>
 </table>
 <table class="en">
 <tr><th>Symptom</th><th>Fix</th></tr>
@@ -352,9 +352,9 @@ Changes apply to your client only, until you close the game.</p>
 <tr><td>Wheels too big / too small</td><td>For a wheel not built to the gauge, set <code>designRadius</code> inside <code>wheel</code> in the wheel part's looks JSON to your mesh's real size (<a href="guide-wheel.html#se-wheel">Wheel guide, Appendix A</a>). If the tyres are too big for the body, match <code>wheel_radius</code> and <code>track_width</code> in the spec (<a href="guide-car.html#s-car-fit">Car guide, chapter 7</a>)</td></tr>
 <tr><td>Wheels lie on their side / roll oddly</td><td>Make X the spin axis. Put the origin at the axle centre</td></tr>
 <tr><td>Only the right wheels face inward</td><td>Build it as the left wheel, face towards +X</td></tr>
-<tr><td>Front and back swapped / mirrored</td><td>Put <code>Forward Axis</code> in the exporter back to the default</td></tr>
+<tr><td>Front and back swapped / mirrored</td><td>Face the front of the car towards −Y. With Wavefront, put <code>Forward Axis</code> in the exporter back to the default</td></tr>
 <tr><td>Faces look twisted or missing</td><td>A face is badly bent or its edges cross. Split just that face in Blender</td></tr>
-<tr><td>The gauge is exported with the car</td><td>Harmless; it is never drawn. Tick <code>Selected Only</code> on export if it bothers you</td></tr>
+<tr><td>The gauge is exported with the car</td><td>Harmless; it is never drawn. Tick <code>Selected Objects</code> on export if it bothers you</td></tr>
 </table>
 
 <h3 class="ja">色・ガラス・ライト・ミラー</h3>
@@ -362,8 +362,8 @@ Changes apply to your client only, until you close the game.</p>
 <table class="ja">
 <tr><th>症状</th><th>直しかた</th></tr>
 <tr><td>テクスチャが暗い</td><td>マテリアルの Base Color を白に（既定の 0.8 グレーのまま）</td></tr>
-<tr><td>全体が真っ白</td><td><code>.mtl</code> が無いか、マテリアルが無い。形が正しければ問題ない</td></tr>
-<tr><td>窓が透けない</td><td>オブジェクト名かマテリアル名を <code>glass</code> で始める。<code>.mtl</code> を一緒に置く</td></tr>
+<tr><td>全体が真っ白</td><td>マテリアルが無い（Wavefront なら <code>.mtl</code> が無い）。形が正しければ問題ない</td></tr>
+<tr><td>窓が透けない</td><td>オブジェクト名かマテリアル名を <code>glass</code> で始める（Wavefront なら <code>.mtl</code> も一緒に置く）</td></tr>
 <tr><td>マテリアルで割り当てたのに光らない／透けない</td><td>書き出しの「マテリアル」→「書き出し」を入れる。名前を <code>light_</code>・<code>glass</code>・<code>mirror_</code> で始める</td></tr>
 <tr><td>ライトなのに透ける（役目が思ったのと違う）</td><td>オブジェクト名よりマテリアル名が優先される。マテリアル名を直す。ログに <code>…を優先します</code> と出る</td></tr>
 <tr><td>ライトを足したところが穴になる</td><td><code>light_</code> で始まる名前は <code>light_head</code>・<code>light_tail</code>・<code>light_reverse</code> の 3 つだけ。オブジェクト名もマテリアル名も</td></tr>
@@ -377,8 +377,8 @@ Changes apply to your client only, until you close the game.</p>
 <table class="en">
 <tr><th>Symptom</th><th>Fix</th></tr>
 <tr><td>Texture looks dark</td><td>Set the material Base Color to white (it is still the default 0.8 grey)</td></tr>
-<tr><td>Everything is white</td><td>No <code>.mtl</code>, or no material. Harmless if the shape is right</td></tr>
-<tr><td>Windows are not see-through</td><td>Start the object or material name with <code>glass</code>. Keep the <code>.mtl</code> alongside</td></tr>
+<tr><td>Everything is white</td><td>No material (or, with Wavefront, no <code>.mtl</code>). Harmless if the shape is right</td></tr>
+<tr><td>Windows are not see-through</td><td>Start the object or material name with <code>glass</code> (with Wavefront, keep the <code>.mtl</code> alongside)</td></tr>
 <tr><td>A material doesn't light up / go see-through</td><td>Tick "Materials" → "Export" in the exporter. Start the name with <code>light_</code>, <code>glass</code> or <code>mirror_</code></td></tr>
 <tr><td>A light turns see-through (the wrong role)</td><td>The material name wins over the object name. Fix the material name. The log notes it</td></tr>
 <tr><td>A hole where you added a light</td><td>Only three <code>light_</code> names exist: <code>light_head</code>, <code>light_tail</code>, <code>light_reverse</code> — for objects and materials alike</td></tr>
@@ -394,7 +394,7 @@ Changes apply to your client only, until you close the game.</p>
 <h3 class="en">Parts</h3>
 <table class="ja">
 <tr><th>症状</th><th>直しかた</th></tr>
-<tr><td>換装画面に外装パーツ・マフラーのタブが出ない</td><td>OBJ に <code>part_</code> のオブジェクトが入っていない。非表示のまま書き出していないか、名前が <code>part_&lt;場所&gt;-&lt;部品名&gt;</code> か見る（<a href="guide-parts.html#s-body">パーツの 1 章</a>）</td></tr>
+<tr><td>換装画面に外装パーツ・マフラーのタブが出ない</td><td>車体のモデルに <code>part_</code> のオブジェクトが入っていない。非表示のまま書き出していないか、名前が <code>part_&lt;場所&gt;-&lt;部品名&gt;</code> か見る（<a href="guide-parts.html#s-body">パーツの 1 章</a>）</td></tr>
 <tr><td>タブはあるのに部品が並ばない</td><td><code>data/&lt;パック&gt;/car_parts/</code> に部品の JSON を置き、<code>slot</code> を書く。オブジェクト名の部品名をファイル名に揃える。<code>cars</code> にその車を入れる</td></tr>
 <tr><td>付け替えても純正の部分が残る</td><td>純正の部分が <code>body</code> と一体になっている。別のオブジェクトにして部品にする</td></tr>
 <tr><td>初期装備を書いたら、その車ごと増えなくなった</td><td><code>default_parts</code> を <code>values</code> の中に書いている。<code>values</code> と同じ、いちばん外側に書く</td></tr>
@@ -408,7 +408,7 @@ Changes apply to your client only, until you close the game.</p>
 </table>
 <table class="en">
 <tr><th>Symptom</th><th>Fix</th></tr>
-<tr><td>No tab for body parts or exhausts in the parts screen</td><td>The OBJ has no <code>part_</code> object. Check it was not hidden when you exported, and that it is named <code>part_&lt;slot&gt;-&lt;part&gt;</code> (<a href="guide-parts.html#s-body">Parts guide, chapter 1</a>)</td></tr>
+<tr><td>No tab for body parts or exhausts in the parts screen</td><td>The body model has no <code>part_</code> object. Check it was not hidden when you exported, and that it is named <code>part_&lt;slot&gt;-&lt;part&gt;</code> (<a href="guide-parts.html#s-body">Parts guide, chapter 1</a>)</td></tr>
 <tr><td>The tab is there but the part is not listed</td><td>Put the part JSON in <code>data/&lt;pack&gt;/car_parts/</code> with a <code>slot</code>. Match the part name in the object name to the file name. Include the car in <code>cars</code></td></tr>
 <tr><td>The stock piece stays whatever is fitted</td><td>It is merged into <code>body</code>. Make it a separate object and a part</td></tr>
 <tr><td>After adding default parts, the whole car disappeared</td><td><code>default_parts</code> is inside <code>values</code>. Move it to the top level, next to <code>values</code></td></tr>

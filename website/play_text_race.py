@@ -4,6 +4,20 @@ play_text.py が取り込む。
 書いてある挙動と数値は、コードと docs/ で確かめたもの（2026-11-18）。書き方の決まりは play_text.py の冒頭。
 """
 
+RACE_INTRO = {
+    "shot": ("race-hud", ("The race display: the order on the left, the clock on the right", "レース中の画面。左に順位、右に時計")),
+    "lead": ("Lap a course on your own and push your best time, or line up your cars with friends and race. A server operator builds the courses, and everyone can do time attacks and races.",
+             "コースを一人で走ってベストタイムを突き詰めることも、仲間と車を並べてレースをすることもできます。コースはサーバーの管理者が作り、誰もがタイムアタックとレースをすることができます。"),
+    "points": [
+        ("timeattack", ("Time attack", "タイムアタック"), ("Cross the start line and the clock runs by itself, with sector times and gaps to your best.", "スタートラインを越えるだけで計測。区間タイムと自己ベストとの差が出る")),
+        ("records", ("Rankings", "記録と順位"), ("Every course keeps everyone's best lap.", "コースごとに、みんなのベストラップが残る")),
+        ("ghost", ("Ghost", "ゴースト"), ("Race your own best lap as a see-through car.", "自分のベストラップと半透明の車で競える")),
+        ("class", ("Classes", "クラス"), ("Rank laps among cars built to the same rules.", "同じ決まりの車どうしで順位を付ける")),
+        ("host", ("Host and join races", "レースを開く・参加する"), ("Pick the course, laps and rules, and start on the lights.", "コース・周回数・決まりを選び、信号でスタート")),
+        ("retire", ("Spectate", "観戦"), ("Leave the race or watch it with the order and results.", "抜けても、順位と結果を見ながら観戦できる")),
+    ],
+}
+
 RACE = [
     {
         "id": "timeattack",
@@ -11,11 +25,17 @@ RACE = [
         "what": ("Drive across a course's start line and the timing starts by itself. There is nothing to press.",
                  "コースのスタートラインを走って越えるだけで、計測が始まります。押すものはありません。"),
         "steps": [
+            {"text": ("To run under a class, press [[K]] and choose it under Class on the Time attack tab. To drive without limits, leave it at No class.",
+                      "クラスで走るときは、[[K]] を押し、「タイムアタック」のタブの「クラス」で選びます。制限なしで走るなら「クラスなし」のままにします。"),
+             "sub": ("The tab shows the class's regulation and whether your car meets it. Your choice is remembered for each server.",
+                     "タブに、そのクラスのレギュレーションと、自分の車が条件を満たしているかが出ます。選んだクラスは、サーバーごとに覚えています。"),
+             "shot": ("play-timeattack-class", ("Choosing a class on the Time attack tab", "「タイムアタック」のタブでクラスを選ぶ"))},
             {"text": ("Drive across the start line in the course's direction.", "コースの走る向きに、スタートラインを越えます。"),
              "sub": ("The first crossing starts a warm-up lap. “WARM UP” shows at the top right.", "1 回目はウォームアップの周です。右上に「WARM UP」と出ます。"),
-             "shot": ("race-timeattack", ("Time attack on screen", "タイムアタック中の画面"))},
+             "shot": ("play-timeattack", ("Time attack on screen", "タイムアタック中の画面"))},
             {"text": ("Cross the line again. Timing starts from here.", "もう一度ラインを越えます。ここから計測が始まります。"),
-             "sub": ("A band across the screen says the timing has started.", "画面の中央に、計測開始の帯が出ます。")},
+             "sub": ("A band across the screen says the timing has started.", "画面の中央に、計測開始の帯が出ます。"),
+             "shot": ("play-timing-started", ("“Timing started” at the top of the screen", "「Timing started」の帯が出たところ"))},
             {"text": ("Pass every checkpoint in order and cross the line to complete a lap.", "チェックポイントを順に全部通ってラインを越えると、1 周になります。")},
         ],
         "tables": [{
@@ -33,7 +53,7 @@ RACE = [
             (("Stop it yourself", "自分でやめる"), ("Press [[K]] and use the stop button on the Time attack tab.", "[[K]] を押し、「タイムアタック」のタブの「計測をやめる」を押します。")),
             (("Only the driver is timed", "計るのは運転者だけ"), ("A passenger is not timed.", "助手席の人は計測されません。")),
         ],
-        "related": [("#records", ("See the records", "記録を見る")), ("#ghost", ("Ghost", "ゴースト"))],
+        "related": [("#class", ("Classes", "クラス")), ("#regulation", ("Regulations", "レギュレーション")), ("#records", ("See the records", "記録を見る")), ("#ghost", ("Ghost", "ゴースト"))],
     },
     {
         "id": "records",
@@ -51,9 +71,10 @@ RACE = [
     {
         "id": "class",
         "title": ("Classes", "クラス"),
-        "what": ("A class is a named set of rules. Choose one, and your laps are ranked against cars built to the same rules.",
-                 "クラスは、名前の付いた決まりのセットです。選ぶと、同じ決まりの車どうしで順位が付きます。"),
+        "what": ("A class limits how much performance a car can have for time attacks and races. The limits put cars on a similar footing, so drivers compete on skill.",
+                 "クラスはタイムアタックやレースをする際の車の性能を制限するためのものです。同じような車の性能で腕を競い合うために制限します。"),
         "open": [("key", "K"), ("where", ("Time attack", "「タイムアタック」")), ("where", ("the Class list", "「クラス」の一覧"))],
+        "shot": ("play-class", ("The Classes tab, where an operator sets a class's rules", "「クラス」のタブ。管理者がクラスの決まりを作る")),
         "facts": [
             (("Choosing is declaring", "選んだ時点で有効"), ("The class applies from the moment you pick it, on every course. Pick “No class” to drop it.", "選んだ時点から、どのコースでも有効です。やめるときは「クラスなし」を選びます。")),
             (("Your setup is limited", "セッティングが縛られる"), ("While a class is chosen, the Setup and Parts screens stay inside its rules.", "クラスを選んでいる間は、セッティングとパーツが、その決まりの中に制限されます。")),
@@ -100,14 +121,14 @@ RACE = [
     {
         "id": "signal",
         "title": ("Start and finish", "スタートとゴール"),
-        "what": ("Five red lights come on one by one. When they go out, the race is on.",
-                 "赤い灯が 1 つずつ 5 つ点き、消えた瞬間がスタートです。"),
-        "shot": ("race-hud", ("The race display: the order on the left, the clock on the right", "レース中の画面。左に順位、右に時計")),
+        "what": ("Five red lights come on one by one. When they all turn green and “GO!” shows, the race is on.",
+                 "赤い灯が 1 つずつ 5 つ点き、全部が緑に変わって「GO!」と出た瞬間がスタートです。"),
+        "shot": ("play-signal", ("The start: all five lights turn green and “GO!” shows", "スタートの瞬間。5 つの灯が緑になり「GO!」と出る")),
         "tables": [{
             "title": ("FROM START TO FINISH", "スタートからゴールまで"),
             "head": [("When", "場面"), ("What happens", "起きること")],
             "rows": [
-                (("Start lights", "信号"), ("One light per second, up to five. They go out after a random 1.0 to 2.5 s. Your controls are locked until then.", "1 秒に 1 つ、5 つまで点く。そのあと 1.0〜2.5 秒のどこかで消える。消えるまで、運転の操作は効かない")),
+                (("Start lights", "信号"), ("One light per second, up to five. They turn green after a random 1.0 to 2.5 s. Your controls are locked until then.", "1 秒に 1 つ、5 つまで点く。そのあと 1.0〜2.5 秒のどこかで緑に変わる。変わるまで、運転の操作は効かない")),
                 (("During the race", "走行中"), ("The order is at the top left, with the gap to the leader. The clock and your best are at the top right.", "左上に順位と先頭との差。右上に時計とベスト")),
                 (("Final lap", "最終周"), ("A band announces the final lap", "最終周を知らせる帯が出る")),
                 (("Finish", "ゴール"), ("A band shows your place and time", "順位とタイムの帯が出る")),
@@ -147,11 +168,13 @@ RACE = [
         "open": [("key", "K"), ("where", ("Host a race", "「レースを開く」"))],
         "steps": [
             {"text": ("Choose the track and the number of laps.", "コースと周回数を選びます。"),
-             "shot": ("race-setup", ("The Host a race tab", "「レースを開く」のタブ"))},
+             "shot": ("play-host", ("The Host a race tab", "「レースを開く」のタブ"))},
             {"text": ("Set the rules, or load a class.", "決まりを決めるか、クラスを読み込みます。"),
-             "sub": ("With no changes, only the car's basic dimensions and tyre character are fixed.", "何も変えなければ、車の寸法やタイヤの性質など、車の素性だけが固定されます。")},
+             "sub": ("With no changes, only the car's basic dimensions and tyre character are fixed.", "何も変えなければ、車の寸法やタイヤの性質など、車の素性だけが固定されます。"),
+             "shot": ("play-host-rules", ("A class loaded into the race rules", "クラスを読み込んだ決まり"))},
             {"text": ("Press Open race. Everyone on the server gets the invitation.", "「レースを開く」を押します。サーバーの全員に案内が届きます。"),
-             "sub": ("You are entered automatically.", "自分は自動で参加になります。")},
+             "sub": ("You are entered automatically.", "自分は自動で参加になります。"),
+             "shot": ("play-host-open", ("Race entry opened, with the host's panel on the right", "受付が始まったところ。右に主催者の欄が出る"))},
             {"text": ("Watch the entry list on the right, then press Start.", "右の参加者の一覧を見て、「スタート」を押します。"),
              "sub": ("Each entrant shows as legal, in breach, or not in a car.", "参加者ごとに、適合・違反・未乗車が出ます。"),
              "shot": ("race-host", ("The entry list with each car's verdict", "参加者の一覧と、車ごとの判定"))},
@@ -170,6 +193,7 @@ RACE = [
         "title": ("Regulations", "レギュレーション"),
         "what": ("Rules that every car in a race or class must meet. They limit the Setup and Parts screens.",
                  "レースやクラスで、すべての車が満たす決まりです。セッティングとパーツに制限が掛かります。"),
+        "shot": ("race-setup", ("The regulation in the Host a race tab", "「レースを開く」のタブのレギュレーション")),
         "tables": [{
             "title": ("THE RULES", "決まりの項目"),
             "head": [("Rule", "項目"), ("What it limits", "制限するもの")],
@@ -197,6 +221,7 @@ RACE = [
         "what": ("Start lines and checkpoints show as gates. You can thin them out or hide them.",
                  "スタートラインとチェックポイントは、ゲートとして見えます。減らすことも消すこともできます。"),
         "open": [("key", "H"), ("where", ("Display", "「表示」")), ("where", ("Course gates", "「コースのゲートの表示」"))],
+        "shot": ("play-gates", ("A start-line gate: the white posts on either side of the track", "スタートラインのゲート。コースの両側に白い柱が立つ")),
         "tables": [{
             "title": ("CHOICES", "選べる表示"),
             "head": [("Choice", "選択"), ("What you see", "見えるもの")],
@@ -372,14 +397,18 @@ SERVER = [
         "what": ("A course is a start line plus checkpoints. An operator marks each line by standing at its two ends.",
                  "コースは、スタートラインとチェックポイントでできています。管理者が、線の両端に立って印を付けます。"),
         "steps": [
-            {"text": ("Stand at one end of the start line and run <code>/kuruma-admin point</code>. Do the same at the other end.",
-                      "スタートラインの片方の端に立って <code>/kuruma-admin point</code> を打ちます。もう片方の端でも同じように打ちます。")},
+            {"text": ("Stand at one end of the start line and run <code>/kuruma-admin point</code>.",
+                      "スタートラインの片方の端に立って <code>/kuruma-admin point</code> を打ちます。"),
+             "sub": ("The chat shows point A and asks you to go to the other end.", "チャットに点 A が出て、もう片方の端へ行くよう案内されます。"),
+             "shot": ("play-course-point", ("Standing at one end of the start line and typing /kuruma-admin point", "スタートラインの端に立って /kuruma-admin point を打つ"))},
+            {"text": ("Walk to the other end of the line and run <code>/kuruma-admin point</code> again.",
+                      "線のもう片方の端まで歩き、もう一度 <code>/kuruma-admin point</code> を打ちます。"),
+             "sub": ("The chat shows point B and the length of the line.", "チャットに点 B と、線の長さが出ます。"),
+             "shot": ("play-course-line", ("Both ends marked: the chat shows point A, point B and the line length", "両端を打ち終えたところ。点 A・点 B と線の長さが出る"))},
             {"text": ("Face the way cars will drive, and run <code>/kuruma-admin course create &lt;name&gt;</code>.",
                       "車が走る向きを向いて、<code>/kuruma-admin course create &lt;名前&gt;</code> を打ちます。"),
-             "sub": ("The way you are looking becomes the direction of the line.", "そのとき向いている方向が、線を通る向きになります。")},
-            {"text": ("For each checkpoint, mark its two ends with <code>point</code> again, then run <code>/kuruma-admin course checkpoint &lt;name&gt;</code>.",
-                      "チェックポイントごとに、また <code>point</code> で両端を打ち、<code>/kuruma-admin course checkpoint &lt;名前&gt;</code> を打ちます。"),
-             "sub": ("Add them in the order cars pass them.", "車が通る順に足していきます。")},
+             "sub": ("The way you are looking becomes the direction of the line.", "そのとき向いている方向が、線を通る向きになります。"),
+             "shot": ("play-course-create", ("Facing down the track and typing /kuruma-admin course create", "走る向きを向いて /kuruma-admin course create を打つ"))},
         ],
         "tables": [{
             "title": ("COMMANDS", "コマンド"),
@@ -402,7 +431,29 @@ SERVER = [
             (("Changing a line wipes records", "線を変えると記録が消える"), ("Redrawing a line, adding a checkpoint or changing the direction deletes that course's records.", "線の引き直し、チェックポイントの追加、向きの変更をすると、そのコースの記録は消えます。")),
             (("Not while a race is on", "レース中は変えられない"), ("A course cannot be changed or removed while a race on it is open or running.", "そのコースでレースを受付中・走行中の間は、変更も削除もできません。")),
         ],
-        "related": [("play-race.html#timeattack", ("Time a lap", "タイムを計る"))],
+        "related": [("#checkpoint", ("Add checkpoints", "チェックポイントを追加する")), ("play-race.html#timeattack", ("Time a lap", "タイムを計る"))],
+    },
+    {
+        "id": "checkpoint",
+        "title": ("Add checkpoints", "チェックポイントを追加する"),
+        "what": ("Checkpoints are lines a lap must pass, in order. They stop drivers from cutting the course.",
+                 "チェックポイントは、1 周の間に順に通らなければならない線です。コースのショートカットを防ぎます。"),
+        "steps": [
+            {"text": ("Stand at one end of the checkpoint line and run <code>/kuruma-admin point</code>.",
+                      "チェックポイントにする線の片方の端に立って <code>/kuruma-admin point</code> を打ちます。")},
+            {"text": ("Walk to the other end and run <code>/kuruma-admin point</code> again.",
+                      "もう片方の端まで歩き、もう一度 <code>/kuruma-admin point</code> を打ちます。")},
+            {"text": ("Run <code>/kuruma-admin course checkpoint &lt;name&gt;</code>.",
+                      "<code>/kuruma-admin course checkpoint &lt;名前&gt;</code> を打ちます。"),
+             "sub": ("The chat says which number the checkpoint got. Repeat for the next one.", "何番目のチェックポイントになったかがチャットに出ます。次のチェックポイントも同じように追加します。")},
+        ],
+        "facts": [
+            (("Add them in driving order", "走る順に追加する"), ("Each new checkpoint goes on the end. A lap only counts when they are passed in that order.", "新しいチェックポイントは末尾に付きます。1 周はその順に通ったときだけ数えます。")),
+            (("Up to 32", "32 本まで"), ("A course can have up to 32 checkpoints.", "1 コースに 32 本まで追加できます。")),
+            (("Records are wiped", "記録が消える"), ("Adding a checkpoint deletes that course's records.", "チェックポイントを追加すると、そのコースの記録は消えます。")),
+            (("Starting over", "やり直すとき"), ("To redo the checkpoints, run <code>course create</code> again with the same name. It redraws the start line and removes every checkpoint.", "チェックポイントをやり直すときは、同じ名前でもう一度 <code>course create</code> を打ちます。スタートラインを引き直し、チェックポイントは全部消えます。")),
+        ],
+        "related": [("#course", ("Build a course", "コースを作る")), ("play-race.html#timeattack", ("Time a lap", "タイムを計る"))],
     },
     {
         "id": "collide",

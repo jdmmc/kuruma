@@ -104,6 +104,11 @@ public final class ObjModel extends ObjMesh {
         return sideCentersOf(name).stream().map(ObjModel::vec).toList();
     }
 
+    /** 姿勢を当てた位置で（{@link ObjMesh#sideCentersOf(String, double[][])}）。リトラが開けばライトも動く。 */
+    public List<Vec3> groupSideCenters(String name, @Nullable double[][] deltas) {
+        return sideCentersOf(name, deltas).stream().map(ObjModel::vec).toList();
+    }
+
     /** その名前の形の向き（{@link ObjMesh#normalOf}）。 */
     public Vec3 groupNormal(String name) {
         return vec(normalOf(name));
@@ -238,12 +243,18 @@ public final class ObjModel extends ObjMesh {
         if (gpuMeshes[index] != null || gpuEmpty[index]) {
             return gpuMeshes[index];
         }
-        int[] faces = withoutTire ? opaqueRimFaces : opaqueFaces;
+        // glTF の動くノードの面は外す（ノードごとに gpuNodeMesh へ置き、行列で動かして描く）
+        int[] faces = staticOnly(withoutTire ? opaqueRimFaces : opaqueFaces);
         if (faces.length == 0) {
             gpuEmpty[index] = true;
             return null;
         }
-        float flip = mirrorX ? -1.0F : 1.0F;
+        gpuMeshes[index] = buildGpu(faces, mirrorX ? -1.0F : 1.0F);
+        return gpuMeshes[index];
+    }
+
+    /** 面を GPU のバッファへ 1 度だけ積む（メッシュの座標のまま。明るさは外から渡すので 0）。 */
+    private GpuMesh buildGpu(int[] faces, float flip) {
         int[] corners = cornerOrder(flip);
         int size = faces.length * 4 * DefaultVertexFormat.ENTITY.getVertexSize();
         try (ByteBufferBuilder bytes = new ByteBufferBuilder(size)) {
@@ -264,11 +275,40 @@ public final class ObjModel extends ObjMesh {
             try (MeshData mesh = builder.buildOrThrow()) {
                 GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "kurumamod car mesh",
                         GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer());
-                gpuMeshes[index] = new GpuMesh(buffer, mesh.drawState().indexCount());
-                return gpuMeshes[index];
+                return new GpuMesh(buffer, mesh.drawState().indexCount());
             }
         }
     }
+
+    /**
+     * glTF の動くノード 1 つぶんの不透明な面を GPU に置いたもの（動かす前の姿勢の頂点。1 度だけ積む）。
+     * {@link CarMeshes} が「車の姿勢 × そのノードの動き」の行列で描く。面が無ければ null。
+     */
+    GpuMesh gpuNodeMesh(int node) {
+        if (nodeMeshes.containsKey(node)) {
+            return nodeMeshes.get(node);
+        }
+        int[] faces = facesOfNode(opaqueFaces, node);
+        GpuMesh mesh = faces.length == 0 ? null : buildGpu(faces, 1.0F);
+        nodeMeshes.put(node, mesh);
+        return mesh;
+    }
+
+    /** シェーダーパック用（{@link #packMesh}）の、動くノード 1 つぶん。 */
+    GpuMesh packNodeMesh(int node, boolean shadowCaster, int packedLight) {
+        long key = (long) packedLight << 32 | (long) node << 1 | (shadowCaster ? 1 : 0);
+        if (packNodeMeshes.containsKey(key)) {
+            return packNodeMeshes.get(key);
+        }
+        int[] faces = facesOfNode(shadowCaster ? opaqueShadowFaces : opaqueFaces, node);
+        GpuMesh mesh = faces.length == 0 ? null : buildPack(faces, 1.0F, packedLight);
+        packNodeMeshes.put(key, mesh);
+        return mesh;
+    }
+
+    /** 動くノードごとに GPU に置いた面。 */
+    private final Map<Integer, GpuMesh> nodeMeshes = new HashMap<>();
+    private final Map<Long, GpuMesh> packNodeMeshes = new HashMap<>();
 
     /**
      * シェーダーパック（Iris）用に GPU に置いた不透明な面。<b>ワールドの描画の最中に呼ぶこと。</b>
@@ -283,24 +323,29 @@ public final class ObjModel extends ObjMesh {
         if (mesh != null) {
             return mesh;
         }
-        int[] faces = shadowCaster ? opaqueShadowFaces : withoutTire ? opaqueRimFaces : opaqueFaces;
+        // glTF の動くノードの面は外す（packNodeMesh）
+        int[] faces = staticOnly(shadowCaster ? opaqueShadowFaces : withoutTire ? opaqueRimFaces : opaqueFaces);
         if (faces.length == 0) {
             return null;
         }
-        float flip = mirrorX ? -1.0F : 1.0F;
+        mesh = buildPack(faces, mirrorX ? -1.0F : 1.0F, packedLight);
+        packMeshes.put(key, mesh);
+        return mesh;
+    }
+
+    /** シェーダーパック用に、面を GPU のバッファへ 1 度だけ積む。 */
+    private GpuMesh buildPack(int[] faces, float flip, int packedLight) {
         int size = faces.length * 4 * DefaultVertexFormat.ENTITY.getVertexSize() * 2;
         try (ByteBufferBuilder bytes = new ByteBufferBuilder(size)) {
             BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY);
             // 頂点を積む描き方と同じ道を通す。Iris の BufferBuilder は 1 頂点ずつ積むと法線を面から計算し直すが、
             // Sodium へ塊で渡す道（BulkVertexWriter）はそこを通らないので、別の道で焼くと陰影が変わる
-            renderFaces(faces, new Matrix4f(), new Matrix3f(), flip, builder, packedLight, OverlayTexture.NO_OVERLAY,
+            renderPlain(faces, new Matrix4f(), new Matrix3f(), flip, builder, packedLight, OverlayTexture.NO_OVERLAY,
                     1.0F, 1.0F, 1.0F, 1.0F);
             try (MeshData data = builder.buildOrThrow()) {
                 GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "kurumamod car mesh (pack)",
                         GpuBuffer.USAGE_VERTEX, data.vertexBuffer());
-                mesh = new GpuMesh(buffer, data.drawState().indexCount());
-                packMeshes.put(key, mesh);
-                return mesh;
+                return new GpuMesh(buffer, data.drawState().indexCount());
             }
         }
     }
@@ -309,6 +354,18 @@ public final class ObjModel extends ObjMesh {
     private void releaseGpu() {
         packMeshes.values().forEach(mesh -> mesh.vertices().close());
         packMeshes.clear();
+        nodeMeshes.values().forEach(mesh -> {
+            if (mesh != null) {
+                mesh.vertices().close();
+            }
+        });
+        nodeMeshes.clear();
+        packNodeMeshes.values().forEach(mesh -> {
+            if (mesh != null) {
+                mesh.vertices().close();
+            }
+        });
+        packNodeMeshes.clear();
         for (ObjMesh lod : lods) {
             if (lod != null) {
                 ((ObjModel) lod).releaseGpu();
@@ -444,17 +501,27 @@ public final class ObjModel extends ObjMesh {
                               net.minecraft.client.renderer.rendertype.RenderType type,
                               net.minecraft.client.renderer.SubmitNodeCollector.CustomGeometryRenderer geometry) {
         float alpha = alphaScale;
-        if (alpha == 1.0F) {
+        // glTF のアニメーションの姿勢も同じ。描かれるときには後から集めた車の姿勢に置き換わっているので、
+        // 預けた時点の姿勢（行列の配列への参照だけ）を覚えて戻す
+        com.jdmmc.kurumamod.client.model.GltfRig rig = poseRig;
+        double[][] deltas = poseDeltas;
+        if (alpha == 1.0F && rig == null) {
             collector.submitCustomGeometry(pose, type, geometry);
             return;
         }
         collector.submitCustomGeometry(pose, type, (p, consumer) -> {
             float saved = alphaScale;
+            com.jdmmc.kurumamod.client.model.GltfRig savedRig = poseRig;
+            double[][] savedDeltas = poseDeltas;
             alphaScale = alpha;
+            poseRig = rig;
+            poseDeltas = deltas;
             try {
                 geometry.render(p, consumer);
             } finally {
                 alphaScale = saved;
+                poseRig = savedRig;
+                poseDeltas = savedDeltas;
             }
         });
     }
@@ -517,6 +584,78 @@ public final class ObjModel extends ObjMesh {
     }
 
     private void renderFaces(int[] faces, Matrix4f matrix, Matrix3f normal, float flip, VertexConsumer consumer,
+                             int packedLight, int packedOverlay,
+                             float tintRed, float tintGreen, float tintBlue, float alpha) {
+        double[][] deltas = currentDeltas();
+        if (deltas == null) {
+            renderPlain(faces, matrix, normal, flip, consumer, packedLight, packedOverlay,
+                    tintRed, tintGreen, tintBlue, alpha);
+            return;
+        }
+        // glTF の動くノードは固い物なので、そのノードの面だけ行列に D を掛けて描く（頂点は書き換えない）
+        Segments segments = segments(faces);
+        for (int i = 0; i < segments.nodes().length; i++) {
+            int node = segments.nodes()[i];
+            double[] d = node >= 0 && node < deltas.length ? deltas[node] : null;
+            if (d == null) {
+                renderPlain(segments.faces()[i], matrix, normal, flip, consumer, packedLight, packedOverlay,
+                        tintRed, tintGreen, tintBlue, alpha);
+            } else {
+                Matrix4f moved = new Matrix4f(matrix).mul(matrixOf(d));
+                renderPlain(segments.faces()[i], moved, new Matrix3f(normal).mul(normalOf(d)), flip, consumer,
+                        packedLight, packedOverlay, tintRed, tintGreen, tintBlue, alpha);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // glTF のアニメーションの姿勢
+    // ------------------------------------------------------------------
+
+    /**
+     * いま描いている車の姿勢（{@link CarObjRenderer} が車ごとに置く）。<b>ゴーストの濃さ（{@link #alphaScale}）と同じ置き方</b>で、
+     * {@link #submit} が預けた時点の値を覚える。{@link #poseRig} が自分の rig と同じメッシュ（その車体と間引いた版）にだけ効く。
+     */
+    @Nullable
+    private static com.jdmmc.kurumamod.client.model.GltfRig poseRig;
+    @Nullable
+    private static double[][] poseDeltas;
+
+    /** この車体の姿勢を置く。null なら動かす前の姿勢。<b>車を描き始めるたびに置き直すこと。</b> */
+    public static void setPose(@Nullable ObjModel body, @Nullable double[][] deltas) {
+        poseRig = body == null ? null : body.rig();
+        poseDeltas = deltas;
+    }
+
+    /** 自分に効く姿勢。動かす前の姿勢なら null。 */
+    @Nullable
+    double[][] currentDeltas() {
+        return rig != null && rig == poseRig ? poseDeltas : null;
+    }
+
+    /** そのノードのいまの動き（GPU に置いたノードを描くとき）。動かす前の姿勢なら単位行列。 */
+    Matrix4f nodeMatrix(int node) {
+        double[][] deltas = currentDeltas();
+        double[] d = deltas != null && node >= 0 && node < deltas.length ? deltas[node] : null;
+        return d == null ? new Matrix4f() : matrixOf(d);
+    }
+
+    /** D（列優先の 16 個）を行列へ。 */
+    static Matrix4f matrixOf(double[] d) {
+        float[] values = new float[16];
+        for (int i = 0; i < 16; i++) {
+            values[i] = (float) d[i];
+        }
+        return new Matrix4f().set(values);
+    }
+
+    /** D で法線を回す行列（逆の転置。拡大が入っていても法線が面に垂直なまま残る）。 */
+    static Matrix3f normalOf(double[] d) {
+        return matrixOf(d).normal(new Matrix3f());
+    }
+
+    /** 素のまま描く（姿勢を見ない）。GPU に置くときと、動かない区切り。 */
+    private void renderPlain(int[] faces, Matrix4f matrix, Matrix3f normal, float flip, VertexConsumer consumer,
                              int packedLight, int packedOverlay,
                              float tintRed, float tintGreen, float tintBlue, float alpha) {
         alpha *= alphaScale;

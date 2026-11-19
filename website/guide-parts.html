@@ -96,7 +96,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <h3 class="en">Make a minimal part</h3>
 <ol class="steps ja">
 <li><span class="where where-blender">Blender</span><b>車体の .blend の中に、部品を別のオブジェクトとして作る。</b>名前は <code>part_&lt;場所&gt;-&lt;部品名&gt;</code>（例 <code>part_rear_wing-gt_wing</code>）。場所は下の表から選ぶ</li>
-<li><span class="where where-blender">Blender</span><b>付け替え候補の部品を全部表示にして、車体と一緒に 1 つの OBJ に書き出す。</b></li>
+<li><span class="where where-blender">Blender</span><b>付け替え候補の部品を全部表示にして、車体と一緒に 1 つの <code>.glb</code> に書き出す。</b></li>
 <li><span class="where where-file">ファイル</span><b>部品のファイルを置く。</b><code>data/mypack/car_parts/gt_wing.json</code>（ファイル名が部品名）:
 <pre><code>{ "slot": "rear_wing" }</code></pre></li>
 <li><span class="where where-lang">lang</span><b>表示名を lang に書く。</b><code>"part.mypack.gt_wing": "GT ウイング"</code></li>
@@ -104,7 +104,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="ja">これで、ゲームの <kbd>G</kbd> →「パーツ」に、その場所のタブと部品が並びます。</p>
 <ol class="steps en">
 <li><span class="where where-blender">Blender</span><b>Model the part as a separate object inside the car's .blend.</b> Name it <code>part_&lt;slot&gt;-&lt;part&gt;</code> (e.g. <code>part_rear_wing-gt_wing</code>); pick the slot from the table below</li>
-<li><span class="where where-blender">Blender</span><b>Unhide every selectable part and export them together with the body, as one OBJ.</b></li>
+<li><span class="where where-blender">Blender</span><b>Unhide every selectable part and export them together with the body, as one <code>.glb</code>.</b></li>
 <li><span class="where where-file">File</span><b>Add the part file</b> <code>data/mypack/car_parts/gt_wing.json</code> (the file name is the part name):
 <pre><code>{ "slot": "rear_wing" }</code></pre></li>
 <li><span class="where where-lang">lang</span><b>Add the display name to lang.</b> <code>"part.mypack.gt_wing": "GT Wing"</code></li>
@@ -260,13 +260,13 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 </details>
 
 <details class="more ja">
-<summary>仕組みを知りたい（なぜ全部を 1 つの OBJ に入れるのか）</summary>
+<summary>仕組みを知りたい（なぜ全部を 1 つのファイルに入れるのか）</summary>
 <div class="more-body">
-<p>ゲームは、車体の OBJ の中に入っている部品のオブジェクトを、<b>表示・非表示で切り替えているだけ</b>です。付けている部品のオブジェクトだけを描き、残りは描きません。そのため:</p>
+<p>ゲームは、車体のモデルの中に入っている部品のオブジェクトを、<b>表示・非表示で切り替えているだけ</b>です。付けている部品のオブジェクトだけを描き、残りは描きません。そのため:</p>
 <ul>
-<li>OBJ に入っていない部品は出せない。部品だけを別のファイルにして、あとから足すことはできない</li>
-<li>非表示のまま書き出したオブジェクトは OBJ に入らないので、出せない</li>
-<li>部品を 1 つ増やしたら、車体の OBJ を書き出し直す</li>
+<li>車体のモデルに入っていない部品は出せない。部品だけを別のファイルにして、あとから足すことはできない</li>
+<li>非表示のまま書き出したオブジェクトはファイルに入らないので、出せない</li>
+<li>部品を 1 つ増やしたら、車体のモデルを書き出し直す</li>
 <li>ほかの人の車には、部品パックだけでは外装パーツを足せない</li>
 </ul>
 </div>
@@ -283,13 +283,13 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 </div>
 </details>
 <details class="more en">
-<summary>How it works (why everything goes into one OBJ)</summary>
+<summary>How it works (why everything goes into one file)</summary>
 <div class="more-body">
-<p>The game <b>only shows or hides</b> part objects that are already inside the car's OBJ. It draws the objects of the fitted parts and skips the rest. So:</p>
+<p>The game <b>only shows or hides</b> part objects that are already inside the car's model. It draws the objects of the fitted parts and skips the rest. So:</p>
 <ul>
-<li>A part that is not in the OBJ cannot appear. You cannot ship a part as a separate file and add it later</li>
-<li>An object exported while hidden is not in the OBJ, so it cannot appear either</li>
-<li>Adding a part means exporting the car's OBJ again</li>
+<li>A part that is not in the body model cannot appear. You cannot ship a part as a separate file and add it later</li>
+<li>An object exported while hidden is not in the file, so it cannot appear either</li>
+<li>Adding a part means exporting the car's model again</li>
 <li>A parts-only pack cannot add body parts to someone else's car</li>
 </ul>
 </div>
@@ -298,7 +298,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <summary>When it doesn't work</summary>
 <div class="more-body">
 <ul>
-<li><b>Don't export with objects hidden.</b> With "Selected Only", hidden objects cannot be selected and drop out</li>
+<li><b>Don't export with objects hidden.</b> With "Selected Objects", hidden objects cannot be selected and drop out</li>
 <li>Make stock pieces separate objects too. Anything left merged into <code>body</code> stays, whatever is fitted</li>
 <li>Faces inside a part with a <code>light_tail</code> material light up with the part (<a href="guide-car.html#s5">chapter 3 of the Car guide</a>)</li>
 <li><code>cars</code> limits which cars can fit it. The display name is <code>part.&lt;pack&gt;.&lt;part&gt;</code></li>
@@ -315,7 +315,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <h3 class="en">Make a minimal exhaust</h3>
 <ol class="steps ja">
 <li><span class="where where-blender">Blender</span><b>車体の .blend の中に、マフラーを別のオブジェクトとして作る。</b>名前は <code>part_exhaust-&lt;部品名&gt;</code>（例 <code>part_exhaust-titanium</code>）</li>
-<li><span class="where where-blender">Blender</span><b>付け替え候補のマフラーを全部表示にして、車体と一緒に 1 つの OBJ に書き出す。</b></li>
+<li><span class="where where-blender">Blender</span><b>付け替え候補のマフラーを全部表示にして、車体と一緒に 1 つの <code>.glb</code> に書き出す。</b></li>
 <li><span class="where where-file">ファイル</span><b>部品のファイルを置く。</b><code>data/mypack/car_parts/titanium.json</code>:
 <pre><code>{ "slot": "exhaust" }</code></pre></li>
 <li><span class="where where-lang">lang</span><b>表示名を lang に書く。</b><code>"part.mypack.titanium": "チタンマフラー"</code></li>
@@ -323,7 +323,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="ja">これで、ゲームの <kbd>G</kbd> →「パーツ」→「マフラー」のタブに並びます。このままでは音はその車のままです。</p>
 <ol class="steps en">
 <li><span class="where where-blender">Blender</span><b>Model the exhaust as a separate object inside the car's .blend.</b> Name it <code>part_exhaust-&lt;part&gt;</code> (e.g. <code>part_exhaust-titanium</code>)</li>
-<li><span class="where where-blender">Blender</span><b>Unhide every selectable exhaust and export them together with the body, as one OBJ.</b></li>
+<li><span class="where where-blender">Blender</span><b>Unhide every selectable exhaust and export them together with the body, as one <code>.glb</code>.</b></li>
 <li><span class="where where-file">File</span><b>Add the part file</b> <code>data/mypack/car_parts/titanium.json</code>:
 <pre><code>{ "slot": "exhaust" }</code></pre></li>
 <li><span class="where where-lang">lang</span><b>Add the display name to lang.</b> <code>"part.mypack.titanium": "Titanium exhaust"</code></li>
@@ -444,7 +444,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <summary>うまくいかないとき</summary>
 <div class="more-body">
 <ul>
-<li><b>「マフラー」のタブが出ない</b> … OBJ にそのオブジェクトが入っていない。非表示のまま書き出していないか見る</li>
+<li><b>「マフラー」のタブが出ない</b> … 車体のモデルにそのオブジェクトが入っていない。非表示のまま書き出していないか見る</li>
 <li><b>差し替えた音が鳴らず、いつもの音のまま</b> … <code>sound</code> の名前が <code>sounds.json</code> に無い。ログに警告が 1 行出ている</li>
 <li><b><code>pitch</code> を 1 より大きくしても高くならない</b> … Minecraft の音程の上限に当たっている。高い音源を <code>sound</code> で差し替える</li>
 </ul>
@@ -454,7 +454,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <summary>When it doesn't work</summary>
 <div class="more-body">
 <ul>
-<li><b>No "Exhaust" tab</b> — the object is not in the OBJ. Check it was not hidden when you exported</li>
+<li><b>No "Exhaust" tab</b> — the object is not in the body model. Check it was not hidden when you exported</li>
 <li><b>Your sound does not play; it is the usual one</b> — the <code>sound</code> name is missing from <code>sounds.json</code>. A warning is in the log</li>
 <li><b><code>pitch</code> above 1 does not raise it</b> — Minecraft's pitch ceiling. Replace the source with a higher one via <code>sound</code></li>
 </ul>
@@ -777,7 +777,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <li><b>UV は表の全体に 0〜1 で張る。</b>絵の縦横比はプレートに合わせる</li>
 </ul></li>
 <li>字の位置は、スクリプトが置く <code>text_&lt;欄&gt;</code> の板で決める。<b>板そのものは描かれません</b>（位置・大きさ・向きだけを読み、その上に字を描く）。<b>欄の名前は JSON の <code>fields</code> と揃える</b>（<code>text_number</code> なら <code>"number"</code>）。字をメッシュで作らない（型押しも MOD が描く）</li>
-<li>プレートと <code>text_</code> の板を選んで OBJ に書き出し、<code>assets/mypack/models/plate/my_plate.obj</code> に置く。見た目の JSON の <code>model</code> を <code>"mypack:models/plate/my_plate.obj"</code> にする</li>
+<li>プレートと <code>text_</code> の板を選んで glTF で書き出し、<code>assets/mypack/models/plate/my_plate.glb</code> に置く。見た目の JSON の <code>model</code> を <code>"mypack:models/plate/my_plate.glb"</code> にする</li>
 </ol>
 <p>影はプレートを囲む箱で描かれます。角の丸みや絵の抜きは影に出ません。</p>
 </div>
@@ -796,7 +796,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <li><b>Map the UVs across the whole face, 0 to 1.</b> Match the picture's aspect to the plate</li>
 </ul></li>
 <li>The text positions come from the <code>text_&lt;field&gt;</code> boards the script places. <b>The boards themselves are not drawn</b> (only their position, size and angle are read, and the text is drawn on top). <b>Field names must match <code>fields</code> in the JSON</b> (<code>text_number</code> is <code>"number"</code>). Do not model the letters (the pressed-in look is drawn by the mod too)</li>
-<li>Select the plate and the <code>text_</code> boards, export them as an OBJ to <code>assets/mypack/models/plate/my_plate.obj</code>, and set <code>model</code> in the looks JSON to <code>"mypack:models/plate/my_plate.obj"</code></li>
+<li>Select the plate and the <code>text_</code> boards, export them as glTF to <code>assets/mypack/models/plate/my_plate.glb</code>, and set <code>model</code> in the looks JSON to <code>"mypack:models/plate/my_plate.glb"</code></li>
 </ol>
 <p>The shadow is drawn as a box around the plate; rounded corners and cut-outs in the picture do not show in it.</p>
 </div>
@@ -1000,7 +1000,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <h4 class="ja">ナンバーの見た目 — <code>assets/&lt;pack&gt;/car_parts/&lt;part&gt;.json</code>（<code>"plate": { ... }</code> の中）</h4>
 <table class="ja">
 <tr><th>キー</th><th>型</th><th>既定値</th><th>意味</th></tr>
-<tr><td><code>model</code></td><td>パス</td><td><b>必須</b></td><td>プレートのメッシュ（OBJ）。同梱の形は <code>kurumamod:models/plate/jp.obj</code>・<code>eu.obj</code>・<code>uk.obj</code>・<code>us.obj</code></td></tr>
+<tr><td><code>model</code></td><td>パス</td><td><b>必須</b></td><td>プレートのモデル（<code>.glb</code>。Wavefront の <code>.obj</code> も可）。同梱の形は <code>kurumamod:models/plate/jp.obj</code>・<code>eu.obj</code>・<code>uk.obj</code>・<code>us.obj</code></td></tr>
 <tr><td><code>texture</code></td><td>パス</td><td><b>必須</b></td><td>地の絵。字は描かない</td></tr>
 <tr><td><code>texture_rear</code></td><td>パス</td><td>（<code>texture</code> と同じ）</td><td>後ろにだけ使う絵</td></tr>
 <tr><td><code>scale</code></td><td>数字</td><td><code>1.2</code></td><td>描く大きさの倍率（0.1〜3）</td></tr>
@@ -1014,7 +1014,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <h4 class="en">Plate looks — <code>assets/&lt;pack&gt;/car_parts/&lt;part&gt;.json</code> (inside <code>"plate": { ... }</code>)</h4>
 <table class="en">
 <tr><th>Key</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
-<tr><td><code>model</code></td><td>path</td><td><b>required</b></td><td>The plate mesh (OBJ). Built-in shapes: <code>kurumamod:models/plate/jp.obj</code>, <code>eu.obj</code>, <code>uk.obj</code>, <code>us.obj</code></td></tr>
+<tr><td><code>model</code></td><td>path</td><td><b>required</b></td><td>The plate model (<code>.glb</code>; a Wavefront <code>.obj</code> works too). Built-in shapes: <code>kurumamod:models/plate/jp.obj</code>, <code>eu.obj</code>, <code>uk.obj</code>, <code>us.obj</code></td></tr>
 <tr><td><code>texture</code></td><td>path</td><td><b>required</b></td><td>The background picture, without text</td></tr>
 <tr><td><code>texture_rear</code></td><td>path</td><td>(same as <code>texture</code>)</td><td>Picture used only at the rear</td></tr>
 <tr><td><code>scale</code></td><td>number</td><td><code>1.2</code></td><td>Drawing size multiplier (0.1 to 3)</td></tr>

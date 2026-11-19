@@ -88,6 +88,8 @@ public final class CorePackets {
     // 車のパケット。中身は core、届いたときの処理は CarPacketHandlers。名前を変えると通信が変わる
     public static final Kind<CarImpactPacket> CAR_IMPACT = kind("car_impact", CarImpactPacket.class,
             CarImpactPacket::new, CarPacketHandlers::handleCarImpact);
+    public static final Kind<CarMoveRequestPacket> CAR_MOVE_REQUEST = kind("car_move_request", CarMoveRequestPacket.class,
+            CarMoveRequestPacket::new, CarPacketHandlers::handleCarMoveRequest);
     public static final Kind<CarPaintRequestPacket> CAR_PAINT_REQUEST = kind("car_paint_request", CarPaintRequestPacket.class,
             CarPaintRequestPacket::new, CarPacketHandlers::handleCarPaintRequest);
     public static final Kind<CarPartRequestPacket> CAR_PART_REQUEST = kind("car_part_request", CarPartRequestPacket.class,

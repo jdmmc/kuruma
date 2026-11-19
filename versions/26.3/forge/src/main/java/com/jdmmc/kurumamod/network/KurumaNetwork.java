@@ -33,7 +33,7 @@ import java.util.function.Function;
 public final class KurumaNetwork {
 
     /** パケットの中身の形を変えたら上げる。揃っていない同士は接続の時点で弾かれる。 */
-    private static final int PROTOCOL_VERSION = 6;
+    private static final int PROTOCOL_VERSION = 7;
 
     private static Channel<CustomPacketPayload> channel;
 
@@ -50,6 +50,7 @@ public final class KurumaNetwork {
                 .addMain(CorePackets.CAR_STATE.type(), codec(CorePackets.CAR_STATE.codec()), handler(p -> p::handle))
                 .addMain(CorePackets.CAR_TUNING.type(), codec(CorePackets.CAR_TUNING.codec()), handler(p -> p::handle))
                 .addMain(CorePackets.CAR_PART_REQUEST.type(), codec(CorePackets.CAR_PART_REQUEST.codec()), handler(p -> p::handle))
+                .addMain(CorePackets.CAR_MOVE_REQUEST.type(), codec(CorePackets.CAR_MOVE_REQUEST.codec()), handler(p -> p::handle))
                 .addMain(CorePackets.CAR_PAINT_REQUEST.type(), codec(CorePackets.CAR_PAINT_REQUEST.codec()), handler(p -> p::handle))
                 .addMain(CorePackets.CAR_PLATE_REQUEST.type(), codec(CorePackets.CAR_PLATE_REQUEST.codec()), handler(p -> p::handle))
                 // レースの画面とキー（K）からの操作。コマンドと同じ処理を呼ぶ

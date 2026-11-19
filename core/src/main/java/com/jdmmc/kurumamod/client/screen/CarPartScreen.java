@@ -33,7 +33,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import com.jdmmc.kurumamod.client.CarClient;
+import com.jdmmc.kurumamod.client.input.CarDriver;
+import com.jdmmc.kurumamod.client.model.CarAnimation;
+import com.jdmmc.kurumamod.client.model.CarAnimator;
 import com.jdmmc.kurumamod.client.model.CarModel;
+import com.jdmmc.kurumamod.client.model.PartAnchorLayout;
 import com.jdmmc.kurumamod.client.model.CarPartModel;
 import com.jdmmc.kurumamod.client.DrivenCar;
 import com.jdmmc.kurumamod.client.model.MeshShape;
@@ -126,6 +130,20 @@ public class CarPartScreen extends UiScreen {
     private PartSlot slot = PartSlot.WHEEL;
     /** 塗装のタブを開いているか。開いている間は {@link #slot} を見ない。 */
     private boolean paintMode;
+    /**
+     * 位置を調整している動き（リトラの半目など）の名前。{@code vehicles/<car>.json} の {@code animations} が
+     * {@code "player"} と書いたもの。調整している間は {@link #slot} も {@link #paintMode} も見ない。していなければ null。
+     */
+    @Nullable
+    private String moveName;
+    /** 動きの位置のスライダー。動きの札を開いているときだけある。 */
+    @Nullable
+    private MoveSlider moveSlider;
+    /** スライダーで位置を変えたが、まだサーバーへ送っていない動きの名前。 */
+    @Nullable
+    private String moveDirty;
+    /** 前のフレームで札を出していた動き。車を乗り換えた・パックを読み直したら作り直す。 */
+    private List<String> lastMoves = List.of();
     private final List<PartTile> tiles = new ArrayList<>();
     private final List<LookSlider> sliders = new ArrayList<>();
     private final List<SlotTag> tags = new ArrayList<>();
@@ -183,6 +201,13 @@ public class CarPartScreen extends UiScreen {
         if (paintMode && !hasPaintTab()) {
             paintMode = false;
         }
+        // 調整していた動きが無くなった（乗り換えた・パックを読み直した）ら、場所の列へ戻す
+        List<MoveChoice> moves = moves();
+        lastMoves = moveNames(moves);
+        if (moveName != null && !lastMoves.contains(moveName)) {
+            moveName = null;
+        }
+        moveSlider = null;
 
         List<Entry> entries = entries();
         visibleTiles = Math.max(1, (width - SIDE_MARGIN * 2 + TILE_GAP) / (TILE_WIDTH + TILE_GAP));
@@ -198,6 +223,7 @@ public class CarPartScreen extends UiScreen {
 
         addAdjustmentRows();
         addPlateRows();
+        addMoveRow(moves);
         addSlotTags();
 
         scroll = Math.max(0, Math.min(scroll, Math.max(0, tiles.size() - visibleTiles)));
@@ -234,9 +260,87 @@ public class CarPartScreen extends UiScreen {
         }
     }
 
+    // ------------------------------------------------------------------
+    // 動きの位置（リトラの半目など）
+    // ------------------------------------------------------------------
+
+    /**
+     * プレイヤーが位置を決められる動き 1 つ。
+     *
+     * @param name   動きの名前（名前空間付き。{@code mypack:popup}）
+     * @param target 作者が決めた範囲と既定値
+     */
+    private record MoveChoice(String name, CarAnimation.Target target) {
+    }
+
+    /** 乗っている車の、位置を決められる動き。同じ名前が複数のクリップに書かれていれば最初の 1 つ。 */
+    private static List<MoveChoice> moves() {
+        DrivenCar car = CarClient.get().driving();
+        if (car == null) {
+            return List.of();
+        }
+        List<MoveChoice> moves = new ArrayList<>();
+        for (CarAnimation animation : CarModel.get(car.getCarId()).animations()) {
+            for (CarAnimation.Target target : new CarAnimation.Target[]{animation.off(), animation.on()}) {
+                String name = target.player();
+                if (name != null && moves.stream().noneMatch(move -> move.name().equals(name))) {
+                    moves.add(new MoveChoice(name, target));
+                }
+            }
+        }
+        return moves;
+    }
+
+    private static List<String> moveNames(List<MoveChoice> moves) {
+        return moves.stream().map(MoveChoice::name).toList();
+    }
+
+    /** 動きの表示名のキー。{@code mypack:popup} なら {@code anim.mypack.popup}（パックの lang に書く）。 */
+    private static String moveKey(String name) {
+        return "anim." + name.replace(':', '.');
+    }
+
+    /**
+     * 動きの位置のスライダー。<b>選ぶ部品が無い場所なのでタイルは並ばず、タイルの段にスライダーだけ</b>を置く。
+     * 横の R で作者の既定値へ戻す。
+     */
+    private void addMoveRow(List<MoveChoice> moves) {
+        MoveChoice choice = moveName == null ? null
+                : moves.stream().filter(move -> move.name().equals(moveName)).findFirst().orElse(null);
+        if (choice == null) {
+            return;
+        }
+        int left = (width - (SLIDER_WIDTH + TILE_GAP + RESET_WIDTH)) / 2;
+        int y = rowTop + TILE_RAISE + (TILE_HEIGHT - 20) / 2;
+        MoveSlider slider = addRenderableWidget(new MoveSlider(choice, left, y, SLIDER_WIDTH));
+        moveSlider = slider;
+        addRenderableWidget(UiButton.builder(RaceText.literal("R"), button -> {
+                    DrivenCar car = CarClient.get().driving();
+                    if (car != null) {
+                        car.setFitment(car.getFitment().withMove(choice.name(), null));
+                        CarDriver.requestMove(choice.name(), null);
+                        moveDirty = null;
+                    }
+                    slider.syncFromCar();
+                })
+                .tooltip(UiTooltip.create(RaceText.translatable("screen.kurumamod.part.move_reset")))
+                .bounds(left + SLIDER_WIDTH + TILE_GAP, y, RESET_WIDTH, 20)
+                .build());
+    }
+
+    /** まだ送っていない動きの位置を送る。変わったティックと、画面を閉じるとき。 */
+    private void sendMove() {
+        String name = moveDirty;
+        moveDirty = null;
+        DrivenCar car = CarClient.get().driving();
+        if (name != null && car != null) {
+            CarDriver.requestMove(name, car.getFitment().move(name));
+        }
+    }
+
     /** いまの場所で出す調整値。 */
     private List<Adjustment> adjustments() {
-        if (paintMode) {
+        if (paintMode || moveName != null) {
             return List.of();
         }
         if (slot == PartSlot.WHEEL) {
@@ -279,7 +383,7 @@ public class CarPartScreen extends UiScreen {
     /** 付けているプレートの欄の決まり。ナンバーの場所を開いていない・付けていなければ null。 */
     @Nullable
     private PlateRules plateRules() {
-        if (paintMode || slot != PartSlot.PLATE) {
+        if (paintMode || moveName != null || slot != PartSlot.PLATE) {
             return null;
         }
         DrivenCar car = CarClient.get().driving();
@@ -441,8 +545,11 @@ public class CarPartScreen extends UiScreen {
         for (PartSlot value : shownSlots()) {
             tags.add(addRenderableWidget(new SlotTag(value)));
         }
+        for (MoveChoice move : moves()) {
+            tags.add(addRenderableWidget(new SlotTag(move)));
+        }
         if (hasPaintTab()) {
-            tags.add(addRenderableWidget(new SlotTag(null)));
+            tags.add(addRenderableWidget(new SlotTag((PartSlot) null)));
         }
     }
 
@@ -456,7 +563,7 @@ public class CarPartScreen extends UiScreen {
     private void placeTags(@Nullable DrivenCar car) {
         int bottom = rowTop - ROW_STEP * rowsAbove() - 6 - TAG_HEIGHT;
         int right = width - SIDE_MARGIN;
-        if (!paintMode && PartInfoPanel.covers(slot)) {
+        if (!paintMode && moveName == null && PartInfoPanel.covers(slot)) {
             right = Math.min(right, width - INFO_RIGHT_MARGIN - PartInfoPanel.WIDTH - 6);
         }
         float[] center = CarClient.get().centerAnchor();
@@ -602,6 +709,10 @@ public class CarPartScreen extends UiScreen {
      */
     private List<Entry> entries() {
         List<Entry> entries = new ArrayList<>();
+        if (moveName != null) {
+            // 動きの位置を調整している間は、選ぶ部品が無い（スライダーだけ）
+            return entries;
+        }
         if (paintMode) {
             // 先頭が新車の色。「純正」は置かない（先頭の色を選べばそれが純正）
             for (CarModel.Paint paint : paints()) {
@@ -733,7 +844,7 @@ public class CarPartScreen extends UiScreen {
         // 札を押した・札の並びが変わったら作り直す。<b>クリックの伝播中ではなく描画の頭で</b>
         // （ウィジェット一覧を入れ替えるので）。ターボを付けた返事が届くとブローオフの札が現れる
         if (rebuildPending || !shownSlots().equals(lastShown) || !adjustments().equals(lastAdjustments)
-                || !plateRows().equals(lastPlateRows)) {
+                || !plateRows().equals(lastPlateRows) || !moveNames(moves()).equals(lastMoves)) {
             rebuildPending = false;
             rebuildWidgets();
         }
@@ -759,6 +870,15 @@ public class CarPartScreen extends UiScreen {
             }
         }
 
+        if (moveSlider != null) {
+            moveSlider.active = car != null;
+            if (!isDragging()) {
+                moveSlider.syncFromCar();
+            }
+        }
+        // 調整している間は、ライトの状態にかかわらずその位置で見せる（点けたままだと全開のままで、動かしても変わらない）
+        CarAnimator.setPreview(car != null && moveName != null ? car.carCore() : null, moveName);
+
         placeTags(car);
         renderLeaders(graphics);
 
@@ -769,7 +889,8 @@ public class CarPartScreen extends UiScreen {
         }
 
         graphics.drawString(font, title, TEXT_LEFT, TITLE_Y, 0xFFFFFFFF);
-        graphics.drawString(font, paintMode ? RaceText.translatable("screen.kurumamod.part.paint") : (slot.displayName()),
+        graphics.drawString(font, moveName != null ? RaceText.translatable(moveKey(moveName))
+                        : paintMode ? RaceText.translatable("screen.kurumamod.part.paint") : (slot.displayName()),
                 TEXT_LEFT, TITLE_Y + 12, ScreenStyle.ACCENT);
         // 運転していないと換装できない。理由を出さないと、押せないタイルの意味が分からない
         graphics.drawString(font, RaceText.translatable(car == null
@@ -793,7 +914,7 @@ public class CarPartScreen extends UiScreen {
      * 場所の札はこのパネルの手前で止まる（{@link #placeTags}）。</p>
      */
     private void renderInfo(UiGraphics graphics, @Nullable DrivenCar car, @Nullable CarId fitted) {
-        if (paintMode || !PartInfoPanel.covers(slot)) {
+        if (paintMode || moveName != null || !PartInfoPanel.covers(slot)) {
             return;
         }
         PartTile shown = null;
@@ -885,6 +1006,7 @@ public class CarPartScreen extends UiScreen {
             lookChanged = false;
             sendCurrent();
         }
+        sendMove();
         if (plateCooldown > 0) {
             plateCooldown--;
         } else {
@@ -896,7 +1018,7 @@ public class CarPartScreen extends UiScreen {
     private void sendCurrent() {
         DrivenCar car = CarClient.get().driving();
         // 塗装のタブには調整値が無い（塗装はタイルを押したときに送ってある）
-        if (car != null && !paintMode) {
+        if (car != null && !paintMode && moveName == null) {
             CarClient.get().requestPart(slot, car.getFitment().get(slot));
         }
     }
@@ -906,6 +1028,9 @@ public class CarPartScreen extends UiScreen {
         // 離さずに Esc を押されても取りこぼさないよう、閉じるときにも送る
         sendCurrent();
         sendPlate();
+        sendMove();
+        // 調整中の見せ方を外す。本来の行き先（ライトの状態）へクリップの速さで戻る
+        CarAnimator.setPreview(null, null);
     }
 
     @Override
@@ -1191,15 +1316,76 @@ public class CarPartScreen extends UiScreen {
     }
 
     /**
+     * 動きの位置（リトラの半目など）のスライダー。値は<b>クリップの中の位置</b>で、作者が決めた範囲の中だけ動く。
+     * 表示は開き具合の %（クリップの中で何度動くかを本体は知らないので、角度では出せない）。
+     */
+    private final class MoveSlider extends UiSlider {
+
+        /** 位置の刻み（1%）。 */
+        private static final double STEP = 0.01;
+
+        private final MoveChoice choice;
+
+        private MoveSlider(MoveChoice choice, int x, int y, int width) {
+            super(x, y, width, 20, RaceText.empty(), 0.0);
+            this.choice = choice;
+            syncFromCar();
+        }
+
+        /** 車が持っている位置を入れ直す。 */
+        void syncFromCar() {
+            DrivenCar car = CarClient.get().driving();
+            double position = car == null ? choice.target().value()
+                    : CarAnimator.targetValue(car.carCore(), choice.target());
+            double span = Math.max(1.0e-9, choice.target().max() - choice.target().min());
+            this.value = Mth.clamp((position - choice.target().min()) / span, 0.0, 1.0);
+            updateMessage();
+        }
+
+        private double fromSlider() {
+            double min = choice.target().min();
+            double max = choice.target().max();
+            return Mth.clamp(Math.round((min + this.value * (max - min)) / STEP) * STEP, min, max);
+        }
+
+        @Override
+        protected void updateMessage() {
+            double current = fromSlider();
+            double base = choice.target().value();
+            // 変えているときだけ作者の既定値を添える
+            setMessage(Math.abs(current - base) < STEP * 0.5
+                    ? RaceText.translatable("screen.kurumamod.part.move", percent(current))
+                    : RaceText.translatable("screen.kurumamod.part.move_changed", percent(current), percent(base)));
+        }
+
+        @Override
+        protected void applyValue() {
+            // 手元で先に反映する（弾かれることが無い）。送るのはティックごと（tick）
+            DrivenCar car = CarClient.get().driving();
+            if (car != null) {
+                car.setFitment(car.getFitment().withMove(choice.name(), fromSlider()));
+                moveDirty = choice.name();
+            }
+        }
+    }
+
+    private static String percent(double position) {
+        return String.format("%.0f", position * 100.0);
+    }
+
+    /**
      * 場所 1 つぶんの札。<b>場所の名前と、いま付いている部品の名前</b>の 2 行。
      *
      * <p>押すとその場所のタイルが下端に並ぶ。選んでいる札は黄色く塗る（タイルの「装着中」と同じ色）。</p>
      */
     private final class SlotTag extends UiPressable {
 
-        /** 付ける場所。<b>null が塗装の札</b>。 */
+        /** 付ける場所。<b>null が塗装の札</b>（{@link #move} があれば動きの札）。 */
         @Nullable
         private final PartSlot value;
+        /** 動きの札（リトラの半目など）なら、その動き。場所と塗装の札は null。 */
+        @Nullable
+        private final MoveChoice move;
         /** このフレームの部位の画面の位置。写せなければ null（線を引かない）。 */
         @Nullable
         private float[] anchor;
@@ -1212,15 +1398,29 @@ public class CarPartScreen extends UiScreen {
             super(0, 0, 48, TAG_HEIGHT, value != null ? (value.displayName())
                     : RaceText.translatable("screen.kurumamod.part.paint"));
             this.value = value;
+            this.move = null;
+        }
+
+        private SlotTag(MoveChoice move) {
+            super(0, 0, 48, TAG_HEIGHT, RaceText.translatable(moveKey(move.name())));
+            this.value = null;
+            this.move = move;
         }
 
         boolean selected() {
+            if (move != null) {
+                return move.name().equals(moveName);
+            }
+            if (moveName != null) {
+                return false;
+            }
             return value == null ? paintMode : !paintMode && value == slot;
         }
 
         /** 部位の位置と、付いている部品の名前を車から取り直す。幅も名前に合わせる。 */
         void refresh(@Nullable DrivenCar car) {
-            anchor = value == null ? CarClient.get().paintAnchor() : CarClient.get().partAnchor(value);
+            anchor = move != null ? PartAnchorLayout.moveAnchor(move.name())
+                    : value == null ? CarClient.get().paintAnchor() : CarClient.get().partAnchor(value);
             sub = car == null ? RaceText.empty() : fittedLabel(car);
             String subText = font.plainSubstrByWidth(sub.getString(), TAG_TEXT_MAX);
             setWidth(Math.max(48, Math.max(font.width(getMessage()), font.width(subText)) + TAG_PADDING * 2));
@@ -1229,6 +1429,10 @@ public class CarPartScreen extends UiScreen {
 
         /** いま付いているもの。純正なら純正の部品の名前、何も無ければ「純正」「なし」。 */
         private RaceText fittedLabel(DrivenCar car) {
+            if (move != null) {
+                // いまの位置（開き具合の %）
+                return RaceText.literal(percent(CarAnimator.targetValue(car.carCore(), move.target())) + "%");
+            }
             if (value == null) {
                 CarModel.Paint paint = CarModel.get(car.getCarId()).paintOf(car.getFitment());
                 return paint == null ? RaceText.empty() : RaceText.translatable(paint.name());
@@ -1254,9 +1458,14 @@ public class CarPartScreen extends UiScreen {
             if (selected()) {
                 return;
             }
-            if (value == null) {
+            if (move != null) {
+                moveName = move.name();
+                paintMode = false;
+            } else if (value == null) {
+                moveName = null;
                 paintMode = true;
             } else {
+                moveName = null;
                 slot = value;
                 paintMode = false;
             }

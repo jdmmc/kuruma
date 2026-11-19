@@ -19,7 +19,7 @@ public final class KurumaNetwork {
      * パケットの中身の形を変えたら上げる。揃っていない同士は接続の時点で弾かれるので、
      * 読み違えたまま遊べてしまうことがない。
      */
-    private static final String PROTOCOL_VERSION = "6";
+    private static final String PROTOCOL_VERSION = "7";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Kurumamod.MODID, "main"),
@@ -123,6 +123,12 @@ public final class KurumaNetwork {
                 .encoder((packet, buf) -> packet.encode(new FriendlyRaceBuf(buf)))
                 .decoder(buf -> new CarPaintRequestPacket(new FriendlyRaceBuf(buf)))
                 .consumerMainThread(CarPacketHandlers::handleCarPaintRequest)
+                .add();
+        // 動きの位置（リトラの半目など）の要求。塗装と同じく、サーバーは形だけ見て覚えて配る
+        CHANNEL.messageBuilder(CarMoveRequestPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder((packet, buf) -> packet.encode(new FriendlyRaceBuf(buf)))
+                .decoder(buf -> new CarMoveRequestPacket(new FriendlyRaceBuf(buf)))
+                .consumerMainThread(CarPacketHandlers::handleCarMoveRequest)
                 .add();
         // ナンバーの中身（打った字と付ける位置）の要求。様式の決まりと看板と同じフィルタを通してから配る
         CHANNEL.messageBuilder(CarPlateRequestPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)

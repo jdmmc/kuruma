@@ -1,13 +1,20 @@
 {
-  "_comment": "サンプルカーの諸元。書いていない項目は既定値になる。ここでは書き方の見本として車重だけ、既定（1200kg）より 100kg 重くしてある。慣性・バネ・ダンパーは車重に追従するので、車重を変えても沈み込みや車高は変わらない",
+  "_comment": "サンプルカーの諸元。書いていない項目は既定値になる。車重は既定（1200kg）より 100kg 重くしてある。慣性・バネ・ダンパーは車重に追従するので、車重を変えても沈み込みや車高は変わらない",
   "order": 9999,
+  "_comment_size": "タイヤ半径とトレッドは、実車の比率で作った車体に合わせてゲージ（0.45・2.0）より小さくしてある。見た目の JSON の designRideHeight も一緒に直すこと",
   "values": {
-    "mass": 1300.0
+    "mass": 1300.0,
+    "wheel_radius": 0.36,
+    "track_width": 1.85
   },
-  "_comment_plate": "ナンバーの初期装備。書かなければナンバーは付かない。removable を true にすると換装画面で外せる",
+  "_comment_plate": "初期装備。書かなければ付かない。removable を true にすると換装画面で外せる。ターボはブースト計を動かすために付けてある",
   "default_parts": {
     "plate": {
       "part": "kurumamod:plate_jp_private",
+      "removable": true
+    },
+    "turbo": {
+      "part": "kurumamod:turbo_stock",
       "removable": true
     }
   }

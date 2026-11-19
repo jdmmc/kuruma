@@ -103,6 +103,8 @@ import com.jdmmc.kurumamod.client.sound.CarSoundSet;
  * @param icon              アイテムのアイコンの画像（{@code icon}。テクスチャのパスを拡張子込みで書く）。
  *                          null なら車のモデルから焼いた絵を使う（{@code CarIcons}）
  * @param paints            塗装の一覧（{@code paints}）。<b>先頭が新車の色</b>。空なら {@code body.texture} だけ
+ * @param animations        glTF のクリップと車の状態の結び付け（{@code animations}。{@link CarAnimation}）。
+ *                          車体が glTF のときだけ動く
  */
 public record CarModel(
         CarId bodyModel,
@@ -161,7 +163,8 @@ public record CarModel(
         CarSoundSet sounds,
         Map<CarId, PartObjects> partObjects,
         @org.jetbrains.annotations.Nullable CarId icon,
-        List<Paint> paints) {
+        List<Paint> paints,
+        List<CarAnimation> animations) {
 
     private static final Logger LOGGER = org.slf4j.LoggerFactory.getLogger(CarModel.class);
 
@@ -363,7 +366,8 @@ public record CarModel(
         return new CarModel(bodyModel, bodyTexture, wheelModel, wheelTexture,
                 design.wheelBase(), wheelDesignRadius, design.rideHeight(),
                 bodyOffset, bodyScale, wheelOffset, wheelScale, camber, wheelRimRadius,
-                seatOffset, steeringOffset, steeringTilt, steeringColumn, steeringCenter, shadowRadius, sounds, partObjects, icon, paints);
+                seatOffset, steeringOffset, steeringTilt, steeringColumn, steeringCenter, shadowRadius, sounds, partObjects, icon, paints,
+                animations);
     }
 
     /**
@@ -424,6 +428,7 @@ public record CarModel(
                 CarSoundSet.NONE,
                 Map.of(),
                 null,
+                List.of(),
                 List.of());
     }
 
@@ -478,7 +483,8 @@ public record CarModel(
                 CarSoundSet.parse(child(root, "sounds")),
                 parsePartObjects(child(root, "parts"), location),
                 icon(root, location),
-                parsePaints(root, location));
+                parsePaints(root, location),
+                CarAnimation.parseAll(root, location));
     }
 
     /**
