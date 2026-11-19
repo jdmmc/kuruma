@@ -125,6 +125,10 @@ public final class ControllerInput {
     private static boolean feedbackInvert;
     /** キャスター（戻す力）の倍率。0〜{@link #FEEDBACK_CASTER_MAX}、1 で既定。 */
     private static double feedbackCaster = 1.0;
+    /** 最小加重（機器の最大に対する割合）。0〜{@link #FEEDBACK_MINIMUM_FORCE_MAX}。 */
+    private static double feedbackMinimumForce;
+    /** 縁石エフェクトの強さ（0〜1）。 */
+    private static double feedbackKerb = ControllerInput.FEEDBACK_KERB_DEFAULT;
     // パッドの振動の設定（Rumble が読む）
     private static boolean rumbleEnabled = true;
     /** 振動の種類ごとの有効・強さ（0〜1。モーターの最大に対する割合）。 */
@@ -230,6 +234,42 @@ public final class ControllerInput {
         save();
     }
 
+    /** 最小加重の上限。これより上は直進中のカタつきが強すぎる。 */
+    public static final double FEEDBACK_MINIMUM_FORCE_MAX = 0.2;
+    /** 縁石エフェクトの既定（パッドの振動の縁石と同じ）。 */
+    public static final double FEEDBACK_KERB_DEFAULT = 0.3;
+
+    /**
+     * 最小加重（AC の Minimum force）。0 でない力に履かせる下駄で、機器の最大に対する割合。
+     * 弱い力が内部の摩擦に負けて手に届かないハンコン（ベルト・ギア式）向け。
+     */
+    public static double feedbackMinimumForce() {
+        load();
+        return feedbackMinimumForce;
+    }
+
+    public static void setFeedbackMinimumForce(double value) {
+        load();
+        feedbackMinimumForce = clampMinimumForce(value);
+        save();
+    }
+
+    private static double clampMinimumForce(double value) {
+        return Double.isFinite(value) ? Math.max(0.0, Math.min(FEEDBACK_MINIMUM_FORCE_MAX, value)) : 0.0;
+    }
+
+    /** 縁石エフェクト（AC の Kerb effect）の強さ（0〜1）。 */
+    public static double feedbackKerb() {
+        load();
+        return feedbackKerb;
+    }
+
+    public static void setFeedbackKerb(double value) {
+        load();
+        feedbackKerb = Double.isFinite(value) ? Math.max(0.0, Math.min(1.0, value)) : FEEDBACK_KERB_DEFAULT;
+        save();
+    }
+
     private static double clampCaster(double value) {
         return Double.isFinite(value) ? Math.max(0.0, Math.min(FEEDBACK_CASTER_MAX, value)) : 1.0;
     }
@@ -312,6 +352,13 @@ public final class ControllerInput {
                 if (ffb.has("caster")) {
                     feedbackCaster = clampCaster(ffb.get("caster").getAsDouble());
                 }
+                if (ffb.has("minimum_force")) {
+                    feedbackMinimumForce = clampMinimumForce(ffb.get("minimum_force").getAsDouble());
+                }
+                if (ffb.has("kerb")) {
+                    double kerb = ffb.get("kerb").getAsDouble();
+                    feedbackKerb = Double.isFinite(kerb) ? Math.max(0.0, Math.min(1.0, kerb)) : FEEDBACK_KERB_DEFAULT;
+                }
             }
             if (root.has("rumble")) {
                 JsonObject rumble = root.getAsJsonObject("rumble");
@@ -373,6 +420,8 @@ public final class ControllerInput {
         ffb.addProperty("strength", feedbackStrength);
         ffb.addProperty("invert", feedbackInvert);
         ffb.addProperty("caster", feedbackCaster);
+        ffb.addProperty("minimum_force", feedbackMinimumForce);
+        ffb.addProperty("kerb", feedbackKerb);
         root.add("force_feedback", ffb);
         JsonObject rumble = new JsonObject();
         rumble.addProperty("enabled", rumbleEnabled);

@@ -492,6 +492,8 @@
   "screen.kurumamod.controller.feedback.off": "Force feedback: disattivo",
   "screen.kurumamod.controller.feedback.strength": "Intensità: %s%%",
   "screen.kurumamod.controller.feedback.caster": "Ritorno al centro (incidenza): %s%%",
+  "screen.kurumamod.controller.feedback.minimum_force": "Forza minima: %s%%",
+  "screen.kurumamod.controller.feedback.kerb": "Effetto cordoli: %s%%",
   "screen.kurumamod.controller.feedback.normal": "Direzione: normale",
   "screen.kurumamod.controller.feedback.inverted": "Direzione: invertita",
   "screen.kurumamod.controller.rumble.on": "Vibrazione: attiva",

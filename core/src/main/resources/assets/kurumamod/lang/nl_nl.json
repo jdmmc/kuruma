@@ -737,6 +737,8 @@
   "screen.kurumamod.controller.feedback.off": "Force feedback: uit",
   "screen.kurumamod.controller.feedback.strength": "Sterkte: %s%%",
   "screen.kurumamod.controller.feedback.caster": "Terugstelkracht (naloop): %s%%",
+  "screen.kurumamod.controller.feedback.minimum_force": "Minimale kracht: %s%%",
+  "screen.kurumamod.controller.feedback.kerb": "Kerbstone-effect: %s%%",
   "screen.kurumamod.controller.feedback.normal": "Richting: normaal",
   "screen.kurumamod.controller.feedback.inverted": "Richting: omgekeerd",
   "screen.kurumamod.controller.rumble.on": "Trillen: aan",

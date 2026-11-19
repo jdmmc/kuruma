@@ -737,6 +737,8 @@
   "screen.kurumamod.controller.feedback.off": "Force Feedback: aus",
   "screen.kurumamod.controller.feedback.strength": "Stärke: %s%%",
   "screen.kurumamod.controller.feedback.caster": "Rückstellkraft (Nachlauf): %s%%",
+  "screen.kurumamod.controller.feedback.minimum_force": "Mindestkraft: %s%%",
+  "screen.kurumamod.controller.feedback.kerb": "Randstein-Effekt: %s%%",
   "screen.kurumamod.controller.feedback.normal": "Richtung: normal",
   "screen.kurumamod.controller.feedback.inverted": "Richtung: umgekehrt",
   "screen.kurumamod.controller.rumble.on": "Vibration: an",

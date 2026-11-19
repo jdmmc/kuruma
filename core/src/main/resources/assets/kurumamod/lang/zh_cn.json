@@ -737,6 +737,8 @@
   "screen.kurumamod.controller.feedback.off": "力反馈: 关",
   "screen.kurumamod.controller.feedback.strength": "强度: %s%%",
   "screen.kurumamod.controller.feedback.caster": "回正力（主销后倾）: %s%%",
+  "screen.kurumamod.controller.feedback.minimum_force": "最小力: %s%%",
+  "screen.kurumamod.controller.feedback.kerb": "路肩效果: %s%%",
   "screen.kurumamod.controller.feedback.normal": "方向: 正常",
   "screen.kurumamod.controller.feedback.inverted": "方向: 反转",
   "screen.kurumamod.controller.rumble.on": "振动: 开",

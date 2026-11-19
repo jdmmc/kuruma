@@ -305,9 +305,11 @@ CONTROLLER = [
             "head": [("Setting", "項目"), ("Range", "範囲"), ("Default", "初期")],
             "rows": [
                 (("Force feedback", "フォースフィードバック"), ("On / off", "有効／無効"), ("On", "有効")),
-                (("Strength", "強さ"), ("0–100%", "0〜100%"), ("30%", "30%")),
+                (("Strength", "ゲイン（強さ）"), ("0–100%", "0〜100%"), ("30%", "30%")),
                 (("Centring force (caster)", "戻す力（キャスター）"), ("0–200%", "0〜200%"), ("100%", "100%")),
-                (("Direction", "向き"), ("Normal / reversed", "標準／反転"), ("Normal", "標準")),
+                (("Minimum force", "最小加重"), ("0–20%", "0〜20%"), ("0%", "0%")),
+                (("Kerb effect", "縁石エフェクト"), ("0–100%", "0〜100%"), ("30%", "30%")),
+                (("Direction", "FFB 反転"), ("Normal / reversed", "オフ／オン"), ("Normal", "オフ")),
             ],
         }, {
             "title": ("WHAT YOU FEEL", "返ってくる力"),
@@ -317,11 +319,12 @@ CONTROLLER = [
                 (("Past the limit of grip", "グリップの限界を越えたとき"), ("Goes light", "軽くなる")),
                 (("The rear slides", "後ろが流れたとき"), ("Turns towards the counter-steer", "カウンターの向きへ回る")),
                 (("At full lock", "切りきったとき"), ("Pushes back", "押し返す")),
+                (("On a kerb", "縁石に乗ったとき"), ("Shakes left and right", "左右に小刻みに揺れる")),
             ],
         }],
         "facts": [
             (("Start weak", "弱めから"), ("Begin with a low strength and raise it.", "最初は弱めにして、少しずつ上げてください。")),
-            (("If it pulls the wrong way", "逆に引っぱられたら"), ("If the wheel does not try to centre in a corner, set Direction to reversed.", "曲がってもハンドルが中央へ戻ろうとしないときは、向きを「反転」にします。")),
+            (("If it pulls the wrong way", "逆に引っぱられたら"), ("If the wheel does not try to centre in a corner, set Direction to reversed.", "曲がってもハンドルが中央へ戻ろうとしないときは、「FFB 反転」をオンにします。")),
             (("It lets go when you stop", "止めると力が抜ける"), ("Opening a screen, pausing or switching windows releases the force at once.", "画面を開く・一時停止・ウィンドウの切り替えで、すぐに力が抜けます。")),
             (("The page tells you why", "出ない理由は画面に出る"), ("If force feedback is not available, the FFB page says why.", "フォースフィードバックが使えないときは、「FFB」のページに理由が出ます。")),
         ],

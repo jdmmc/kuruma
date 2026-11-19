@@ -288,6 +288,14 @@ public class ControllerScreen extends UiScreen {
         addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.caster",
                 ControllerInput.feedbackCaster(), ControllerInput.FEEDBACK_CASTER_MAX, ControllerInput::setFeedbackCaster));
         y += ROW_HEIGHT;
+        // 最小加重。0〜20%、0.5% 刻み（DD では 1〜2% を細かく選ぶので、5% 刻みでは粗い）
+        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.minimum_force",
+                ControllerInput.feedbackMinimumForce(), ControllerInput.FEEDBACK_MINIMUM_FORCE_MAX, 40, 1,
+                ControllerInput::setFeedbackMinimumForce));
+        y += ROW_HEIGHT;
+        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.kerb",
+                ControllerInput.feedbackKerb(), ControllerInput::setFeedbackKerb));
+        y += ROW_HEIGHT;
         addRenderableWidget(UiButton.builder(
                         RaceText.translatable(ControllerInput.feedbackInvert()
                                 ? "screen.kurumamod.controller.feedback.inverted"
@@ -968,8 +976,11 @@ public class ControllerScreen extends UiScreen {
     private static final class StrengthSlider extends UiSlider {
 
         private final String key;
-        /** 右端の値（1 なら 100%）。つまみは 20 刻み。 */
+        /** 右端の値（1 なら 100%）。 */
         private final double max;
+        /** つまみの刻みの数（右端までを何等分するか）と、% の小数の桁数。 */
+        private final int steps;
+        private final int decimals;
         private final java.util.function.DoubleConsumer setter;
 
         StrengthSlider(int x, int y, int width, String key, double value, java.util.function.DoubleConsumer setter) {
@@ -978,20 +989,30 @@ public class ControllerScreen extends UiScreen {
 
         StrengthSlider(int x, int y, int width, String key, double value, double max,
                        java.util.function.DoubleConsumer setter) {
+            this(x, y, width, key, value, max, 20, 0, setter);
+        }
+
+        StrengthSlider(int x, int y, int width, String key, double value, double max, int steps, int decimals,
+                       java.util.function.DoubleConsumer setter) {
             super(x, y, width, 20, RaceText.empty(), value / max);
             this.key = key;
             this.max = max;
+            this.steps = steps;
+            this.decimals = decimals;
             this.setter = setter;
             updateMessage();
         }
 
         private double stepped() {
-            return Math.round(value * 20.0) / 20.0 * max;
+            return Math.round(value * steps) / (double) steps * max;
         }
 
         @Override
         protected void updateMessage() {
-            setMessage(RaceText.translatable(key, Math.round(stepped() * 100.0)));
+            double percent = stepped() * 100.0;
+            Object shown = decimals <= 0 ? (Object) Math.round(percent)
+                    : String.format(java.util.Locale.ROOT, "%." + decimals + "f", percent);
+            setMessage(RaceText.translatable(key, shown));
         }
 
         @Override

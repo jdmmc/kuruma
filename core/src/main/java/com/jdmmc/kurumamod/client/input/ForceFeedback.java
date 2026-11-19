@@ -1,5 +1,9 @@
 package com.jdmmc.kurumamod.client.input;
 
+import com.jdmmc.kurumamod.car.CarCore;
+import com.jdmmc.kurumamod.physics.CarState;
+import com.jdmmc.kurumamod.physics.Wheel;
+
 /**
  * フォースフィードバック（ハンコンへ返す力）を決めるところ。<b>力を出すのは版の {@link Output}</b>
  * （26.3 は Minecraft が持っている SDL3 の haptic。1.20.1・1.21.1 は MOD が持ち込んだ SDL3 の haptic
@@ -27,6 +31,21 @@ package com.jdmmc.kurumamod.client.input;
  *       出し直すこと。ゲームが固まったり落ちたりすれば出し直しが止まり、力はひとりでに消える</li>
  *   <li><b>手放す</b> … 力を出していない状態が {@link #RELEASE_NANOS} 続いたら機器を閉じる（{@link Output#release}）。
  *       開いたままだとオートセンターが切れたままで、降りたあともハンドルがだらんとする</li>
+ * </ul>
+ *
+ * <h2>最小加重と縁石エフェクト（2026-11-19）</h2>
+ * <p>AC（Content Manager）の Minimum force・Kerb effect にあたる。J の FFB のページで決める。</p>
+ * <ul>
+ *   <li><b>最小加重</b>（{@link #withMinimumForce}）… ベルト・ギア式のハンコンは弱い力が内部の摩擦に負けて手に届かないので、
+ *       0 でない力に下駄を履かせる。機器のフルスケールに対する値で、ゲインを掛けたあと・変化の速さの上限の手前で足す
+ *       （下駄のぶんもいきなりは来ない）。最大は変えない（強さの上限は守る）。中央をまたぐたびに ±下駄へ跳ぶと直進中に
+ *       カタつくので、元の力の {@link #MINIMUM_FORCE_RAMP} までは 0 から下駄まで滑らかにつなぐ</li>
+ *   <li><b>縁石エフェクト</b>（{@link #kerbLevel}）… 縁石（タグ {@code kurumamod:curb}）に乗っている間、左右へ交互に小さく押す。
+ *       1 ブロックごとに 1 回（{@link #KERB_HZ_MIN}〜{@link #KERB_HZ_MAX} 回/秒）で、行って戻るので車の向きは変えない。
+ *       前輪が乗っていれば満額、後輪だけなら半分。<b>変化の速さの上限を通したあとに足す</b>——通すと 0.25 秒かけて
+ *       立ち上がるので、脈が速いほど削られて消える。その代わり振れ幅を別に抑える（ゲインの {@link #KERB_GAIN_SHARE}、
+ *       かつ機器の最大の {@link #KERB_MAX}。小さな往復で、大きな力がいきなり来るのとは違う）。立ち上がり・即座の停止・
+ *       強さの上限はそのまま掛かる</li>
  * </ul>
  */
 public final class ForceFeedback {
@@ -68,6 +87,24 @@ public final class ForceFeedback {
     static final double LOW_SPEED_CENTERING = 0.25;
     /** センタリングが抜けきる速さ [m/s]。これより速ければセルフアライニングトルクだけ。 */
     static final double LOW_SPEED_FADE = 5.0;
+
+    /** 最小加重を 0 から満額までつなぐ幅（元の力 -1〜1 に対して）。これより弱い力は下駄も比例して小さくする。 */
+    static final double MINIMUM_FORCE_RAMP = 0.05;
+
+    /** 縁石エフェクトが始まる速さ [m/s]。振動と同じ。 */
+    static final double KERB_MIN_SPEED = 1.5;
+    /** 縁石の脈の速さの下限・上限 [回/秒]。振動と同じ（1 ブロックごとに 1 回）。 */
+    static final double KERB_HZ_MIN = 4.0;
+    static final double KERB_HZ_MAX = 11.0;
+    /** 1 回ぶんの押す長さ [s]。脈の間隔の {@link #KERB_PULSE_SHARE} までに収める。 */
+    static final double KERB_PULSE_SECONDS = 0.055;
+    static final double KERB_PULSE_SHARE = 0.55;
+    /** 縁石エフェクト 100% のときの振れ幅（ゲインに対する割合）。 */
+    static final double KERB_GAIN_SHARE = 0.5;
+    /** 縁石エフェクトの振れ幅の上限（機器の最大に対する割合）。ゲインを上げてもこれより大きくはしない。 */
+    static final double KERB_MAX = 0.15;
+    /** 後輪だけが乗っているときの割合。 */
+    static final double KERB_REAR_SHARE = 0.5;
 
     /**
      * 力を出す口。版が {@link #setOutput} で置く。
@@ -184,6 +221,13 @@ public final class ForceFeedback {
     private static long idleSince;
     /** {@link Output#release} を呼んでから、まだ出していないか。 */
     private static boolean released = true;
+    /** 縁石に乗っているときの車速 [m/s]。乗っていなければ 0。 */
+    private static double kerbSpeed;
+    /** 縁石に乗っている輪の割合（前輪なら 1、後輪だけなら {@link #KERB_REAR_SHARE}）。 */
+    private static double kerbShare;
+    /** 縁石の脈の位相（0〜1）と、次の 1 回を押す向き。 */
+    private static double kerbPhase;
+    private static double kerbSign = 1.0;
 
     private ForceFeedback() {
     }
@@ -204,20 +248,44 @@ public final class ForceFeedback {
     static final double SOFT_LOCK_RAMP_DEGREES = 15.0;
 
     /**
-     * 毎ティック。運転していれば元になる力を渡す。手元のハンドルの位置とロックの越え方は {@link ControllerInput} から読む。
+     * 毎ティック（車の物理が進んだあと）。元になる力（セルフアライニングトルク）と縁石を読む。
+     * 手元のハンドルの位置とロックの越え方は {@link ControllerInput} から読む。
      *
-     * @param aligning 物理のセルフアライニングトルク（-1〜1）。運転していなければ {@link Double#NaN}
-     * @param speed    車の速さ [m/s]
+     * @param car 運転している車。運転していなければ null
      */
-    public static void tick(double aligning, double speed) {
-        if (Double.isNaN(aligning)) {
+    public static void tick(CarCore car) {
+        if (car == null) {
             driving = false;
             target = 0.0;
+            kerbSpeed = 0.0;
             return;
         }
+        CarState state = car.state();
+        boolean front = false;
+        boolean rear = false;
+        for (Wheel wheel : Wheel.VALUES) {
+            if (state.wheelLoad[wheel.ordinal()] > 0.0 && car.isOnCurb(wheel)) {
+                front |= wheel.isFront();
+                rear |= !wheel.isFront();
+            }
+        }
+        drive(car.steeringTorque(ControllerInput.feedbackCaster()), Math.hypot(state.forwardSpeed, state.lateralSpeed),
+                front ? 1.0 : rear ? KERB_REAR_SHARE : 0.0);
+    }
+
+    /**
+     * {@link #tick} の中身。車から読んだ値を受け取る（ゲーム抜きで vJoy へ流して確かめるときはここを直接呼ぶ）。
+     *
+     * @param aligning 物理のセルフアライニングトルク（-1〜1）
+     * @param speed    車の速さ [m/s]
+     * @param kerb     縁石に乗っている輪の割合（前輪なら 1、後輪だけなら {@link #KERB_REAR_SHARE}、乗っていなければ 0）
+     */
+    static void drive(double aligning, double speed, double kerb) {
         driving = true;
         target = targetOf(aligning, speed, ControllerInput.value(ControllerAction.STEER),
                 ControllerInput.beyondLockDegrees());
+        kerbShare = kerb;
+        kerbSpeed = kerb > 0.0 && speed > KERB_MIN_SPEED ? speed : 0.0;
     }
 
     /**
@@ -290,12 +358,66 @@ public final class ForceFeedback {
         fade = Math.min(1.0, fade + dt / fadeSeconds);
         double limit = ControllerInput.feedbackStrength() * fade;
         double sign = ControllerInput.feedbackInvert() ? -1.0 : 1.0;
-        current = approach(current, sign * target * limit, dt);
+        double goal = sign * withMinimumForce(target, ControllerInput.feedbackMinimumForce() * fade, limit);
+        current = approach(current, goal, dt);
+        // 縁石は変化の速さの上限を通したあとに足す（振れ幅は kerbLevel が抑える）。合わせても強さの上限は越えない
+        double kerb = kerbLevel(dt, ControllerInput.feedbackKerb(), limit);
+        double level = Math.max(-limit, Math.min(limit, current + kerb));
         try {
-            output.send(pad, current);
+            output.send(pad, level);
         } catch (RuntimeException | LinkageError e) {
             // 出せなくても運転は続ける
         }
+    }
+
+    /**
+     * 最小加重を履かせた出力（機器の最大に対する割合、向きは元の力のまま）。
+     *
+     * <p>{@code |out| = m·r + |x|·limit·(1 − m/limit)}（r は元の力が {@link #MINIMUM_FORCE_RAMP} に届くまで 0→1）。
+     * 元の力が 0 なら 0、1 なら {@code limit} のまま。m はゲイン（{@code limit}）を越えない。</p>
+     *
+     * @param x       元の力（-1〜1）
+     * @param minimum 最小加重（機器の最大に対する割合）
+     * @param limit   強さ（ゲイン × 立ち上がり）
+     */
+    static double withMinimumForce(double x, double minimum, double limit) {
+        double scaled = x * limit;
+        if (minimum <= 0.0 || limit <= 0.0 || x == 0.0) {
+            return scaled;
+        }
+        double m = Math.min(minimum, limit);
+        double ramp = Math.min(1.0, Math.abs(x) / MINIMUM_FORCE_RAMP);
+        return Math.signum(x) * (m * ramp + Math.abs(scaled) * (1.0 - m / limit));
+    }
+
+    /**
+     * 縁石エフェクトの今の値（機器の最大に対する割合）。縁石に乗っていなければ 0。毎フレーム呼ぶ（脈の位相を進める）。
+     * 1 回ごとに押す向きを左右で入れ替え、押している間に少し抜く（当たった瞬間がいちばん強い）。
+     *
+     * @param setting 縁石エフェクトの設定（0〜1）
+     * @param limit   強さ（ゲイン × 立ち上がり）
+     */
+    private static double kerbLevel(double dt, double setting, double limit) {
+        if (kerbSpeed <= 0.0 || setting <= 0.0) {
+            // 次に縁石へ乗った瞬間に 1 回目を押す
+            kerbPhase = 0.0;
+            return 0.0;
+        }
+        double hz = Math.max(KERB_HZ_MIN, Math.min(KERB_HZ_MAX, kerbSpeed));
+        double next = kerbPhase + dt * hz;
+        if (next >= 1.0) {
+            kerbSign = -kerbSign;
+        }
+        kerbPhase = next % 1.0;
+        double since = kerbPhase / hz;
+        // フレームが粗い（30fps で 33ms）と 1 回ぶんが 1 フレームにも当たらず飛ぶので、最低 1 フレームぶんは取る
+        double pulse = Math.max(Math.min(KERB_PULSE_SECONDS, KERB_PULSE_SHARE / hz), dt * 1.01);
+        if (since >= pulse) {
+            return 0.0;
+        }
+        double grow = 0.7 + 0.3 * Math.min(1.0, kerbSpeed / 20.0);
+        double amplitude = Math.min(KERB_MAX, limit * KERB_GAIN_SHARE) * setting * kerbShare * grow;
+        return kerbSign * amplitude * (1.0 - 0.35 * since / pulse);
     }
 
     /**
