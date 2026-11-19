@@ -23,7 +23,18 @@ import java.util.Map;
 /**
  * コントローラの設定画面（J）。版の {@code McUiScreen} に包んで開く。
  *
- * <p><b>左に区切り（運転・変速・FFB・機器）、右にその中身</b>（H のメニューと同じページ式）。幅は {@link UiFrame}。</p>
+ * <p><b>ゲームパッドとハンコンの割り当ては別々の組で、どちらも同時に生きている</b>（{@link ControllerInput.Setup}）。
+ * いちばん上のタブは「どちらの組の設定を見るか」で、運転に使う方を選ぶものではない（触った方が効く）。</p>
+ *
+ * <p><b>いちばん上で「ゲームパッド」か「ハンコン」かを選び、左の区切りはそれに合わせて出し分ける</b>（2026-11-19。
+ * 以前は区切りが「何を設定するか」で並んでいて、パッドの人にも FFB、ハンコンの人にも振動のページが出た。パッドか
+ * ハンコンかを決めるのは「運転」のページのハンドルの行の下の小さな釦で、見つけにくかった）。</p>
+ * <ul>
+ *   <li>ゲームパッド: 運転（ハンドル・ペダル・サイド・シフトアップ／ダウン）・振動・機器</li>
+ *   <li>ハンコン: 運転（ハンドルと回転角・ペダル・クラッチ・サイド）・変速（パドルと H シフター）・FFB・機器</li>
+ * </ul>
+ * <p>右にその中身（H のメニューと同じページ式）。幅は {@link UiFrame}。<b>つながっている機器の一覧は、どちらにも
+ * 共通なので左の区切りに入れず、右上の「機器」のタイルで開く</b>（モードの区切りの中にあると違和感がある、とユーザー）。</p>
  *
  * <h2>決めごと</h2>
  * <ul>
@@ -46,7 +57,14 @@ public class ControllerScreen extends UiScreen {
     private static final int MARGIN = 12;
     private static final int MAX_CONTENT = 620;
     private static final int TITLE_Y = 8;
-    private static final int TOP = 32;
+    /** いちばん上の「ゲームパッド／ハンコン」の切り替えの位置と大きさ。 */
+    private static final int MODE_Y = 24;
+    private static final int MODE_HEIGHT = 20;
+    private static final int MODE_WIDTH = 110;
+    /** 右上の「機器」のタイルの幅。 */
+    private static final int DEVICES_WIDTH = 96;
+    /** 区切りと中身の上端（切り替えの下）。 */
+    private static final int TOP = MODE_Y + MODE_HEIGHT + 10;
     private static final int SIDEBAR_WIDTH = 84;
     private static final int SIDEBAR_GAP = 10;
     private static final int TAB_HEIGHT = 20;
@@ -96,11 +114,13 @@ public class ControllerScreen extends UiScreen {
 
     private enum Page {
         DRIVING("driving"),
+        /** ハンコンのときだけ（パッドのシフトアップ／ダウンは「運転」に置く） */
         SHIFT("shift"),
-        /** 力を出せる版でだけ出す */
+        /** ハンコンのときだけ。力を出せる版でだけ出す */
         FEEDBACK("feedback"),
-        /** 振動させられる版でだけ出す */
+        /** ゲームパッドのときだけ。振動させられる版でだけ出す */
         RUMBLE("rumble"),
+        /** 左の区切りには出さない（右上の「機器」のタイルで開く） */
         DEVICES("devices");
 
         private final String id;
@@ -116,6 +136,12 @@ public class ControllerScreen extends UiScreen {
 
     /** ページは開き直しても覚えておく（H シフターを割り当てている途中で画面を閉じることがある）。 */
     private static Page page = Page.DRIVING;
+    /** 見ている組（いちばん上のタブ）。null なら、開いたときに効いている組から始める。 */
+    private static ControllerInput.Setup setup;
+
+    private static boolean wheelTab() {
+        return setup == ControllerInput.Setup.WHEEL;
+    }
 
     // 並べ方（init で決める）
     private int contentLeft;
@@ -158,21 +184,27 @@ public class ControllerScreen extends UiScreen {
 
     @Override
     protected void init() {
+        if (setup == null) {
+            setup = ControllerInput.activeSetup();
+        }
         rows.clear();
         gearTiles.clear();
         rumbleRows.clear();
         pages.clear();
+        boolean wheel = wheelTab();
         for (Page each : Page.values()) {
             boolean shown = switch (each) {
-                case FEEDBACK -> ForceFeedback.available();
-                case RUMBLE -> Rumble.available();
+                case SHIFT -> wheel;
+                case FEEDBACK -> wheel && ForceFeedback.available();
+                case RUMBLE -> !wheel && Rumble.available();
+                case DEVICES -> false;
                 default -> true;
             };
             if (shown) {
                 pages.add(each);
             }
         }
-        if (!pages.contains(page)) {
+        if (!pages.contains(page) && page != Page.DEVICES) {
             page = Page.DRIVING;
         }
 
@@ -181,7 +213,8 @@ public class ControllerScreen extends UiScreen {
         int total = Math.min(frameRight - frameLeft, MAX_CONTENT);
         contentLeft = (frameLeft + frameRight - total) / 2;
         contentRight = contentLeft + total;
-        bodyLeft = contentLeft + SIDEBAR_WIDTH + SIDEBAR_GAP;
+        // 機器の一覧は左の区切りを出さず、全幅で見せる（どのモードのページでもないので）
+        bodyLeft = page == Page.DEVICES ? contentLeft : contentLeft + SIDEBAR_WIDTH + SIDEBAR_GAP;
         bodyRight = contentRight;
         footerY = height - 28;
 
@@ -198,36 +231,33 @@ public class ControllerScreen extends UiScreen {
     private void initDriving() {
         int y = TOP;
         y = actionRow(ControllerAction.STEER, y);
-        // ハンドルの扱いと回転角は、ハンドルの行のすぐ下に置く（離れていると何の設定か分からない）
-        ControllerBinding steer = ControllerInput.binding(ControllerAction.STEER);
-        int x = bodyLeft + LABEL_WIDTH;
-        UiButton mode = addRenderableWidget(UiButton.builder(
-                        RaceText.translatable(steer.wheel()
-                                ? "screen.kurumamod.controller.steer_wheel"
-                                : "screen.kurumamod.controller.steer_pad"),
-                        button -> {
-                            ControllerBinding current = ControllerInput.binding(ControllerAction.STEER);
-                            ControllerInput.bind(ControllerAction.STEER, current.withWheel(!current.wheel()));
-                            rebuildWidgets();
-                        })
-                .bounds(x, y + 2, Math.min(150, bodyRight - x), 20)
-                .build());
-        // ボタンに割り当てたハンドルは位置を持たないので、直結にできない
-        mode.active = steer.type() == ControllerBinding.Type.AXIS;
-        if (ControllerInput.isDirectSteer()) {
-            int rx = x + 156;
-            if (rx + 2 * SMALL + 50 <= bodyRight) {
+        if (wheelTab()) {
+            // 回転角はハンドルの行のすぐ下に置く（離れていると何の設定か分からない）
+            int x = bodyLeft + LABEL_WIDTH;
+            if (x + 2 * SMALL + 50 <= bodyRight) {
                 addRenderableWidget(UiButton.builder(RaceText.literal("-"), button -> stepRotation(-1))
-                        .bounds(rx, y + 2, SMALL, 20).build());
+                        .bounds(x, y + 2, SMALL, 20).build());
                 addRenderableWidget(UiButton.builder(RaceText.literal("+"), button -> stepRotation(1))
-                        .bounds(rx + SMALL + 50, y + 2, SMALL, 20).build());
+                        .bounds(x + SMALL + 50, y + 2, SMALL, 20).build());
             }
+            y += ROW_HEIGHT;
+            y = actionRow(ControllerAction.THROTTLE, y);
+            y = actionRow(ControllerAction.BRAKE, y);
+            y = actionRow(ControllerAction.CLUTCH, y);
+            y = actionRow(ControllerAction.HANDBRAKE, y);
+        } else {
+            y = actionRow(ControllerAction.THROTTLE, y);
+            y = actionRow(ControllerAction.BRAKE, y);
+            // パッドでクラッチを使う人はまずいないので出さない。ただ割り当てが残っていると効く（自動で切れなくなる）ので、
+            // 付いているときだけ出して外せるようにする
+            if (ControllerInput.binding(setup, ControllerAction.CLUTCH).isBound()) {
+                y = actionRow(ControllerAction.CLUTCH, y);
+            }
+            y = actionRow(ControllerAction.HANDBRAKE, y);
+            // パッドには変速のページが無いので、シフトアップ／ダウンはここ
+            y = actionRow(ControllerAction.SHIFT_UP, y);
+            y = actionRow(ControllerAction.SHIFT_DOWN, y);
         }
-        y += ROW_HEIGHT;
-        y = actionRow(ControllerAction.THROTTLE, y);
-        y = actionRow(ControllerAction.BRAKE, y);
-        y = actionRow(ControllerAction.CLUTCH, y);
-        y = actionRow(ControllerAction.HANDBRAKE, y);
         noteTop = y + 6;
     }
 
@@ -259,7 +289,7 @@ public class ControllerScreen extends UiScreen {
             addRenderableWidget(UiButton.builder(RaceText.translatable("screen.kurumamod.controller.clear_gears"),
                             button -> {
                                 for (ControllerAction gear : GEARS) {
-                                    ControllerInput.bind(gear, ControllerBinding.UNBOUND);
+                                    ControllerInput.bind(setup, gear, ControllerBinding.UNBOUND);
                                 }
                                 rebuildWidgets();
                             })
@@ -288,16 +318,20 @@ public class ControllerScreen extends UiScreen {
         addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.caster",
                 ControllerInput.feedbackCaster(), ControllerInput.FEEDBACK_CASTER_MAX, ControllerInput::setFeedbackCaster));
         y += ROW_HEIGHT;
+        // 最小加重とエフェクトは 2 列に並べる（1 列ずつだと下の説明が画面の下の釦に掛かる）
+        int half = (w - 6) / 2;
+        int right = bodyLeft + half + 6;
         // 最小加重。0〜20%、0.5% 刻み（DD では 1〜2% を細かく選ぶので、5% 刻みでは粗い）
-        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.minimum_force",
+        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, half, "screen.kurumamod.controller.feedback.minimum_force",
                 ControllerInput.feedbackMinimumForce(), ControllerInput.FEEDBACK_MINIMUM_FORCE_MAX, 40, 1,
                 ControllerInput::setFeedbackMinimumForce));
-        y += ROW_HEIGHT;
-        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.kerb",
+        addRenderableWidget(new StrengthSlider(right, y + 2, w - half - 6, "screen.kurumamod.controller.feedback.kerb",
                 ControllerInput.feedbackKerb(), ControllerInput::setFeedbackKerb));
         y += ROW_HEIGHT;
-        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.slip",
+        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, half, "screen.kurumamod.controller.feedback.slip",
                 ControllerInput.feedbackSlip(), ControllerInput::setFeedbackSlip));
+        addRenderableWidget(new StrengthSlider(right, y + 2, w - half - 6, "screen.kurumamod.controller.feedback.impact",
+                ControllerInput.feedbackImpact(), ControllerInput::setFeedbackImpact));
         y += ROW_HEIGHT;
         addRenderableWidget(UiButton.builder(
                         RaceText.translatable(ControllerInput.feedbackInvert()
@@ -372,7 +406,17 @@ public class ControllerScreen extends UiScreen {
                                 : "screen.kurumamod.controller.reset"),
                         button -> {
                             if (resetArmed()) {
-                                ControllerInput.resetBindings();
+                                // 見ているページの中身を戻す（FFB・振動のページで割り当てを戻しても、画面の値は何も変わらない）
+                                switch (page) {
+                                    case FEEDBACK -> ControllerInput.resetFeedback();
+                                    case RUMBLE -> ControllerInput.resetRumble();
+                                    // 割り当てのページは、見ている組（ゲームパッドかハンコン）の割り当てを全部外す。
+                                    // 釦の名前は「すべてリセット」（既定＝未割り当てなので「既定に戻す」と言わない。ユーザーの判断）
+                                    case DRIVING, SHIFT -> ControllerInput.resetBindings(setup,
+                                            java.util.List.of(ControllerAction.values()));
+                                    default -> {
+                                    }
+                                }
                                 resetArmedAt = 0L;
                                 stopListening();
                             } else {
@@ -380,14 +424,16 @@ public class ControllerScreen extends UiScreen {
                             }
                             rebuildWidgets();
                         })
-                .bounds(contentLeft + third + 6, footerY, third, 20).build());
+                .bounds(contentLeft + third + 6, footerY, third, 20).build())
+                // 機器の一覧は見るだけで、戻すものが無い
+                .active = page != Page.DEVICES;
         addRenderableWidget(UiButton.builder(RaceText.translatable("gui.done"), button -> onClose())
                 .bounds(contentRight - third, footerY, third, 20).build());
     }
 
     /** 操作 1 行（名前・機器と番号・棒かランプ・値・変更・反転・外す）。次の行の y を返す。 */
     private int actionRow(ControllerAction action, int y) {
-        ControllerBinding binding = ControllerInput.binding(action);
+        ControllerBinding binding = ControllerInput.binding(setup, action);
         int clearX = bodyRight - SMALL;
         int invertX = clearX - SMALL - 2;
         int changeX = invertX - CHANGE_WIDTH - 2;
@@ -405,16 +451,16 @@ public class ControllerScreen extends UiScreen {
                         })
                 .bounds(changeX, y + 2, CHANGE_WIDTH, 20).build());
         UiButton invert = addRenderableWidget(UiButton.builder(RaceText.literal("⇅"), button -> {
-                    ControllerBinding current = ControllerInput.binding(action);
+                    ControllerBinding current = ControllerInput.binding(setup, action);
                     if (current.type() == ControllerBinding.Type.AXIS) {
-                        ControllerInput.bind(action, current.inverted());
+                        ControllerInput.bind(setup, action, current.inverted());
                     }
                 })
                 .bounds(invertX, y + 2, SMALL, 20).build());
         // ボタン割り当てには向きが無い
         invert.active = binding.type() == ControllerBinding.Type.AXIS;
         UiButton clear = addRenderableWidget(UiButton.builder(RaceText.literal("×"), button -> {
-                    ControllerInput.bind(action, ControllerBinding.UNBOUND);
+                    ControllerInput.bind(setup, action, ControllerBinding.UNBOUND);
                     if (listening == action) {
                         stopListening();
                     }
@@ -516,14 +562,18 @@ public class ControllerScreen extends UiScreen {
         // 同じ軸・ボタンがほかの段に付いていたら外す（H シフターを順に割り当て直したとき、古い割り当てが残らないように）
         if (action.isGear() && binding.type() == ControllerBinding.Type.BUTTON) {
             for (ControllerAction gear : GEARS) {
-                ControllerBinding other = ControllerInput.binding(gear);
+                ControllerBinding other = ControllerInput.binding(setup, gear);
                 if (gear != action && other.type() == binding.type() && other.index() == binding.index()
                         && java.util.Objects.equals(other.device(), binding.device())) {
-                    ControllerInput.bind(gear, ControllerBinding.UNBOUND);
+                    ControllerInput.bind(setup, gear, ControllerBinding.UNBOUND);
                 }
             }
         }
-        ControllerInput.bind(action, binding);
+        if (action == ControllerAction.STEER && binding.type() == ControllerBinding.Type.AXIS) {
+            // 機器の種類から推した印ではなく、見ている組に揃える
+            binding = binding.withWheel(wheelTab());
+        }
+        ControllerInput.bind(setup, action, binding);
         if (!sequence.isEmpty()) {
             // 次の段へ。今入れた段のボタンは押されたままなので、基準に取り込まれて拾われない
             startListening(sequence.poll());
@@ -554,8 +604,38 @@ public class ControllerScreen extends UiScreen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        // 左の区切り
-        for (int i = 0; i < pages.size(); i++) {
+        // いちばん上の段はタブ（ゲームパッド・ハンコン・機器）。どれか 1 つだけが選ばれている
+        for (int i = 0; i < 2; i++) {
+            if (inside(mouseX, mouseY, modeLeft(i), MODE_Y, MODE_WIDTH, MODE_HEIGHT)) {
+                boolean wheel = i == 1;
+                boolean changed = wheel != wheelTab();
+                if (changed) {
+                    setup = wheel ? ControllerInput.Setup.WHEEL : ControllerInput.Setup.PAD;
+                }
+                // 機器の一覧から押したときも、そのモードの「運転」へ戻る（以前は機器を開いたまま切り替わらなかった）
+                if (changed || page == Page.DEVICES) {
+                    if (page == Page.DEVICES) {
+                        page = Page.DRIVING;
+                    }
+                    listening = null;
+                    sequence.clear();
+                    rebuildWidgets();
+                }
+                return true;
+            }
+        }
+        // 右上の「機器」。開くだけ（トグルにしない。戻るのはゲームパッドかハンコンを押す）
+        if (inside(mouseX, mouseY, devicesLeft(), MODE_Y, DEVICES_WIDTH, MODE_HEIGHT)) {
+            if (page != Page.DEVICES) {
+                page = Page.DEVICES;
+                listening = null;
+                sequence.clear();
+                rebuildWidgets();
+            }
+            return true;
+        }
+        // 左の区切り（機器の一覧では出していない）
+        for (int i = 0; i < pages.size() && page != Page.DEVICES; i++) {
             int top = TOP + i * (TAB_HEIGHT + 4);
             if (inside(mouseX, mouseY, contentLeft, top, SIDEBAR_WIDTH, TAB_HEIGHT)) {
                 if (pages.get(i) != page) {
@@ -573,7 +653,7 @@ public class ControllerScreen extends UiScreen {
             if (inside(mouseX, mouseY, t[0], t[1], t[2], t[3])) {
                 sequence.clear();
                 if (button == 1) {
-                    ControllerInput.bind(GEARS[i], ControllerBinding.UNBOUND);
+                    ControllerInput.bind(setup, GEARS[i], ControllerBinding.UNBOUND);
                     if (listening == GEARS[i]) {
                         listening = null;
                     }
@@ -585,6 +665,16 @@ public class ControllerScreen extends UiScreen {
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    /** 右上の「機器」のタイルの左端。 */
+    private int devicesLeft() {
+        return contentRight - DEVICES_WIDTH;
+    }
+
+    /** いちばん上の切り替えの左端（0 がゲームパッド、1 がハンコン）。 */
+    private int modeLeft(int index) {
+        return contentLeft + index * (MODE_WIDTH + 4);
     }
 
     private static boolean inside(double x, double y, int left, int top, int w, int h) {
@@ -603,15 +693,11 @@ public class ControllerScreen extends UiScreen {
             super.renderBackground(graphics, mouseX, mouseY, partialTick);
         }
         graphics.drawCenteredString(font, title, (contentLeft + contentRight) / 2, TITLE_Y, ScreenStyle.LABEL);
-        int count = ControllerInput.pads().size();
-        RaceText status = count == 0
-                ? RaceText.translatable("screen.kurumamod.controller.none")
-                : RaceText.translatable("screen.kurumamod.controller.devices", count);
-        graphics.drawString(font, status, contentRight - font.width(status), TITLE_Y,
-                count == 0 ? ScreenStyle.SUB : COLOR_VALUE, false);
 
-        // 左の区切り。選んでいるものは黄色（押せない灰色にすると、使えないように見える）
-        for (int i = 0; i < pages.size(); i++) {
+        renderMode(graphics, mouseX, mouseY);
+
+        // 左の区切り。選んでいるものは黄色（押せない灰色にすると、使えないように見える）。機器の一覧では出さない
+        for (int i = 0; i < pages.size() && page != Page.DEVICES; i++) {
             int top = TOP + i * (TAB_HEIGHT + 4);
             boolean selected = pages.get(i) == page;
             boolean hovered = inside(mouseX, mouseY, contentLeft, top, SIDEBAR_WIDTH, TAB_HEIGHT);
@@ -627,11 +713,60 @@ public class ControllerScreen extends UiScreen {
             Row row = rows.get(i);
             int color = listening == row.action ? COLOR_LISTEN_ROW : (i % 2 == 0 ? ScreenStyle.ROW : ScreenStyle.ROW_ALT);
             graphics.fill(bodyLeft, row.y, bodyRight, row.y + ROW_HEIGHT, color);
-            if (row.action == ControllerAction.STEER) {
-                // ハンドルの扱いの行も同じ下敷きにして、ハンドルの一部だと分かるように
+            if (row.action == ControllerAction.STEER && page == Page.DRIVING && wheelTab()) {
+                // 回転角の行も同じ下敷きにして、ハンドルの一部だと分かるように
                 graphics.fill(bodyLeft, row.y + ROW_HEIGHT, bodyRight, row.y + 2 * ROW_HEIGHT, color);
             }
         }
+    }
+
+    /**
+     * いちばん上の「ゲームパッド／ハンコン」と、ハンコンのときだけその横の一言（ハンドルを割り当てて、など）。
+     * 選んでいる側は黄色の地に黒い文字（左の区切りと同じ）。
+     */
+    private void renderMode(UiGraphics graphics, int mouseX, int mouseY) {
+        boolean wheel = wheelTab();
+        for (int i = 0; i < 2; i++) {
+            // 機器の一覧を開いている間は、機器のタブだけを選んでいる見た目にする（2 つ黄色だとどこにいるか分からない）
+            boolean selected = page != Page.DEVICES && (i == 1) == wheel;
+            int left = modeLeft(i);
+            boolean hovered = inside(mouseX, mouseY, left, MODE_Y, MODE_WIDTH, MODE_HEIGHT);
+            ScreenStyle.tileBox(graphics, left, MODE_Y, MODE_WIDTH, MODE_HEIGHT, selected, hovered, MODE_HEIGHT);
+            String name = fit(RaceText.translatable(i == 1
+                    ? "screen.kurumamod.controller.mode.wheel"
+                    : "screen.kurumamod.controller.mode.pad").getString(), MODE_WIDTH - 8);
+            // 影を付けない（drawCenteredString は影付きで、黄色の地の黒い文字が影と重なって読めなかった）
+            graphics.drawString(font, name, left + (MODE_WIDTH - font.width(name)) / 2, MODE_Y + 6,
+                    selected ? ScreenStyle.LABEL_ON_ACCENT : ScreenStyle.LABEL, false);
+        }
+        RaceText text = null;
+        int color = ScreenStyle.SUB;
+        ControllerBinding steer = ControllerInput.binding(setup, ControllerAction.STEER);
+        // パッドのときは何も言わない（「ハンコンが見つかりました」を出していたが、出続けて分かりにくいので消した。ユーザーの判断）
+        if (!wheel) {
+            text = null;
+        } else if (!steer.isBound()) {
+            text = RaceText.translatable("screen.kurumamod.controller.mode.bind_steer");
+            color = ScreenStyle.ACCENT;
+        } else if (steer.type() != ControllerBinding.Type.AXIS) {
+            text = RaceText.translatable("screen.kurumamod.controller.mode.steer_button");
+            color = COLOR_WARN;
+        }
+        if (text != null) {
+            int x = modeLeft(1) + MODE_WIDTH + 10;
+            graphics.drawString(font, fit(text.getString(), devicesLeft() - 8 - x), x, MODE_Y + 6, color, false);
+        }
+
+        // 右上の「機器（台数）」。開いているときは黄色。台数が 0 なら灰色の文字
+        int count = ControllerInput.pads().size();
+        boolean open = page == Page.DEVICES;
+        int left = devicesLeft();
+        ScreenStyle.tileBox(graphics, left, MODE_Y, DEVICES_WIDTH, MODE_HEIGHT, open,
+                inside(mouseX, mouseY, left, MODE_Y, DEVICES_WIDTH, MODE_HEIGHT), MODE_HEIGHT);
+        String label = fit(RaceText.translatable("screen.kurumamod.controller.devices_tile", count).getString(),
+                DEVICES_WIDTH - 8);
+        graphics.drawString(font, label, left + (DEVICES_WIDTH - font.width(label)) / 2, MODE_Y + 6,
+                open ? ScreenStyle.LABEL_ON_ACCENT : count == 0 ? ScreenStyle.SUB : ScreenStyle.LABEL, false);
     }
 
     @Override
@@ -656,7 +791,7 @@ public class ControllerScreen extends UiScreen {
     }
 
     private void renderRow(UiGraphics graphics, Row row) {
-        ControllerBinding binding = ControllerInput.binding(row.action);
+        ControllerBinding binding = ControllerInput.binding(setup, row.action);
         ControllerInput.Pad pad = ControllerInput.padOf(binding);
         int textY = row.y + 8;
         graphics.drawString(font, fit(RaceText.translatable(row.action.translationKey()).getString(), LABEL_WIDTH - 8),
@@ -700,7 +835,7 @@ public class ControllerScreen extends UiScreen {
 
         // 棒かランプと、値
         if (binding.isBound() && pad != null) {
-            double value = ControllerInput.value(row.action);
+            double value = ControllerInput.value(setup, row.action);
             String text;
             int barTop = row.y + 8;
             int barBottom = row.y + 16;
@@ -717,7 +852,7 @@ public class ControllerScreen extends UiScreen {
                     graphics.fill(barLeft, barTop, end, barBottom, COLOR_BAR);
                 }
                 graphics.renderOutline(barLeft - 1, barTop - 1, barWidth + 2, barBottom - barTop + 2, ScreenStyle.BORDER);
-                if (row.action == ControllerAction.STEER && ControllerInput.isDirectSteer()) {
+                if (row.action == ControllerAction.STEER && wheelTab()) {
                     text = String.format("%+.0f°", ControllerInput.handwheelDegrees());
                 } else if (binding.fullAxis() && row.action == ControllerAction.STEER) {
                     text = String.format("%+.0f%%", value * 100.0);
@@ -743,9 +878,9 @@ public class ControllerScreen extends UiScreen {
 
     private void renderDrivingExtras(UiGraphics graphics) {
         Row steerRow = rows.isEmpty() ? null : rows.get(0);
-        if (steerRow != null && ControllerInput.isDirectSteer()) {
+        if (steerRow != null && wheelTab()) {
             int y = steerRow.y + ROW_HEIGHT + 8;
-            int rx = bodyLeft + LABEL_WIDTH + 156;
+            int rx = bodyLeft + LABEL_WIDTH;
             String rotation = ControllerInput.wheelRotation() + "°";
             if (rx + 2 * SMALL + 50 <= bodyRight) {
                 int mid = rx + SMALL + 25;
@@ -758,12 +893,12 @@ public class ControllerScreen extends UiScreen {
         }
         // 説明。回転角がロックに届かないときは、そちらを先に知らせる
         double reach = ControllerInput.wheelRotation() / 2.0 / ControllerInput.CAR_LOCK_DEGREES;
-        if (ControllerInput.isDirectSteer() && reach < 1.0) {
+        if (wheelTab() && reach < 1.0) {
             note(graphics, RaceText.translatable("screen.kurumamod.controller.rotation_short",
                     ControllerInput.wheelRotation() / 2, Math.round(reach * 100.0),
                     (int) ControllerInput.CAR_LOCK_DEGREES * 2), COLOR_WARN);
         } else {
-            note(graphics, RaceText.translatable(ControllerInput.isDirectSteer()
+            note(graphics, RaceText.translatable(wheelTab()
                     ? "screen.kurumamod.controller.hint_wheel"
                     : "screen.kurumamod.controller.hint"), ScreenStyle.HINT);
         }
@@ -780,7 +915,7 @@ public class ControllerScreen extends UiScreen {
         for (int i = 0; i < GEARS.length; i++) {
             int[] t = gearTiles.get(i);
             ControllerAction gear = GEARS[i];
-            boolean bound = ControllerInput.binding(gear).isBound();
+            boolean bound = ControllerInput.binding(setup, gear).isBound();
             boolean engaged = bound && selected == gear.gear();
             boolean hovered = inside(mouseX, mouseY, t[0], t[1], t[2], t[3]);
             ScreenStyle.tileBox(graphics, t[0], t[1], t[2], t[3], engaged, hovered, t[3]);
@@ -789,7 +924,7 @@ public class ControllerScreen extends UiScreen {
             }
             String label = gear.gear() < 0 ? "R" : Integer.toString(gear.gear());
             int color = engaged ? ScreenStyle.LABEL_ON_ACCENT : bound ? ScreenStyle.LABEL : ScreenStyle.SUB;
-            graphics.drawCenteredString(font, label, t[0] + t[2] / 2, t[1] + 6, color);
+            graphics.drawString(font, label, t[0] + (t[2] - font.width(label)) / 2, t[1] + 6, color, false);
             String sub = bound ? "" : RaceText.translatable("screen.kurumamod.controller.gear_unbound").getString();
             if (!sub.isEmpty()) {
                 graphics.drawCenteredString(font, fit(sub, t[2] - 2), t[0] + t[2] / 2, t[1] + 18, ScreenStyle.SUB);

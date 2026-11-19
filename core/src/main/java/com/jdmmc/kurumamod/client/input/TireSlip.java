@@ -16,6 +16,10 @@ import com.jdmmc.kurumamod.physics.Wheel;
  *
  * <p><b>階段・半ブロックの坂で鳴り続けないように</b>（段を越えるたびに輪が浮いて一瞬空転する）、荷重が停車時の
  * {@link #MIN_LOAD} より軽い輪は見ず、{@link #HOLD_TICKS} ティック続いた滑りだけ数える。</p>
+ *
+ * <p><b>「慣れ」は持たない</b>（2026-11-19、ユーザーの判断）。以前のパッドの振動は、続く滑りに慣れて滑り始めだけ震わせて
+ * いたが、AC と同じく<b>滑っている間ずっと</b>出すことにした。ドリフト中にうるさい人は J で切る（パッドは種類ごとの切り替え、
+ * ハンコンはスリップエフェクトを 0%）。</p>
  */
 final class TireSlip {
 
@@ -93,6 +97,14 @@ final class TireSlip {
     /** 後輪の横滑り（0〜1。オーバー・ドリフト）。 */
     double rearSlide() {
         return rearSlide;
+    }
+
+    /**
+     * 滑りの強さをまとめて 1 つに（0〜1）。空転・ロック・前輪の横滑りは満額、後輪の横滑りは {@code rearShare} 倍。
+     * パッドの振動とスリップエフェクトで同じ決まりにする。
+     */
+    double level(double rearShare) {
+        return Math.max(Math.max(spin, frontSlide), rearSlide * rearShare);
     }
 
     private static double clamp01(double value) {

@@ -35,7 +35,13 @@ import java.util.Map;
  * 舵を少しだけ当てる、といった操作ができるようになるので、トラクションコントロールや
  * 切れ角の上限といった補助の要否は変わってくる。</p>
  *
- * <p>割り当ては {@code config/kurumamod-controller.json} に保存する。</p>
+ * <p><b>割り当ては「ゲームパッド」と「ハンコン」の 2 組を別々に持ち、どちらも同時に生きている</b>（{@link Setup}。
+ * 2026-11-19、ユーザーの判断）。両方つないであれば、ハンコンを触ればハンコンで、パッドを触ればパッドで運転できる。
+ * いま効いている組（{@link #activeSetup}）は触った方へ切り替わる（{@link #updateActive}）。既定は
+ * どちらも未割り当て。H シフターの段とクラッチペダルは、どちらの組が効いていても読む。</p>
+ *
+ * <p>割り当ては {@code config/kurumamod-controller.json} に保存する（いちばん上の階層がゲームパッド、
+ * {@code "wheel"} の中がハンコン）。</p>
  */
 public final class ControllerInput {
 
@@ -113,9 +119,29 @@ public final class ControllerInput {
         configDir = dir;
     }
 
-    private static final Map<ControllerAction, ControllerBinding> BINDINGS =
-            new EnumMap<>(ControllerAction.class);
+    /** 割り当ての組。J の画面のいちばん上のタブ。 */
+    public enum Setup {
+        /** ゲームパッド。既定は未割り当て。 */
+        PAD,
+        /** ハンコン。既定は未割り当て。ハンドルは手元の角度のまま使い（直結）、回転角・FFB が効く。 */
+        WHEEL
+    }
+
+    private static final Map<Setup, Map<ControllerAction, ControllerBinding>> PROFILES = new EnumMap<>(Setup.class);
+
+    static {
+        for (Setup setup : Setup.values()) {
+            PROFILES.put(setup, new EnumMap<>(ControllerAction.class));
+        }
+    }
+
     private static boolean loaded;
+    /** いま運転に効いている組。触った方へ切り替わる（{@link #updateActive}）。 */
+    private static Setup active = Setup.PAD;
+    /** 組ごとの、前のティックのハンドルの値（動いたかを見る）。 */
+    private static final double[] LAST_STEER = new double[Setup.values().length];
+    /** ハンドルが 1 ティックでこれだけ動いたら「触った」と見る。置いたままのハンコンが切れた位置にあっても触ったとしない。 */
+    private static final double STEER_MOVED = 0.005;
 
     private static boolean enabled = true;
 
@@ -131,6 +157,8 @@ public final class ControllerInput {
     private static double feedbackKerb = ControllerInput.FEEDBACK_KERB_DEFAULT;
     /** スリップエフェクトの強さ（0〜1）。既定 0。 */
     private static double feedbackSlip;
+    /** 衝突エフェクトの強さ（0〜1）。 */
+    private static double feedbackImpact = ControllerInput.FEEDBACK_IMPACT_DEFAULT;
     // パッドの振動の設定（Rumble が読む）
     private static boolean rumbleEnabled = true;
     /** 振動の種類ごとの有効・強さ（0〜1。モーターの最大に対する割合）。 */
@@ -151,24 +179,108 @@ public final class ControllerInput {
     // 割り当て
     // ------------------------------------------------------------------
 
-    public static ControllerBinding binding(ControllerAction action) {
-        load();
-        return BINDINGS.getOrDefault(action, action.defaultBinding());
+    /**
+     * その組の既定の割り当て。<b>どちらの組も未割り当て</b>（2026-11-19、ユーザーの判断。以前はゲームパッドだけ
+     * Xbox 系の配置＝{@link ControllerAction#defaultBinding} が入っていた）。保存済みのファイルに残っている
+     * 機器を持たない割り当て（以前の既定）は、今までどおりゲームパッドとして認識された最初の機器に当たる。
+     */
+    private static ControllerBinding defaultOf(Setup setup, ControllerAction action) {
+        return ControllerBinding.UNBOUND;
     }
 
-    public static void bind(ControllerAction action, ControllerBinding binding) {
+    /** その組の割り当て。 */
+    public static ControllerBinding binding(Setup setup, ControllerAction action) {
         load();
-        BINDINGS.put(action, binding);
+        return PROFILES.get(setup).getOrDefault(action, defaultOf(setup, action));
+    }
+
+    /** いま効いている組（{@link #activeSetup}）の割り当て。 */
+    public static ControllerBinding binding(ControllerAction action) {
+        return binding(active, action);
+    }
+
+    public static void bind(Setup setup, ControllerAction action, ControllerBinding binding) {
+        load();
+        PROFILES.get(setup).put(action, binding);
         save();
     }
 
-    public static void resetBindings() {
+    /**
+     * その組の割り当てを既定（未割り当て）に戻す。
+     * <b>もう一方の組には触らない。</b>
+     *
+     * @param actions 戻す操作（J の画面で見ているページのもの）
+     */
+    public static void resetBindings(Setup setup, java.util.Collection<ControllerAction> actions) {
         load();
-        BINDINGS.clear();
-        for (ControllerAction action : ControllerAction.values()) {
-            BINDINGS.put(action, action.defaultBinding());
+        for (ControllerAction action : actions) {
+            PROFILES.get(setup).put(action, defaultOf(setup, action));
         }
         save();
+    }
+
+    /** いま運転に効いている組。 */
+    public static Setup activeSetup() {
+        return active;
+    }
+
+    /**
+     * 効いている組を、触った方へ切り替える。毎ティック、機器を読んだあと。
+     *
+     * <ul>
+     *   <li>効いている組のハンドルの機器がつながっておらず、もう一方はつながっている → もう一方へ</li>
+     *   <li>もう一方を触っていて、効いている組は触っていない → もう一方へ</li>
+     * </ul>
+     * <p>「触っている」は、ペダル・ボタンが効いているか、ハンドルが動いたか（{@link #STEER_MOVED}）。ハンドルの位置では
+     * 見ない——切れた位置で置いてあるハンコンが、パッドで運転している間ずっと「触っている」ことになるため。
+     * どちらも触っていなければそのまま。</p>
+     */
+    private static void updateActive() {
+        Setup other = active == Setup.PAD ? Setup.WHEEL : Setup.PAD;
+        boolean activeTouched = touched(active);
+        boolean otherTouched = touched(other);
+        boolean activeUsable = padOf(binding(active, ControllerAction.STEER)) != null;
+        boolean otherUsable = padOf(binding(other, ControllerAction.STEER)) != null;
+        // ハンドルを割り当てていない・つながっていない組へは切り替えない（外した直後の値の変化を「触った」と見ないように）
+        if (otherUsable && (!activeUsable || (otherTouched && !activeTouched))) {
+            active = other;
+            // 押した瞬間を取る状態は組ごとではないので、切り替わりで変速が 1 回入らないように今の状態で埋める
+            for (ControllerAction action : ControllerAction.values()) {
+                PRESSED.put(action, value(action) > CarInput.AXIS_THRESHOLD);
+            }
+        }
+    }
+
+    /** その組を触っているか。H シフターの段は見ない（入れている間ずっと押されている）。前のハンドルの値を更新する。 */
+    private static boolean touched(Setup setup) {
+        boolean result = false;
+        for (ControllerAction action : ControllerAction.values()) {
+            if (action.isGear()) {
+                continue;
+            }
+            double value = value(setup, action);
+            if (action == ControllerAction.STEER) {
+                result |= Math.abs(value - LAST_STEER[setup.ordinal()]) > STEER_MOVED;
+                LAST_STEER[setup.ordinal()] = value;
+            } else {
+                result |= Math.abs(value) > CarInput.AXIS_THRESHOLD;
+            }
+        }
+        return result;
+    }
+
+    /** ハンコンの組のハンドルが軸に割り当ててあるか（ボタンに割り当てたハンドルは位置を持たないので直結にできない）。 */
+    public static boolean wheelSteerBound() {
+        return binding(Setup.WHEEL, ControllerAction.STEER).type() == ControllerBinding.Type.AXIS;
+    }
+
+    /**
+     * H シフターの段・クラッチのように、効いている組に関係なく読む操作の割り当て。
+     * ハンコンの組のものが機器につながっていればそれ、なければゲームパッドの組のもの。
+     */
+    private static ControllerBinding sharedBinding(ControllerAction action) {
+        ControllerBinding wheel = binding(Setup.WHEEL, action);
+        return padOf(wheel) != null ? wheel : binding(Setup.PAD, action);
     }
 
     public static boolean isEnabled() {
@@ -272,6 +384,44 @@ public final class ControllerInput {
         save();
     }
 
+    /** 衝突エフェクトの既定（パッドの振動の衝突と同じ）。 */
+    public static final double FEEDBACK_IMPACT_DEFAULT = 0.6;
+
+    /** 衝突エフェクトの強さ（0〜1）。 */
+    public static double feedbackImpact() {
+        load();
+        return feedbackImpact;
+    }
+
+    public static void setFeedbackImpact(double value) {
+        load();
+        feedbackImpact = clamp01(value, FEEDBACK_IMPACT_DEFAULT);
+        save();
+    }
+
+    /** フォースフィードバックの設定をすべて既定に戻す（J の FFB のページの「既定に戻す」）。 */
+    public static void resetFeedback() {
+        load();
+        feedbackEnabled = true;
+        feedbackStrength = 0.3;
+        feedbackInvert = false;
+        feedbackCaster = 1.0;
+        feedbackMinimumForce = 0.0;
+        feedbackKerb = FEEDBACK_KERB_DEFAULT;
+        feedbackSlip = 0.0;
+        feedbackImpact = FEEDBACK_IMPACT_DEFAULT;
+        save();
+    }
+
+    /** 振動の設定をすべて既定に戻す（J の振動のページの「既定に戻す」）。 */
+    public static void resetRumble() {
+        load();
+        rumbleEnabled = true;
+        RUMBLE_KIND_ENABLED.clear();
+        RUMBLE_KIND_STRENGTH.clear();
+        save();
+    }
+
     /** スリップエフェクト（AC の Slip effect）の強さ（0〜1）。 */
     public static double feedbackSlip() {
         load();
@@ -341,8 +491,10 @@ public final class ControllerInput {
             return;
         }
         loaded = true;
-        for (ControllerAction action : ControllerAction.values()) {
-            BINDINGS.put(action, action.defaultBinding());
+        for (Setup setup : Setup.values()) {
+            for (ControllerAction action : ControllerAction.values()) {
+                PROFILES.get(setup).put(action, defaultOf(setup, action));
+            }
         }
         Path path = file();
         if (!Files.isRegularFile(path)) {
@@ -380,6 +532,9 @@ public final class ControllerInput {
                 if (ffb.has("slip")) {
                     feedbackSlip = clamp01(ffb.get("slip").getAsDouble(), 0.0);
                 }
+                if (ffb.has("impact")) {
+                    feedbackImpact = clamp01(ffb.get("impact").getAsDouble(), FEEDBACK_IMPACT_DEFAULT);
+                }
             }
             if (root.has("rumble")) {
                 JsonObject rumble = root.getAsJsonObject("rumble");
@@ -404,25 +559,57 @@ public final class ControllerInput {
             if (root.has("wheel_rotation")) {
                 wheelRotation = clampRotation(root.get("wheel_rotation").getAsInt());
             }
-            for (ControllerAction action : ControllerAction.values()) {
-                if (!root.has(action.key())) {
-                    continue;
-                }
-                JsonObject entry = root.getAsJsonObject(action.key());
-                // device が無いのは機器を覚える前の割り当て。最初の機器から読み、遊びもその頃の一律の値
-                BINDINGS.put(action, new ControllerBinding(
-                        ControllerBinding.Type.valueOf(entry.get("type").getAsString()),
-                        entry.get("index").getAsInt(),
-                        entry.has("invert") && entry.get("invert").getAsBoolean(),
-                        entry.has("full") && entry.get("full").getAsBoolean(),
-                        string(entry, "device"),
-                        string(entry, "device_name"),
-                        entry.has("deadzone") ? entry.get("deadzone").getAsDouble()
-                                : ControllerBinding.GAMEPAD_DEADZONE,
-                        entry.has("wheel") && entry.get("wheel").getAsBoolean()));
+            readBindings(root, PROFILES.get(Setup.PAD));
+            if (root.has("wheel") && root.get("wheel").isJsonObject()) {
+                readBindings(root.getAsJsonObject("wheel"), PROFILES.get(Setup.WHEEL));
+            } else {
+                migrateSingleSet(root);
             }
         } catch (IOException | RuntimeException e) {
             // 壊れていても運転はできるべきなので、既定の割り当てのまま進む
+        }
+    }
+
+    /** 操作ごとの割り当てを読む（ある分だけ上書きする）。 */
+    private static void readBindings(JsonObject from, Map<ControllerAction, ControllerBinding> into) {
+        for (ControllerAction action : ControllerAction.values()) {
+            if (!from.has(action.key()) || !from.get(action.key()).isJsonObject()) {
+                continue;
+            }
+            JsonObject entry = from.getAsJsonObject(action.key());
+            // device が無いのは機器を覚える前の割り当て。最初の機器から読み、遊びもその頃の一律の値
+            into.put(action, new ControllerBinding(
+                    ControllerBinding.Type.valueOf(entry.get("type").getAsString()),
+                    entry.get("index").getAsInt(),
+                    entry.has("invert") && entry.get("invert").getAsBoolean(),
+                    entry.has("full") && entry.get("full").getAsBoolean(),
+                    string(entry, "device"),
+                    string(entry, "device_name"),
+                    entry.has("deadzone") ? entry.get("deadzone").getAsDouble()
+                            : ControllerBinding.GAMEPAD_DEADZONE,
+                    entry.has("wheel") && entry.get("wheel").getAsBoolean()));
+        }
+    }
+
+    /**
+     * 割り当てが 1 組だった頃のファイル（{@code "wheel"} の組が無い）。ハンドルが「ハンコン（直結）」だったなら、
+     * 機器を覚えている割り当てはハンコンの組へ移し、ゲームパッドの組のその操作は既定に戻す。
+     * パッドだったならそのまま（ハンコンの組は未割り当て）。
+     */
+    private static void migrateSingleSet(JsonObject root) {
+        Map<ControllerAction, ControllerBinding> pad = PROFILES.get(Setup.PAD);
+        ControllerBinding steer = pad.get(ControllerAction.STEER);
+        boolean wheel = root.has("setup") ? "wheel".equals(root.get("setup").getAsString())
+                : steer.type() == ControllerBinding.Type.AXIS && steer.wheel();
+        if (!wheel) {
+            return;
+        }
+        for (ControllerAction action : ControllerAction.values()) {
+            ControllerBinding binding = pad.get(action);
+            if (binding.isBound() && binding.device() != null) {
+                PROFILES.get(Setup.WHEEL).put(action, binding);
+                pad.put(action, defaultOf(Setup.PAD, action));
+            }
         }
     }
 
@@ -444,6 +631,7 @@ public final class ControllerInput {
         ffb.addProperty("minimum_force", feedbackMinimumForce);
         ffb.addProperty("kerb", feedbackKerb);
         ffb.addProperty("slip", feedbackSlip);
+        ffb.addProperty("impact", feedbackImpact);
         root.add("force_feedback", ffb);
         JsonObject rumble = new JsonObject();
         rumble.addProperty("enabled", rumbleEnabled);
@@ -455,7 +643,23 @@ public final class ControllerInput {
         }
         root.add("rumble", rumble);
         root.addProperty("wheel_rotation", wheelRotation);
-        for (Map.Entry<ControllerAction, ControllerBinding> entry : BINDINGS.entrySet()) {
+        // いちばん上の階層がゲームパッド（割り当てが 1 組だった頃と同じ場所）、"wheel" の中がハンコン
+        writeBindings(root, PROFILES.get(Setup.PAD));
+        JsonObject wheel = new JsonObject();
+        writeBindings(wheel, PROFILES.get(Setup.WHEEL));
+        root.add("wheel", wheel);
+        try {
+            Files.createDirectories(file().getParent());
+            try (Writer writer = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {
+                GSON.toJson(root, writer);
+            }
+        } catch (IOException e) {
+            // 保存できなくても走れる方を優先する
+        }
+    }
+
+    private static void writeBindings(JsonObject into, Map<ControllerAction, ControllerBinding> from) {
+        for (Map.Entry<ControllerAction, ControllerBinding> entry : from.entrySet()) {
             ControllerBinding binding = entry.getValue();
             JsonObject object = new JsonObject();
             object.addProperty("type", binding.type().name());
@@ -468,15 +672,7 @@ public final class ControllerInput {
             }
             object.addProperty("deadzone", binding.deadzone());
             object.addProperty("wheel", binding.wheel());
-            root.add(entry.getKey().key(), object);
-        }
-        try {
-            Files.createDirectories(file().getParent());
-            try (Writer writer = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {
-                GSON.toJson(root, writer);
-            }
-        } catch (IOException e) {
-            // 保存できなくても走れる方を優先する
+            into.add(entry.getKey().key(), object);
         }
     }
 
@@ -496,6 +692,7 @@ public final class ControllerInput {
             if (device != null) {
                 device.poll();
                 pads = identify(device.readings());
+                updateActive();
                 return;
             }
         } catch (RuntimeException | LinkageError e) {
@@ -587,9 +784,17 @@ public final class ControllerInput {
         return null;
     }
 
-    /** 割り当てを 1 つ読む。遊びを抜いた値。機器がつながっていなければ 0。 */
+    /** いま効いている組の割り当てを 1 つ読む。遊びを抜いた値。機器がつながっていなければ 0。 */
     public static double value(ControllerAction action) {
-        ControllerBinding binding = binding(action);
+        return value(active, action);
+    }
+
+    /** その組の割り当てを 1 つ読む。 */
+    public static double value(Setup setup, ControllerAction action) {
+        return read(binding(setup, action));
+    }
+
+    private static double read(ControllerBinding binding) {
         Pad pad = padOf(binding);
         if (pad == null) {
             return 0.0;
@@ -628,11 +833,11 @@ public final class ControllerInput {
         }
         boolean shifter = false;
         for (ControllerAction action : ControllerAction.values()) {
-            if (!action.isGear() || padOf(binding(action)) == null) {
+            if (!action.isGear() || padOf(sharedBinding(action)) == null) {
                 continue;
             }
             shifter = true;
-            if (value(action) > 0.5) {
+            if (read(sharedBinding(action)) > 0.5) {
                 return action.gear();
             }
         }
@@ -647,10 +852,11 @@ public final class ControllerInput {
      * キーボードの入力へ切り替わり、クラッチが自動へ戻ってしまわないように。</p>
      */
     public static double clutchPedal() {
-        if (!isEnabled() || padOf(binding(ControllerAction.CLUTCH)) == null) {
+        ControllerBinding clutch = sharedBinding(ControllerAction.CLUTCH);
+        if (!isEnabled() || padOf(clutch) == null) {
             return CarInput.NO_CLUTCH;
         }
-        return Math.min(1.0, Math.abs(value(ControllerAction.CLUTCH)));
+        return Math.min(1.0, Math.abs(read(clutch)));
     }
 
     /** 押した瞬間だけ true。変速に使う。 */
@@ -684,10 +890,6 @@ public final class ControllerInput {
     }
 
     /**
-     * ハンドルをハンコンの直結で扱うか。ハンドルが軸に割り当ててあり、「ハンコン」になっているとき。
-     * ボタンに割り当てたハンドルは位置を持たないので直結にしない。
-     */
-    /**
      * いまハンコンの直結で運転しているか（使える・つながっている・ハンドルが直結）。
      * 調整画面が、直結では効かない項目（{@code TunableParameter#wheelIgnored}）を見分けるのに使う。
      */
@@ -695,9 +897,12 @@ public final class ControllerInput {
         return isEnabled() && isConnected() && isDirectSteer();
     }
 
+    /**
+     * いまハンドルをハンコンの直結で扱っているか。<b>効いている組がハンコン</b>で、そのハンドルが軸に割り当ててあるとき。
+     * ボタンに割り当てたハンドルは位置を持たないので直結にしない。
+     */
     public static boolean isDirectSteer() {
-        ControllerBinding binding = binding(ControllerAction.STEER);
-        return binding.type() == ControllerBinding.Type.AXIS && binding.wheel();
+        return active == Setup.WHEEL && wheelSteerBound();
     }
 
     // ------------------------------------------------------------------
@@ -735,9 +940,9 @@ public final class ControllerInput {
         return Math.max(MIN_WHEEL_ROTATION, Math.min(MAX_WHEEL_ROTATION, degrees));
     }
 
-    /** 手元のハンドルの角度 [度]。正で右。軸の値 × 回転角の半分。 */
+    /** 手元のハンコンの角度 [度]。正で右。ハンコンの組のハンドルの軸の値 × 回転角の半分。 */
     public static double handwheelDegrees() {
-        return value(ControllerAction.STEER) * wheelRotation() / 2.0;
+        return value(Setup.WHEEL, ControllerAction.STEER) * wheelRotation() / 2.0;
     }
 
     /**

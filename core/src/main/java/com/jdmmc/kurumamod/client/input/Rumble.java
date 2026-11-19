@@ -19,12 +19,11 @@ import com.jdmmc.kurumamod.physics.Wheel;
  *   脈の速さは車速に合わせる（1 ブロックごとに 1 回、{@link #CURB_HZ_MIN}〜{@link #CURB_HZ_MAX}）。
  *   1 回ごとに左を短く強く回して間を空け（{@link #CURB_PULSE_SECONDS}）、右は頭に一瞬だけ鳴らす
  *   （{@link #CURB_CLICK_SECONDS}）。どこどこどこ、と 1 回ずつ分かれて感じるように</li>
- *   <li>タイヤの滑り: ホイールスピン・ブレーキのロック・後輪の横滑りの<b>滑り始め</b>。右（軽い）モーター。滑りの強さの
- *   横に {@link #SLIP_ADAPT_SECONDS} かけて追いつく「慣れ」を持ち、震わせるのはその差だけ。滑り始めは強く、滑りが続くと
- *   静かになり、急に大きくなるともう一度震える（ずっと滑らせるドリフトの間ずっと震えてうるさかったため）。空転・ロックと
- *   横滑りは別々に見る。<b>階段・半ブロックの坂で震え続けないように</b>（段を越えるたびに輪が浮いて一瞬空転する）、
- *   荷重が停車時の {@link TireSlip#MIN_LOAD} より軽い輪は見ない・{@link TireSlip#HOLD_TICKS} ティック続いた滑りだけ数える・
- *   慣れは滑りが収まっても {@link #SLIP_RELEASE_SECONDS} かけてゆっくり戻す（段ごとの細切れの滑りに慣れたままにする）</li>
+ *   <li>タイヤの滑り: ホイールスピン・ブレーキのロック・前輪の横滑り（アンダー）・後輪の横滑り（{@link #SLIDE_MAX} 倍）。
+ *   右（軽い）モーター。<b>滑っている間ずっと</b>震える（ハンコンのスリップエフェクトと同じ決まり。2026-11-19 に「慣れ」を
+ *   外した。以前は滑り始めだけ震わせていた）。ドリフト中にうるさい人は J の振動のページで「タイヤの滑り」を切る。
+ *   <b>階段・半ブロックの坂で震え続けないように</b>、荷重が停車時の {@link TireSlip#MIN_LOAD} より軽い輪は見ない・
+ *   {@link TireSlip#HOLD_TICKS} ティック続いた滑りだけ数える</li>
  * </ul>
  *
  * <p>入れなかったもの（2026-11-16 に試して外した）:</p>
@@ -64,14 +63,8 @@ public final class Rumble {
     /** 縁石の振動の強さ（左の脈・右の頭の一打ち）。強さ 100% で速いときに左がいっぱいまで回る。 */
     static final double CURB_LOW = 1.0;
     static final double CURB_HIGH = 0.4;
-    /** 後輪の横滑りの振動の最大（空転・ロックを 1 としたとき）。 */
+    /** 後輪の横滑りの振動の最大（空転・ロック・前輪の横滑りを 1 としたとき）。FFB の {@code SLIP_REAR_SHARE} と同じ。 */
     static final double SLIDE_MAX = 0.8;
-    /** 続いている滑りに慣れていく時定数 [s]。これくらいで滑りの振動が静かになる。 */
-    static final double SLIP_ADAPT_SECONDS = 0.4;
-    /** 滑りが収まったあと、慣れが抜けていく時定数 [s]。段ごとに細切れに滑っても、もう一度震えないように。 */
-    static final double SLIP_RELEASE_SECONDS = 1.5;
-    /** 1 ティックの長さ [s]。 */
-    private static final double TICK_SECONDS = 0.05;
 
     /**
      * 振動させる口。版が {@link #setOutput} で置く。
@@ -145,10 +138,8 @@ public final class Rumble {
     private static double curbSpeed;
     /** 縁石の脈の位相（0〜1）。速さが変わっても脈が飛ばないよう、毎フレーム進める。 */
     private static double curbPhase;
-    /** 滑りの振動（右、0〜1）と、空転・ロックと横滑りの「慣れ」（0〜1）。 */
+    /** 滑りの振動（右、0〜1）。 */
     private static double buzz;
-    private static double spinUsed;
-    private static double slideUsed;
     /** タイヤの滑り（続いたティック数を数えるので、振動用に 1 つ持つ）。 */
     private static final TireSlip SLIP = new TireSlip();
 
@@ -172,7 +163,8 @@ public final class Rumble {
         if (ControllerInput.isDirectSteer()) {
             return new State(Status.DIRECT_STEER, null);
         }
-        ControllerInput.Pad pad = ControllerInput.padOf(ControllerInput.binding(ControllerAction.STEER));
+        ControllerInput.Pad pad = ControllerInput.padOf(
+                ControllerInput.binding(ControllerInput.Setup.PAD, ControllerAction.STEER));
         return pad == null ? new State(Status.NO_DEVICE, null) : new State(Status.READY, pad);
     }
 
@@ -191,8 +183,6 @@ public final class Rumble {
             driving = false;
             curbSpeed = 0.0;
             buzz = 0.0;
-            spinUsed = 0.0;
-            slideUsed = 0.0;
             SLIP.reset();
             return;
         }
@@ -205,23 +195,11 @@ public final class Rumble {
         double speed = Math.hypot(state.forwardSpeed, state.lateralSpeed);
         curbSpeed = onCurb && speed > CURB_MIN_SPEED && ControllerInput.rumbleEnabled(Kind.CURB) ? speed : 0.0;
 
-        // タイヤの滑り: 空転・ロックと、後輪の横滑り（前輪の横滑りはパッドでは見ない）
+        // タイヤの滑り: 空転・ロック・前輪と後輪の横滑り。滑っている間ずっと
         SLIP.update(car);
-        double spin = SLIP.spin();
-        double slide = SLIP.rearSlide();
-        double fresh = Math.max(Math.max(0.0, spin - spinUsed), Math.max(0.0, slide - slideUsed) * SLIDE_MAX);
-        spinUsed = adapt(spin, spinUsed);
-        slideUsed = adapt(slide, slideUsed);
-        buzz = ControllerInput.rumbleEnabled(Kind.SLIP) ? fresh : 0.0;
+        buzz = ControllerInput.rumbleEnabled(Kind.SLIP) ? SLIP.level(SLIDE_MAX) : 0.0;
     }
 
-    /** 慣れを今の滑りへ寄せる。増えるときは {@link #SLIP_ADAPT_SECONDS}、減るときは {@link #SLIP_RELEASE_SECONDS}。 */
-    private static double adapt(double level, double used) {
-        if (level <= used) {
-            return used + (level - used) * (1.0 - Math.exp(-TICK_SECONDS / SLIP_RELEASE_SECONDS));
-        }
-        return used + (level - used) * (1.0 - Math.exp(-TICK_SECONDS / SLIP_ADAPT_SECONDS));
-    }
 
 
     /**

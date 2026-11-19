@@ -47,11 +47,14 @@ import com.jdmmc.kurumamod.physics.Wheel;
  *       かつ機器の最大の {@link #EFFECT_MAX}。小さな往復で、大きな力がいきなり来るのとは違う）。立ち上がり・即座の停止・
  *       強さの上限はそのまま掛かる</li>
  *   <li><b>スリップエフェクト</b>（{@link #slipLevel}。AC の Slip effect）… タイヤが滑っている間、{@link #SLIP_HZ} 回/秒で
- *       細かく左右に震わせる。空転・ロック・前輪の横滑り（アンダー）は満額、後輪の横滑りは {@link #SLIP_REAR_SHARE}。
- *       <b>滑っている間ずっと</b>震える（パッドの振動のような「慣れ」は入れない。ハンコンでは滑りの量を伝える手がかりなので）。
- *       縁石と同じく速さの上限を通したあとに足し、振れ幅も同じに抑える。縁石と合わせても {@link #EFFECT_MAX} まで。
+ *       細かく左右に震わせる。空転・ロック・前輪の横滑り（アンダー）は満額、後輪の横滑りは {@link #SLIP_REAR_SHARE} 倍。
+ *       <b>AC と同じく滑っている間ずっと</b>震える（2026-11-19、ユーザーの判断。パッドの振動も同じ決まりにした）。
+ *       ドリフト中にうるさい人は 0% にする。縁石と同じく速さの上限を通したあとに足し、振れ幅も同じに抑える。
  *       <b>震わせる細かさは fps で決まる</b>（毎フレーム送るので、30fps では 15 回/秒が上限）</li>
+ *   <li><b>衝突エフェクト</b>（{@link #impactLevel}）… ぶつかった瞬間に左右へ揺さぶり、{@link #IMPACT_DECAY_SECONDS} で抜く。
+ *       強さはぶつかった速さ（{@link #IMPACT_MIN}〜{@link #IMPACT_FULL} m/s）。パッドの振動の衝突と同じ下限・上限</li>
  * </ul>
+ * <p>縁石・スリップ・衝突は合わせても {@link #EFFECT_MAX} まで。</p>
  */
 public final class ForceFeedback {
 
@@ -74,6 +77,12 @@ public final class ForceFeedback {
      * 50fps を割ると立ち上がりがそのぶん遅くなるが、遅いのは安全な側
      */
     private static final double MAX_FRAME_SECONDS = 0.02;
+    /**
+     * エフェクト（縁石・スリップ・衝突）の揺れを進める 1 フレームの上限 [秒]。<b>{@link #MAX_FRAME_SECONDS} を使わないこと</b>——
+     * あちらは安全策のための切り詰めで、揺れの時間をそれで進めると 30fps で 6 割の速さになる（縁石の脈が 11 回/秒のところ
+     * 6.6 回/秒、衝突の揺さぶりが 2 倍近く長く続いた。2026-11-19 に vJoy で見つけた）。固まったあとに位相が飛びすぎないだけの上限
+     */
+    private static final double MAX_EFFECT_FRAME_SECONDS = 0.1;
 
     /**
      * フレームの間がこれだけ空いたら、機器の力は切れているとみなして立ち上がりからやり直す [ns]。
@@ -112,8 +121,15 @@ public final class ForceFeedback {
     static final double KERB_REAR_SHARE = 0.5;
     /** スリップエフェクトの震える速さ [回/秒]。縁石（4〜11）と混ざらない細かさ。60fps で 1 往復に 2.4 フレーム。 */
     static final double SLIP_HZ = 25.0;
-    /** 後輪の横滑りの割合（空転・ロック・前輪の横滑りを 1 として）。ドリフトの間ずっと強く震えないように。 */
-    static final double SLIP_REAR_SHARE = 0.6;
+    /** 後輪の横滑りの割合。空転・ロック・前輪の横滑りを 1 として。パッドの振動（{@code Rumble.SLIDE_MAX}）と同じ。 */
+    static final double SLIP_REAR_SHARE = 0.8;
+    /** 衝突エフェクトが始まる速さ・最大になる速さ [m/s]。パッドの振動と同じ。 */
+    static final double IMPACT_MIN = 2.5;
+    static final double IMPACT_FULL = 12.0;
+    /** 衝突の揺さぶりが抜けていく時定数 [s]。 */
+    static final double IMPACT_DECAY_SECONDS = 0.12;
+    /** 衝突の揺さぶりの速さ [回/秒]。30fps でも 1 往復に 2 フレーム取れる。 */
+    static final double IMPACT_HZ = 15.0;
 
     /**
      * 力を出す口。版が {@link #setOutput} で置く。
@@ -192,10 +208,12 @@ public final class ForceFeedback {
         if (!ControllerInput.isEnabled() || !ControllerInput.feedbackEnabled()) {
             return new State(Status.DISABLED, null);
         }
-        if (!ControllerInput.isDirectSteer()) {
+        // 画面の状態の行なので、いまどちらで運転しているかではなく、ハンコンの組の割り当てで見る
+        if (!ControllerInput.wheelSteerBound()) {
             return new State(Status.NOT_WHEEL, null);
         }
-        ControllerInput.Pad pad = ControllerInput.padOf(ControllerInput.binding(ControllerAction.STEER));
+        ControllerInput.Pad pad = ControllerInput.padOf(
+                ControllerInput.binding(ControllerInput.Setup.WHEEL, ControllerAction.STEER));
         if (pad == null) {
             return new State(Status.NO_DEVICE, null);
         }
@@ -241,6 +259,9 @@ public final class ForceFeedback {
     private static final TireSlip SLIP = new TireSlip();
     private static double slip;
     private static double slipPhase;
+    /** 衝突の強さ（0〜1。来たときに上げ、毎フレーム抜く）と揺さぶりの位相（0〜1）。 */
+    private static double kick;
+    private static double kickPhase;
 
     private ForceFeedback() {
     }
@@ -272,6 +293,7 @@ public final class ForceFeedback {
             target = 0.0;
             kerbSpeed = 0.0;
             slip = 0.0;
+            kick = 0.0;
             SLIP.reset();
             return;
         }
@@ -285,7 +307,7 @@ public final class ForceFeedback {
             }
         }
         SLIP.update(car);
-        double slipping = Math.max(Math.max(SLIP.spin(), SLIP.frontSlide()), SLIP.rearSlide() * SLIP_REAR_SHARE);
+        double slipping = SLIP.level(SLIP_REAR_SHARE);
         drive(car.steeringTorque(ControllerInput.feedbackCaster()), Math.hypot(state.forwardSpeed, state.lateralSpeed),
                 front ? 1.0 : rear ? KERB_REAR_SHARE : 0.0, slipping);
     }
@@ -337,7 +359,7 @@ public final class ForceFeedback {
             return;
         }
         if (!prepared && ControllerInput.isEnabled() && ControllerInput.feedbackEnabled()
-                && ControllerInput.isDirectSteer()) {
+                && ControllerInput.wheelSteerBound()) {
             // ハンコンで割り当ててあれば、走る前（タイトル画面や J の画面）に準備を済ませる
             prepared = true;
             try {
@@ -349,6 +371,7 @@ public final class ForceFeedback {
         long now = System.nanoTime();
         boolean stalled = lastNanos != 0L && now - lastNanos > STALL_NANOS;
         double dt = lastNanos == 0L ? 0.0 : Math.min(MAX_FRAME_SECONDS, (now - lastNanos) / 1.0e9);
+        double elapsed = lastNanos == 0L ? 0.0 : Math.min(MAX_EFFECT_FRAME_SECONDS, (now - lastNanos) / 1.0e9);
         lastNanos = now;
 
         ControllerInput.Pad pad = active && driving ? wheelPad() : null;
@@ -380,8 +403,9 @@ public final class ForceFeedback {
         double goal = sign * withMinimumForce(target, ControllerInput.feedbackMinimumForce() * fade, limit);
         current = approach(current, goal, dt);
         // 縁石・滑りは変化の速さの上限を通したあとに足す（振れ幅は合わせて EFFECT_MAX まで）。合わせても強さの上限は越えない
-        double effects = kerbLevel(dt, ControllerInput.feedbackKerb(), limit)
-                + slipLevel(dt, ControllerInput.feedbackSlip(), limit);
+        double effects = kerbLevel(elapsed, ControllerInput.feedbackKerb(), limit)
+                + slipLevel(elapsed, ControllerInput.feedbackSlip(), limit)
+                + impactLevel(elapsed, ControllerInput.feedbackImpact(), limit);
         effects = Math.max(-EFFECT_MAX, Math.min(EFFECT_MAX, effects));
         double level = Math.max(-limit, Math.min(limit, current + effects));
         try {
@@ -412,6 +436,49 @@ public final class ForceFeedback {
     }
 
     /**
+     * 運転している車がぶつかった。運転している側で、ぶつかるたびに呼ぶ（パッドの振動の {@link Rumble#impact} と同じ所から）。
+     *
+     * @param speed ぶつかった速さ [m/s]
+     */
+    public static void impact(double speed) {
+        if (!(speed >= IMPACT_MIN)) {
+            return;
+        }
+        double level = 0.3 + 0.7 * Math.min(1.0, (speed - IMPACT_MIN) / (IMPACT_FULL - IMPACT_MIN));
+        if (level > kick) {
+            // 新しい衝突は頭（いちばん強い向き）から揺さぶり直す
+            kick = level;
+            kickPhase = 0.0;
+        }
+    }
+
+    /**
+     * 衝突エフェクトの今の値（機器の最大に対する割合）。毎フレーム呼ぶ（抜いていく・位相を進める）。
+     *
+     * @param setting 衝突エフェクトの設定（0〜1）
+     * @param limit   強さ（ゲイン × 立ち上がり）
+     */
+    private static double impactLevel(double dt, double setting, double limit) {
+        kick *= Math.exp(-dt / IMPACT_DECAY_SECONDS);
+        if (kick < 0.01 || setting <= 0.0) {
+            kick = kick < 0.01 ? 0.0 : kick;
+            return 0.0;
+        }
+        kickPhase = (kickPhase + flickerStep(dt, IMPACT_HZ)) % 1.0;
+        double amplitude = Math.min(EFFECT_MAX, limit * EFFECT_GAIN_SHARE) * setting * kick;
+        return kickPhase < 0.5 ? amplitude : -amplitude;
+    }
+
+    /**
+     * 細かい往復の 1 フレームぶんの位相の進み。<b>半周で頭打ちにする</b>——fps が揺れの 2 倍に届かないと、1 フレームで半周より
+     * 先へ進んで見かけの遅い揺れに化ける（25 回/秒を 30fps で刻むと 5 回/秒になった。車輪が逆回りに見えるのと同じ）。
+     * 頭打ちにすれば毎フレーム向きが入れ替わる、その fps で出せるいちばん細かい揺れになる（30fps で 15 回/秒）
+     */
+    private static double flickerStep(double dt, double hz) {
+        return Math.min(0.5, dt * hz);
+    }
+
+    /**
      * スリップエフェクトの今の値（機器の最大に対する割合）。滑っていなければ 0。毎フレーム呼ぶ（位相を進める）。
      * 半周期ごとに向きを入れ替える矩形の震え（細かい往復なので、正弦にしてもフレームの刻みで角が立つ）。
      *
@@ -423,7 +490,7 @@ public final class ForceFeedback {
             slipPhase = 0.0;
             return 0.0;
         }
-        slipPhase = (slipPhase + dt * SLIP_HZ) % 1.0;
+        slipPhase = (slipPhase + flickerStep(dt, SLIP_HZ)) % 1.0;
         double amplitude = Math.min(EFFECT_MAX, limit * EFFECT_GAIN_SHARE) * setting * slip;
         return slipPhase < 0.5 ? amplitude : -amplitude;
     }
@@ -474,12 +541,12 @@ public final class ForceFeedback {
         return Math.abs(diff) <= step ? to : from + Math.signum(diff) * step;
     }
 
-    /** 力を出す相手。ハンドルが「ハンコン」で割り当ててあり、その機器がつながっていて、設定で有効なとき。 */
+    /** 力を出す相手。いまハンコンで運転していて（パッドを触っている間は出さない）、その機器がつながっていて、設定で有効なとき。 */
     private static ControllerInput.Pad wheelPad() {
         if (!ControllerInput.isEnabled() || !ControllerInput.feedbackEnabled() || !ControllerInput.isDirectSteer()) {
             return null;
         }
-        return ControllerInput.padOf(ControllerInput.binding(ControllerAction.STEER));
+        return ControllerInput.padOf(ControllerInput.binding(ControllerInput.Setup.WHEEL, ControllerAction.STEER));
     }
 
     /** 即座に止め、次に出すときは立ち上がりからやり直す。 */
@@ -488,6 +555,8 @@ public final class ForceFeedback {
         current = 0.0;
         fade = 0.0;
         fadeSeconds = FADE_IN_SECONDS;
+        // 止めている間の衝突は、戻ったときに出さない
+        kick = 0.0;
         if (wasOutput) {
             try {
                 output.stop();

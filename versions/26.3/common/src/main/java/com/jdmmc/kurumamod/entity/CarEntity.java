@@ -854,8 +854,9 @@ public class CarEntity extends CarEntityBase implements CarHost, HudCar, GroundS
         }
         if (level().isClientSide()) {
             CarImpact.onImpact(this, impact);
-            // パッドで運転していれば振動させる（ハンコンには振動させない。Rumble の側で見分ける）
+            // パッドで運転していれば振動させ、ハンコンなら揺さぶる（どちらに出すかは Rumble・ForceFeedback の側で見分ける）
             com.jdmmc.kurumamod.client.input.Rumble.impact(impact);
+            com.jdmmc.kurumamod.client.input.ForceFeedback.impact(impact);
             KurumaNetwork.sendToServer(new CarImpactPacket(getId(), (float) impact));
         } else {
             CarPacketHandlers.broadcastImpact(this, (float) impact);
