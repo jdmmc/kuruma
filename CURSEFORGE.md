@@ -9,6 +9,8 @@ That's why time attack on your own and racing in multiplayer are both fun.
 
 Jump into a Kuruma (Japanese for "car") and try real driving for yourself.
 
+💬 Need roads to drive on? We recommend **[Roads](https://www.curseforge.com/minecraft/mc-mods/roads)**, a road-building mod from the same developer.
+
 ***
 
 ## Feel the load transfer
@@ -86,6 +88,8 @@ Kurumaは、本格的な物理シミュレーションにより、実車のよ�
 だから、一人でタイムアタックするのも、マルチプレイでレースするのも面白い。
 
 今すぐ Kuruma（車） に飛び乗って、本格的なドライビングを体験しよう。
+
+💬 道路を作るのが大変？ 同じ作者の **[Roads](https://www.curseforge.com/minecraft/mc-mods/roads)** を使えます。
 
 ***
 
