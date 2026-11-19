@@ -65,16 +65,13 @@ public class KurumaMenuScreen extends UiScreen {
     private static final int TITLE_Y = 8;
     private static final int LIST_TOP = 28;
     private static final int FOOTER_HEIGHT = 44;
+    private static final int FOOTER_BUTTON_WIDTH = 100;
+    private static final int FOOTER_BUTTON_GAP = 10;
 
-    private static final int COLOR_PANEL = 0x60000000;
-    private static final int COLOR_STRIPE = 0x24FFFFFF;
-    private static final int COLOR_NAME = 0xFFC8C8C8;
-    /**
-     * 見出しの色。<b>黄色は「既定から変えた項目」に取ってある</b>（G の画面と同じ {@link ScreenStyle#ACCENT}）ので、
-     * 見出しは薄い水色にする。見出しも黄色だと、どれを変えたのか見分けられない。
-     */
-    private static final int COLOR_HEADER = 0xFF8CC8FF;
-    private static final int COLOR_HINT = 0xFF909090;
+    // 色は黒と黄色の 2 色（docs/ui-style.md。J の画面が手本）。値は ScreenStyle から引き、ここで色を書かない。
+    // 黄色は「選んでいるタブ」と「既定から変えた項目の名前」。見出しは白い文字に、左の短い黄色の線で見分ける
+    /** 見出しの左の線の幅。 */
+    private static final int HEADER_MARK = 2;
 
     /** 開く前の画面（版のバニラの画面）。閉じたらそこへ戻る。null ならゲームへ。 */
     private final Object parent;
@@ -83,9 +80,10 @@ public class KurumaMenuScreen extends UiScreen {
     private static final int SIDEBAR_WIDTH = 110;
     /** 操作説明のページのキーの列の幅。 */
     private static final int CONTROLS_KEY_WIDTH = 120;
-    /** 操作説明のキーの色（右下の操作ヘルプと同じ）。 */
-    private static final int COLOR_KEY = 0xFFFFD26A;
     private static final int SIDEBAR_GAP = 12;
+    /** 左の区切りの箱の高さと、箱のあいだ。 */
+    private static final int TAB_HEIGHT = 20;
+    private static final int TAB_GAP = 4;
 
     /**
      * 左の一覧で選ぶ区切り。項目が増えて 1 本の長い一覧では探しにくくなったので、区切りごとの
@@ -95,6 +93,8 @@ public class KurumaMenuScreen extends UiScreen {
         DISPLAY("display"), EFFECTS("effects"), GAUGES("gauges"), DRIVING("driving"), SOUND("sound"), CAMERA("camera"),
         /** 操作説明（キーの一覧）。右下の操作ヘルプと同じ中身。ヘルプを消した人もここで見られる */
         CONTROLS("controls"),
+        /** サイトと Discord へのリンク（プレイヤーガイド・パック作成ガイド・Discord） */
+        LINKS("links"),
         /** 車の音（パック用）。左の一覧には出さず、Ctrl+H のデバッグ画面（{@link #soundDebug()}）だけで開く */
         CAR_SOUND("car_sound");
 
@@ -114,6 +114,14 @@ public class KurumaMenuScreen extends UiScreen {
     private int scroll;
     private int visibleRows;
     private int panelLeft;
+    /** 左の区切りの一覧の左端と、並べる数（デバッグ画面は 0）。区切りはボタンではなく自分で描いて、押されたかも自分で見る。 */
+    private int sidebarLeft;
+    private int tabCount;
+    /**
+     * 下のボタン（完了など）の高さ。案内はこのすぐ下に出す。<b>右の行の数だけでなく左の一覧の長さも見て決める</b>
+     * ので、案内も行の数からではなくここから置く（行の少ないページで案内が画面の中ほどに浮き、左の一覧に重なっていた）。
+     */
+    private int footerY;
     /** 車の音のページで動かしている車種。乗っていなければ null。 */
     private CarId carId;
     /** いまのページの項目を既定値へ戻す手順（「元に戻す」）。行を足すときに一緒に積む。 */
@@ -152,21 +160,9 @@ public class KurumaMenuScreen extends UiScreen {
         carId = null;
         // 左に区切りの一覧、右に選んだ区切りの項目
         panelLeft = soundDebug ? (width - PANEL_WIDTH) / 2 : (width - PANEL_WIDTH + SIDEBAR_WIDTH + SIDEBAR_GAP) / 2;
-        int sidebarLeft = panelLeft - SIDEBAR_GAP - SIDEBAR_WIDTH;
+        sidebarLeft = panelLeft - SIDEBAR_GAP - SIDEBAR_WIDTH;
         int tabs = soundDebug ? 0 : Page.CAR_SOUND.ordinal();
-        for (int i = 0; i < tabs; i++) {
-            Page each = Page.values()[i];
-            UiButton tab = UiButton.builder(RaceText.translatable(each.translationKey()), button -> {
-                        page = each;
-                        scroll = 0;
-                        rebuildWidgets();
-                    })
-                    .bounds(sidebarLeft, LIST_TOP + i * (ROW_HEIGHT + 3), SIDEBAR_WIDTH, 20)
-                    .build();
-            // いま開いている区切りは押せない見た目にして、どこにいるかを示す
-            tab.active = each != page;
-            addRenderableWidget(tab);
-        }
+        tabCount = tabs;
 
         switch (shownPage()) {
             case DISPLAY -> {
@@ -231,25 +227,33 @@ public class KurumaMenuScreen extends UiScreen {
                 slider("cockpit_drift_look", 0.0, 1.0, ClientOptions.get().number("COCKPIT_DRIFT_LOOK"));
             }
             case CONTROLS -> controlsPage();
+            case LINKS -> linksPage();
             case CAR_SOUND -> carSoundPage();
         }
 
         int available = height - LIST_TOP - FOOTER_HEIGHT;
         visibleRows = Math.max(1, Math.min(rows.size(), available / ROW_HEIGHT));
 
-        int footerY = LIST_TOP + Math.max(visibleRows * ROW_HEIGHT, tabs * (ROW_HEIGHT + 3)) + 8;
+        footerY = LIST_TOP + Math.max(visibleRows * ROW_HEIGHT, tabs * (TAB_HEIGHT + TAB_GAP)) + 8;
+        // 下のボタン。<b>並ぶ数はページで変わる</b>（コピーは車の音だけ、元に戻すは変える項目のあるページだけ）ので、
+        // 位置を決め打ちせず、並べる数に合わせて右の枠の中央へまとめて置く。決め打ちしていた頃は、コピーの無い
+        // ページで「元に戻す」が 3 つ並びの右端の位置に置かれ、枠からはみ出して画面の外へ出ていた
+        List<UiButton> footer = new ArrayList<>();
         if (carId != null) {
             // パック用の音: 決まった値を JSON で取り出す・動かした値を捨てる
             CarId id = carId;
-            addRenderableWidget(UiButton.builder(RaceText.translatable("screen.kurumamod.menu.car_sound.copy"),
+            footer.add(UiButton.builder(RaceText.translatable("screen.kurumamod.menu.car_sound.copy"),
                             button -> copySoundsJson(id))
-                    .bounds(panelLeft + PANEL_WIDTH / 2 - 190, footerY, 120, 20)
+                    .bounds(0, footerY, FOOTER_BUTTON_WIDTH, 20)
                     .build());
         }
+        footer.add(UiButton.builder(RaceText.translatable("gui.done"), button -> onClose())
+                .bounds(0, footerY, FOOTER_BUTTON_WIDTH, 20)
+                .build());
         // 元に戻す。車の音のページは動かした値を捨ててパックの定義へ、ほかのページはそのページの項目を既定値へ
         CarId soundCar = carId;
         if (soundCar != null || !resets.isEmpty()) {
-            addRenderableWidget(UiButton.builder(RaceText.translatable("screen.kurumamod.menu.reset"),
+            footer.add(UiButton.builder(RaceText.translatable("screen.kurumamod.menu.reset"),
                             button -> {
                                 if (soundCar != null) {
                                     CarSoundSet.clearDebugOverride(soundCar);
@@ -259,12 +263,16 @@ public class KurumaMenuScreen extends UiScreen {
                                     resets.forEach(Runnable::run);
                                 }
                             })
-                    .bounds(panelLeft + PANEL_WIDTH / 2 + 70, footerY, 120, 20)
+                    .bounds(0, footerY, FOOTER_BUTTON_WIDTH, 20)
                     .build());
         }
-        addRenderableWidget(UiButton.builder(RaceText.translatable("gui.done"), button -> onClose())
-                .bounds(panelLeft + PANEL_WIDTH / 2 - 60, footerY, 120, 20)
-                .build());
+        int footerWidth = footer.size() * FOOTER_BUTTON_WIDTH + (footer.size() - 1) * FOOTER_BUTTON_GAP;
+        int footerLeft = panelLeft + (PANEL_WIDTH - footerWidth) / 2;
+        for (int i = 0; i < footer.size(); i++) {
+            UiButton button = footer.get(i);
+            button.setX(footerLeft + i * (FOOTER_BUTTON_WIDTH + FOOTER_BUTTON_GAP));
+            addRenderableWidget(button);
+        }
 
         scroll = Math.max(0, Math.min(scroll, rows.size() - visibleRows));
         layout();
@@ -277,6 +285,34 @@ public class KurumaMenuScreen extends UiScreen {
     private void controlsPage() {
         for (CarClient.HelpLine line : CarClient.get().helpLines()) {
             rows.add(new Row(RaceText.translatable(line.descriptionKey()), null, false, null, null, line.key()));
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // リンク
+    // ------------------------------------------------------------------
+
+    /** リンクのページに並べる先（名前の翻訳キーの末尾と URL）。 */
+    private static final String[][] LINKS = {
+            {"player_guide", "https://kuruma.jdm-mc.com/play.html"},
+            {"pack_guide", "https://kuruma.jdm-mc.com/guide.html"},
+            {"discord", "https://discord.gg/q3YNqaveRd"},
+    };
+
+    /**
+     * サイトと Discord へのリンク。押すとバニラと同じ確認画面（開く・コピー・やめる）を経てブラウザで開く
+     * （{@link CarClient#openLink}）。ボタンの説明に URL を出す。
+     */
+    private void linksPage() {
+        for (String[] link : LINKS) {
+            String url = link[1];
+            UiButton open = UiButton.builder(RaceText.translatable("screen.kurumamod.menu.links.open"),
+                            button -> CarClient.get().openLink(url))
+                    .tooltip(UiTooltip.create(RaceText.literal(url)))
+                    .bounds(widgetLeft(), 0, widgetWidth(), 18)
+                    .build();
+            addRenderableWidget(open);
+            rows.add(new Row(RaceText.translatable("screen.kurumamod.menu.links." + link[0]), open, false));
         }
     }
 
@@ -533,6 +569,32 @@ public class KurumaMenuScreen extends UiScreen {
         }
     }
 
+    private int tabTop(int index) {
+        return LIST_TOP + index * (TAB_HEIGHT + TAB_GAP);
+    }
+
+    private boolean insideTab(double mouseX, double mouseY, int index) {
+        int top = tabTop(index);
+        return mouseX >= sidebarLeft && mouseX < sidebarLeft + SIDEBAR_WIDTH && mouseY >= top && mouseY < top + TAB_HEIGHT;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // 左の区切り（ボタンではなく自分で描いているので、押されたかもここで見る）
+        for (int t = 0; t < tabCount; t++) {
+            if (insideTab(mouseX, mouseY, t)) {
+                Page each = Page.values()[t];
+                if (each != page) {
+                    page = each;
+                    scroll = 0;
+                    rebuildWidgets();
+                }
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double delta) {
         int max = Math.max(0, rows.size() - visibleRows);
@@ -563,13 +625,25 @@ public class KurumaMenuScreen extends UiScreen {
         renderTransparentBackground(graphics);
 
         int listHeight = visibleRows * ROW_HEIGHT;
-        graphics.fill(panelLeft - 5, LIST_TOP - 5, panelLeft + PANEL_WIDTH + 5,
-                LIST_TOP + listHeight + 3, COLOR_PANEL);
-        for (int i = 0; i < rows.size(); i++) {
-            Row row = rows.get(i);
-            if (row.visible && ((i - scroll) & 1) == 0) {
-                graphics.fill(panelLeft - 3, row.y - 2, panelLeft + PANEL_WIDTH + 3,
-                        row.y + ROW_HEIGHT - 3, COLOR_STRIPE);
+
+        // 左の区切り。J の画面と同じ箱で、選んでいるものは黄色の地に黒い文字
+        for (int t = 0; t < tabCount; t++) {
+            Page each = Page.values()[t];
+            int top = tabTop(t);
+            boolean selected = each == page;
+            boolean hovered = insideTab(mouseX, mouseY, t);
+            ScreenStyle.tileBox(graphics, sidebarLeft, top, SIDEBAR_WIDTH, TAB_HEIGHT, selected, hovered, TAB_HEIGHT);
+            String name = font.plainSubstrByWidth(RaceText.translatable(each.translationKey()).getString(), SIDEBAR_WIDTH - 10);
+            graphics.drawString(font, name, sidebarLeft + 6, top + 6,
+                    selected ? ScreenStyle.LABEL_ON_ACCENT : ScreenStyle.LABEL, false);
+        }
+
+        // 行の下敷き（J の画面と同じ濃さを交互に）。見出しの行は敷かない
+        for (int r = 0; r < rows.size(); r++) {
+            Row row = rows.get(r);
+            if (row.visible && !row.isHeader) {
+                graphics.fill(panelLeft - 4, row.y - 2, panelLeft + PANEL_WIDTH + 4, row.y + ROW_HEIGHT - 3,
+                        ((r - scroll) & 1) == 0 ? ScreenStyle.ROW : ScreenStyle.ROW_ALT);
             }
         }
 
@@ -582,7 +656,7 @@ public class KurumaMenuScreen extends UiScreen {
 
         super.render(graphics, mouseX, mouseY, partialTick);
 
-        graphics.drawCenteredString(font, title, width / 2, TITLE_Y, 0xFFFFFFFF);
+        graphics.drawCenteredString(font, title, width / 2, TITLE_Y, ScreenStyle.LABEL);
 
         for (Row row : rows) {
             if (!row.visible) {
@@ -591,23 +665,33 @@ public class KurumaMenuScreen extends UiScreen {
             if (row.keyName != null) {
                 // 操作説明: キーを左（黄色）、説明を右に
                 graphics.drawString(font, font.plainSubstrByWidth(row.keyName, CONTROLS_KEY_WIDTH - GAP), panelLeft,
-                        row.y + 5, COLOR_KEY, false);
+                        row.y + 5, ScreenStyle.ACCENT, false);
                 graphics.drawString(font, font.plainSubstrByWidth(row.label.getString(), PANEL_WIDTH - CONTROLS_KEY_WIDTH),
-                        panelLeft + CONTROLS_KEY_WIDTH, row.y + 5, COLOR_NAME, false);
+                        panelLeft + CONTROLS_KEY_WIDTH, row.y + 5, ScreenStyle.LABEL, false);
                 continue;
             }
             String name = row.label.getString();
+            if (row.isHeader) {
+                // 見出し: 左に短い黄色の線、文字は白。黄色の文字は「変えた項目」なので使わない
+                graphics.fill(panelLeft - 4, row.y + 4, panelLeft - 4 + HEADER_MARK, row.y + 13, ScreenStyle.ACCENT);
+                graphics.drawString(font, font.plainSubstrByWidth(name, PANEL_WIDTH), panelLeft + 2, row.y + 5,
+                        ScreenStyle.LABEL, false);
+                continue;
+            }
             graphics.drawString(font,
                     font.plainSubstrByWidth(name, row.widget == null ? PANEL_WIDTH : LABEL_WIDTH - GAP),
                     panelLeft, row.y + 5,
-                    row.isHeader ? COLOR_HEADER : row.isChanged() ? ScreenStyle.ACCENT : COLOR_NAME, false);
+                    row.isChanged() ? ScreenStyle.ACCENT : ScreenStyle.LABEL, false);
         }
 
         renderScrollBar(graphics, listHeight);
 
-        graphics.drawCenteredString(font, RaceText.translatable(shownPage() == Page.CAR_SOUND
-                        ? "screen.kurumamod.menu.car_sound.hint" : "screen.kurumamod.menu.hint"),
-                width / 2, LIST_TOP + listHeight + 32, COLOR_HINT);
+        // 「すぐ効く・閉じたら保存」の案内は、変える項目のあるページだけ。ボタンの下に、右の枠の中央を揃えて置く
+        if (shownPage() == Page.CAR_SOUND || !resets.isEmpty()) {
+            graphics.drawCenteredString(font, RaceText.translatable(shownPage() == Page.CAR_SOUND
+                            ? "screen.kurumamod.menu.car_sound.hint" : "screen.kurumamod.menu.hint"),
+                    panelLeft + PANEL_WIDTH / 2, footerY + 26, ScreenStyle.HINT);
+        }
     }
 
     private void renderScrollBar(UiGraphics graphics, int listHeight) {
@@ -616,10 +700,10 @@ public class KurumaMenuScreen extends UiScreen {
             return;
         }
         int left = panelLeft + PANEL_WIDTH + 8;
-        graphics.fill(left, LIST_TOP, left + 3, LIST_TOP + listHeight, 0x40FFFFFF);
+        graphics.fill(left, LIST_TOP, left + 3, LIST_TOP + listHeight, ScreenStyle.ROW_ALT);
         int thumb = Math.max(12, listHeight * visibleRows / total);
         int top = LIST_TOP + (listHeight - thumb) * scroll / (total - visibleRows);
-        graphics.fill(left, top, left + 3, top + thumb, 0xC0FFFFFF);
+        graphics.fill(left, top, left + 3, top + thumb, ScreenStyle.ACCENT);
     }
 
     /**

@@ -124,6 +124,12 @@ final class McCarClient implements CarClient {
         Minecraft.getInstance().keyboardHandler.setClipboard(text);
     }
 
+    @Override
+    public void openLink(String url) {
+        // バニラの確認画面（開く・コピー・やめる）。trusted＝自分たちのサイトなので「信頼できないリンク」の警告は出さない
+        net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(url, Minecraft.getInstance().screen, true);
+    }
+
     /** 車を core の {@link DrivenCar} として包む。 */
     static DrivenCar wrap(CarEntity car) {
         return car == null ? null : new DrivenCar() {
