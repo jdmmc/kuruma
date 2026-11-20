@@ -397,12 +397,12 @@ def tile(cls, anchor, img, alt, small, h, p):
 
 
 NEWS = [
-    (("Races from the K screen", "レースは K の画面から"), ("Host, join, start and end races from one screen. An invite shows up when someone opens a race.", "主催・参加・開始・終了を 1 つの画面で。誰かがレースを開くと招待が届きます。")),
-    (("Regulations and classes", "レギュレーションとクラス"), ("Cap power, weight, grip and downforce, save the rules as a class, and race under them.", "出力・車重・グリップ・ダウンフォースの上限を決め、クラスとして保存して、その条件で走れます。")),
-    (("Time attack in classes", "クラスごとのタイムアタック"), ("Best laps are kept per course and class, so laps run under the same rules compete.", "ベストラップをコースとクラスごとに記録。同じ条件で走ったラップどうしで競えます。")),
-    (("Broadcast-style race HUD", "中継風のレース HUD"), ("Start lights, a live tower, your gap at every checkpoint, results, and spectating.", "スタートシグナル、リアルタイムの順位、チェックポイントごとの差、結果、観戦も。")),
-    (("Braking while turning", "曲がりながらのブレーキ"), ("ABS keeps grip for steering, so full braking with full lock turns about twice as far.", "ABS が舵のぶんのグリップを残すので、フルブレーキでいっぱいに切ると 2 倍ほど曲がります。")),
-    (("km/h or mph", "km/h か mph か"), ("Choose the speed unit for the speedometer and the setup screens.", "速度計とセッティング画面の速度の単位を選べます。")),
+    (("Gamepad rumble", "パッドの振動"), ("The pad rumbles on collisions, kerbs, tyre slip and bumps in the road, with a strength for each.", "衝突・縁石・タイヤの滑り・路面の段差でパッドが震えます。強さは種類ごとに決められます。")),
+    (("Force feedback on every version", "すべての版でフォースフィードバック"), ("Steering wheels get force feedback on 1.20.1 and 1.21.1 too, not only on 26.3.", "26.3 だけでなく、1.20.1 と 1.21.1 でもハンコンにフォースフィードバックが掛かります。")),
+    (("New FFB effects", "FFB のエフェクト"), ("Minimum force, kerb, slip, impact and road effects, and a self-centering slider.", "最小加重、縁石・スリップ・衝突・ロードのエフェクト、戻す力のスライダー。")),
+    (("Gamepad and wheel side by side", "パッドとハンコンを並べて"), ("Each keeps its own bindings, and whichever you touch drives the car.", "それぞれが自分の割り当てを持ち、触った方で車が動きます。")),
+    (("glTF cars with animations", "glTF の車とアニメーション"), ("Car packs can animate pop-up headlights, gear levers, pedals and gauges.", "カーパックでリトラクタブルライト・シフトレバー・ペダル・メーターを動かせます。")),
+    (("Anti-spin assist", "スピン防止の補助"), ("A slider in the setup screen. Turn it down to hold a shallow drift.", "セッティング画面のスライダーに。下げると浅いドリフトを続けられます。")),
 ]
 news = "".join(f"<div><dt>{T(*h)}</dt><dd>{T(*d)}</dd></div>" for h, d in NEWS)
 cards = "".join(model_card(m) for m in MODELS.values())
@@ -511,8 +511,8 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
     <div class="split" style="align-items:start">
       <div>
         <div class="eyebrow">{T("What's new", "新着")}</div>
-        <h2 class="title">KurumaMod 2.1.0</h2>
-        <p>{T("Racing rebuilt around the K key: host and join from a screen, regulations, classes, class-based time attack and spectating.", "レースを K キー中心に作り直しました。画面から主催と参加、レギュレーション、クラス、クラスごとのタイムアタック、観戦。")}</p>
+        <h2 class="title">KurumaMod 2.2.0</h2>
+        <p>{T("Feel the road through your controller: gamepad rumble, force feedback on every version with new effects, and glTF cars with animations.", "コントローラーで路面を感じる。パッドの振動、すべての版でのフォースフィードバックと新しいエフェクト、glTF の車とアニメーション。")}</p>
         <div class="cta-row"><a class="btn arrow" href="{CF}" target="_blank" rel="noopener">{ICON_CF}{T("Download on CurseForge", "CurseForge でダウンロード")}</a><a class="btn arrow" href="{MR}" target="_blank" rel="noopener">{ICON_MR}{T("Download on Modrinth", "Modrinth でダウンロード")}</a></div>
       </div>
       <dl class="news-list">{news}</dl>
