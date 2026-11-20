@@ -130,6 +130,10 @@ public final class CarCore {
 
     /** 4 輪の接地面を探すもの。世界を読む口は版の車が持つ（{@link GroundSensor.World}）。 */
     private final GroundSensor ground;
+    /** 各輪が前の刻みで浮いていたか（荷重 0）。着地を見つけるため（ロードエフェクト用）。 */
+    private final boolean[] wheelAirborne = new boolean[Wheel.COUNT];
+    /** このティックのうちに各輪が着地した速さの最大 [m/s]（地面へ近づく向きを正）。着地していなければ 0。 */
+    private final double[] landingSpeed = new double[Wheel.COUNT];
     /** 車体の周りのブロックの当たり判定の箱。物理の 1 ティックの間、使い回す。 */
     private final BlockField blockField = new BlockField();
     /** 路面の濡れ具合 0..1。天候から作るので同期も保存もしない。 */
@@ -986,6 +990,8 @@ public final class CarCore {
         Arrays.fill(state.wheelSlipRatio, 0.0);
         // 段差の立ち上がり制限は前ティックの値を見るので、引き継いだ時点では捨てる
         ground.forgetHeights();
+        // 引き継いだ瞬間の接地を着地と取らない
+        Arrays.fill(wheelAirborne, false);
     }
 
     /**
@@ -1004,6 +1010,9 @@ public final class CarCore {
         double x = host.posX();
         double z = host.posZ();
         fillBlockField(body, x, z);
+        // ロードエフェクトの段差・着地はティックごとに溜め直す
+        ground.beginTick();
+        Arrays.fill(landingSpeed, 0.0);
         double dt = TICK_SECONDS / PHYSICS_SUBSTEPS;
         double impact = 0.0;
         boolean wall = false;
@@ -1018,8 +1027,21 @@ public final class CarCore {
             // 接地は物理の 1 刻みごとに探す。1 ティックに 1 回だと、20m/s では次に探すまでに 1m 進み、
             // その間に越えた段の縁を知らないまま新しい段の中を走って、スラブの坂でタイヤが床に埋まった
             ground.update(state, baseSpec, spec(), wetness, x, z, dt);
+            // 着地の速さは、刻みの前（バネに受け止められる前）のハードポイントの落ちる速さで取る
+            double[] fallSpeed = new double[Wheel.COUNT];
+            for (Wheel wheel : Wheel.VALUES) {
+                fallSpeed[wheel.ordinal()] = -state.hardpointVerticalSpeed(
+                        carSpec.wheelForwardOffset(wheel), carSpec.wheelRightOffset(wheel));
+            }
             // 変速の要求は押した瞬間の 1 回なので、最初の刻みにだけ渡す
             CarPhysics.step(carSpec, state, ground.contact(), dt, i == 0 ? input : input.withoutShift());
+            for (int w = 0; w < Wheel.COUNT; w++) {
+                boolean airborne = !(state.wheelLoad[w] > 0.0);
+                if (wheelAirborne[w] && !airborne) {
+                    landingSpeed[w] = Math.max(landingSpeed[w], fallSpeed[w]);
+                }
+                wheelAirborne[w] = airborne;
+            }
             CarBody.Result hit = body.solve(carSpec, state, ground.contact(), x, z, blockField, dt);
             impact = Math.max(impact, hit.impact);
             terrainImpact = Math.max(terrainImpact, hit.impact);
@@ -1290,6 +1312,22 @@ public final class CarCore {
      */
     public boolean isOnCurb(Wheel wheel) {
         return hasLocalState() && ground.curbs()[wheel.ordinal()];
+    }
+
+    /**
+     * この 1 ティックでその輪の真下の地面が跳んだ量 [m]（上りも下りも正。ロードエフェクト用）。
+     * 手元で解いている車だけが分かり、ほかは 0。
+     */
+    public double roadBump(Wheel wheel) {
+        return hasLocalState() ? ground.bumps()[wheel.ordinal()] : 0.0;
+    }
+
+    /**
+     * この 1 ティックでその輪が着地した速さ [m/s]（浮いていた輪が地面に着いた瞬間の、地面へ近づく速さ。ロードエフェクト用）。
+     * 着地していなければ 0。手元で解いている車だけが分かり、ほかは 0。
+     */
+    public double landingSpeed(Wheel wheel) {
+        return hasLocalState() ? landingSpeed[wheel.ordinal()] : 0.0;
     }
 
     /**

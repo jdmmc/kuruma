@@ -333,6 +333,11 @@ public class ControllerScreen extends UiScreen {
         addRenderableWidget(new StrengthSlider(right, y + 2, w - half - 6, "screen.kurumamod.controller.feedback.impact",
                 ControllerInput.feedbackImpact(), ControllerInput::setFeedbackImpact));
         y += ROW_HEIGHT;
+        // ロードエフェクトと、その閾値（振動の段差と共通）
+        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, half, "screen.kurumamod.controller.feedback.road",
+                ControllerInput.feedbackRoad(), ControllerInput::setFeedbackRoad));
+        addRenderableWidget(new RoadThresholdSlider(right, y + 2, w - half - 6));
+        y += ROW_HEIGHT;
         addRenderableWidget(UiButton.builder(
                         RaceText.translatable(ControllerInput.feedbackInvert()
                                 ? "screen.kurumamod.controller.feedback.inverted"
@@ -385,6 +390,11 @@ public class ControllerScreen extends UiScreen {
             slider.active = on && kindOn;
             y += ROW_HEIGHT;
         }
+        // 段差の閾値（FFB のロードエフェクトと共通）。段差の行の強さの下にそろえる
+        RoadThresholdSlider threshold = addRenderableWidget(new RoadThresholdSlider(x + toggle + 6, y + 2,
+                bodyRight - x - toggle - 6));
+        threshold.active = on && ControllerInput.rumbleEnabled(Rumble.Kind.ROAD);
+        y += ROW_HEIGHT;
         noteTop = y + 6;
     }
 
@@ -1108,6 +1118,33 @@ public class ControllerScreen extends UiScreen {
     }
 
     private record Row(ControllerAction action, int y, int changeX, UiButton invert) {
+    }
+
+    /** ロードエフェクトの閾値（1/16 ブロック単位、1〜16）。FFB と振動で共通の値。 */
+    private static final class RoadThresholdSlider extends UiSlider {
+
+        private static final int MIN = 1;
+        private static final int MAX = ControllerInput.ROAD_THRESHOLD_MAX;
+
+        RoadThresholdSlider(int x, int y, int width) {
+            super(x, y, width, 20, RaceText.empty(),
+                    (ControllerInput.roadThreshold() - MIN) / (double) (MAX - MIN));
+            updateMessage();
+        }
+
+        private int stepped() {
+            return MIN + (int) Math.round(value * (MAX - MIN));
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(RaceText.translatable("screen.kurumamod.controller.road_threshold", stepped()));
+        }
+
+        @Override
+        protected void applyValue() {
+            ControllerInput.setRoadThreshold(stepped());
+        }
     }
 
     /** 強さ（0〜100%、5% 刻み）。フォースフィードバックと振動で使う。 */

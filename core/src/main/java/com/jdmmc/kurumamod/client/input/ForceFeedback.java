@@ -53,8 +53,12 @@ import com.jdmmc.kurumamod.physics.Wheel;
  *       <b>震わせる細かさは fps で決まる</b>（毎フレーム送るので、30fps では 15 回/秒が上限）</li>
  *   <li><b>衝突エフェクト</b>（{@link #impactLevel}）… ぶつかった瞬間に左右へ揺さぶり、{@link #IMPACT_DECAY_SECONDS} で抜く。
  *       強さはぶつかった速さ（{@link #IMPACT_MIN}〜{@link #IMPACT_FULL} m/s）。パッドの振動の衝突と同じ下限・上限</li>
+ *   <li><b>ロードエフェクト</b>（{@link #roadLevel}。AC の Road effect。2026-11-20）… 輪の真下の地面が閾値より大きく跳んだら、
+ *       ハンドルをコツッと揺さぶって {@link #ROAD_DECAY_SECONDS} で抜く。拾い方は {@link RoadBump}（パッドの振動の段差と同じ閾値）。
+ *       前輪の片側だけが越えたら、最初の一押しはその側へ（段に取られる向き）。両輪・後輪だけなら 1 回ごとに向きを入れ替える。
+ *       <b>閾値は 1/16 ブロック単位</b>——ブロックの路面は低い段だらけなので、全部拾うと走っている間ずっと震える</li>
  * </ul>
- * <p>縁石・スリップ・衝突は合わせても {@link #EFFECT_MAX} まで。</p>
+ * <p>縁石・スリップ・衝突・ロードは合わせても {@link #EFFECT_MAX} まで。</p>
  */
 public final class ForceFeedback {
 
@@ -130,6 +134,10 @@ public final class ForceFeedback {
     static final double IMPACT_DECAY_SECONDS = 0.12;
     /** 衝突の揺さぶりの速さ [回/秒]。30fps でも 1 往復に 2 フレーム取れる。 */
     static final double IMPACT_HZ = 15.0;
+    /** ロードエフェクトの一打ちが抜けていく時定数 [s]。衝突より短く、1〜2 往復で消える。 */
+    static final double ROAD_DECAY_SECONDS = 0.06;
+    /** ロードエフェクトの揺さぶりの速さ [回/秒]。 */
+    static final double ROAD_HZ = 15.0;
 
     /**
      * 力を出す口。版が {@link #setOutput} で置く。
@@ -262,6 +270,10 @@ public final class ForceFeedback {
     /** 衝突の強さ（0〜1。来たときに上げ、毎フレーム抜く）と揺さぶりの位相（0〜1）。 */
     private static double kick;
     private static double kickPhase;
+    /** ロードエフェクトの強さ（0〜1。段を越えたときに上げ、毎フレーム抜く）・位相（0〜1）・最初に押す向き。 */
+    private static double roadKick;
+    private static double roadPhase;
+    private static double roadSign = 1.0;
 
     private ForceFeedback() {
     }
@@ -294,6 +306,7 @@ public final class ForceFeedback {
             kerbSpeed = 0.0;
             slip = 0.0;
             kick = 0.0;
+            roadKick = 0.0;
             SLIP.reset();
             return;
         }
@@ -310,6 +323,24 @@ public final class ForceFeedback {
         double slipping = SLIP.level(SLIP_REAR_SHARE);
         drive(car.steeringTorque(ControllerInput.feedbackCaster()), Math.hypot(state.forwardSpeed, state.lateralSpeed),
                 front ? 1.0 : rear ? KERB_REAR_SHARE : 0.0, slipping);
+        RoadBump.Hit hit = RoadBump.of(car, ControllerInput.roadThresholdMeters());
+        bump(hit.level(), hit.side());
+    }
+
+    /**
+     * 段を越えた（ロードエフェクト）。{@link #tick} から呼ぶ（ゲーム抜きで vJoy へ流して確かめるときは直接呼ぶ）。
+     *
+     * @param level 強さ（0〜1）。0 なら何もしない
+     * @param side  越えた側。前輪の左だけなら -1、右だけなら 1、両方・後輪だけなら 0（前の一打ちと逆の向きから）
+     */
+    static void bump(double level, int side) {
+        if (!(level > 0.0) || level < roadKick) {
+            return;
+        }
+        // 新しい一打ちは頭（いちばん強い向き）から揺さぶり直す
+        roadKick = Math.min(1.0, level);
+        roadPhase = 0.0;
+        roadSign = side != 0 ? side : -roadSign;
     }
 
     /**
@@ -405,7 +436,8 @@ public final class ForceFeedback {
         // 縁石・滑りは変化の速さの上限を通したあとに足す（振れ幅は合わせて EFFECT_MAX まで）。合わせても強さの上限は越えない
         double effects = kerbLevel(elapsed, ControllerInput.feedbackKerb(), limit)
                 + slipLevel(elapsed, ControllerInput.feedbackSlip(), limit)
-                + impactLevel(elapsed, ControllerInput.feedbackImpact(), limit);
+                + impactLevel(elapsed, ControllerInput.feedbackImpact(), limit)
+                + roadLevel(elapsed, ControllerInput.feedbackRoad(), limit);
         effects = Math.max(-EFFECT_MAX, Math.min(EFFECT_MAX, effects));
         double level = Math.max(-limit, Math.min(limit, current + effects));
         try {
@@ -467,6 +499,27 @@ public final class ForceFeedback {
         kickPhase = (kickPhase + flickerStep(dt, IMPACT_HZ)) % 1.0;
         double amplitude = Math.min(EFFECT_MAX, limit * EFFECT_GAIN_SHARE) * setting * kick;
         return kickPhase < 0.5 ? amplitude : -amplitude;
+    }
+
+    /**
+     * ロードエフェクトの今の値（機器の最大に対する割合）。毎フレーム呼ぶ（抜いていく・位相を進める）。
+     * 最初の半周期は {@link #roadSign} の向きへ押し、あとは入れ替えながら抜ける。
+     *
+     * @param setting ロードエフェクトの設定（0〜1）
+     * @param limit   強さ（ゲイン × 立ち上がり）
+     */
+    private static double roadLevel(double dt, double setting, double limit) {
+        if (roadKick < 0.01 || setting <= 0.0) {
+            roadKick = 0.0;
+            return 0.0;
+        }
+        double amplitude = Math.min(EFFECT_MAX, limit * EFFECT_GAIN_SHARE) * setting * roadKick;
+        double value = roadSign * (roadPhase < 0.5 ? amplitude : -amplitude);
+        // 位相を進めるのも抜くのも出したあと。先にやると 1 フレーム目が fps しだいで削られ（vJoy で 30fps 0.086・
+        // 60fps 0.113・144fps 0.133。2026-11-20）、30fps では半周先（逆の向き）にもなる
+        roadPhase = (roadPhase + flickerStep(dt, ROAD_HZ)) % 1.0;
+        roadKick *= Math.exp(-dt / ROAD_DECAY_SECONDS);
+        return value;
     }
 
     /**
@@ -555,8 +608,9 @@ public final class ForceFeedback {
         current = 0.0;
         fade = 0.0;
         fadeSeconds = FADE_IN_SECONDS;
-        // 止めている間の衝突は、戻ったときに出さない
+        // 止めている間の衝突・段差は、戻ったときに出さない
         kick = 0.0;
+        roadKick = 0.0;
         if (wasOutput) {
             try {
                 output.stop();

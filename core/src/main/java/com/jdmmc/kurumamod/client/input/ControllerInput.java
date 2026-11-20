@@ -159,6 +159,10 @@ public final class ControllerInput {
     private static double feedbackSlip;
     /** 衝突エフェクトの強さ（0〜1）。 */
     private static double feedbackImpact = ControllerInput.FEEDBACK_IMPACT_DEFAULT;
+    /** ロードエフェクトの強さ（0〜1）。 */
+    private static double feedbackRoad = ControllerInput.FEEDBACK_ROAD_DEFAULT;
+    /** ロードエフェクト（FFB・振動の両方）の閾値 [1/16 ブロック]。これより低い段は無視する。 */
+    private static int roadThreshold = ControllerInput.ROAD_THRESHOLD_DEFAULT;
     // パッドの振動の設定（Rumble が読む）
     private static boolean rumbleEnabled = true;
     /** 振動の種類ごとの有効・強さ（0〜1。モーターの最大に対する割合）。 */
@@ -399,6 +403,49 @@ public final class ControllerInput {
         save();
     }
 
+    /** ロードエフェクトの既定（パッドの振動の段差と同じ）。 */
+    public static final double FEEDBACK_ROAD_DEFAULT = 0.4;
+
+    /** ロードエフェクト（段差を越えた一打ち）の強さ（0〜1）。 */
+    public static double feedbackRoad() {
+        load();
+        return feedbackRoad;
+    }
+
+    public static void setFeedbackRoad(double value) {
+        load();
+        feedbackRoad = clamp01(value, FEEDBACK_ROAD_DEFAULT);
+        save();
+    }
+
+    /**
+     * ロードエフェクトの閾値の既定・上限 [1/16 ブロック]。既定は 3/16——1/16 の層のブロックの坂や、
+     * 土の道（15/16）の境目の 1/16 では震えず、2/16 でも震えない。
+     */
+    public static final int ROAD_THRESHOLD_DEFAULT = 3;
+    public static final int ROAD_THRESHOLD_MAX = 16;
+
+    /** ロードエフェクトの閾値 [1/16 ブロック]（1〜{@link #ROAD_THRESHOLD_MAX}）。FFB と振動で共通。 */
+    public static int roadThreshold() {
+        load();
+        return roadThreshold;
+    }
+
+    /** ロードエフェクトの閾値 [m]。 */
+    public static double roadThresholdMeters() {
+        return roadThreshold() / 16.0;
+    }
+
+    public static void setRoadThreshold(int sixteenths) {
+        load();
+        roadThreshold = clampRoadThreshold(sixteenths);
+        save();
+    }
+
+    private static int clampRoadThreshold(int sixteenths) {
+        return Math.max(1, Math.min(ROAD_THRESHOLD_MAX, sixteenths));
+    }
+
     /** フォースフィードバックの設定をすべて既定に戻す（J の FFB のページの「既定に戻す」）。 */
     public static void resetFeedback() {
         load();
@@ -410,6 +457,8 @@ public final class ControllerInput {
         feedbackKerb = FEEDBACK_KERB_DEFAULT;
         feedbackSlip = 0.0;
         feedbackImpact = FEEDBACK_IMPACT_DEFAULT;
+        feedbackRoad = FEEDBACK_ROAD_DEFAULT;
+        roadThreshold = ROAD_THRESHOLD_DEFAULT;
         save();
     }
 
@@ -419,6 +468,7 @@ public final class ControllerInput {
         rumbleEnabled = true;
         RUMBLE_KIND_ENABLED.clear();
         RUMBLE_KIND_STRENGTH.clear();
+        roadThreshold = ROAD_THRESHOLD_DEFAULT;
         save();
     }
 
@@ -535,6 +585,9 @@ public final class ControllerInput {
                 if (ffb.has("impact")) {
                     feedbackImpact = clamp01(ffb.get("impact").getAsDouble(), FEEDBACK_IMPACT_DEFAULT);
                 }
+                if (ffb.has("road")) {
+                    feedbackRoad = clamp01(ffb.get("road").getAsDouble(), FEEDBACK_ROAD_DEFAULT);
+                }
             }
             if (root.has("rumble")) {
                 JsonObject rumble = root.getAsJsonObject("rumble");
@@ -555,6 +608,9 @@ public final class ControllerInput {
                                 ? Math.max(0.0, Math.min(1.0, value)) : kind.defaultStrength());
                     }
                 }
+            }
+            if (root.has("road_threshold")) {
+                roadThreshold = clampRoadThreshold(root.get("road_threshold").getAsInt());
             }
             if (root.has("wheel_rotation")) {
                 wheelRotation = clampRotation(root.get("wheel_rotation").getAsInt());
@@ -632,6 +688,7 @@ public final class ControllerInput {
         ffb.addProperty("kerb", feedbackKerb);
         ffb.addProperty("slip", feedbackSlip);
         ffb.addProperty("impact", feedbackImpact);
+        ffb.addProperty("road", feedbackRoad);
         root.add("force_feedback", ffb);
         JsonObject rumble = new JsonObject();
         rumble.addProperty("enabled", rumbleEnabled);
@@ -642,6 +699,8 @@ public final class ControllerInput {
             rumble.add(kind.key(), each);
         }
         root.add("rumble", rumble);
+        // ロードエフェクトの閾値は FFB と振動で共通なので、いちばん上に置く（1/16 ブロック単位）
+        root.addProperty("road_threshold", roadThreshold);
         root.addProperty("wheel_rotation", wheelRotation);
         // いちばん上の階層がゲームパッド（割り当てが 1 組だった頃と同じ場所）、"wheel" の中がハンコン
         writeBindings(root, PROFILES.get(Setup.PAD));
