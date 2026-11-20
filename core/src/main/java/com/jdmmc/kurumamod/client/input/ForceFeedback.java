@@ -56,7 +56,7 @@ import com.jdmmc.kurumamod.physics.Wheel;
  *   <li><b>ロードエフェクト</b>（{@link #roadLevel}。AC の Road effect。2026-11-20）… 輪の真下の地面が閾値より大きく跳んだら、
  *       ハンドルをコツッと揺さぶって {@link #ROAD_DECAY_SECONDS} で抜く。拾い方は {@link RoadBump}（パッドの振動の段差と同じ閾値）。
  *       前輪の片側だけが越えたら、最初の一押しはその側へ（段に取られる向き）。両輪・後輪だけなら 1 回ごとに向きを入れ替える。
- *       <b>閾値は 1/16 ブロック単位</b>——ブロックの路面は低い段だらけなので、全部拾うと走っている間ずっと震える</li>
+ *       着地も同じ一打ち。<b>閾値は上りと着地で別々に、1/16 ブロック単位</b>——ブロックの路面は低い段だらけなので、全部拾うと走っている間ずっと震える</li>
  * </ul>
  * <p>縁石・スリップ・衝突・ロードは合わせても {@link #EFFECT_MAX} まで。</p>
  */
@@ -323,7 +323,7 @@ public final class ForceFeedback {
         double slipping = SLIP.level(SLIP_REAR_SHARE);
         drive(car.steeringTorque(ControllerInput.feedbackCaster()), Math.hypot(state.forwardSpeed, state.lateralSpeed),
                 front ? 1.0 : rear ? KERB_REAR_SHARE : 0.0, slipping);
-        RoadBump.Hit hit = RoadBump.of(car, ControllerInput.roadThresholdMeters());
+        RoadBump.Hit hit = RoadBump.of(car);
         bump(hit.level(), hit.side());
     }
 

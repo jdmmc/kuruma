@@ -9,18 +9,20 @@ import com.jdmmc.kurumamod.physics.Wheel;
  * ロードエフェクト（路面の段差を越えた一打ち）の拾い方。FFB（{@link ForceFeedback}）とパッドの振動（{@link Rumble}）が
  * 同じものを使う。
  *
- * <p><b>見るのは各輪の真下の地面が 1 ティックで跳んだ量</b>（{@link CarCore#roadBump}）。物理へ渡す地面は先読みの斜面で
+ * <p><b>見るのは各輪の真下の地面が 1 ティックで上がった量</b>（{@link CarCore#roadBump}。上りだけ。下りの段は着地として拾う）。物理へ渡す地面は先読みの斜面で
  * ならしてあるので、サスの動きや荷重から拾うと低い段ほどぼやける。こちらはならす前の高さなので、1/16 ブロックの段も
  * 0.0625m として出る。</p>
  *
  * <p><b>着地も同じ一打ちにする</b>（2026-11-20、ユーザーの判断。「地面からの衝撃」なので衝突ではなくこちら）。浮いていた輪が
  * 接地した瞬間の落ちる速さ（{@link CarCore#landingSpeed}）を、その速さになるまで落ちた高さ（v²/2g）に直して段差と同じに扱う。
- * <b>閾値も強さの計算も段差と共通</b>——閾値 3/16 なら 1.9 m/s より遅い着地（段を降りただけ）では震えない。
+ * <b>強さの計算は段差と共通、閾値は別</b>（2026-11-20、ユーザーの判断）——着地の閾値 3/16 なら 1.9 m/s より遅い着地
+ * （段を降りただけ）では震えない。
  * 着地は横の速さで弱めない（真上から落ちても感じる）。底を打つほどの着地では、衝突の一打ちも一緒に出る。</p>
  *
  * <p><b>閾値より低い段は無視する。</b>ブロックの路面は段だらけで、1/16 の層のブロックで作った坂や、草と土の道（15/16）の
  * 境目でも跳ぶ。全部拾うと走っている間ずっと震える（2026-11-16 に荷重の変化で試して外したのはこれ）。閾値は J の画面で
- * 1/16 ブロック単位で決める（{@link ControllerInput#roadThreshold}。将来は固定するかもしれない）。</p>
+ * 1/16 ブロック単位で、上り（{@link ControllerInput#stepThreshold}）と着地（{@link ControllerInput#landingThreshold}）を別々に
+ * 決める（将来は固定するかもしれない）。</p>
  */
 public final class RoadBump {
 
@@ -51,11 +53,19 @@ public final class RoadBump {
     }
 
     /**
+     * このティックの一打ち。閾値は {@link ControllerInput} の設定（上り・着地）。
+     */
+    public static Hit of(CarCore car) {
+        return of(car, ControllerInput.stepThreshold() / 16.0, ControllerInput.landingThreshold() / 16.0);
+    }
+
+    /**
      * このティックの一打ち。
      *
-     * @param threshold 閾値 [m]。これより低い段は無視する
+     * @param stepThreshold    上りの段の閾値 [m]。これより低い段は無視する
+     * @param landingThreshold 着地の閾値 [m]。この高さから落ちたのと同じ速さより遅い着地は無視する
      */
-    public static Hit of(CarCore car, double threshold) {
+    public static Hit of(CarCore car, double stepThreshold, double landingThreshold) {
         CarState state = car.state();
         double speed = Math.hypot(state.forwardSpeed, state.lateralSpeed);
         // 下りの段では輪が一瞬浮くので、輪ごとの荷重ではなく車が地面にいるかで見る
@@ -73,7 +83,7 @@ public final class RoadBump {
             double step = moving ? car.roadBump(wheel) : 0.0;
             double fall = car.landingSpeed(wheel);
             double drop = fall > 0.0 ? fall * fall / (2.0 * CarPhysics.GRAVITY) : 0.0;
-            double level = Math.max(levelOf(step, threshold) * speedScale, levelOf(drop, threshold));
+            double level = Math.max(levelOf(step, stepThreshold) * speedScale, levelOf(drop, landingThreshold));
             if (level <= 0.0) {
                 continue;
             }

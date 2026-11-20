@@ -134,6 +134,15 @@ public final class CarCore {
     private final boolean[] wheelAirborne = new boolean[Wheel.COUNT];
     /** このティックのうちに各輪が着地した速さの最大 [m/s]（地面へ近づく向きを正）。着地していなければ 0。 */
     private final double[] landingSpeed = new double[Wheel.COUNT];
+    /**
+     * 着地の速さを地面に対して測るための、各輪の真下の地面の高さの少し前までの記録（刻みごと、輪ごとの環）。
+     * {@link #LANDING_GROUND_SAMPLES} 刻みで約 0.1 秒。
+     */
+    private static final int LANDING_GROUND_SAMPLES = 9;
+    private final double[][] groundHistory = new double[Wheel.COUNT][LANDING_GROUND_SAMPLES];
+    /** 次に書く場所と、書いた数（{@link #LANDING_GROUND_SAMPLES} で頭打ち）。 */
+    private int groundHistoryNext;
+    private int groundHistoryCount;
     /** 車体の周りのブロックの当たり判定の箱。物理の 1 ティックの間、使い回す。 */
     private final BlockField blockField = new BlockField();
     /** 路面の濡れ具合 0..1。天候から作るので同期も保存もしない。 */
@@ -990,8 +999,9 @@ public final class CarCore {
         Arrays.fill(state.wheelSlipRatio, 0.0);
         // 段差の立ち上がり制限は前ティックの値を見るので、引き継いだ時点では捨てる
         ground.forgetHeights();
-        // 引き継いだ瞬間の接地を着地と取らない
+        // 引き継いだ瞬間の接地を着地と取らない。地面の記録も引き継ぐ前のものなので捨てる
         Arrays.fill(wheelAirborne, false);
+        groundHistoryCount = 0;
     }
 
     /**
@@ -1035,13 +1045,17 @@ public final class CarCore {
             }
             // 変速の要求は押した瞬間の 1 回なので、最初の刻みにだけ渡す
             CarPhysics.step(carSpec, state, ground.contact(), dt, i == 0 ? input : input.withoutShift());
+            double[] raw = ground.landingGroundHeights();
             for (int w = 0; w < Wheel.COUNT; w++) {
                 boolean airborne = !(state.wheelLoad[w] > 0.0);
                 if (wheelAirborne[w] && !airborne) {
-                    landingSpeed[w] = Math.max(landingSpeed[w], fallSpeed[w]);
+                    landingSpeed[w] = Math.max(landingSpeed[w], fallSpeed[w] + groundRate(w, raw[w], dt));
                 }
                 wheelAirborne[w] = airborne;
+                groundHistory[w][groundHistoryNext] = raw[w];
             }
+            groundHistoryNext = (groundHistoryNext + 1) % LANDING_GROUND_SAMPLES;
+            groundHistoryCount = Math.min(LANDING_GROUND_SAMPLES, groundHistoryCount + 1);
             CarBody.Result hit = body.solve(carSpec, state, ground.contact(), x, z, blockField, dt);
             impact = Math.max(impact, hit.impact);
             terrainImpact = Math.max(terrainImpact, hit.impact);
@@ -1315,11 +1329,36 @@ public final class CarCore {
     }
 
     /**
-     * この 1 ティックでその輪の真下の地面が跳んだ量 [m]（上りも下りも正。ロードエフェクト用）。
+     * この 1 ティックでその輪の真下の地面が上がった量 [m]（上りだけ。下りの段は {@link #landingSpeed} で拾う。ロードエフェクト用）。
      * 手元で解いている車だけが分かり、ほかは 0。
      */
     public double roadBump(Wheel wheel) {
         return hasLocalState() ? ground.bumps()[wheel.ordinal()] : 0.0;
+    }
+
+    /**
+     * その輪の真下の地面が、約 0.1 秒前からどれだけの速さで上がってきたか [m/s]（下がっていれば負）。着地の速さに足して、
+     * <b>地面に対して</b>近づく速さにする。
+     *
+     * <p>層のブロックの下り坂を速く降りると、1/16 の段ごとに輪が一瞬浮く。車ごと坂に沿って下っているので、ハードポイントの
+     * 落ちる速さをそのまま着地とすると、地面も同じ速さで下がっているのに毎回強い着地になり、ずっと震えた（2026-11-20、
+     * ユーザーが見つけた）。0.1 秒ぶん均すのは、段ごとの階段ではなく坂の傾きを見るため。本当に崖や段から落ちたときは
+     * 着地の前に地面がもう平らなので、落ちる速さがそのまま残る。地面は浮いた輪の下を深くまで探してあり
+     * （{@code GroundSensor#LANDING_PROBE_DEPTH}）、それでも見失っていた刻みがあれば足さない（崖から大きく落ちた）。</p>
+     */
+    private double groundRate(int wheel, double now, double dt) {
+        if (groundHistoryCount < 2 || !(now > Double.NEGATIVE_INFINITY)) {
+            return 0.0;
+        }
+        // 環のいちばん古いもの（いまの刻みはまだ書いていない）
+        int oldest = groundHistoryCount < LANDING_GROUND_SAMPLES ? 0 : groundHistoryNext;
+        for (int k = 0; k < groundHistoryCount; k++) {
+            if (!(groundHistory[wheel][(oldest + k) % LANDING_GROUND_SAMPLES] > Double.NEGATIVE_INFINITY)) {
+                return 0.0;
+            }
+        }
+        double then = groundHistory[wheel][oldest];
+        return (now - then) / (groundHistoryCount * dt);
     }
 
     /**

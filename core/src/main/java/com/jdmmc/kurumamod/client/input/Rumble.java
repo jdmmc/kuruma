@@ -24,8 +24,8 @@ import com.jdmmc.kurumamod.physics.Wheel;
  *   外した。以前は滑り始めだけ震わせていた）。ドリフト中にうるさい人は J の振動のページで「タイヤの滑り」を切る。
  *   <b>階段・半ブロックの坂で震え続けないように</b>、荷重が停車時の {@link TireSlip#MIN_LOAD} より軽い輪は見ない・
  *   {@link TireSlip#HOLD_TICKS} ティック続いた滑りだけ数える</li>
- *   <li>段差（ロードエフェクト）: 輪の真下の地面が閾値（J の画面、1/16 ブロック単位）より大きく跳んだら、左（重い）モーターを
- *   ゴツッと一打ち（{@link #BUMP_DECAY_SECONDS} で抜く）。拾い方は {@link RoadBump}。FFB のロードエフェクトと同じ閾値</li>
+ *   <li>段差（ロードエフェクト）: 閾値（J の画面、1/16 ブロック単位。上りと着地で別々）より高い上りの段を越えたか、強く着地したら、
+ *   左（重い）モーターをゴツッと一打ち（{@link #BUMP_DECAY_SECONDS} で抜く）。拾い方は {@link RoadBump}。FFB のロードエフェクトと同じ閾値</li>
  * </ul>
  *
  * <p>入れなかったもの（2026-11-16 に試して外した）:</p>
@@ -212,7 +212,7 @@ public final class Rumble {
 
         // 段差: 閾値より大きく跳んだ輪があれば一打ち
         if (ControllerInput.rumbleEnabled(Kind.ROAD)) {
-            bump = Math.max(bump, RoadBump.of(car, ControllerInput.roadThresholdMeters()).level());
+            bump = Math.max(bump, RoadBump.of(car).level());
         }
     }
 

@@ -161,8 +161,10 @@ public final class ControllerInput {
     private static double feedbackImpact = ControllerInput.FEEDBACK_IMPACT_DEFAULT;
     /** ロードエフェクトの強さ（0〜1）。 */
     private static double feedbackRoad = ControllerInput.FEEDBACK_ROAD_DEFAULT;
-    /** ロードエフェクト（FFB・振動の両方）の閾値 [1/16 ブロック]。これより低い段は無視する。 */
-    private static int roadThreshold = ControllerInput.ROAD_THRESHOLD_DEFAULT;
+    /** ロードエフェクト（FFB・振動の両方）の上りの段の閾値 [1/16 ブロック]。これより低い段は無視する。 */
+    private static int stepThreshold = ControllerInput.ROAD_THRESHOLD_DEFAULT;
+    /** 同じく着地の閾値 [1/16 ブロック]。この高さから落ちたより遅い着地は無視する。 */
+    private static int landingThreshold = ControllerInput.ROAD_THRESHOLD_DEFAULT;
     // パッドの振動の設定（Rumble が読む）
     private static boolean rumbleEnabled = true;
     /** 振動の種類ごとの有効・強さ（0〜1。モーターの最大に対する割合）。 */
@@ -419,26 +421,36 @@ public final class ControllerInput {
     }
 
     /**
-     * ロードエフェクトの閾値の既定・上限 [1/16 ブロック]。既定は 3/16——1/16 の層のブロックの坂や、
-     * 土の道（15/16）の境目の 1/16 では震えず、2/16 でも震えない。
+     * ロードエフェクトの閾値の既定・上限 [1/16 ブロック]（上り・着地とも）。既定は 3/16——1/16 の層のブロックの坂や、
+     * 土の道（15/16）の境目の 1/16 では震えず、2/16 でも震えない。着地は段を 1 つ降りただけ（落ちる速さ 1.9 m/s 未満）では震えない。
      */
     public static final int ROAD_THRESHOLD_DEFAULT = 3;
     public static final int ROAD_THRESHOLD_MAX = 16;
 
-    /** ロードエフェクトの閾値 [1/16 ブロック]（1〜{@link #ROAD_THRESHOLD_MAX}）。FFB と振動で共通。 */
-    public static int roadThreshold() {
+    /** ロードエフェクトの上りの段の閾値 [1/16 ブロック]（1〜{@link #ROAD_THRESHOLD_MAX}）。FFB と振動で共通。 */
+    public static int stepThreshold() {
         load();
-        return roadThreshold;
+        return stepThreshold;
     }
 
-    /** ロードエフェクトの閾値 [m]。 */
-    public static double roadThresholdMeters() {
-        return roadThreshold() / 16.0;
+    public static void setStepThreshold(int sixteenths) {
+        load();
+        stepThreshold = clampRoadThreshold(sixteenths);
+        save();
     }
 
-    public static void setRoadThreshold(int sixteenths) {
+    /**
+     * ロードエフェクトの着地の閾値 [1/16 ブロック]（1〜{@link #ROAD_THRESHOLD_MAX}）。この高さから落ちたのと同じ速さより
+     * 遅い着地は無視する。FFB と振動で共通。
+     */
+    public static int landingThreshold() {
         load();
-        roadThreshold = clampRoadThreshold(sixteenths);
+        return landingThreshold;
+    }
+
+    public static void setLandingThreshold(int sixteenths) {
+        load();
+        landingThreshold = clampRoadThreshold(sixteenths);
         save();
     }
 
@@ -458,7 +470,8 @@ public final class ControllerInput {
         feedbackSlip = 0.0;
         feedbackImpact = FEEDBACK_IMPACT_DEFAULT;
         feedbackRoad = FEEDBACK_ROAD_DEFAULT;
-        roadThreshold = ROAD_THRESHOLD_DEFAULT;
+        stepThreshold = ROAD_THRESHOLD_DEFAULT;
+        landingThreshold = ROAD_THRESHOLD_DEFAULT;
         save();
     }
 
@@ -468,7 +481,8 @@ public final class ControllerInput {
         rumbleEnabled = true;
         RUMBLE_KIND_ENABLED.clear();
         RUMBLE_KIND_STRENGTH.clear();
-        roadThreshold = ROAD_THRESHOLD_DEFAULT;
+        stepThreshold = ROAD_THRESHOLD_DEFAULT;
+        landingThreshold = ROAD_THRESHOLD_DEFAULT;
         save();
     }
 
@@ -609,8 +623,11 @@ public final class ControllerInput {
                     }
                 }
             }
-            if (root.has("road_threshold")) {
-                roadThreshold = clampRoadThreshold(root.get("road_threshold").getAsInt());
+            if (root.has("step_threshold")) {
+                stepThreshold = clampRoadThreshold(root.get("step_threshold").getAsInt());
+            }
+            if (root.has("landing_threshold")) {
+                landingThreshold = clampRoadThreshold(root.get("landing_threshold").getAsInt());
             }
             if (root.has("wheel_rotation")) {
                 wheelRotation = clampRotation(root.get("wheel_rotation").getAsInt());
@@ -699,8 +716,9 @@ public final class ControllerInput {
             rumble.add(kind.key(), each);
         }
         root.add("rumble", rumble);
-        // ロードエフェクトの閾値は FFB と振動で共通なので、いちばん上に置く（1/16 ブロック単位）
-        root.addProperty("road_threshold", roadThreshold);
+        // ロードエフェクトの閾値（上り・着地）は FFB と振動で共通なので、いちばん上に置く（1/16 ブロック単位）
+        root.addProperty("step_threshold", stepThreshold);
+        root.addProperty("landing_threshold", landingThreshold);
         root.addProperty("wheel_rotation", wheelRotation);
         // いちばん上の階層がゲームパッド（割り当てが 1 組だった頃と同じ場所）、"wheel" の中がハンコン
         writeBindings(root, PROFILES.get(Setup.PAD));

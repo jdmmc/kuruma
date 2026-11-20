@@ -333,10 +333,10 @@ public class ControllerScreen extends UiScreen {
         addRenderableWidget(new StrengthSlider(right, y + 2, w - half - 6, "screen.kurumamod.controller.feedback.impact",
                 ControllerInput.feedbackImpact(), ControllerInput::setFeedbackImpact));
         y += ROW_HEIGHT;
-        // ロードエフェクトと、その閾値（振動の段差と共通）
+        // ロードエフェクトと、その閾値（上り・着地。振動の段差と共通）。閾値は右の列を半分ずつ
         addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, half, "screen.kurumamod.controller.feedback.road",
                 ControllerInput.feedbackRoad(), ControllerInput::setFeedbackRoad));
-        addRenderableWidget(new RoadThresholdSlider(right, y + 2, w - half - 6));
+        addThresholdSliders(right, y + 2, w - half - 6);
         y += ROW_HEIGHT;
         addRenderableWidget(UiButton.builder(
                         RaceText.translatable(ControllerInput.feedbackInvert()
@@ -390,10 +390,11 @@ public class ControllerScreen extends UiScreen {
             slider.active = on && kindOn;
             y += ROW_HEIGHT;
         }
-        // 段差の閾値（FFB のロードエフェクトと共通）。段差の行の強さの下にそろえる
-        RoadThresholdSlider threshold = addRenderableWidget(new RoadThresholdSlider(x + toggle + 6, y + 2,
-                bodyRight - x - toggle - 6));
-        threshold.active = on && ControllerInput.rumbleEnabled(Rumble.Kind.ROAD);
+        // 段差の閾値（上り・着地。FFB のロードエフェクトと共通）。段差の行の強さの下にそろえる
+        boolean roadOn = on && ControllerInput.rumbleEnabled(Rumble.Kind.ROAD);
+        for (RoadThresholdSlider threshold : addThresholdSliders(x + toggle + 6, y + 2, bodyRight - x - toggle - 6)) {
+            threshold.active = roadOn;
+        }
         y += ROW_HEIGHT;
         noteTop = y + 6;
     }
@@ -1120,15 +1121,30 @@ public class ControllerScreen extends UiScreen {
     private record Row(ControllerAction action, int y, int changeX, UiButton invert) {
     }
 
-    /** ロードエフェクトの閾値（1/16 ブロック単位、1〜16）。FFB と振動で共通の値。 */
+    /** ロードエフェクトの閾値の 2 本（左が上り、右が着地）を、幅を半分ずつで並べる。 */
+    private RoadThresholdSlider[] addThresholdSliders(int x, int y, int width) {
+        int each = (width - 6) / 2;
+        return new RoadThresholdSlider[]{
+                addRenderableWidget(new RoadThresholdSlider(x, y, each, "screen.kurumamod.controller.step_threshold",
+                        ControllerInput.stepThreshold(), ControllerInput::setStepThreshold)),
+                addRenderableWidget(new RoadThresholdSlider(x + each + 6, y, width - each - 6,
+                        "screen.kurumamod.controller.landing_threshold",
+                        ControllerInput.landingThreshold(), ControllerInput::setLandingThreshold))};
+    }
+
+    /** ロードエフェクトの閾値（1/16 ブロック単位、1〜16）。上り・着地それぞれ。FFB と振動で共通の値。 */
     private static final class RoadThresholdSlider extends UiSlider {
 
         private static final int MIN = 1;
         private static final int MAX = ControllerInput.ROAD_THRESHOLD_MAX;
 
-        RoadThresholdSlider(int x, int y, int width) {
-            super(x, y, width, 20, RaceText.empty(),
-                    (ControllerInput.roadThreshold() - MIN) / (double) (MAX - MIN));
+        private final String key;
+        private final java.util.function.IntConsumer setter;
+
+        RoadThresholdSlider(int x, int y, int width, String key, int value, java.util.function.IntConsumer setter) {
+            super(x, y, width, 20, RaceText.empty(), (value - MIN) / (double) (MAX - MIN));
+            this.key = key;
+            this.setter = setter;
             updateMessage();
         }
 
@@ -1138,12 +1154,12 @@ public class ControllerScreen extends UiScreen {
 
         @Override
         protected void updateMessage() {
-            setMessage(RaceText.translatable("screen.kurumamod.controller.road_threshold", stepped()));
+            setMessage(RaceText.translatable(key, stepped()));
         }
 
         @Override
         protected void applyValue() {
-            ControllerInput.setRoadThreshold(stepped());
+            setter.accept(stepped());
         }
     }
 
