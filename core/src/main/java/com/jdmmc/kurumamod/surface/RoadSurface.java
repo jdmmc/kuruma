@@ -16,41 +16,47 @@ package com.jdmmc.kurumamod.surface;
  * 何も無く（固いので）、砂はよく滑りよく舞う。滑りやすさと舞いやすさは無関係で、
  * 決めているのは<b>路面に載っている粒がどれだけ軽くて浮くか</b>。</p>
  *
+ * <p><b>「滑りの手応え」（{@link #slipFeel()}）も別に持つ。</b>舗装の上で滑るタイヤはゴムが路面に引っかかって細かく跳ね
+ * （ジャダー）、手に強く返る。土・砂・雪は路面のほうが崩れて逃げるので、滑ってもヌルッと流れて手応えが小さい。
+ * グリップの低さとは一致しない（氷はいちばん滑るが、ほとんど震えない）。</p>
+ *
  * <p>Minecraft に依存しない。ブロックとの対応づけは {@link SurfaceLookup} の仕事。</p>
  */
 public enum RoadSurface {
 
     // 判定はこの順に行う。先に書いたものが優先されるので、細かいものから並べる
     /** 氷。滑るが、転がり抵抗は低いので止まらない。<b>固いので何も舞わない</b>。 */
-    ICE("ice", 0.15, 0.5, 1.0, 0.0),
+    ICE("ice", 0.15, 0.5, 1.0, 0.0, 0.15),
     /** 雪。粉雪はよく舞う。 */
-    SNOW("snow", 0.45, 6.0, 1.0, 0.9),
+    SNOW("snow", 0.45, 6.0, 1.0, 0.9, 0.15),
     /**
      * 砂。乾いているとサラサラで沈むが、<b>濡れると締まって走りやすくなる</b>
      * （海岸の波打ち際が走れるのと同じ）ので、濡れ倍率だけ 1 を超える。
      * いちばんよく舞う。
      */
-    SAND("sand", 0.55, 10.0, 1.10, 1.0),
+    SAND("sand", 0.55, 10.0, 1.10, 1.0, 0.15),
     /** 砂利。粒が重いぶん土ほどは舞わない。 */
-    GRAVEL("gravel", 0.65, 3.0, 0.85, 0.7),
+    GRAVEL("gravel", 0.65, 3.0, 0.85, 0.7, 0.25),
     /** 土・草。濡れると泥になる。 */
-    DIRT("dirt", 0.75, 4.0, 0.55, 0.85),
+    DIRT("dirt", 0.75, 4.0, 0.55, 0.85, 0.2),
     /** 舗装路。既定であり基準。タグは引かない。<b>掻き飛ばすものが無い</b>。 */
-    PAVED("paved", 1.0, 1.0, 0.70, 0.0);
+    PAVED("paved", 1.0, 1.0, 0.70, 0.0, 1.0);
 
     private final String name;
     private final double gripScale;
     private final double rollingScale;
     private final double wetGripScale;
     private final double dustScale;
+    private final double slipFeel;
 
     RoadSurface(String name, double gripScale, double rollingScale, double wetGripScale,
-                double dustScale) {
+                double dustScale, double slipFeel) {
         this.name = name;
         this.gripScale = gripScale;
         this.rollingScale = rollingScale;
         this.wetGripScale = wetGripScale;
         this.dustScale = dustScale;
+        this.slipFeel = slipFeel;
     }
 
     private static final RoadSurface[] VALUES = values();
@@ -83,6 +89,15 @@ public enum RoadSurface {
      */
     public double dustScale() {
         return dustScale;
+    }
+
+    /**
+     * 滑りの手応え。舗装を 1 として、タイヤが滑っているときのパッドの振動・FFB のスリップエフェクトに掛ける。
+     *
+     * <p><b>走りには一切効かない。</b>手に返る震え（{@code TireSlip}）だけを決める。</p>
+     */
+    public double slipFeel() {
+        return slipFeel;
     }
 
     /**

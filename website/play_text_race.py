@@ -301,7 +301,7 @@ HELP = [
                 (("A row says “not connected”", "行に「未接続」と出る"), ("The device that row was bound to is missing. Reconnect it or bind the row again.", "その行に割り当てた機器がつながっていない。つなぎ直すか、割り当て直す")),
                 (("The pad worked before an update", "前は動いていたパッドが動かない"), ("Bindings saved by an older version may no longer match. Bind the controls again.", "古い版で保存した割り当てが合わなくなることがある。割り当て直す")),
                 (("An Xbox pad vanished after installing vJoy", "vJoy を入れたら Xbox パッドが消えた"), ("In Device Manager, set the pad's driver back to “XINPUT compatible HID device”.", "デバイスマネージャーで、パッドのドライバーを「XINPUT 互換 HID デバイス」に戻す")),
-                (("No force feedback", "フォースフィードバックが出ない"), ("The FFB page says why. Common causes: the steering is not set to Wheel (direct), the wheel is in Xbox mode, or another program is using it.", "「FFB」のページに理由が出る。多いのは、ハンドルが「直結」になっていない、ハンコンが Xbox モード、ほかのソフトが使っている")),
+                (("No force feedback", "フォースフィードバックが出ない"), ("The FFB page says why. Common causes: Steering wheel is not chosen at the top of the screen, the wheel is in Xbox mode, or another program is using it.", "「FFB」のページに理由が出る。多いのは、画面のいちばん上で「ハンコン」を選んでいない、ハンコンが Xbox モード、ほかのソフトが使っている")),
             ],
         }],
         "related": [("play-controller.html#connect", ("Connect a controller", "つなぐ"))],

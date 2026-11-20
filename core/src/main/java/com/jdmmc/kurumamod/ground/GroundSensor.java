@@ -232,6 +232,21 @@ public final class GroundSensor {
     private final RoadSurface[] surfaces = new RoadSurface[Wheel.COUNT];
     /** 各輪が縁石に乗っているか（パッドの振動用）。 */
     private final boolean[] curbs = new boolean[Wheel.COUNT];
+    /**
+     * 前の刻みで各輪の真下にあった地面の高さ（{@link #rawGroundHeight}。線や斜面を足す前）。ロードエフェクト用。
+     * 地面を見ていなかった・壁や埋まった輪だった刻みのあとは負の無限大（跳びを数えない）
+     */
+    private final double[] previousRawHeight = newGroundHeights();
+    /** このティックのうちに各輪の真下の地面が上がった量の最大 [m]（上りだけ）。{@link #beginTick} で 0 に戻す。 */
+    private final double[] bumps = new double[Wheel.COUNT];
+    /** 着地の速さを地面に対して測るための、各輪の真下の地面の高さ（{@link #landingGroundHeights}）。 */
+    private final double[] landingGround = newGroundHeights();
+    /**
+     * {@link #landingGround} を、ふつうのレイが届かないときに探し足す深さ [m]。浮いた輪が地面から離れると、ふつうのレイ
+     * （ストローク＋半径ほど）は届かず、急な下り坂を跳ねながら降りたとき地面の下がる速さが分からなかった（強い着地に数えて
+     * 震えた。2026-11-20）。これより深ければ崖として扱う
+     */
+    static final double LANDING_PROBE_DEPTH = 2.0;
 
     public GroundSensor(World world) {
         this.world = world;
@@ -253,6 +268,30 @@ public final class GroundSensor {
         return curbs;
     }
 
+    /**
+     * このティックのうちに各輪の真下の地面が上がった量の最大 [m]（ロードエフェクト用）。<b>上りだけ</b>——下りの段は
+     * 輪が落ちて着地したときに感じるもので、それは着地（{@code CarCore#landingSpeed}）で拾う。両方数えると、段を降りたとき
+     * 縁を越えた瞬間と着地とで 2 回来る。
+     * 先読みの斜面や階段の線でならす前の高さで見るので、1/16 ブロックの段も 0.0625 として出る。
+     */
+    public double[] bumps() {
+        return bumps;
+    }
+
+    /**
+     * いまの刻みで各輪の真下にあった地面の高さ [m]（線や斜面を足す前）。着地の速さを地面に対して測るのに使う
+     * （{@code CarCore#landingSpeed}）。輪が浮いてふつうのレイが届かないときは、{@link #LANDING_PROBE_DEPTH} まで深く
+     * 探したもの。それでも無ければ・壁や埋まった輪・傾きすぎなら負の無限大。
+     */
+    public double[] landingGroundHeights() {
+        return landingGround;
+    }
+
+    /** ティックの頭で呼ぶ。{@link #bumps} を 0 に戻す。 */
+    public void beginTick() {
+        Arrays.fill(bumps, 0.0);
+    }
+
     /** 各輪へ渡した地面の少し前までの記録（F3+B で描く）。 */
     public GroundTrace trace() {
         return groundTrace;
@@ -264,6 +303,7 @@ public final class GroundSensor {
      */
     public void forgetHeights() {
         Arrays.fill(previousGroundHeight, Double.NEGATIVE_INFINITY);
+        Arrays.fill(previousRawHeight, Double.NEGATIVE_INFINITY);
     }
 
     /**
@@ -300,6 +340,30 @@ public final class GroundSensor {
         this.gripSpec = gripSpec;
         this.wetness = wet;
         updateGroundContact(carX, carZ, dt);
+        recordBumps();
+    }
+
+    /**
+     * 各輪の真下の地面が前の刻みからどれだけ上がったかを {@link #bumps} へ溜める。
+     * 壁に当たっている・埋まっている・地面が無い・傾きすぎの輪は数えない（そこから戻った最初の刻みも）。
+     */
+    private void recordBumps() {
+        for (int index = 0; index < Wheel.COUNT; index++) {
+            GroundTrace.Source source = groundSources[index];
+            double raw = rawGroundHeight[index];
+            boolean usable = raw > Double.NEGATIVE_INFINITY && source != GroundTrace.Source.WALL_HOLD
+                    && source != GroundTrace.Source.BURIED && source != GroundTrace.Source.MISS
+                    && source != GroundTrace.Source.TILTED;
+            if (source != GroundTrace.Source.MISS) {
+                // 地面が見つからなかった輪は、深く探した値が入っている
+                landingGround[index] = usable ? raw : Double.NEGATIVE_INFINITY;
+            }
+            double previous = previousRawHeight[index];
+            if (usable && previous > Double.NEGATIVE_INFINITY) {
+                bumps[index] = Math.max(bumps[index], raw - previous);
+            }
+            previousRawHeight[index] = usable ? raw : Double.NEGATIVE_INFINITY;
+        }
     }
 
     private void updateGroundContact(double carX, double carZ, double dt) {
@@ -392,6 +456,9 @@ public final class GroundSensor {
                 curbs[index] = false;
                 setGroundHeight(wheel, Double.NEGATIVE_INFINITY, rise);
                 groundSources[index] = GroundTrace.Source.MISS;
+                // 着地の速さ用に、もっと深くまで地面を探す（物理には渡さない）
+                Hit far = world.castDown(x, bottom, bottom - LANDING_PROBE_DEPTH, z);
+                landingGround[index] = far.miss() || far.inside() ? Double.NEGATIVE_INFINITY : far.y();
                 continue;
             }
             if (!hit.inside()) {

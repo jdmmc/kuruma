@@ -1,7 +1,6 @@
 package com.jdmmc.kurumamod.client.input;
 
 import com.jdmmc.kurumamod.car.CarCore;
-import com.jdmmc.kurumamod.physics.CarSpec;
 import com.jdmmc.kurumamod.physics.CarState;
 import com.jdmmc.kurumamod.physics.Wheel;
 
@@ -9,8 +8,8 @@ import com.jdmmc.kurumamod.physics.Wheel;
  * パッドの振動を決めるところ。<b>振動させるのは版の {@link Output}</b>（SDL の {@code SDL_RumbleJoystick}）。
  * フォースフィードバック（{@link ForceFeedback}）のハンコン版にあたる、パッドで運転している人向けの手応え。
  *
- * <p><b>振動させるのは衝突・縁石・タイヤの滑りだけ</b>（2026-11-16、ユーザーの判断）。種類ごとに J の「振動」のページで
- * 切り替え・強さを決められる（{@link Kind}）。</p>
+ * <p><b>振動させるのは衝突・縁石・タイヤの滑り・段差</b>（2026-11-16、ユーザーの判断。段差は 2026-11-20 に閾値付きで足した）。
+ * 種類ごとに J の「振動」のページで切り替え・強さを決められる（{@link Kind}）。</p>
  *
  * <ul>
  *   <li>衝突: 衝突の強さ（{@link #impact}）。来た瞬間がいちばん強く、{@link #KICK_DECAY_SECONDS} で抜ける。左（重い）
@@ -20,18 +19,19 @@ import com.jdmmc.kurumamod.physics.Wheel;
  *   脈の速さは車速に合わせる（1 ブロックごとに 1 回、{@link #CURB_HZ_MIN}〜{@link #CURB_HZ_MAX}）。
  *   1 回ごとに左を短く強く回して間を空け（{@link #CURB_PULSE_SECONDS}）、右は頭に一瞬だけ鳴らす
  *   （{@link #CURB_CLICK_SECONDS}）。どこどこどこ、と 1 回ずつ分かれて感じるように</li>
- *   <li>タイヤの滑り: ホイールスピン・ブレーキのロック・後輪の横滑りの<b>滑り始め</b>。右（軽い）モーター。滑りの強さの
- *   横に {@link #SLIP_ADAPT_SECONDS} かけて追いつく「慣れ」を持ち、震わせるのはその差だけ。滑り始めは強く、滑りが続くと
- *   静かになり、急に大きくなるともう一度震える（ずっと滑らせるドリフトの間ずっと震えてうるさかったため）。空転・ロックと
- *   横滑りは別々に見る。<b>階段・半ブロックの坂で震え続けないように</b>（段を越えるたびに輪が浮いて一瞬空転する）、
- *   荷重が停車時の {@link #SLIP_MIN_LOAD} より軽い輪は見ない・{@link #SLIP_HOLD_TICKS} ティック続いた滑りだけ数える・
- *   慣れは滑りが収まっても {@link #SLIP_RELEASE_SECONDS} かけてゆっくり戻す（段ごとの細切れの滑りに慣れたままにする）</li>
+ *   <li>タイヤの滑り: ホイールスピン・ブレーキのロック・前輪の横滑り（アンダー）・後輪の横滑り（{@link #SLIDE_MAX} 倍）。
+ *   右（軽い）モーター。<b>滑っている間ずっと</b>震える（ハンコンのスリップエフェクトと同じ決まり。2026-11-19 に「慣れ」を
+ *   外した。以前は滑り始めだけ震わせていた）。ドリフト中にうるさい人は J の振動のページで「タイヤの滑り」を切る。
+ *   <b>階段・半ブロックの坂で震え続けないように</b>、荷重が停車時の {@link TireSlip#MIN_LOAD} より軽い輪は見ない・
+ *   {@link TireSlip#HOLD_TICKS} ティック続いた滑りだけ数える</li>
+ *   <li>段差（ロードエフェクト）: 閾値（J の画面、1/16 ブロック単位。上りと着地で別々）より高い上りの段を越えたか、強く着地したら、
+ *   左（重い）モーターをゴツッと一打ち（{@link #BUMP_DECAY_SECONDS} で抜く）。拾い方は {@link RoadBump}。FFB のロードエフェクトと同じ閾値</li>
  * </ul>
  *
  * <p>入れなかったもの（2026-11-16 に試して外した）:</p>
  * <ul>
- *   <li>段差（輪の荷重の急な変化）: ブロックでできた路面では 1 ブロックの段がどこにでもあり、震えてばかりでしんどかった。
- *   舗装でない路面の段差だけに絞っても要らないとした</li>
+ *   <li>段差を輪の荷重の急な変化で拾う: ブロックでできた路面では 1 ブロックの段がどこにでもあり、震えてばかりでしんどかった。
+ *   2026-11-20 に、地面の高さの跳びと閾値で拾い直した（{@link RoadBump}）</li>
  *   <li>路面のざらつき: 草が路面の「土」なので草の上でずっと震えた</li>
  *   <li>ABS: 衝突・縁石・滑りで十分とした</li>
  *   <li>TC: キーボードやパッドで全開にしてもスピンしないための補助としていつも効いているので、はじめから振動させない</li>
@@ -65,21 +65,12 @@ public final class Rumble {
     /** 縁石の振動の強さ（左の脈・右の頭の一打ち）。強さ 100% で速いときに左がいっぱいまで回る。 */
     static final double CURB_LOW = 1.0;
     static final double CURB_HIGH = 0.4;
-    /** ホイールスピン・ロックが始まる滑り率と、振動が最大になるまでの幅。 */
-    static final double SPIN_START = 0.12;
-    static final double SPIN_RANGE = 0.3;
-    /** 後輪の横滑りの振動の最大（空転・ロックを 1 としたとき）。 */
+    /** 後輪の横滑りの振動の最大（空転・ロック・前輪の横滑りを 1 としたとき）。FFB の {@code SLIP_REAR_SHARE} と同じ。 */
     static final double SLIDE_MAX = 0.8;
-    /** 続いている滑りに慣れていく時定数 [s]。これくらいで滑りの振動が静かになる。 */
-    static final double SLIP_ADAPT_SECONDS = 0.4;
-    /** 滑りが収まったあと、慣れが抜けていく時定数 [s]。段ごとに細切れに滑っても、もう一度震えないように。 */
-    static final double SLIP_RELEASE_SECONDS = 1.5;
-    /** 滑りとして数えるまでに続かなければならないティック数。段で輪が浮いた一瞬の空転を外す。 */
-    static final int SLIP_HOLD_TICKS = 3;
-    /** これより荷重の軽い輪（停車時に対する割合）の滑りは見ない。浮きかけ・跳ねている輪は空転して当たり前。 */
-    static final double SLIP_MIN_LOAD = 0.5;
-    /** 1 ティックの長さ [s]。 */
-    private static final double TICK_SECONDS = 0.05;
+    /** 段差の一打ちが抜けていく時定数 [s]。衝突より短く、ゴツッと 1 回で終わる。 */
+    static final double BUMP_DECAY_SECONDS = 0.07;
+    /** 段差の一打ちで右（軽い）モーターを回す割合（左に対して）。当たりの硬さだけ足す。 */
+    static final double BUMP_HIGH_SHARE = 0.4;
 
     /**
      * 振動させる口。版が {@link #setOutput} で置く。
@@ -105,8 +96,10 @@ public final class Rumble {
         IMPACT("impact", 0.6),
         /** 縁石（タグ {@code kurumamod:curb}）に乗っている。 */
         CURB("curb", 0.3),
-        /** タイヤの滑り始め。 */
-        SLIP("slip", 0.5);
+        /** タイヤの滑り。 */
+        SLIP("slip", 0.5),
+        /** 段差（ロードエフェクト）。 */
+        ROAD("road", 0.4);
 
         private final String key;
         private final double defaultStrength;
@@ -153,13 +146,12 @@ public final class Rumble {
     private static double curbSpeed;
     /** 縁石の脈の位相（0〜1）。速さが変わっても脈が飛ばないよう、毎フレーム進める。 */
     private static double curbPhase;
-    /** 滑りの振動（右、0〜1）と、空転・ロックと横滑りの「慣れ」（0〜1）。 */
+    /** 段差の一打ち（0〜1）。来たときに上げ、毎フレーム抜いていく。 */
+    private static double bump;
+    /** 滑りの振動（右、0〜1）。 */
     private static double buzz;
-    private static double spinUsed;
-    private static double slideUsed;
-    /** 空転・ロックと横滑りが続いているティック数。 */
-    private static int spinTicks;
-    private static int slideTicks;
+    /** タイヤの滑り（続いたティック数を数えるので、振動用に 1 つ持つ）。 */
+    private static final TireSlip SLIP = new TireSlip();
 
     private Rumble() {
     }
@@ -181,7 +173,8 @@ public final class Rumble {
         if (ControllerInput.isDirectSteer()) {
             return new State(Status.DIRECT_STEER, null);
         }
-        ControllerInput.Pad pad = ControllerInput.padOf(ControllerInput.binding(ControllerAction.STEER));
+        ControllerInput.Pad pad = ControllerInput.padOf(
+                ControllerInput.binding(ControllerInput.Setup.PAD, ControllerAction.STEER));
         return pad == null ? new State(Status.NO_DEVICE, null) : new State(Status.READY, pad);
     }
 
@@ -200,10 +193,8 @@ public final class Rumble {
             driving = false;
             curbSpeed = 0.0;
             buzz = 0.0;
-            spinUsed = 0.0;
-            slideUsed = 0.0;
-            spinTicks = 0;
-            slideTicks = 0;
+            bump = 0.0;
+            SLIP.reset();
             return;
         }
         driving = true;
@@ -215,38 +206,16 @@ public final class Rumble {
         double speed = Math.hypot(state.forwardSpeed, state.lateralSpeed);
         curbSpeed = onCurb && speed > CURB_MIN_SPEED && ControllerInput.rumbleEnabled(Kind.CURB) ? speed : 0.0;
 
-        // タイヤの滑り: 縦（スピン・ロック）は接地している輪の滑り率、横は後輪のスリップ角がピークを越えたぶん
-        CarSpec spec = car.spec();
-        double spin = 0.0;
-        double slide = 0.0;
-        double peak = spec.tireFriction() / Math.max(spec.effectiveCorneringStiffness(), 1e-6);
-        for (Wheel wheel : Wheel.VALUES) {
-            int i = wheel.ordinal();
-            if (state.wheelLoad[i] < SLIP_MIN_LOAD * spec.staticWheelLoad(wheel)) {
-                continue;
-            }
-            spin = Math.max(spin, (Math.abs(state.wheelSlipRatio[i]) - SPIN_START) / SPIN_RANGE);
-            if (!wheel.isFront() && speed > 3.0) {
-                slide = Math.max(slide, (Math.abs(state.wheelSlipAngle[i]) / peak - 1.0) / 1.5);
-            }
+        // タイヤの滑り: 空転・ロック・前輪と後輪の横滑り。滑っている間ずっと
+        SLIP.update(car);
+        buzz = ControllerInput.rumbleEnabled(Kind.SLIP) ? SLIP.level(SLIDE_MAX) : 0.0;
+
+        // 段差: 閾値より大きく跳んだ輪があれば一打ち
+        if (ControllerInput.rumbleEnabled(Kind.ROAD)) {
+            bump = Math.max(bump, RoadBump.of(car).level());
         }
-        spinTicks = spin > 0.0 ? spinTicks + 1 : 0;
-        slideTicks = slide > 0.0 ? slideTicks + 1 : 0;
-        spin = spinTicks >= SLIP_HOLD_TICKS ? clamp01(spin) : 0.0;
-        slide = slideTicks >= SLIP_HOLD_TICKS ? clamp01(slide) : 0.0;
-        double fresh = Math.max(Math.max(0.0, spin - spinUsed), Math.max(0.0, slide - slideUsed) * SLIDE_MAX);
-        spinUsed = adapt(spin, spinUsed);
-        slideUsed = adapt(slide, slideUsed);
-        buzz = ControllerInput.rumbleEnabled(Kind.SLIP) ? fresh : 0.0;
     }
 
-    /** 慣れを今の滑りへ寄せる。増えるときは {@link #SLIP_ADAPT_SECONDS}、減るときは {@link #SLIP_RELEASE_SECONDS}。 */
-    private static double adapt(double level, double used) {
-        if (level <= used) {
-            return used + (level - used) * (1.0 - Math.exp(-TICK_SECONDS / SLIP_RELEASE_SECONDS));
-        }
-        return used + (level - used) * (1.0 - Math.exp(-TICK_SECONDS / SLIP_ADAPT_SECONDS));
-    }
 
 
     /**
@@ -276,6 +245,14 @@ public final class Rumble {
         double level = clamp01(kick) * impactStrength;
         double low = level;
         double high = Math.max(level * 0.5, buzz * ControllerInput.rumbleStrength(Kind.SLIP));
+        double road = bump * ControllerInput.rumbleStrength(Kind.ROAD);
+        low = Math.max(low, road);
+        high = Math.max(high, road * BUMP_HIGH_SHARE);
+        // 段差は出したあとに抜く。先に抜くと 1 フレーム目が fps しだいで削られる（FFB のロードエフェクトと同じ。30fps で 6 割）
+        bump *= Math.exp(-dt / BUMP_DECAY_SECONDS);
+        if (bump < 0.01) {
+            bump = 0.0;
+        }
         if (curbSpeed > 0.0) {
             // 1 ブロック（1m）ごとに 1 回の脈。頭で左を短く強く回し、残りは止めて間を空ける
             double hz = Math.max(CURB_HZ_MIN, Math.min(CURB_HZ_MAX, curbSpeed));
@@ -311,6 +288,7 @@ public final class Rumble {
 
     private static void halt() {
         kick = 0.0;
+        bump = 0.0;
         if (running) {
             running = false;
             try {

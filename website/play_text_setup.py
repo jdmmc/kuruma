@@ -270,7 +270,7 @@ SETUP = [
             ]),
         }],
         "facts": [
-            (("Wheels skip some of these", "ハンコンでは効かない項目がある"), ("With a steering wheel set to direct, eight of these rows are marked as not used.", "ハンコンを「直結」にすると、このうち 8 つの行に「ハンコンでは無効」と出ます。")),
+            (("Wheels skip some of these", "ハンコンでは効かない項目がある"), ("With Steering wheel chosen on the controller screen, eight of these rows are marked as not used.", "コントローラ設定で「ハンコン」を選ぶと、このうち 8 つの行に「ハンコンでは無効」と出ます。")),
         ],
         "related": [("play-drive.html#assists", ("Driving aids", "運転補助")), ("play-controller.html#wheel", ("Drive with a steering wheel", "ハンコンで走る"))],
     },

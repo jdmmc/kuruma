@@ -1,13 +1,11 @@
 package com.jdmmc.kurumamod.client;
 
-import com.jdmmc.kurumamod.client.input.ControllerInput;
 import com.jdmmc.kurumamod.client.input.ForceFeedback;
 import com.jdmmc.kurumamod.client.input.Rumble;
 import com.jdmmc.kurumamod.client.input.sdl.SdlControllerDevice;
 import com.jdmmc.kurumamod.client.input.sdl.SdlForceFeedback;
 import com.jdmmc.kurumamod.client.input.sdl.SdlRumble;
 import com.jdmmc.kurumamod.entity.CarEntity;
-import com.jdmmc.kurumamod.physics.CarState;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -35,12 +33,11 @@ public final class ForceFeedbackDevice {
         Minecraft minecraft = Minecraft.getInstance();
         CarEntity car = CarClientDriver.ridingCar(minecraft);
         if (car == null || car.getControllingPassenger() != minecraft.player) {
-            ForceFeedback.tick(Double.NaN, 0.0);
+            ForceFeedback.tick(null);
             Rumble.tick(null);
             return;
         }
-        CarState state = car.carCore().state();
-        ForceFeedback.tick(car.carCore().steeringTorque(ControllerInput.feedbackCaster()), Math.hypot(state.forwardSpeed, state.lateralSpeed));
+        ForceFeedback.tick(car.carCore());
         Rumble.tick(car.carCore());
     }
 
