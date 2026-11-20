@@ -17,6 +17,9 @@ import com.jdmmc.kurumamod.physics.Wheel;
  * <p><b>階段・半ブロックの坂で鳴り続けないように</b>（段を越えるたびに輪が浮いて一瞬空転する）、荷重が停車時の
  * {@link #MIN_LOAD} より軽い輪は見ず、{@link #HOLD_TICKS} ティック続いた滑りだけ数える。</p>
  *
+ * <p><b>路面で弱める</b>（2026-11-20、ユーザーの判断）。舗装では今のまま、土・砂・雪・氷では滑りの手応えが小さい
+ * （{@link com.jdmmc.kurumamod.surface.RoadSurface#slipFeel}）。輪ごとに、その輪の路面の倍率を掛けてから一番強いものを取る。</p>
+ *
  * <p><b>「慣れ」は持たない</b>（2026-11-19、ユーザーの判断）。以前のパッドの振動は、続く滑りに慣れて滑り始めだけ震わせて
  * いたが、AC と同じく<b>滑っている間ずっと</b>出すことにした。ドリフト中にうるさい人は J で切る（パッドは種類ごとの切り替え、
  * ハンコンはスリップエフェクトを 0%）。</p>
@@ -66,9 +69,11 @@ final class TireSlip {
             if (state.wheelLoad[i] < MIN_LOAD * spec.staticWheelLoad(wheel)) {
                 continue;
             }
-            s = Math.max(s, (Math.abs(state.wheelSlipRatio[i]) - SPIN_START) / SPIN_RANGE);
+            // 倍率は 0〜1 に収めてから掛ける（先に掛けると、深く滑っているときに上限に張り付いて弱まらない）
+            double feel = car.getRenderSurface(wheel).slipFeel();
+            s = Math.max(s, clamp01((Math.abs(state.wheelSlipRatio[i]) - SPIN_START) / SPIN_RANGE) * feel);
             if (speed > SLIDE_MIN_SPEED) {
-                double slide = (Math.abs(state.wheelSlipAngle[i]) / peak - 1.0) / SLIDE_RANGE;
+                double slide = clamp01((Math.abs(state.wheelSlipAngle[i]) / peak - 1.0) / SLIDE_RANGE) * feel;
                 if (wheel.isFront()) {
                     front = Math.max(front, slide);
                 } else {
