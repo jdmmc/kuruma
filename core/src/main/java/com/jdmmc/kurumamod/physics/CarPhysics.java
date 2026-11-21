@@ -146,17 +146,31 @@ public final class CarPhysics {
      */
     private static final double DRIVE_RESERVE = 0.7;
     /**
-     * 舵の上限を決めるとき、ブレーキの減速のうち「縦に使っている」と数える割合。
+     * 舵の上限を決めるとき、ブレーキの減速のうち「縦に使っている」と数える割合（低速のとき）。
      *
      * <p><b>全部数えると、ブレーキしながら曲がれない。</b>舵の上限は「縦に使っているぶんを摩擦円から引いた残り」で
      * 前輪のスリップ角を決めるので、フルブレーキの減速（0.67G）を全部引くと前輪はピークの 0.65 倍までしか切れない。
      * スリップ角が浅いと ABS も縦を緩めない（{@link #absExcess} は横の深さを見て閾値を下げる）ので、力は縦を向いたまま
-     * 釣り合う（S15・100km/h・キーボードでフルブレーキ＋右いっぱい、1 秒で 16.8°・横 0.48G。惰性なら 22.7°）。
-     * 半分だけ数えれば前輪が深く切れ、ABS が縦を譲る: 21.8°・横 0.63G・減速 0.54G（60km/h は 20.5→26.4°）。
-     * 0.25 や 0 にしても 22.0°・22.1° とほとんど変わらない。直進の制動距離は変わらない（舵を切っていなければ効かない）。
+     * 釣り合う（S15・キーボードでフルブレーキ＋右いっぱい、1 秒で 60km/h 20.6°・100km/h 14.4°。惰性なら 26.4°・21.2°）。
      * 2026-11-21、ユーザーの「ブレーキ中の曲がりが足りない」から。ハンコンの直結はこの上限を通らない。</p>
+     *
+     * <p><b>高速では全部数えたまま（{@link #brakeSteerShare}）。</b>どの速さでも半分にすると、止まるまで制動＋右いっぱいで
+     * 140km/h 以上が回った（μ 1.0/0.6/0.3 × 60〜180km/h × フル・半分の 42 通りで、2.1.0 からある 3 件に加えて新たに
+     * 舗装・濡れ・氷の 140km/h のフル）。60km/h まで半分、120km/h で全部へ戻すと、回るのは 2.1.0 と同じ 3 件だけ
+     * （舗装・ブレーキ半分・140km/h 以上）で、1 秒の向きは 60km/h 26.4°・80km/h 20.1°・100km/h 17.5°・120km/h 14.2°
+     * （前 20.6・15.3・14.4・12.9°）。直進の制動距離は変わらない（舵を切っていなければ効かない）。</p>
      */
     private static final double BRAKE_STEER_SHARE = 0.5;
+    /** ブレーキの減速を {@link #BRAKE_STEER_SHARE} だけ数える上限の速さ [m/s]（60km/h）。 */
+    private static final double BRAKE_SHARE_LOW = 60.0 / 3.6;
+    /** ブレーキの減速を全部数える速さ [m/s]（120km/h）。間はつなぐ。 */
+    private static final double BRAKE_SHARE_HIGH = 120.0 / 3.6;
+
+    /** その速さで、舵の上限にブレーキの減速をどれだけ数えるか。 */
+    private static double brakeSteerShare(double speed) {
+        double t = clamp01((speed - BRAKE_SHARE_LOW) / (BRAKE_SHARE_HIGH - BRAKE_SHARE_LOW));
+        return BRAKE_STEER_SHARE + (1.0 - BRAKE_STEER_SHARE) * t;
+    }
 
     /**
      * 舵の変化率の基準にする範囲の下限。最大切れ角に対する割合。
@@ -559,13 +573,13 @@ public final class CarPhysics {
      * <p>求めている駆動は、いまの回転数でエンジンが出せる駆動力 × アクセル開度（TCS で絞る前）。
      * 後退中・ブレーキ中は見ない。どれだけ余地を取るかは {@link #DRIVE_RESERVE}。</p>
      *
-     * <p><b>ブレーキで減速しているときは、実際の減速の {@link #BRAKE_STEER_SHARE} 倍</b>（半分）。</p>
+     * <p><b>ブレーキで減速しているときは、実際の減速の {@link #brakeSteerShare} 倍</b>（60km/h まで半分、120km/h で全部）。</p>
      */
     private static double longitudinalDemand(CarSpec spec, CarState state, double gripAccel) {
         double actual = Math.abs(state.longitudinalAcceleration);
         if (state.brake > 0.0 && state.longitudinalAcceleration < 0.0) {
-            // ブレーキで減速しているぶんは半分だけ数える（BRAKE_STEER_SHARE）。全部数えると舵が浅いまま ABS も縦を譲らない
-            return actual * BRAKE_STEER_SHARE;
+            // ブレーキで減速しているぶんは、低速では半分だけ数える（brakeSteerShare）。全部数えると舵が浅いまま ABS も縦を譲らない
+            return actual * brakeSteerShare(Math.abs(state.forwardSpeed));
         }
         if (state.gear < 1 || state.brake > 0.0 || state.throttle <= 0.0) {
             return actual;
