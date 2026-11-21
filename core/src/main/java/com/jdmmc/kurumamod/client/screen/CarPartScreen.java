@@ -344,7 +344,7 @@ public class CarPartScreen extends UiScreen {
             return List.of();
         }
         if (slot == PartSlot.WHEEL) {
-            return List.of(Adjustment.CAMBER, Adjustment.OFFSET, Adjustment.WIDTH);
+            return List.of(Adjustment.OFFSET, Adjustment.WIDTH);
         }
         if (slot == PartSlot.EXHAUST) {
             // 音の低さは音程の範囲を持つマフラーだけ
@@ -1082,25 +1082,6 @@ public class CarPartScreen extends UiScreen {
      * 別々の数字を持つと、改造クライアントが桁違いの値を他人の画面へ出せる。</p>
      */
     private enum Adjustment {
-
-        /** キャンバー角 [度]。負で「上が内側」。 */
-        CAMBER(PartFitment.CAMBER_MIN, PartFitment.CAMBER_MAX, 0.5, 1.0, "camber", "%.1f") {
-            @Override
-            double packDefault(CarId carId, CarModel model, PartFitment fitment, PartSlot slot) {
-                return CarPartModel.defaultCamber(carId, model, fitment);
-            }
-
-            @Override
-            @Nullable
-            Double override(PartFitment fitment, PartSlot slot) {
-                return fitment.getCamber(slot);
-            }
-
-            @Override
-            PartFitment apply(PartFitment fitment, PartSlot slot, @Nullable Double value) {
-                return fitment.withCamber(slot, value);
-            }
-        },
 
         /** ホイールオフセット [mm]。<b>実車と同じ向きで、小さいほど外へ出る。</b> */
         OFFSET(PartFitment.OFFSET_MIN, PartFitment.OFFSET_MAX, 1.0, 1.0, "offset", "%.0f") {

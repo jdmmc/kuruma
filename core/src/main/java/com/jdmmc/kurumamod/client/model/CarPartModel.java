@@ -188,9 +188,8 @@ public record CarPartModel(
                 mesh != null && mesh.texture != null ? mesh.texture : car.wheelTexture(),
                 offsetOf(car, layers, parts.getOffset(PartSlot.WHEEL)),
                 scaleOf(car, layers, parts.getWidth(PartSlot.WHEEL)),
-                // 重ねる順は「プレイヤーの上書き → 履いた部品 → 純正の部品 → 車種の指定」。
-                // パックが角度を書いていればそれが既定値になり、上書きを消せばそこへ戻る
-                camberOf(car, layers, parts.getCamber(PartSlot.WHEEL)),
+                // 重ねる順は「履いた部品 → 純正の部品 → 車種の指定」。描くときは走りのキャンバー（諸元）に足す
+                camberOf(car, layers),
                 // 大きさとリムの半径はメッシュに付いた値なので、描くメッシュの持ち主の値だけを見る
                 mesh != null ? designRadiusOf(mesh) : car.wheelDesignRadius(),
                 mesh != null ? positive(mesh.rimRadius) : positive(car.wheelRimRadius()));
@@ -290,15 +289,13 @@ public record CarPartModel(
     }
 
     /**
-     * 実際に描くキャンバー角 [度]。
+     * カーパックが書いた、描くときに足すキャンバー角 [度]。部品の指定、無ければ車種の指定。
      *
-     * <p><b>プレイヤーの上書きがいちばん強い。</b>無ければ部品の指定、それも無ければ車種の指定。
-     * 上書きを消せばパックの値へ戻る、という関係をここ 1 か所で決めている。</p>
+     * <p><b>プレイヤーは変えられない</b>（2026-11-21 に換装画面の上書きを消した）。キャンバーは走りに効く諸元
+     * （{@code CarSpec#frontCamber}・G の画面）になり、描画はその傾きにこの角度を足す。パックはメッシュの作りに
+     * 合わせる補正として使う（今はどのパックも書いていない）。</p>
      */
-    private static double camberOf(CarModel car, Layers layers, @Nullable Double override) {
-        if (override != null) {
-            return override;
-        }
+    private static double camberOf(CarModel car, Layers layers) {
         return layers.fitted().camber != null ? layers.fitted().camber
                 : layers.stock().camber != null ? layers.stock().camber : car.camber();
     }
@@ -339,11 +336,6 @@ public record CarPartModel(
     /** 部品が指定している太さの倍率。指定していなければ車種の値。<b>上書きの戻り先。</b> */
     public static double defaultWidth(CarId carId, CarModel car, PartFitment parts) {
         return baseScale(car, layers(carId, car, parts)).x();
-    }
-
-    /** 部品が指定しているキャンバー角。指定していなければ車種の値。<b>上書きの戻り先。</b> */
-    public static double defaultCamber(CarId carId, CarModel car, PartFitment parts) {
-        return camberOf(car, layers(carId, car, parts), null);
     }
 
     /**

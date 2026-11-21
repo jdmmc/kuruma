@@ -164,7 +164,21 @@ public final class Tunables {
                     TunableParameter.linear("rear_compliance_steer", -0.5, 1.5, "%.2f",
                                     CarSpec::rearComplianceSteer, CarSpec.Builder::rearComplianceSteer)
                             .unit(Math.PI / 180.0)
-                            .detail(Tunables::steerUndersteer))),
+                            .detail(Tunables::steerUndersteer),
+                    // キャスターとキャンバー（タイヤの路面に対する傾き。CarPhysics#wheelLean）
+                    // キャンバーは鬼キャンまで付けられる（-30〜+10°、前の換装画面の見た目のキャンバーと同じ範囲）。走りは悪くなる
+                    TunableParameter.linear("caster", 0.0, 10.0, "%.1f",
+                                    CarSpec::caster, CarSpec.Builder::caster)
+                            .unit(Math.PI / 180.0)
+                            .detail(Tunables::caster),
+                    TunableParameter.linear("front_camber", -30.0, 10.0, "%.1f",
+                                    CarSpec::frontCamber, CarSpec.Builder::frontCamber)
+                            .unit(Math.PI / 180.0)
+                            .detail(spec -> camber(spec.frontCamber())),
+                    TunableParameter.linear("rear_camber", -30.0, 10.0, "%.1f",
+                                    CarSpec::rearCamber, CarSpec.Builder::rearCamber)
+                            .unit(Math.PI / 180.0)
+                            .detail(spec -> camber(spec.rearCamber())))),
 
             new Group("tire", List.of(
                     // 目盛りは既定を 1.00 とした相対値（実際のμは CarSpec.REFERENCE_FRICTION 倍）。
@@ -699,6 +713,25 @@ public final class Tunables {
         return detail("ackermann",
                 String.format("%.1f", Math.toDegrees(spec.staticSteer(Wheel.FRONT_RIGHT, lock))),
                 String.format("%.1f", Math.toDegrees(spec.staticSteer(Wheel.FRONT_LEFT, lock))));
+    }
+
+    /**
+     * キャスターの補足。メカニカルトレール（タイヤ半径 × tan）と、フルロックで外の前輪に付くキャンバー
+     * （静的キャンバー込み。ネガティブが負）。効くのは大きく切ったときなので、フルロックで出す。
+     */
+    private static Object caster(CarSpec spec) {
+        double lock = spec.maxSteerAngle();
+        // 右へいっぱいに切ったときの外輪（左）。右へ傾くのが内へ倒れる＝ネガティブの向き
+        double lean = -spec.frontCamber() + spec.casterLean(spec.staticSteer(Wheel.FRONT_LEFT, lock));
+        return detail("caster",
+                String.format("%.0f", spec.wheelRadius() * Math.tan(spec.caster()) * 1000.0),
+                String.format("%+.1f", -Math.toDegrees(lean)));
+    }
+
+    /** キャンバーの向き。 */
+    private static Object camber(double radians) {
+        if (Math.abs(radians) < 1e-6) return "0";
+        return detail(radians < 0.0 ? "camber_negative" : "camber_positive");
     }
 
     /** トーの向き。符号だけだとどちらがインか分からないため。 */

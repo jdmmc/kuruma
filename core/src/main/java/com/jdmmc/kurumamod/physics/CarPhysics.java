@@ -1769,6 +1769,14 @@ public final class CarPhysics {
                 + rollingResistanceForce(spec, contact, wheel, load)
                 + handbrakeForce(spec, state, input, wheel);
         double gripLimit = spec.tireFriction() * contact.gripScale(wheel) * tireLoad;
+        // キャンバー。路面に対するタイヤの傾きで、グリップの上限と横力が変わる
+        double lean = wheelLean(spec, state, wheel);
+        if (gripLimit > 0.0) {
+            double side = Math.max(-1.0, Math.min(1.0, lateralForce / (CAMBER_SIDE_SHARE * gripLimit)));
+            gripLimit *= camberGrip(lean, side);
+        }
+        // キャンバースラスト。傾いた側へ押す。転がっていないタイヤは押さない（止まって舵を切っただけで動き出さないように）
+        lateralForce += camberThrust(tireLoad, gripLimit, lean) * (Math.abs(rollingSpeed) / referenceSpeed);
         // 路面は滑っている車輪を最大でグリップの上限まで回し返すので、そのぶんまでは効かせてよい
         double brakeTorque = brakeTorque(spec, state, wheel, dt, inertia, wheelBrakeForce,
                 gripLimit * spec.wheelRadius());
@@ -1788,6 +1796,105 @@ public final class CarPhysics {
         c.inertia = inertia;
         c.brakeTorque = brakeTorque;
         return c;
+    }
+
+    /**
+     * キャンバースラストの係数 [1/rad]。荷重（荷重感度で割り引いたもの）に掛けて N/rad。コーナリングパワー係数
+     * （12/rad）のおよそ 1/12 で、乗用車のタイヤの範囲。キャンバー 1° がスリップ角 0.08° ぶんの横力になる。
+     */
+    static final double CAMBER_STIFFNESS = 1.0;
+    /**
+     * キャンバースラストの上限（グリップの上限に対する比）。鬼キャン（-30°）で押す力がそのまま摩擦円を埋めると、
+     * 左右で打ち消し合いながら縦のグリップが無くなり、加速もブレーキもできなくなる。2 割で頭打ちにすれば、
+     * 縦には 98% が残る。数度のキャンバーでは上限に届かない（線形のまま）。
+     */
+    private static final double CAMBER_THRUST_SHARE = 0.2;
+
+    /**
+     * グリップがいちばん高くなる傾き [rad]。力を出している向き（曲がる側）へ 2° 倒れたところ。
+     * 旋回中は接地面がタイヤの外側へ寄るので、少し内へ倒れていると接地面が平らになる。
+     */
+    static final double CAMBER_BEST = Math.toRadians(2.0);
+    /**
+     * 傾きのずれで落ちるグリップ [1/rad²]。最適から 5° ずれて 7% 落ちる。立っている（傾き 0）ときは最適より 1.1% 低い。
+     * 13.2（5° で 1 割）では内輪の損が勝ちすぎ、前のキャンバーを -3° にすると舗装の最大横 G が 0.930→0.922 と落ちた。
+     */
+    static final double CAMBER_GRIP_LOSS = 9.0;
+    /**
+     * 横に使っているぶんを測る基準（グリップの上限に対する横力の比）。これより横へ使っていれば「曲がっている」とみなして
+     * 曲がる側への傾きを得にする。まっすぐ（横力 0）では傾きはどちらへでも損になる（接地面が片側へ寄る）。
+     */
+    private static final double CAMBER_SIDE_SHARE = 0.3;
+    /** キャンバーで落ちるグリップの下限（倍率）。 */
+    private static final double CAMBER_GRIP_FLOOR = 0.5;
+    /**
+     * 車体のロールのうち、サスペンションの動きで打ち消されてタイヤに残らない割合（独立懸架）。ストラットで 2〜3 割、
+     * ダブルウィッシュボーンで 5〜7 割。リジッドアクスルはタイヤが路面に沿ったままなので、ロールが傾きにならない。
+     */
+    private static final double ROLL_CAMBER_RECOVERY = 0.4;
+
+    /**
+     * その輪の、路面に対する傾き [rad]。右へ傾くのが正（タイヤの上が右）。
+     *
+     * <p>静的キャンバー（左右で向きが逆）＋車体のロールのうちサスで打ち消されなかったぶん＋キャスター（前輪だけ、
+     * {@link CarSpec#casterLean}）。ロールは路面に対する傾きなので、左右のサスの長さの差から取る（坂の傾きは入らない）。</p>
+     */
+    static double wheelLean(CarSpec spec, CarState state, Wheel wheel) {
+        Wheel left = wheel.isFront() ? Wheel.FRONT_LEFT : Wheel.REAR_LEFT;
+        Wheel right = wheel.isFront() ? Wheel.FRONT_RIGHT : Wheel.REAR_RIGHT;
+        double lenLeft = state.suspensionLength[left.ordinal()];
+        double lenRight = state.suspensionLength[right.ordinal()];
+        double body = spec.isSolidAxle(wheel) ? 0.0 : bodyLean(spec, wheel, lenLeft, lenRight);
+        return wheelLeanOnBody(spec, wheel, state.wheelSteerAngle[wheel.ordinal()], lenLeft, lenRight) + body;
+    }
+
+    /**
+     * その輪の、<b>車体に対する</b>傾き [rad]。右へ傾くのが正。描画はこれで車体に付いたタイヤを倒す
+     * （車体はもう路面に対して傾いて描かれているので、物理の {@link #wheelLean} からそのぶんを引いたもの）。
+     *
+     * <p>独立懸架はロールのうちサスが打ち消すぶん（{@link #ROLL_CAMBER_RECOVERY}）だけ車体に逆らって起き上がる。
+     * リジッドアクスルは軸ごと傾くので、ここでは何もしない（軸の傾きは描画が別に掛ける）。</p>
+     *
+     * @param tireSteer そのタイヤの切れ角 [rad]（正で右）
+     * @param lenLeft   その軸の左のサスの長さ [m]
+     * @param lenRight  その軸の右のサスの長さ [m]
+     */
+    public static double wheelLeanOnBody(CarSpec spec, Wheel wheel, double tireSteer, double lenLeft, double lenRight) {
+        // ネガティブ（負）は上が車の内側。左輪なら右へ、右輪なら左へ倒れる
+        double lean = wheel.isLeft() ? -spec.camber(wheel) : spec.camber(wheel);
+        if (!spec.isSolidAxle(wheel)) {
+            lean -= bodyLean(spec, wheel, lenLeft, lenRight) * ROLL_CAMBER_RECOVERY;
+        }
+        if (wheel.isFront()) {
+            lean += spec.casterLean(tireSteer);
+        }
+        return lean;
+    }
+
+    /** その軸の位置での、路面に対する車体の傾き [rad]。右が縮んでいれば右へ傾く（正）。 */
+    private static double bodyLean(CarSpec spec, Wheel wheel, double lenLeft, double lenRight) {
+        return (lenLeft - lenRight) / spec.trackWidth(wheel);
+    }
+
+    /** キャンバースラスト [N]。小さい傾きでは {@link #CAMBER_STIFFNESS} の線形で、大きい傾きでは上限へ寄る。 */
+    private static double camberThrust(double tireLoad, double gripLimit, double lean) {
+        double cap = CAMBER_THRUST_SHARE * gripLimit;
+        if (cap <= 0.0) {
+            return 0.0;
+        }
+        return cap * Math.tanh(CAMBER_STIFFNESS * tireLoad * lean / cap);
+    }
+
+    /**
+     * キャンバーで変わるグリップの倍率。
+     *
+     * @param lean 路面に対する傾き [rad]。右が正
+     * @param side 横に使っている向きと量（-1〜1）。右へ押していれば正
+     */
+    static double camberGrip(double lean, double side) {
+        double g = 1.0 + CAMBER_GRIP_LOSS * (2.0 * CAMBER_BEST * lean * side - lean * lean);
+        // 鬼キャン（-30°）でまっすぐ走るとここに張り付く。グリップは半分になるが走れなくはない
+        return Math.max(CAMBER_GRIP_FLOOR, Math.min(1.1, g));
     }
 
     /**

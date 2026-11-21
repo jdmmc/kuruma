@@ -10,8 +10,9 @@ package com.jdmmc.kurumamod.physics;
  *   <li><b>ニューマチックトレール</b> … 接地面の中で横力の重心が後ろへずれるぶん。スリップ角が小さいうちは大きく、
  *       ピークに近づくにつれて 0 へ縮む。<b>限界の手前でハンドルが軽くなるのはこれ</b>で、運転者はそれで
  *       切りすぎに気づく</li>
- *   <li><b>メカニカルトレール</b> … キャスター角で決まる一定のぶん。滑りきっても残るので、後ろが出て前輪が
- *       進む向きへ戻ろうとする力（カウンター側へハンドルが回る力）が消えない</li>
+ *   <li><b>メカニカルトレール</b> … キャスター角（{@link CarSpec#caster}）で決まる一定のぶん。滑りきっても残るので、後ろが出て前輪が
+ *       進む向きへ戻ろうとする力（カウンター側へハンドルが回る力）が消えない。長さはタイヤ半径 × tan(キャスター) で、
+ *       既定の 6° を 1 とした比で持つ（キャスター 0 なら 0、10° なら 1.68）</li>
  * </ul>
  *
  * <p>値は無次元の -1〜1 で返す。1 は「前軸の停車時荷重 × μ の横力が、2 つのトレールの和の
@@ -27,10 +28,10 @@ package com.jdmmc.kurumamod.physics;
  */
 public final class SteeringTorque {
 
-    /** ニューマチックトレール（スリップ角 0 のとき）の、メカニカルトレールに対する比。実車で 2〜3 倍。 */
+    /** ニューマチックトレール（スリップ角 0 のとき）の、キャスター 6° のメカニカルトレールに対する比。実車で 2〜3 倍。 */
     private static final double PNEUMATIC_TRAIL = 3.0;
-    /** メカニカルトレール（1 とした基準）。 */
-    private static final double MECHANICAL_TRAIL = 1.0;
+    /** メカニカルトレールを 1 とするキャスター角。既定の車の値。 */
+    private static final double REFERENCE_CASTER = Math.toRadians(6.0);
     /**
      * ニューマチックトレールが 0 になるスリップ角の、横力のピーク角に対する比。
      * ピークの少し先で 0 になる（ピークでは横力はまだ増えているので、手応えのピークはその手前に来る）。
@@ -49,7 +50,7 @@ public final class SteeringTorque {
      * 今の状態でハンドルに返る力。
      *
      * @param contact 足元（輪ごとのグリップの倍率を読む）。null なら乾いた舗装として扱う
-     * @param caster  メカニカルトレール（キャスター）の倍率。1 で既定。上げると、滑ってもカウンター側へ回る力が残る
+     * @param caster  メカニカルトレール（諸元のキャスター角から決まる）に掛ける、プレイヤーの好みの倍率（FFB の「戻す力」）。1 で既定。上げると、滑ってもカウンター側へ回る力が残る
      *                割合が増え、限界の手前で軽くなる差は小さくなる。<b>正規化の基準にも同じ倍率を掛ける</b>ので、全体の
      *                重さはおよそ保ったまま手応えの形だけが変わる（全体の重さは FFB の「強さ」で決める）。基準を 1 のまま
      *                にすると、2 倍で限界の手前から上限に張り付き、3 倍では限界の手前で軽くなる手応えが消えた
@@ -57,6 +58,8 @@ public final class SteeringTorque {
      */
     public static double of(CarSpec spec, CarState state, GroundContact contact, double caster) {
         double peak = spec.tireFriction() / Math.max(spec.effectiveCorneringStiffness(), 1e-6);
+        // メカニカルトレール。諸元のキャスター角で決まり、FFB の「戻す力」（プレイヤーの好み）を掛ける
+        double mechanical = Math.tan(Math.max(0.0, spec.caster())) / Math.tan(REFERENCE_CASTER) * Math.max(0.0, caster);
         double torque = 0.0;
         double reference = 0.0;
         for (Wheel wheel : Wheel.VALUES) {
@@ -69,9 +72,9 @@ public final class SteeringTorque {
             double alpha = Math.abs(state.wheelSlipAngle[index]);
             double pneumatic = PNEUMATIC_TRAIL * Math.max(0.0, 1.0 - alpha / zero);
             // 横力はタイヤの右向きが正。後ろのトレールで働く右向きの力は、タイヤを左へ回す（＝負）
-            torque -= state.wheelLateralForce[index] * (pneumatic + MECHANICAL_TRAIL * Math.max(0.0, caster));
+            torque -= state.wheelLateralForce[index] * (pneumatic + mechanical);
             reference += spec.staticWheelLoad(wheel) * spec.tireFriction()
-                    * (PNEUMATIC_TRAIL + MECHANICAL_TRAIL * Math.max(0.0, caster)) * REFERENCE_SHARE;
+                    * (PNEUMATIC_TRAIL + mechanical) * REFERENCE_SHARE;
         }
         if (reference <= 0.0) {
             return 0.0;

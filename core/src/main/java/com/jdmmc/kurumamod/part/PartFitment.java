@@ -30,14 +30,17 @@ import java.util.Objects;
  *
  * <h2>調整値は装着状態の側に持つ</h2>
  *
- * <p>キャンバー角は<b>見た目だけ</b>の値だが、プレイヤーが変えられる以上は
+ * <p>オフセットや太さは<b>見た目だけ</b>の値だが、プレイヤーが変えられる以上は
  * <b>車 1 台ごとの状態</b>なので、{@code assets/} ではなくここが持つ。
  * {@code assets/} はクライアント専用でサーバーが読まないため、そちらへ置くと
- * <b>同じ車が人によって違う角度で見える</b>ことになる。</p>
+ * <b>同じ車が人によって違う姿で見える</b>ことになる。</p>
  *
- * <p>書かれていなければ<b>部品（カーパック）が指定した角度</b>、それも無ければ
- * <b>車種の {@code wheel.camber}</b> に落ちる。つまりここにあるのは
- * <b>上書きしたぶんだけ</b>で、上書きを消せばパックの指定へ戻る。</p>
+ * <p>書かれていなければ<b>部品（カーパック）の指定</b>、それも無ければ<b>車種の指定</b>に落ちる。
+ * つまりここにあるのは<b>上書きしたぶんだけ</b>で、上書きを消せばパックの指定へ戻る。</p>
+ *
+ * <p><b>キャンバー角はここに無い</b>（2026-11-21、ユーザーの判断）。以前は見た目だけの上書きをここに持っていたが、
+ * キャンバーは走りに効く諸元（{@code CarSpec#frontCamber}・G の画面）になり、タイヤもその角度で描く。
+ * 見た目と走りで 2 つの角度があると、どちらが効いているか分からないため消した。</p>
  *
  * <h2>知らない id も覚えておく</h2>
  *
@@ -62,9 +65,8 @@ public final class PartFitment {
     private static final Logger LOGGER = org.slf4j.LoggerFactory.getLogger(PartFitment.class);
 
     /**
-     * キャンバー角の範囲 [度]。<b>画面のスライダーとサーバーの検算が同じ値を見る。</b>
-     *
-     * <p>片方だけで持つと、改造クライアントが 1000 度のホイールを他人の画面へ出せる。</p>
+     * カーパックが見た目の JSON（{@code wheel.camber}・ホイールの部品の {@code camber}）に書く、描くときに足す角度の範囲 [度]。
+     * プレイヤーは変えられない（走りのキャンバーは諸元）。
      */
     public static final double CAMBER_MIN = -30.0;
     public static final double CAMBER_MAX = 10.0;
@@ -183,7 +185,6 @@ public final class PartFitment {
     private static final String KEY_PLATE_REAR = "rear";
 
     private static final String KEY_ID = "Id";
-    private static final String KEY_CAMBER = "Camber";
     private static final String KEY_OFFSET = "Offset";
     private static final String KEY_WIDTH = "Width";
     private static final String KEY_ANGLE = "Angle";
@@ -192,12 +193,11 @@ public final class PartFitment {
     /**
      * その場所の状態。
      *
-     * <p><b>どちらも null になりうる。</b>部品を履かずに角度だけ変えることも、
-     * 履いた部品の角度をそのまま使うこともあるため。両方 null なら「何もしていない」
+     * <p><b>どれも null になりうる。</b>部品を履かずに調整値だけ変えることも、
+     * 履いた部品の値をそのまま使うこともあるため。全部 null なら「何もしていない」
      * ＝ {@link #isEmpty()} で、そのときは持たない。</p>
      *
      * @param partId 部品の id。null なら車種の既定（＝純正）
-     * @param camber キャンバー角 [度] の上書き。null なら部品ないし車種の指定に従う
      * @param offset ホイールオフセット [mm] の上書き。<b>実車と同じ向きで、小さいほど外へ出る。</b>
      *               null なら部品ないし車種の指定に従う
      * @param width  タイヤの太さの倍率の上書き。メッシュのままが 1.0。
@@ -207,20 +207,14 @@ public final class PartFitment {
      * @param tone   マフラーの音の低さ（{@link #TONE_MIN}〜{@link #TONE_MAX}）の上書き。
      *               null なら部品の指定に従う
      */
-    public record Setting(@Nullable CarId partId, @Nullable Double camber,
+    public record Setting(@Nullable CarId partId,
                           @Nullable Double offset, @Nullable Double width, @Nullable Double angle,
                           @Nullable Double tone) {
 
-        public static final Setting NONE = new Setting(null, null, null, null, null, null);
-
-        /** 音の低さを持たない形。角度までしか無かった頃の呼び出しのため。 */
-        public Setting(@Nullable CarId partId, @Nullable Double camber,
-                       @Nullable Double offset, @Nullable Double width, @Nullable Double angle) {
-            this(partId, camber, offset, width, angle, null);
-        }
+        public static final Setting NONE = new Setting(null, null, null, null, null);
 
         public boolean isEmpty() {
-            return partId == null && camber == null && offset == null && width == null && angle == null
+            return partId == null && offset == null && width == null && angle == null
                     && tone == null;
         }
     }
@@ -343,12 +337,6 @@ public final class PartFitment {
         return get(slot).partId();
     }
 
-    /** その場所のキャンバー角の上書き。していなければ null（＝部品ないし車種の指定）。 */
-    @Nullable
-    public Double getCamber(PartSlot slot) {
-        return get(slot).camber();
-    }
-
     /** その場所のオフセット [mm] の上書き。していなければ null（＝部品ないし車種の指定）。 */
     @Nullable
     public Double getOffset(PartSlot slot) {
@@ -404,7 +392,7 @@ public final class PartFitment {
             if (resolved == id) {
                 continue;
             }
-            Setting changed = new Setting(resolved, setting.camber(), setting.offset(), setting.width(),
+            Setting changed = new Setting(resolved, setting.offset(), setting.width(),
                     setting.angle(), setting.tone());
             if (changed.isEmpty()) {
                 next.remove(slot);
@@ -444,27 +432,16 @@ public final class PartFitment {
     }
 
     /**
-     * 部品だけ入れ替える。<b>キャンバーの上書きは残す。</b>
+     * 部品だけ入れ替える。<b>オフセット・太さなどの上書きは残す。</b>
      *
-     * <p>角度は<b>車の設定</b>であって部品の付属物ではないので、履き替えたからといって
+     * <p>調整値は<b>車の設定</b>であって部品の付属物ではないので、履き替えたからといって
      * 勝手に戻さない（戻したければ画面のリセットで部品の既定へ戻せる）。</p>
      *
      * @param partId 付ける部品。<b>null で「外す」</b>（車種の既定に戻る）
      */
     public PartFitment withPart(PartSlot slot, @Nullable CarId partId) {
-        return with(slot, new Setting(partId, getCamber(slot), getOffset(slot), getWidth(slot), getAngle(slot),
+        return with(slot, new Setting(partId, getOffset(slot), getWidth(slot), getAngle(slot),
                 getTone(slot)));
-    }
-
-    /**
-     * キャンバー角だけ入れ替える。
-     *
-     * @param camber 角度 [度]。<b>null で「上書きをやめる」</b>（部品ないし車種の指定へ戻る）
-     */
-    public PartFitment withCamber(PartSlot slot, @Nullable Double camber) {
-        return with(slot, new Setting(getPart(slot),
-                camber == null ? null : clamp(camber, CAMBER_MIN, CAMBER_MAX),
-                getOffset(slot), getWidth(slot), getAngle(slot), getTone(slot)));
     }
 
     /**
@@ -473,7 +450,7 @@ public final class PartFitment {
      * @param offset オフセット [mm]。<b>null で「上書きをやめる」</b>（部品ないし車種の指定へ戻る）
      */
     public PartFitment withOffset(PartSlot slot, @Nullable Double offset) {
-        return with(slot, new Setting(getPart(slot), getCamber(slot),
+        return with(slot, new Setting(getPart(slot),
                 offset == null ? null : clamp(offset, OFFSET_MIN, OFFSET_MAX),
                 getWidth(slot), getAngle(slot), getTone(slot)));
     }
@@ -484,7 +461,7 @@ public final class PartFitment {
      * @param width 太さの倍率。<b>null で「上書きをやめる」</b>（部品ないし車種の指定へ戻る）
      */
     public PartFitment withWidth(PartSlot slot, @Nullable Double width) {
-        return with(slot, new Setting(getPart(slot), getCamber(slot), getOffset(slot),
+        return with(slot, new Setting(getPart(slot), getOffset(slot),
                 width == null ? null : clamp(width, WIDTH_MIN, WIDTH_MAX), getAngle(slot), getTone(slot)));
     }
 
@@ -494,7 +471,7 @@ public final class PartFitment {
      * @param angle 範囲の中の位置（0〜1）。<b>null で「上書きをやめる」</b>（部品の指定へ戻る）
      */
     public PartFitment withAngle(PartSlot slot, @Nullable Double angle) {
-        return with(slot, new Setting(getPart(slot), getCamber(slot), getOffset(slot), getWidth(slot),
+        return with(slot, new Setting(getPart(slot), getOffset(slot), getWidth(slot),
                 angle == null ? null : clamp(angle, ANGLE_MIN, ANGLE_MAX), getTone(slot)));
     }
 
@@ -504,7 +481,7 @@ public final class PartFitment {
      * @param tone 範囲の中の位置（0 で高い、1 で低い）。<b>null で「上書きをやめる」</b>（部品の指定へ戻る）
      */
     public PartFitment withTone(PartSlot slot, @Nullable Double tone) {
-        return with(slot, new Setting(getPart(slot), getCamber(slot), getOffset(slot), getWidth(slot),
+        return with(slot, new Setting(getPart(slot), getOffset(slot), getWidth(slot),
                 getAngle(slot), tone == null ? null : clamp(tone, TONE_MIN, TONE_MAX)));
     }
 
@@ -519,9 +496,6 @@ public final class PartFitment {
             RaceTag slot = tag.child();
             if (setting.partId() != null) {
                 slot.putString(KEY_ID, setting.partId().toString());
-            }
-            if (setting.camber() != null) {
-                slot.putDouble(KEY_CAMBER, setting.camber());
             }
             if (setting.offset() != null) {
                 slot.putDouble(KEY_OFFSET, setting.offset());
@@ -626,8 +600,7 @@ public final class PartFitment {
         }
         RaceTag slot = tag.getCompound(key);
         CarId id = slot.contains(KEY_ID) ? parseId(slot.getString(KEY_ID), key) : null;
-        Double camber = slot.contains(KEY_CAMBER)
-                ? clamp(slot.getDouble(KEY_CAMBER), CAMBER_MIN, CAMBER_MAX) : null;
+        // 2.1.0 までのキャンバー角（"Camber"、見た目だけの上書き）は読まない。キャンバーは諸元（G の画面）になった
         Double offset = slot.contains(KEY_OFFSET)
                 ? clamp(slot.getDouble(KEY_OFFSET), OFFSET_MIN, OFFSET_MAX) : null;
         Double width = slot.contains(KEY_WIDTH)
@@ -636,7 +609,7 @@ public final class PartFitment {
                 ? clamp(slot.getDouble(KEY_ANGLE), ANGLE_MIN, ANGLE_MAX) : null;
         Double tone = slot.contains(KEY_TONE)
                 ? clamp(slot.getDouble(KEY_TONE), TONE_MIN, TONE_MAX) : null;
-        return new Setting(id, camber, offset, width, angle, tone);
+        return new Setting(id, offset, width, angle, tone);
     }
 
     @Nullable
@@ -667,9 +640,6 @@ public final class PartFitment {
             JsonObject slot = new JsonObject();
             if (setting.partId() != null) {
                 slot.addProperty("id", setting.partId().toString());
-            }
-            if (setting.camber() != null) {
-                slot.addProperty("camber", setting.camber());
             }
             if (setting.offset() != null) {
                 slot.addProperty("offset", setting.offset());
@@ -704,12 +674,11 @@ public final class PartFitment {
             }
             JsonObject entry = root.getAsJsonObject(key);
             CarId id = entry.has("id") ? parseId(entry.get("id").getAsString(), key) : null;
-            Double camber = jsonNumber(entry, "camber", CAMBER_MIN, CAMBER_MAX);
             Double offset = jsonNumber(entry, "offset", OFFSET_MIN, OFFSET_MAX);
             Double width = jsonNumber(entry, "width", WIDTH_MIN, WIDTH_MAX);
             Double angle = jsonNumber(entry, "angle", ANGLE_MIN, ANGLE_MAX);
             Double tone = jsonNumber(entry, "tone", TONE_MIN, TONE_MAX);
-            Setting setting = new Setting(id, camber, offset, width, angle, tone);
+            Setting setting = new Setting(id, offset, width, angle, tone);
             if (!setting.isEmpty()) {
                 parts.put(slot, setting);
             }
@@ -823,10 +792,6 @@ public final class PartFitment {
         if (setting.partId() != null) {
             buf.writeUtf(setting.partId().toString());
         }
-        buf.writeBoolean(setting.camber() != null);
-        if (setting.camber() != null) {
-            buf.writeDouble(setting.camber());
-        }
         buf.writeBoolean(setting.offset() != null);
         if (setting.offset() != null) {
             buf.writeDouble(setting.offset());
@@ -856,8 +821,6 @@ public final class PartFitment {
             }
         }
         // 送り手は信用できない（クライアント権威なので改造できる）。範囲は受けた側で押し込む
-        Double camber = buf.readBoolean()
-                ? clamp(buf.readDouble(), CAMBER_MIN, CAMBER_MAX) : null;
         Double offset = buf.readBoolean()
                 ? clamp(buf.readDouble(), OFFSET_MIN, OFFSET_MAX) : null;
         Double width = buf.readBoolean()
@@ -866,7 +829,7 @@ public final class PartFitment {
                 ? clamp(buf.readDouble(), ANGLE_MIN, ANGLE_MAX) : null;
         Double tone = buf.readBoolean()
                 ? clamp(buf.readDouble(), TONE_MIN, TONE_MAX) : null;
-        return new Setting(id, camber, offset, width, angle, tone);
+        return new Setting(id, offset, width, angle, tone);
     }
 
     private static double clamp(double value, double min, double max) {

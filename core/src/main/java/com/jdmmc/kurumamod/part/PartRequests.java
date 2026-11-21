@@ -57,7 +57,7 @@ public final class PartRequests {
         if (PartFitment.isNone(partId)) {
             var defaults = type.defaultPart(slot);
             if (defaults == null) {
-                wanted = new PartFitment.Setting(null, wanted.camber(), wanted.offset(),
+                wanted = new PartFitment.Setting(null, wanted.offset(),
                         wanted.width(), wanted.angle(), wanted.tone());
                 partId = null;
             } else if (!defaults.removable()) {

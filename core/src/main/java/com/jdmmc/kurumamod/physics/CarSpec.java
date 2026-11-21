@@ -56,6 +56,10 @@ package com.jdmmc.kurumamod.physics;
  * @param rearRollSteer        後軸のロールステア [rad/rad]。正でアンダー（前輪と同じ向き＝旋回の内へ切れる）
  * @param frontComplianceSteer 前軸の横力コンプライアンスステア [rad/G]。軸の横力を停車時の軸荷重で割ったもの 1 あたり。正でアンダー
  * @param rearComplianceSteer  後軸の横力コンプライアンスステア [rad/G]。同上
+ * @param caster               前輪のキャスター角 [rad]。舵を切ると前輪が曲がる側へ傾く（キャンバーが付く）。ハンドルの戻る力（FFB）の
+ *                             メカニカルトレールもここから決まる。{@link #casterLean} を参照
+ * @param frontCamber          前輪の静的キャンバー [rad]。負でネガティブ（タイヤの上が車の内側へ倒れる）
+ * @param rearCamber           後輪の静的キャンバー [rad]。同上
  * @param corneringStiffness   コーナリングパワー係数 [1/rad]。接地荷重に掛けて N/rad になる
  * @param longitudinalStiffness 縦方向のすべり剛性 [1/-]。接地荷重に掛けて滑り率 1 あたりの N になる
  * @param driveLayout          駆動方式。0 で FF、1 で FR、2 で 4WD（間の値は丸めて読む）。{@link #driveBias} を参照
@@ -130,6 +134,9 @@ public record CarSpec(
         double rearRollSteer,
         double frontComplianceSteer,
         double rearComplianceSteer,
+        double caster,
+        double frontCamber,
+        double rearCamber,
         double corneringStiffness,
         double longitudinalStiffness,
         double driveLayout,
@@ -689,6 +696,25 @@ public record CarSpec(
     /** 上のうち前軸のぶん [rad/G]。前輪がハンドル角より浅くなる量。 */
     public double frontSteerUndersteerGradient() {
         return frontComplianceSteer + frontRollSteer * rollGradient();
+    }
+
+    /** その輪の静的キャンバー [rad]。負でネガティブ。 */
+    public double camber(Wheel wheel) {
+        return wheel.isFront() ? frontCamber : rearCamber;
+    }
+
+    /**
+     * キャスターで前輪が傾く量 [rad]（右へ傾くのが正）。タイヤの切れ角 {@code steer}（正で右）に対して
+     * {@code sin(キャスター)·sin(切れ角)}。
+     *
+     * <p><b>左右とも曲がる側へ傾く。</b>外輪はネガティブキャンバーが、内輪はポジティブキャンバーが付くのと同じことで、
+     * どちらも路面に対しては旋回の内へ倒れる。切れ角に比例するので、効くのは低速の小回りと大きく切ったとき。
+     * 100km/h のコーナー（切れ角 2〜3°）では 0.3° ほどしか付かない。</p>
+     *
+     * <p>キングピン傾角は入れていない（左右とも外へ倒す向きで、切れ角の 2 乗に比例する。小回りでキャスターを少し打ち消す）。</p>
+     */
+    public double casterLean(double steer) {
+        return Math.sin(caster) * Math.sin(steer);
     }
 
     /**
@@ -1267,6 +1293,10 @@ public record CarSpec(
         private double rearRollSteer = 0.08;
         private double frontComplianceSteer = Math.toRadians(0.5);
         private double rearComplianceSteer = Math.toRadians(0.2);
+        // キャスターとキャンバー。乗用車の標準的な値
+        private double caster = Math.toRadians(6.0);
+        private double frontCamber = Math.toRadians(-1.0);
+        private double rearCamber = Math.toRadians(-1.0);
         // 荷重 1N あたり 12N/rad。乗用車のタイヤとして標準的な範囲
         private double corneringStiffness = 12.0;
         // 縦は横よりグリップの立ち上がりが速いのが実タイヤの性質
@@ -1388,6 +1418,9 @@ public record CarSpec(
             rearRollSteer = spec.rearRollSteer;
             frontComplianceSteer = spec.frontComplianceSteer;
             rearComplianceSteer = spec.rearComplianceSteer;
+            caster = spec.caster;
+            frontCamber = spec.frontCamber;
+            rearCamber = spec.rearCamber;
             corneringStiffness = spec.corneringStiffness;
             longitudinalStiffness = spec.longitudinalStiffness;
             driveLayout = spec.driveLayout;
@@ -1558,6 +1591,21 @@ public record CarSpec(
 
         public Builder rearComplianceSteer(double value) {
             rearComplianceSteer = value;
+            return this;
+        }
+
+        public Builder caster(double value) {
+            caster = value;
+            return this;
+        }
+
+        public Builder frontCamber(double value) {
+            frontCamber = value;
+            return this;
+        }
+
+        public Builder rearCamber(double value) {
+            rearCamber = value;
             return this;
         }
 
@@ -1818,6 +1866,7 @@ public record CarSpec(
                     frontBumpDamping, frontReboundDamping, rearBumpDamping, rearReboundDamping,
                     ackermann, frontToe, rearToe,
                     frontRollSteer, rearRollSteer, frontComplianceSteer, rearComplianceSteer,
+                    caster, frontCamber, rearCamber,
                     corneringStiffness, longitudinalStiffness,
                     driveLayout, torqueSplit, tireFriction, tireFalloff, tireLoadSensitivity,
                     steerGripMargin, visualSlipLimit, rearUnwind,

@@ -2,6 +2,7 @@ package com.jdmmc.kurumamod.render;
 
 import com.jdmmc.kurumamod.platform.McIds;
 import com.jdmmc.kurumamod.entity.CarEntity;
+import com.jdmmc.kurumamod.physics.CarPhysics;
 import com.jdmmc.kurumamod.physics.CarSpec;
 import com.jdmmc.kurumamod.physics.Wheel;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -557,20 +558,27 @@ public class CarObjRenderer extends EntityRenderer<CarEntity> {
                 pose.mulPose(Axis.ZP.rotation((float) -tilt));
             }
 
-            // キャンバー。負で「上が内側」（ネガティブキャンバー）になるよう、左右で符号を
-            // 反転させる。Z 軸まわりの正回転はタイヤの上を左（-X）へ倒す。
-            // 鏡像化より先に掛かるので、鏡像に倒れたりはしない
-            if (look.camber() != 0.0) {
-                float camber = (float) look.camber();
-                pose.mulPose(Axis.ZP.rotationDegrees(wheel.isLeft() ? camber : -camber));
-            }
-
             // 切れ角は正で右だが、Y 軸まわりの正回転は左へ向くので反転する。
             // 切れ角はラジアン（最大でも 0.61）なので、度へ直さずに渡すと 0.6 度しか切れず
             // 「ハンドルを切ってもタイヤの向きが変わらない」ように見える
             // 輪ごとの角度はアッカーマンとトーのぶんだけずれる（後輪もトーのぶん向く）。
             // ロールや横力で変わるぶんは同期していないので描かない（1 度前後で見て分からない）
             float wheelSteer = (float) spec.staticSteer(wheel, wheel.isFront() ? steer : 0.0);
+
+            // キャンバー。物理と同じ傾き（諸元の静的キャンバー・ロールのうちサスが起こすぶん・キャスター）を
+            // 車体に対して掛け、カーパックの補正（負で「上が内側」）を足す。右へ傾くのが正で、
+            // Z 軸まわりの正回転はタイヤの上を左（-X）へ倒すので、裏返して掛ける。
+            // 鏡像化より先に掛かるので、鏡像に倒れたりはしない
+            Wheel axleLeft = wheel.isFront() ? Wheel.FRONT_LEFT : Wheel.REAR_LEFT;
+            Wheel axleRight = wheel.isFront() ? Wheel.FRONT_RIGHT : Wheel.REAR_RIGHT;
+            double lean = CarPhysics.wheelLeanOnBody(spec, wheel, wheelSteer,
+                    car.getRenderSuspensionLength(axleLeft, partialTick),
+                    car.getRenderSuspensionLength(axleRight, partialTick))
+                    + Math.toRadians(wheel.isLeft() ? -look.camber() : look.camber());
+            if (lean != 0.0) {
+                pose.mulPose(Axis.ZP.rotation((float) -lean));
+            }
+
             if (wheelSteer != 0.0f) {
                 pose.mulPose(Axis.YP.rotationDegrees(-wheelSteer * Mth.RAD_TO_DEG));
             }
