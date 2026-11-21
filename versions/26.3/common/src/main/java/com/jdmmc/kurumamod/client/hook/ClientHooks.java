@@ -36,6 +36,8 @@ import com.jdmmc.kurumamod.client.hud.RaceHud;
 import com.jdmmc.kurumamod.client.race.RaceLobby;
 import com.jdmmc.kurumamod.render.SteeringHands;
 import com.jdmmc.kurumamod.render.TireSmokeVolume;
+import com.jdmmc.kurumamod.client.input.ControllerInput;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
@@ -75,6 +77,11 @@ public final class ClientHooks {
     /** {@code Minecraft#tick} の先頭。 */
     public static void clientTickPre() {
         CarClientDriver.onClientTick();
+        // パッド・ハンコンを触っていたら本体に操作として知らせる。本体はキーボードとマウスしか数えないので、
+        // コントローラだけで 1 分走ると放置中と見て 30fps に落としていた（非アクティブ時の FPS 制限が AFK のとき）
+        if (ControllerInput.touchedThisTick()) {
+            Minecraft.getInstance().getFramerateLimitTracker().onInputReceived();
+        }
         CarGhosts.onClientTickPre();
     }
 

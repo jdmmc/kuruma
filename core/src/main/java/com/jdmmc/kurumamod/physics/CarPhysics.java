@@ -188,10 +188,51 @@ public final class CarPhysics {
      */
     private static final double CLUTCH_RELEASE_SECONDS = 0.08;
 
+    /** ミートポイントの中心の既定値（遊びの 5% を除いた踏み込み量 0..1）。J の画面で変えられる。 */
+    public static final double DEFAULT_CLUTCH_BITE = 0.50;
+    /** ミートポイントの幅の既定値（踏み込み量）。この幅の中だけで繋がる。 */
+    public static final double DEFAULT_CLUTCH_BITE_WIDTH = 0.35;
+
+    /**
+     * クラッチペダルのミートポイント。踏み込み量がこれより浅ければ繋がりきっている。
+     *
+     * <p>以前はペダルの位置をそのまま繋がり具合にしていたので、踏み込みの全体に少しずつ繋がりが散って
+     * <b>どこで繋がるのか分からなかった</b>（ハンコンで乗った人に「クラッチの感じが違う」と言われた）。
+     * 実車は手前が遊びで、中ほどの狭い幅で一気に繋がる。</p>
+     *
+     * <p><b>運転者の手元の好み</b>（ペダルの踏みしろは機種で違う）なので諸元ではなく、クライアントが
+     * {@link #setClutchBite} で置く。物理を解くのは運転しているクライアントだけなので、ここに置いてよい。</p>
+     */
+    private static volatile double clutchBiteEngaged = DEFAULT_CLUTCH_BITE - DEFAULT_CLUTCH_BITE_WIDTH / 2.0;
+    /** これより深く踏めば切れきっている。{@link #clutchBiteEngaged} からここまでが繋がる幅。 */
+    private static volatile double clutchBiteOpen = DEFAULT_CLUTCH_BITE + DEFAULT_CLUTCH_BITE_WIDTH / 2.0;
+
+    /**
+     * クラッチペダルのミートポイントを置く。
+     *
+     * @param center 繋がる幅の中心（踏み込み量 0..1）
+     * @param width  繋がる幅（踏み込み量）。両端は 0..1 に収める
+     */
+    public static void setClutchBite(double center, double width) {
+        double half = Math.max(0.005, width / 2.0);
+        double engaged = clamp01(center - half);
+        double open = clamp01(center + half);
+        if (open - engaged < 0.01) {
+            // 端に寄せきったときでも幅が 0 にならないように
+            if (open >= 1.0) {
+                engaged = 0.99;
+            } else {
+                open = engaged + 0.01;
+            }
+        }
+        clutchBiteEngaged = engaged;
+        clutchBiteOpen = open;
+    }
+
     /**
      * H シフターとクラッチペダルで変速するとき、段に入るクラッチの繋がり具合の上限（{@link CarState#clutch}）。
-     * ペダルの遊び（5%）を越えて 7 割ほど踏めば届く。実車より甘めにしてある——ペダルの奥まで踏み切らないと
-     * 入らないと、届いていないことに気づけないまま「入らない」になるため。
+     * ミートポイントの幅の中ほどより奥（既定で踏み込み 6 割弱）まで踏めば届く。実車より甘めにしてある——ペダルの
+     * 奥まで踏み切らないと入らないと、届いていないことに気づけないまま「入らない」になるため。
      */
     private static final double PEDAL_SHIFT_CLUTCH = 0.3;
 
@@ -237,8 +278,13 @@ public final class CarPhysics {
      * 小さくすること。10rpm なら 2 速で 0.5m/s² 相当。</p>
      */
     private static final double CLUTCH_LOCK_RPM = 10.0;
-    /** 繋がり先が動いているときに {@link #CLUTCH_LOCK_RPM} へ足してよい遅れの上限 [rpm] */
-    private static final double CLUTCH_LOCK_LAG_RPM = 40.0;
+    /**
+     * 繋がり先が動いているときに {@link #CLUTCH_LOCK_RPM} へ足してよい遅れの上限 [rpm]。
+     *
+     * <p>40 だと、既定の車の 2 速の全開（遅れ 56rpm）で直結に戻れず、変速のあと滑ったまま走り続けた
+     * （回転合わせ「あり」の変速もクラッチで抜き差しするようにして見つかった）。1 速の全開でも届くよう 100。</p>
+     */
+    private static final double CLUTCH_LOCK_LAG_RPM = 100.0;
 
     /**
      * 繋がりきったクラッチが回転を揃えるのにかける時間 [s]。
@@ -293,8 +339,21 @@ public final class CarPhysics {
      * 実車は空ぶかしから 1 秒足らずでアイドルへ戻る（内部の摩擦とポンプ損失）。</p>
      *
      * <p><b>切り離されている間だけ</b>掛ける。直結中のエンジンブレーキ（減速の効き）は変えない。</p>
+     *
+     * <p><b>エンジンブレーキにさらに足す減速なので、強くしすぎないこと。</b>エンジンブレーキの形を直した
+     * （アイドルの少し上でも 35% 効く）あとも 0.35 秒のままにしていたら、合わせてレブから 1500rpm まで 0.57 秒、
+     * 毎秒 18,000rpm で落ちていた。クラッチを踏んで 0.25 秒で変速すると次の段の回転を下回り、煽ってもすぐ落ちるので
+     * ヒール＆トゥの間合いが狭かった（ハンコンで乗った人の指摘）。1.0 秒でレブから 1500rpm まで 1.1 秒、
+     * 6900rpm で切って 0.25 秒後に 4890rpm（2→3 の 3 速の回転 4520 より上）。エンジンブレーキだけなら 2.4 秒。</p>
      */
-    private static final double FREE_REV_SPINDOWN_SECONDS = 0.35;
+    private static final double FREE_REV_SPINDOWN_SECONDS = 1.0;
+    /**
+     * クラッチペダルで段に入れたとき、回転合わせ（{@link CarSpec#isRevMatching}）が回転を寄せる速さ（時定数）[s]。
+     *
+     * <p>以前は入った刻みで回転を代入していて、回転計と排気音が 1 刻みで 1700rpm 飛んだ。実車のブリッピングと同じく
+     * エンジンが吹け上がるのに時間をかける（0.15 秒で 95%）。寄せきる前に繋げば、合っていないぶんだけ揺れる。</p>
+     */
+    private static final double REV_MATCH_SECONDS = 0.05;
     /** 回りすぎる段へ落としたと見なす、レッドラインに対する倍率（直結中もこのくらいは出る） */
     private static final double OVER_REV_MARGIN = 1.01;
     /**
@@ -788,8 +847,16 @@ public final class CarPhysics {
                 state.revMatchHold = 0.0;
             } else {
                 state.revMatchHold = Math.max(0.0, state.revMatchHold - dt);
-                state.engineRpm = Math.min(spec.redlineRpm(), target);
             }
+        }
+        // キーの変速（回転合わせ「あり」）は、段が変わったあと（変速の後半）に新しい段の回転へ寄せる。
+        // 前半（駆動を抜いている間）に寄せると、まだ繋がっているクラッチが車を引きずる
+        boolean keyBlip = spec.isManual() && spec.isRevMatching() && state.shiftTimer > 0.0
+                && state.pendingGear == CarState.NO_PENDING_GEAR && state.gear != 0;
+        boolean blipping = state.revMatchHold > 0.0 || keyBlip;
+        if (blipping) {
+            double matched = Math.min(spec.redlineRpm(), target);
+            state.engineRpm += (matched - state.engineRpm) * (1.0 - Math.exp(-dt / REV_MATCH_SECONDS));
         }
         if (clutchEngagement(spec, state) < 1.0 || belowIdle || overRev) {
             state.clutchLocked = false;
@@ -834,6 +901,14 @@ public final class CarPhysics {
         double torque;
         if (accelerating) {
             torque = limitedTorque(spec, state.engineRpm, revLimit(spec, state.gear));
+        } else if (keyBlip) {
+            // キーの変速の後半は、エンジンブレーキを繋がり具合に合わせて戻す（変速が終わった刻みに段差で戻ると
+            // 減速が 1 刻みで 0.03→0.08G に跳ねた）。切れきっている間は 0 なので、上の寄せと綱引きしない
+            torque = -engineBrakeTorque(spec, state.engineRpm) * clutchEngagement(spec, state);
+        } else if (blipping) {
+            // 回転合わせが煽っている間は、エンジンブレーキと切れたエンジンの戻り（spinDownFreeEngine）を掛けない。
+            // 掛けると上の寄せと毎刻み綱引きになり、回転が車輪側より 130〜160rpm 低いところに居座った
+            torque = 0.0;
         } else {
             torque = -engineBrakeTorque(spec, state.engineRpm);
         }
@@ -843,6 +918,12 @@ public final class CarPhysics {
             torque *= state.tractionControlThrottle * pedal;
             // ターボ。過給したぶんだけトルクが増える（ブーストは上で進めた）
             torque *= 1.0 + spec.turbo().boostGain() * state.boost;
+            // キーで変速している間（回転合わせ「あり」）は、踏んだぶんをクラッチの繋がり具合までしか出さない（点火カット）。
+            // キーボードでは W を押したまま変速するので、そのままだと切れていく間に吹け上がり、繋ぐたびに蹴られる。
+            // 煽りは上の寄せが受け持つ
+            if (spec.isManual() && spec.isRevMatching() && state.shiftTimer > 0.0) {
+                torque *= clutchEngagement(spec, state);
+            }
         }
         // 直結しているなら、エンジンが出したトルクがそのまま駆動系へ行く（今までどおり。
         // エンジンの慣性は effectiveWheelInertia が車輪側へ換算して受け持つ）。
@@ -857,12 +938,12 @@ public final class CarPhysics {
             // 伝わる（二輪のスリッパークラッチと同じ）。車輪の回転まで揃えにいくと、クラッチの容量
             // いっぱい（最大トルクの 1.5 倍）で引き戻すことになり、FR で 150km/h から 2 速へ落とすと
             // 後輪の滑り率が -0.34 まで行った（曲がりながらならスピンする）
-            transmitted = clutchTorque(spec, state, dt, torque, Math.min(target, spec.redlineRpm()));
+            transmitted = clutchTorque(spec, state, dt, torque, Math.min(target, spec.redlineRpm()), !blipping);
         }
 
         // 変速中は駆動系が切れる。ここを 0/1 で切り替えると横グリップが段差になって出る
         // （回転を合わせないマニュアルは、クラッチの伝達ぶんにもう入っている）
-        state.engineTorque = spec.isRevMatching() ? transmitted * shiftEngagement(spec, state) : transmitted;
+        state.engineTorque = shiftsWithClutch(spec) ? transmitted : transmitted * shiftEngagement(spec, state);
 
         if (state.gear == 0) {
             // ニュートラルでは駆動系が切れている（差動制限のイニシャルトルクだけは残る）。
@@ -1032,15 +1113,23 @@ public final class CarPhysics {
     }
 
     /**
-     * 変速を始める。回転を合わせるなら段はすぐ変わり、合わせないならクラッチが切れきってから変わる
-     * （{@link CarState#pendingGear}）。
+     * 変速を始める。段はクラッチが切れきってから変わる（{@link CarState#pendingGear}）。
+     *
+     * <p>回転合わせ「あり」も同じ。以前は押した刻みで段を変えていたので、駆動がまだ抜けていないうちに
+     * 回転計と排気音が 1 刻みで新しい段の回転へ飛んだ（2→3 で 6110→4126rpm）。いまは切れてから段を変え、
+     * {@link #REV_MATCH_SECONDS} かけて回転を寄せる（{@link #updateDrivetrain}）。</p>
      */
     private static int shiftTo(CarSpec spec, CarState state, int requested) {
-        if (spec.isRevMatching()) {
-            return requested;
-        }
         state.pendingGear = requested;
         return state.gear;
+    }
+
+    /**
+     * 変速の抜き差しをクラッチ（{@link #clutchEngagement}）が受け持つか。マニュアルは回転合わせの有無に関わらずそう。
+     * オートマは駆動トルクだけを抜き（{@link #shiftEngagement}）、回転は段の始まりで新しい段へ移る。
+     */
+    private static boolean shiftsWithClutch(CarSpec spec) {
+        return spec.isManual();
     }
 
     /** 既定の車が舗装路で縦のグリップのピークを出す滑り率。補助の閾値の基準 */
@@ -1310,9 +1399,9 @@ public final class CarPhysics {
      */
     private static double drivelineEngagement(CarSpec spec, CarState state) {
         // 回転を合わせないマニュアルは、変速の抜き差しをクラッチが受け持つ（clutchEngagement に入っている）
-        return spec.isRevMatching()
-                ? shiftEngagement(spec, state) * clutchEngagement(spec, state)
-                : clutchEngagement(spec, state);
+        return shiftsWithClutch(spec)
+                ? clutchEngagement(spec, state)
+                : shiftEngagement(spec, state) * clutchEngagement(spec, state);
     }
 
     /**
@@ -1351,7 +1440,9 @@ public final class CarPhysics {
             // 足を載せただけの揺れ（数 %）で直結が外れ続けないよう、踏み始めに遊びを置く
             double depressed = Math.max(0.0, input.clutchAxis() - CarInput.AXIS_THRESHOLD)
                     / (1.0 - CarInput.AXIS_THRESHOLD);
-            double pedal = 1.0 - depressed;
+            // 繋がるのは踏み込みの中ほどの幅（ミートポイント）だけ。手前は繋がったまま、奥は切れたまま
+            double engaged = clutchBiteEngaged;
+            double pedal = 1.0 - clamp01((depressed - engaged) / (clutchBiteOpen - engaged));
             // 足で動かすペダルなので位置をそのまま追う。ただし 1 刻みで 0/1 を飛ばさないよう、
             // 切り・繋ぎとも切りきる速さ（0.08 秒）で頭打ちにする（自動の繋ぎ 0.30 秒は掛けない。
             // ゆっくり繋ぐのはプレイヤーの足の仕事で、蹴り出しもできるように）
@@ -1393,7 +1484,7 @@ public final class CarPhysics {
         // 回転を合わせないマニュアルは、変速の間クラッチを切っている。エンジンは車輪から離れて
         // 自分のトルクで回り（W を押せば吹け上がる＝ヒール＆トゥ）、繋ぐときに回転差のぶんが
         // 駆動輪へ掛かる（clutchTorque）。シフトダウンで合わせなければ後輪が一瞬ロックする
-        return spec.isRevMatching() ? engagement : engagement * shiftEngagement(spec, state);
+        return shiftsWithClutch(spec) ? engagement * shiftEngagement(spec, state) : engagement;
     }
 
     /**
@@ -1417,9 +1508,10 @@ public final class CarPhysics {
      *
      * @param torque エンジンが出している生のトルク（車輪へ伝わる前）
      * @param target 繋がった先の回転数 [rpm]。アイドルで下支えした車輪側の回転
+     * @param spinDown 切れていてアクセルも離しているとき、アイドルへ戻すか（回転合わせが煽っている間は false）
      */
     private static double clutchTorque(CarSpec spec, CarState state, double dt,
-                                       double torque, double target) {
+                                       double torque, double target, boolean spinDown) {
         double engineOmega = state.engineRpm * 2.0 * Math.PI / 60.0;
         double targetOmega = target * 2.0 * Math.PI / 60.0;
         double inertia = spec.engineInertia();
@@ -1441,7 +1533,7 @@ public final class CarPhysics {
         state.engineRpm = Math.max(spec.idleRpm(),
                 Math.min(spec.redlineRpm(), next * 60.0 / (2.0 * Math.PI)));
         // 完全に切れていてアクセルも離している（ニュートラル・サイドブレーキ・回転合わせ無しの変速）
-        if (engagement <= 0.0 && torque <= 0.0) {
+        if (engagement <= 0.0 && torque <= 0.0 && spinDown) {
             spinDownFreeEngine(spec, state, dt);
         }
         return transmitted;

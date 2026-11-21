@@ -245,6 +245,9 @@ public class ControllerScreen extends UiScreen {
             y = actionRow(ControllerAction.THROTTLE, y);
             y = actionRow(ControllerAction.BRAKE, y);
             y = actionRow(ControllerAction.CLUTCH, y);
+            if (ControllerInput.binding(setup, ControllerAction.CLUTCH).isBound()) {
+                y = clutchBiteRow(y);
+            }
             y = actionRow(ControllerAction.HANDBRAKE, y);
         } else {
             y = actionRow(ControllerAction.THROTTLE, y);
@@ -260,6 +263,21 @@ public class ControllerScreen extends UiScreen {
             y = actionRow(ControllerAction.SHIFT_DOWN, y);
         }
         noteTop = y + 6;
+    }
+
+    /**
+     * クラッチのミートポイント（繋がる幅の中心と幅）。クラッチの行のすぐ下に、2 列で並べる。
+     * ペダルの踏みしろは機種で違うので、自分のペダルに合わせてもらう。
+     */
+    private int clutchBiteRow(int y) {
+        int w = bodyRight - bodyLeft;
+        int half = (w - 6) / 2;
+        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, half, "screen.kurumamod.controller.clutch_bite",
+                ControllerInput.clutchBite(), ControllerInput::setClutchBite)).setTooltip(tip("clutch_bite"));
+        addRenderableWidget(new StrengthSlider(bodyLeft + half + 6, y + 2, w - half - 6,
+                "screen.kurumamod.controller.clutch_bite_width", ControllerInput.clutchBiteWidth(),
+                ControllerInput::setClutchBiteWidth)).setTooltip(tip("clutch_bite_width"));
+        return y + ROW_HEIGHT;
     }
 
     private void stepRotation(int direction) {

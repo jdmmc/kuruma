@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.jdmmc.kurumamod.physics.CarInput;
+import com.jdmmc.kurumamod.physics.CarPhysics;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -225,6 +226,20 @@ public final class ControllerInput {
         save();
     }
 
+    /** このティックに読んだ入力で、割り当てた操作を触っていたか（{@link #touchedThisTick()}）。 */
+    private static boolean touchedThisTick;
+
+    /**
+     * このティックに、割り当てた操作（ペダル・ボタン・ハンドルの動き）を触っていたか。
+     *
+     * <p>版がこれを見て、Minecraft に「操作があった」と知らせる。26.3 の本体はキーボードとマウスしか操作と
+     * 数えず、パッドやハンコンだけで 1 分走ると放置中と見て 30fps に落とす（「非アクティブ時の FPS 制限」が AFK のとき）。
+     * つないでいるだけで触っていない機器は数えない——置いてあるパッドのせいで放置の制限が効かなくなるので。</p>
+     */
+    public static boolean touchedThisTick() {
+        return touchedThisTick;
+    }
+
     /** いま運転に効いている組。 */
     public static Setup activeSetup() {
         return active;
@@ -245,6 +260,7 @@ public final class ControllerInput {
         Setup other = active == Setup.PAD ? Setup.WHEEL : Setup.PAD;
         boolean activeTouched = touched(active);
         boolean otherTouched = touched(other);
+        touchedThisTick = activeTouched || otherTouched;
         boolean activeUsable = padOf(binding(active, ControllerAction.STEER)) != null;
         boolean otherUsable = padOf(binding(other, ControllerAction.STEER)) != null;
         // ハンドルを割り当てていない・つながっていない組へは切り替えない（外した直後の値の変化を「触った」と見ないように）
@@ -632,6 +648,13 @@ public final class ControllerInput {
             if (root.has("wheel_rotation")) {
                 wheelRotation = clampRotation(root.get("wheel_rotation").getAsInt());
             }
+            if (root.has("clutch_bite")) {
+                clutchBite = clamp01(root.get("clutch_bite").getAsDouble(), CarPhysics.DEFAULT_CLUTCH_BITE);
+            }
+            if (root.has("clutch_bite_width")) {
+                clutchBiteWidth = clampBiteWidth(root.get("clutch_bite_width").getAsDouble());
+            }
+            CarPhysics.setClutchBite(clutchBite, clutchBiteWidth);
             readBindings(root, PROFILES.get(Setup.PAD));
             if (root.has("wheel") && root.get("wheel").isJsonObject()) {
                 readBindings(root.getAsJsonObject("wheel"), PROFILES.get(Setup.WHEEL));
@@ -720,6 +743,8 @@ public final class ControllerInput {
         root.addProperty("step_threshold", stepThreshold);
         root.addProperty("landing_threshold", landingThreshold);
         root.addProperty("wheel_rotation", wheelRotation);
+        root.addProperty("clutch_bite", clutchBite);
+        root.addProperty("clutch_bite_width", clutchBiteWidth);
         // いちばん上の階層がゲームパッド（割り当てが 1 組だった頃と同じ場所）、"wheel" の中がハンコン
         writeBindings(root, PROFILES.get(Setup.PAD));
         JsonObject wheel = new JsonObject();
@@ -776,6 +801,7 @@ public final class ControllerInput {
             // 機器の側で倒しきれなかったとき
         }
         pads = List.of();
+        touchedThisTick = false;
     }
 
     /** 読み取ったものに id を振る。同じ機種が 2 台あれば、OS の番号の順に {@code #0}・{@code #1}。 */
@@ -1015,6 +1041,51 @@ public final class ControllerInput {
 
     private static int clampRotation(int degrees) {
         return Math.max(MIN_WHEEL_ROTATION, Math.min(MAX_WHEEL_ROTATION, degrees));
+    }
+
+    /**
+     * ミートポイントの幅の下限と上限（踏み込み量）。0 は一点で繋がる（物理の側で 1% の幅は残す）、
+     * 1 は踏み込み全体で少しずつ繋がる（以前の作り）。
+     */
+    public static final double MIN_CLUTCH_BITE_WIDTH = 0.0;
+    public static final double MAX_CLUTCH_BITE_WIDTH = 1.0;
+
+    private static double clutchBite = CarPhysics.DEFAULT_CLUTCH_BITE;
+    private static double clutchBiteWidth = CarPhysics.DEFAULT_CLUTCH_BITE_WIDTH;
+
+    /**
+     * クラッチペダルのミートポイント（繋がる幅の中心）。遊びの 5% を除いた踏み込み量 0..1。
+     * ペダルの踏みしろは機種で違うので、ユーザーが決める（Assetto Corsa ならペダルの較正でずらすところ）。
+     */
+    public static double clutchBite() {
+        load();
+        return clutchBite;
+    }
+
+    public static void setClutchBite(double value) {
+        load();
+        clutchBite = clamp01(value, CarPhysics.DEFAULT_CLUTCH_BITE);
+        CarPhysics.setClutchBite(clutchBite, clutchBiteWidth);
+        save();
+    }
+
+    /** ミートポイントの幅（踏み込み量）。この幅の中だけで繋がる。狭いほど繋がりが急になる。 */
+    public static double clutchBiteWidth() {
+        load();
+        return clutchBiteWidth;
+    }
+
+    public static void setClutchBiteWidth(double value) {
+        load();
+        clutchBiteWidth = clampBiteWidth(value);
+        CarPhysics.setClutchBite(clutchBite, clutchBiteWidth);
+        save();
+    }
+
+    private static double clampBiteWidth(double value) {
+        return Double.isFinite(value)
+                ? Math.max(MIN_CLUTCH_BITE_WIDTH, Math.min(MAX_CLUTCH_BITE_WIDTH, value))
+                : CarPhysics.DEFAULT_CLUTCH_BITE_WIDTH;
     }
 
     /** 手元のハンコンの角度 [度]。正で右。ハンコンの組のハンドルの軸の値 × 回転角の半分。 */
