@@ -11,6 +11,7 @@ import com.jdmmc.kurumamod.client.ui.UiGraphics;
 import com.jdmmc.kurumamod.client.ui.UiKey;
 import com.jdmmc.kurumamod.client.ui.UiScreen;
 import com.jdmmc.kurumamod.client.ui.UiSlider;
+import com.jdmmc.kurumamod.client.ui.UiTooltip;
 import com.jdmmc.kurumamod.race.RaceText;
 
 import java.util.ArrayDeque;
@@ -309,14 +310,15 @@ public class ControllerScreen extends UiScreen {
                             ControllerInput.setFeedbackEnabled(!ControllerInput.feedbackEnabled());
                             rebuildWidgets();
                         })
-                .bounds(bodyLeft, y + 2, w, 20).build());
+                .bounds(bodyLeft, y + 2, w, 20).tooltip(tip("ffb_enabled")).build());
         y += ROW_HEIGHT;
         addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.strength",
-                ControllerInput.feedbackStrength(), ControllerInput::setFeedbackStrength));
+                ControllerInput.feedbackStrength(), ControllerInput::setFeedbackStrength)).setTooltip(tip("strength"));
         y += ROW_HEIGHT;
-        // 戻す力（キャスター）。0〜200%、10% 刻み
+        // 戻す力。車のキャスター角（諸元）で決まるメカニカルトレールに掛ける好みの倍率。0〜200%、10% 刻み
         addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.caster",
-                ControllerInput.feedbackCaster(), ControllerInput.FEEDBACK_CASTER_MAX, ControllerInput::setFeedbackCaster));
+                ControllerInput.feedbackCaster(), ControllerInput.FEEDBACK_CASTER_MAX, ControllerInput::setFeedbackCaster))
+                .setTooltip(tip("caster"));
         y += ROW_HEIGHT;
         // 最小加重とエフェクトは 2 列に並べる（1 列ずつだと下の説明が画面の下の釦に掛かる）
         int half = (w - 6) / 2;
@@ -324,18 +326,18 @@ public class ControllerScreen extends UiScreen {
         // 最小加重。0〜20%、0.5% 刻み（DD では 1〜2% を細かく選ぶので、5% 刻みでは粗い）
         addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, half, "screen.kurumamod.controller.feedback.minimum_force",
                 ControllerInput.feedbackMinimumForce(), ControllerInput.FEEDBACK_MINIMUM_FORCE_MAX, 40, 1,
-                ControllerInput::setFeedbackMinimumForce));
+                ControllerInput::setFeedbackMinimumForce)).setTooltip(tip("minimum_force"));
         addRenderableWidget(new StrengthSlider(right, y + 2, w - half - 6, "screen.kurumamod.controller.feedback.kerb",
-                ControllerInput.feedbackKerb(), ControllerInput::setFeedbackKerb));
+                ControllerInput.feedbackKerb(), ControllerInput::setFeedbackKerb)).setTooltip(tip("kerb"));
         y += ROW_HEIGHT;
         addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, half, "screen.kurumamod.controller.feedback.slip",
-                ControllerInput.feedbackSlip(), ControllerInput::setFeedbackSlip));
+                ControllerInput.feedbackSlip(), ControllerInput::setFeedbackSlip)).setTooltip(tip("slip"));
         addRenderableWidget(new StrengthSlider(right, y + 2, w - half - 6, "screen.kurumamod.controller.feedback.impact",
-                ControllerInput.feedbackImpact(), ControllerInput::setFeedbackImpact));
+                ControllerInput.feedbackImpact(), ControllerInput::setFeedbackImpact)).setTooltip(tip("impact"));
         y += ROW_HEIGHT;
         // ロードエフェクトと、その閾値（上り・着地。振動の段差と共通）。閾値は右の列を半分ずつ
         addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, half, "screen.kurumamod.controller.feedback.road",
-                ControllerInput.feedbackRoad(), ControllerInput::setFeedbackRoad));
+                ControllerInput.feedbackRoad(), ControllerInput::setFeedbackRoad)).setTooltip(tip("road"));
         addThresholdSliders(right, y + 2, w - half - 6);
         y += ROW_HEIGHT;
         addRenderableWidget(UiButton.builder(
@@ -346,7 +348,7 @@ public class ControllerScreen extends UiScreen {
                             ControllerInput.setFeedbackInvert(!ControllerInput.feedbackInvert());
                             rebuildWidgets();
                         })
-                .bounds(bodyLeft, y + 2, w, 20).build());
+                .bounds(bodyLeft, y + 2, w, 20).tooltip(tip("invert")).build());
         y += ROW_HEIGHT;
         noteTop = y + 6;
     }
@@ -367,7 +369,7 @@ public class ControllerScreen extends UiScreen {
                             ControllerInput.setRumbleEnabled(!ControllerInput.rumbleEnabled());
                             rebuildWidgets();
                         })
-                .bounds(bodyLeft, y + 2, w, 20).build());
+                .bounds(bodyLeft, y + 2, w, 20).tooltip(tip("rumble_enabled")).build());
         y += ROW_HEIGHT;
         int x = bodyLeft + LABEL_WIDTH;
         int toggle = Math.min(80, Math.max(40, (bodyRight - x) / 3));
@@ -382,11 +384,12 @@ public class ControllerScreen extends UiScreen {
                                 ControllerInput.setRumbleEnabled(kind, !ControllerInput.rumbleEnabled(kind));
                                 rebuildWidgets();
                             })
-                    .bounds(x, y + 2, toggle, 20).build());
+                    .bounds(x, y + 2, toggle, 20).tooltip(tip("rumble_" + kind.key())).build());
             button.active = on;
             StrengthSlider slider = addRenderableWidget(new StrengthSlider(x + toggle + 6, y + 2, bodyRight - x - toggle - 6,
                     "screen.kurumamod.controller.feedback.strength",
                     ControllerInput.rumbleStrength(kind), value -> ControllerInput.setRumbleStrength(kind, value)));
+            slider.setTooltip(tip("rumble_" + kind.key()));
             slider.active = on && kindOn;
             y += ROW_HEIGHT;
         }
@@ -1124,12 +1127,20 @@ public class ControllerScreen extends UiScreen {
     /** ロードエフェクトの閾値の 2 本（左が上り、右が着地）を、幅を半分ずつで並べる。 */
     private RoadThresholdSlider[] addThresholdSliders(int x, int y, int width) {
         int each = (width - 6) / 2;
-        return new RoadThresholdSlider[]{
-                addRenderableWidget(new RoadThresholdSlider(x, y, each, "screen.kurumamod.controller.step_threshold",
-                        ControllerInput.stepThreshold(), ControllerInput::setStepThreshold)),
-                addRenderableWidget(new RoadThresholdSlider(x + each + 6, y, width - each - 6,
-                        "screen.kurumamod.controller.landing_threshold",
-                        ControllerInput.landingThreshold(), ControllerInput::setLandingThreshold))};
+        RoadThresholdSlider step = addRenderableWidget(new RoadThresholdSlider(x, y, each,
+                "screen.kurumamod.controller.step_threshold",
+                ControllerInput.stepThreshold(), ControllerInput::setStepThreshold));
+        step.setTooltip(tip("step_threshold"));
+        RoadThresholdSlider landing = addRenderableWidget(new RoadThresholdSlider(x + each + 6, y, width - each - 6,
+                "screen.kurumamod.controller.landing_threshold",
+                ControllerInput.landingThreshold(), ControllerInput::setLandingThreshold));
+        landing.setTooltip(tip("landing_threshold"));
+        return new RoadThresholdSlider[]{step, landing};
+    }
+
+    /** カーソルを当てたときの説明（{@code screen.kurumamod.controller.tip.<名前>}）。FFB と振動のページの項目に付ける。 */
+    private static UiTooltip tip(String name) {
+        return UiTooltip.create(RaceText.translatable("screen.kurumamod.controller.tip." + name));
     }
 
     /** ロードエフェクトの閾値（1/16 ブロック単位、1〜16）。上り・着地それぞれ。FFB と振動で共通の値。 */
