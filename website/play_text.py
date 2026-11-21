@@ -119,7 +119,7 @@ RIDE = [
             "head": [("Kept", "残るもの"), ("Details", "中身")],
             "rows": [
                 (("Setup", "セッティング"), ("Everything you changed on the [[G]] screen", "[[G]] の画面で変えた値すべて")),
-                (("Parts", "パーツ"), ("Fitted parts and their adjustments, such as camber and wing angle", "付けた部品と、キャンバーやウイングの角度などの調整値")),
+                (("Parts", "パーツ"), ("Fitted parts and their adjustments, such as wheel offset and wing angle", "付けた部品と、ホイールのオフセットやウイングの角度などの調整値")),
                 (("Paint", "塗装"), ("The colour you chose", "選んだ色")),
                 (("Licence plate", "ナンバー"), ("The plate style, the text and where it is mounted", "様式、打った字、付けた位置")),
             ],
@@ -463,23 +463,23 @@ PARTS = [
     {
         "id": "wheels",
         "title": ("Wheels", "ホイール"),
-        "what": ("Choose the wheels, then set their camber, offset and width with three sliders.",
-                 "ホイールを選び、3 本のスライダーでキャンバー・オフセット・太さを決めます。"),
+        "what": ("Choose the wheels, then set their offset and width with two sliders.",
+                 "ホイールを選び、2 本のスライダーでオフセットと太さを決めます。"),
         "open": [("key", "G"), ("where", ("Parts", "パーツ")), ("where", ("the Wheel tag", "「ホイール」の札"))],
         "tables": [{
             "title": ("THE SLIDERS", "スライダー"),
             "head": [("Slider", "項目"), ("Range", "範囲"), ("What it does", "すること")],
             "rows": [
-                (("Camber", "キャンバー"), ("−30° to +10°", "−30〜+10 度"), ("Negative leans the top of the wheel inwards", "マイナスにすると、ホイールの上側が内へ倒れる")),
                 (("Offset", "オフセット"), ("−100 to +50 mm", "−100〜+50mm"), ("Smaller pushes the wheel outwards", "小さくすると、ホイールが外へ出る")),
                 (("Width", "太さ"), ("50% to 250%", "50〜250%"), ("Makes the tyre wider or narrower", "タイヤを太く・細くする")),
             ],
             "note": ("The R button next to each slider returns it to the value the wheel comes with.", "各スライダーの横の R で、そのホイールの元の値に戻ります。"),
         }],
-        "shot": ("play-wheels", ("The Wheel tag with the camber, offset and width sliders", "「ホイール」の札と、キャンバー・オフセット・太さのスライダー")),
+        "shot": ("play-wheels", ("The Wheel tag with the offset and width sliders", "「ホイール」の札と、オフセット・太さのスライダー")),
         "facts": [
-            (("Looks only", "見た目だけ"), ("Camber, offset and width do not change grip or handling.", "キャンバー・オフセット・太さは、グリップにも曲がり方にも影響しません。")),
-            (("They stay when you swap wheels", "履き替えても残る"), ("The three settings carry over to the next wheels you fit.", "3 つの値は、ホイールを履き替えても引き継がれます。")),
+            (("Looks only", "見た目だけ"), ("Offset and width do not change grip or handling.", "オフセットと太さは、グリップにも曲がり方にも影響しません。")),
+            (("Camber is on the setup screen", "キャンバーはセッティング画面"), ("Camber is set under Geometry on the [[G]] setup screen. It changes both the grip and how the wheels lean, down to −30° for a stance look.", "キャンバーは [[G]] のセッティング画面の「ジオメトリ」で決めます。グリップとタイヤの傾きの両方が変わり、鬼キャンの −30° まで倒せます。")),
+            (("They stay when you swap wheels", "履き替えても残る"), ("Both settings carry over to the next wheels you fit.", "2 つの値は、ホイールを履き替えても引き継がれます。")),
         ],
     },
     {

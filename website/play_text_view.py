@@ -298,11 +298,13 @@ CONTROLLER = [
             "rows": [
                 (("Force feedback", "フォースフィードバック"), ("On / off", "有効／無効"), ("On", "有効")),
                 (("Strength", "ゲイン（強さ）"), ("0–100%", "0〜100%"), ("30%", "30%")),
-                (("Centring force (caster)", "戻す力（キャスター）"), ("0–200%", "0〜200%"), ("100%", "100%")),
+                (("Self-centering", "戻す力"), ("0–200%", "0〜200%"), ("100%", "100%")),
                 (("Minimum force", "最小加重"), ("0–20%", "0〜20%"), ("0%", "0%")),
                 (("Kerb effect", "縁石エフェクト"), ("0–100%", "0〜100%"), ("30%", "30%")),
                 (("Slip effect", "スリップエフェクト"), ("0–100%", "0〜100%"), ("0%", "0%")),
                 (("Impact effect", "衝突エフェクト"), ("0–100%", "0〜100%"), ("60%", "60%")),
+                (("Road effect", "ロードエフェクト"), ("0–100%", "0〜100%"), ("40%", "40%")),
+                (("Step / Landing threshold", "上り・着地の閾値"), ("1/16–16/16 of a block", "1/16〜16/16 ブロック"), ("3/16", "3/16")),
                 (("Direction", "FFB 反転"), ("Normal / reversed", "オフ／オン"), ("Normal", "オフ")),
             ],
         }, {
@@ -316,10 +318,13 @@ CONTROLLER = [
                 (("On a kerb", "縁石に乗ったとき"), ("Shakes left and right", "左右に小刻みに揺れる")),
                 (("Tyres sliding (with Slip effect on)", "タイヤが滑っているとき（スリップエフェクトを上げたとき）"), ("Buzzes for as long as they slide", "滑っている間ずっと細かく震える")),
                 (("A crash", "ぶつかったとき"), ("Jolts", "揺さぶられる")),
+                (("A step or a landing (with Road effect on)", "段差・着地（ロードエフェクトを上げたとき）"), ("A short knock", "コツッと揺れる")),
             ],
         }],
         "facts": [
             (("Start weak", "弱めから"), ("Begin with a low strength and raise it.", "最初は弱めにして、少しずつ上げてください。")),
+            (("Hover for help", "説明はカーソルで"), ("Hover over a setting on the FFB page to see what it does.", "「FFB」のページの項目にカーソルを当てると、説明が出ます。")),
+            (("The car's caster sets the base", "土台は車のキャスター"), ("How strongly the wheel centres comes from the car's caster angle on the [[G]] setup screen. Self-centering multiplies it, so it does nothing on a car with 0° caster.", "ハンドルが戻る力は、[[G]] のセッティング画面にある車のキャスター角で決まります。「戻す力」はそれに掛ける倍率なので、キャスター 0° の車では効きません。")),
             (("If it pulls the wrong way", "逆に引っぱられたら"), ("If the wheel does not try to centre in a corner, set Direction to reversed.", "曲がってもハンドルが中央へ戻ろうとしないときは、「FFB 反転」をオンにします。")),
             (("It lets go when you stop", "止めると力が抜ける"), ("Opening a screen, pausing or switching windows releases the force at once.", "画面を開く・一時停止・ウィンドウの切り替えで、すぐに力が抜けます。")),
             (("The page tells you why", "出ない理由は画面に出る"), ("If force feedback is not available, the FFB page says why.", "フォースフィードバックが使えないときは、「FFB」のページに理由が出ます。")),

@@ -111,8 +111,8 @@ SETUP = [
     {
         "id": "geometry",
         "title": ("Steering geometry", "ステアリング ジオメトリ"),
-        "what": ("Fine adjustments to how the wheels point. Leave them alone until the rest of the car feels right.",
-                 "タイヤの向きの細かい調整です。ほかの項目で車がまとまってから触ります。"),
+        "what": ("Fine adjustments to how the wheels point and lean. Leave them alone until the rest of the car feels right.",
+                 "タイヤの向きと傾きの細かい調整です。ほかの項目で車がまとまってから触ります。"),
         "open": [("key", "G"), ("where", ("Geometry", "「ジオメトリ」"))],
         "tables": [{
             "title": ("GEOMETRY", "「ジオメトリ」"),
@@ -125,8 +125,15 @@ SETUP = [
                 ("Rear roll steer", "リア ロールステア", "0.08", "Plus is stable, minus is nervous", "プラスで安定、マイナスで不安定"),
                 ("Front compliance steer", "フロント コンプライアンスステア", "0.50", "Plus gives gentle understeer at the limit", "プラスで、限界で穏やかなアンダー"),
                 ("Rear compliance steer", "リア コンプライアンスステア", "0.20", "Plus settles the car in fast corners", "プラスで、高速コーナーで落ち着く"),
+                ("Caster", "キャスター", "6°", "More leans the front tyres into the turn as you steer, for grip in tight corners. Also sets how strongly a wheel centres (FFB).", "大きいほど、切ったときに前輪が曲がる側へ傾き、小さく回るコーナーで食う。ハンコンの戻る力（FFB）もこれで決まる"),
+                ("Front camber", "フロント キャンバー", "−1°", "−1 to −2° grips best. More lean costs grip. Down to −30° for a stance look.", "−1〜−2° がいちばん食う。寝かせるほど落ちる。鬼キャンの −30° まで"),
+                ("Rear camber", "リア キャンバー", "−1°", "More negative grips the rear harder and leans towards understeer", "マイナスにするほど後ろが食い、アンダー寄り"),
             ]),
         }],
+        "facts": [
+            (("The wheels lean as set", "タイヤは設定どおりに傾く"), ("Camber and caster also change how the wheels look: they lean by the set camber, with the body roll and, at the front, as you steer.", "キャンバーとキャスターは見た目にも出ます。タイヤは設定したキャンバーで傾き、ロールに合わせて、前輪は切るほどさらに傾きます。")),
+            (("Stance costs grip", "鬼キャンは遅い"), ("At −10° the car corners at about 0.73 G instead of 0.93 G. Past −20° it is about 0.49 G and braking is longer. It still drives straight.", "−10° で曲がる力は 0.93G から 0.73G ほど、−20° より先は 0.49G ほどに落ち、ブレーキも伸びます。まっすぐは走れます。")),
+        ],
     },
     {
         "id": "tire-body",
@@ -262,7 +269,7 @@ SETUP = [
                 ("Anti-spin assist", "スピン防止アシスト", "On", "Unwinds the steering when the rear slides. Turn it off to drift.", "後ろが滑り出したら、舵を自動で戻す。ドリフトするなら切る"),
                 ("Steering lock-to-lock time", "舵が入るまでの時間", "0.25 s", "On a keyboard, how long the steering takes to go fully over", "キーボードで、端から端まで切るのにかかる時間"),
                 ("Steering return time", "舵が中立へ戻る時間", "0.25 s", "Shorter centres sooner", "短いほどすぐ戻る"),
-                ("Self-aligning torque", "舵の自己復元", "0", "Higher turns the wheel towards where the car is going when you let go", "上げると、離したときにハンドルが進む向きへ戻る"),
+                ("Self-aligning torque", "舵の自己復元", "0", "Higher turns the wheel towards where the car is going when you let go. Keyboard and gamepad only; on a steering wheel the car's caster and Self-centering (J) do this", "上げると、離したときにハンドルが進む向きへ戻る。キーボードとパッドだけ。ハンコンでは車のキャスターと J の「戻す力」が代わりに効く"),
                 ("Pedal press time", "ペダルを踏みきる時間", "0.15 s", "Longer presses more gently, which helps against wheelspin and lock-up", "長いほどじわっと踏め、空転やロックを抑えやすい"),
                 ("Pedal release time", "ペダルを戻しきる時間", "0.15 s", "Shorter lifts off sooner", "短いほどすぐ抜ける"),
                 ("Handbrake press time", "サイドブレーキが効ききる時間", "0.15 s", "At 0 the rear wheels lock at once", "0 だと一瞬で後輪がロックする"),
@@ -317,7 +324,7 @@ SETUP = [
             "title": ("BUILT-IN PRESETS", "組み込みのプリセット"),
             "head": [("Preset", "プリセット"), ("What it sets up", "中身")],
             "rows": [
-                (("Drift", "ドリフト"), ("Rear drive, manual, a locked diff, aids off, lots of steering angle. Fits a turbo, a low GT wing and a twin muffler.", "後輪駆動・MT・締めたデフ・補助なし・大きな切れ角。ターボ、GT ウイング（ロー）、2 本出しマフラーも付く")),
+                (("Drift", "ドリフト"), ("Rear drive, manual, a locked diff, aids off, lots of steering angle, 4° caster and −3° front camber. Fits a turbo, a low GT wing and a twin muffler.", "後輪駆動・MT・締めたデフ・補助なし・大きな切れ角・キャスター 4°・フロントキャンバー −3°。ターボ、GT ウイング（ロー）、2 本出しマフラーも付く")),
                 (("Dirt", "ダート"), ("Longer travel, traction control off, free steering. Fits gravel tyres and a turbo.", "長めのストローク、トラクションコントロールなし、切れ角の制限なし。ダートタイヤとターボが付く")),
                 (("Off-road", "オフロード"), ("Solid axles, very long travel, big tyres, a heavy body, locked diffs. Fits mud-terrain tyres.", "前後リジッド、とても長いストローク、大きなタイヤ、重い車体、締めたデフ。オフロードタイヤが付く")),
             ],

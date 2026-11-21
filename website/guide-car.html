@@ -1521,7 +1521,8 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <li><b>前後</b> … 諸元のホイールベース（<code>wheel_base</code>）。車体のほうを合わせるなら <code>designWheelBase</code>（上の「車体の大きさ・位置を合わせたい」）</li>
 <li><b>大きさ</b> … 諸元のタイヤ半径（<code>wheel_radius</code>）。ゲージのタイヤは実車の比率より大きめなので、<b>実車の比率で車体を作ると、タイヤがタイヤハウスに収まらない</b>ことがある。そのときは <code>wheel_radius</code> と <code>track_width</code> を車体に合わせて書く（<a href="#s-car-fit">7 章</a>）</li>
 <li>どれもゲームの調整画面（<kbd>G</kbd>）で、見ながら動かせる。決まったら諸元に書く（<a href="#s-spec">12 章</a>）</li>
-<li>どのホイールを履かせるか、キャンバー、太さ、ツラ（少し出す・引っ込める）は、ホイールの JSON に書く（<a href="guide-wheel.html#s6">ホイールの 1 章</a>・<a href="guide-wheel.html#s-parts">2 章</a>）。プレイヤーは換装画面で変えられる</li>
+<li>どのホイールを履かせるか、太さ、ツラ（少し出す・引っ込める）は、ホイールの JSON に書く（<a href="guide-wheel.html#s6">ホイールの 1 章</a>・<a href="guide-wheel.html#s-parts">2 章</a>）。プレイヤーは換装画面で変えられる</li>
+<li><b>キャンバーは諸元</b>（<code>front_camber</code>・<code>rear_camber</code>）。グリップが変わり、タイヤもその角度で傾いて描かれる。プレイヤーはセッティング画面（<kbd>G</kbd>）で変えられる</li>
 </ul>
 </div>
 </details>
@@ -1534,7 +1535,8 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <li><b>Front to back</b> — the spec's wheelbase (<code>wheel_base</code>). To fit the body instead, use <code>designWheelBase</code> ("Make the body the right size and position" above)</li>
 <li><b>Size</b> — the spec's tyre radius (<code>wheel_radius</code>). The gauge tyres are larger than real-car proportions, so <b>a body built to real proportions may not fit them in its wheel arches</b>. Then write <code>wheel_radius</code> and <code>track_width</code> to suit the body (<a href="#s-car-fit">chapter 7</a>)</li>
 <li>All of them can be moved while watching in the game's tuning screen (<kbd>G</kbd>). Write them into the spec once they look right (<a href="#s-spec">chapter 12</a>)</li>
-<li>Which wheel to fit, camber, width and the offset (pushing it slightly in or out) go in the wheel's JSON (<a href="guide-wheel.html#s6">Wheel guide chapter 1</a> and <a href="guide-wheel.html#s-parts">2</a>). Players can change them in the parts screen</li>
+<li>Which wheel to fit, width and the offset (pushing it slightly in or out) go in the wheel's JSON (<a href="guide-wheel.html#s6">Wheel guide chapter 1</a> and <a href="guide-wheel.html#s-parts">2</a>). Players can change them in the parts screen</li>
+<li><b>Camber is part of the spec</b> (<code>front_camber</code>, <code>rear_camber</code>). It changes the grip, and the wheels are drawn leaning by it. Players can change it in the tuning screen (<kbd>G</kbd>)</li>
 </ul>
 </div>
 </details>
@@ -2901,6 +2903,9 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 <tr><td><code>rear_roll_steer</code></td><td>リア ロールステア</td><td>rad/rad（正でアンダー）</td><td>0.08</td><td>−0.2 – 0.3</td></tr>
 <tr><td><code>front_compliance_steer</code></td><td>フロント コンプライアンスステア</td><td><b>rad</b>/G（正でアンダー）</td><td>0.00873（＝0.5°/G）</td><td>−0.00873 – 0.0262</td></tr>
 <tr><td><code>rear_compliance_steer</code></td><td>リア コンプライアンスステア</td><td><b>rad</b>/G（正でアンダー）</td><td>0.00349（＝0.2°/G）</td><td>−0.00873 – 0.0262</td></tr>
+<tr><td><code>caster</code></td><td>キャスター</td><td><b>rad</b></td><td>0.10472</td><td>0 – 0.17453</td></tr>
+<tr><td><code>front_camber</code></td><td>フロント キャンバー</td><td><b>rad</b>（負で上が内側）</td><td>-0.01745</td><td>-0.52360 – 0.17453</td></tr>
+<tr><td><code>rear_camber</code></td><td>リア キャンバー</td><td><b>rad</b>（負で上が内側）</td><td>-0.01745</td><td>-0.52360 – 0.17453</td></tr>
 </table>
 <h4 class="ja">タイヤ</h4>
 <table class="ja">
@@ -3020,6 +3025,9 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 <tr><td><code>rear_roll_steer</code></td><td>Rear roll steer</td><td>rad/rad (positive = understeer)</td><td>0.08</td><td>−0.2 – 0.3</td></tr>
 <tr><td><code>front_compliance_steer</code></td><td>Front compliance steer</td><td><b>rad</b>/G (positive = understeer)</td><td>0.00873 (= 0.5°/G)</td><td>−0.00873 – 0.0262</td></tr>
 <tr><td><code>rear_compliance_steer</code></td><td>Rear compliance steer</td><td><b>rad</b>/G (positive = understeer)</td><td>0.00349 (= 0.2°/G)</td><td>−0.00873 – 0.0262</td></tr>
+<tr><td><code>caster</code></td><td>Caster</td><td><b>rad</b></td><td>0.10472</td><td>0 – 0.17453</td></tr>
+<tr><td><code>front_camber</code></td><td>Front camber</td><td><b>rad</b> (negative = top leans in)</td><td>-0.01745</td><td>-0.52360 – 0.17453</td></tr>
+<tr><td><code>rear_camber</code></td><td>Rear camber</td><td><b>rad</b> (negative = top leans in)</td><td>-0.01745</td><td>-0.52360 – 0.17453</td></tr>
 </table>
 <h4 class="en">Tires</h4>
 <table class="en">

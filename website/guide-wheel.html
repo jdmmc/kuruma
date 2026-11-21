@@ -393,22 +393,23 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 
 <h3 class="ja" id="s-wheel-debug">ゲームの中で調整する</h3>
 <h3 class="en">Adjust it in game</h3>
-<p class="ja">キャンバー・太さの最初の値や、タイヤの嵌まり具合は、ゲームの中で見ながら決められます。JSON を書き換えて読み直すのを繰り返す必要はありません。</p>
-<p class="en">The starting camber and width, and how the tyre sits on the rim, can be set while watching in game. No need to keep editing the JSON and reloading.</p>
+<p class="ja">太さの最初の値や、タイヤの嵌まり具合は、ゲームの中で見ながら決められます。JSON を書き換えて読み直すのを繰り返す必要はありません。</p>
+<p class="en">The starting width, and how the tyre sits on the rim, can be set while watching in game. No need to keep editing the JSON and reloading.</p>
 <div class="box tip ja">
 <span class="lbl">ゲージどおりに作ったなら、基本的に変更は要りません</span>
-<p>この調整は、<b>ゲージ（<code>blender_wheel_gauge.py</code>）どおりの大きさで作られなかったメッシュのためのもの</b>です。ゲージに収めて作ったホイールなら、スケールもビード半径もそのままで標準のタイヤがぴったり嵌まります。キャンバーと太さは好みの最初の値を決めたいときだけ動かします。</p>
+<p>この調整は、<b>ゲージ（<code>blender_wheel_gauge.py</code>）どおりの大きさで作られなかったメッシュのためのもの</b>です。ゲージに収めて作ったホイールなら、スケールもビード半径もそのままで標準のタイヤがぴったり嵌まります。太さは好みの最初の値を決めたいときだけ動かします。</p>
 </div>
 <div class="box tip en">
 <span class="lbl">Built to the gauge? You normally change nothing here</span>
-<p>This is <b>for meshes that were not built at the gauge's size</b> (<code>blender_wheel_gauge.py</code>). A wheel kept inside the gauge takes the standard tyre exactly with the scale and bead radius left as they are. Move camber and width only if you want different starting values.</p>
+<p>This is <b>for meshes that were not built at the gauge's size</b> (<code>blender_wheel_gauge.py</code>). A wheel kept inside the gauge takes the standard tyre exactly with the scale and bead radius left as they are. Move width only if you want a different starting value.</p>
 </div>
 <ol class="steps ja">
 <li><span class="where where-game">ゲーム</span><b>車を出して乗り、自分のホイールを履かせる。</b><kbd>G</kbd> →「パーツ」→「ホイール」で選ぶ（純正にしてあれば、そのままでよい）</li>
 <li><span class="where where-game">ゲーム</span><b><kbd>Ctrl</kbd>+<kbd>G</kbd> を押し、上の「ホイールの JSON」のタブを開く。</b>タブに貼り先のファイル名（<code>my_wheel.json</code>）が出る</li>
 <li><span class="where where-game">ゲーム</span><b>スライダーか −／＋ で動かし、その場で見る。</b><kbd>Shift</kbd> を押しながらだと 10 刻み。三人称（<kbd>F5</kbd>）ならドラッグで車のまわりを回して見られる
 <ul>
-<li><b>キャンバー・太さ</b> … 換装画面のスライダーの最初の値になる</li>
+<li><b>太さ</b> … 換装画面のスライダーの最初の値になる</li>
+<li><b>キャンバー</b> … 描くときに足す角度。メッシュが傾いて作られているときの補正で、ふつうは 0 のまま。走りのキャンバーは諸元（<code>front_camber</code>・<code>rear_camber</code>）で、タイヤはそれにこの角度を足して描かれる</li>
 <li><b>スケール</b> … ホイールの大きさ（<code>designRadius</code>）。ゲージどおりに作ったなら 0.45 のまま</li>
 <li><b>ビード半径</b> … タイヤの内側を置く半径。タイヤがリムに食い込む・浮くときだけ動かす。書いていなければ「測定」と出る</li>
 </ul></li>
@@ -420,7 +421,8 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <li><span class="where where-game">Game</span><b>Press <kbd>Ctrl</kbd>+<kbd>G</kbd> and open the "Wheel JSON" tab at the top.</b> The tab shows the file to paste into (<code>my_wheel.json</code>)</li>
 <li><span class="where where-game">Game</span><b>Move the sliders or −/+ and watch the result.</b> Hold <kbd>Shift</kbd> for steps of 10. In third person (<kbd>F5</kbd>) you can drag to look around the car
 <ul>
-<li><b>Camber, Width</b> — become the starting values of the parts-screen sliders</li>
+<li><b>Width</b> — becomes the starting value of the parts-screen slider</li>
+<li><b>Camber</b> — an angle added when drawing, to correct a mesh built tilted. Normally leave it at 0. The driving camber is in the spec (<code>front_camber</code>, <code>rear_camber</code>), and the wheel is drawn at that angle plus this one</li>
 <li><b>Scale</b> — the wheel's size (<code>designRadius</code>). Leave it at 0.45 if you built to the gauge</li>
 <li><b>Bead radius</b> — where the tyre's inner edge sits. Move it only if the tyre cuts into or floats off the rim. Shows "measured" when not written</li>
 </ul></li>
@@ -451,7 +453,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <h3 class="en">Only when you need it</h3>
 
 <details class="more ja">
-<summary>オフセット・キャンバー・太さの最初の値を決めたい</summary>
+<summary>オフセット・太さの最初の値を決めたい</summary>
 <div class="more-body">
 <p>見た目のファイル <code>assets/mypack/car_parts/my_wheel.json</code> の <code>wheel</code> に書きます。換装画面のスライダーの最初の位置になり、プレイヤーが「R」を押すとここへ戻ります。</p>
 <pre><code>{
@@ -459,21 +461,20 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
     "model": "mypack:models/entity/my_wheel.glb",
     "texture": "mypack:textures/entity/my_wheel.png",
     "offset": [0.02, 0.0, 0.0],
-    "scale": [1.3, 1.0, 1.0],
-    "camber": -4.0
+    "scale": [1.3, 1.0, 1.0]
   }
 }</code></pre>
 <ul>
 <li><code>offset</code> … X が外へ出す量 [m]（−0.05〜0.10。換装画面のスライダーの最初の値）。Y（上下）・Z（前後）も平行移動として効くので、ふつうは 0 にする</li>
 <li><code>scale</code> … X が太さの倍率（0.5〜2.5）。Y・Z は 1.0 のままにする（変えると直径が変わり、接地が崩れる）。<b>数字 1 つで書くと 3 軸とも同じ値になる</b>ので、太さだけなら <code>[1.2, 1, 1]</code> のように書く</li>
-<li><code>camber</code> … キャンバー角 [度]。負で上が内側（−30〜10）</li>
+<li><code>camber</code> … 描くときに足すキャンバー角 [度]。負で上が内側（−30〜10）。メッシュの補正用で、走りには効かない。プレイヤーは変えられない。<b>キャンバーを付けたいなら諸元の <code>front_camber</code>・<code>rear_camber</code> に書く</b></li>
 <li>範囲の外に書いた値は、端に丸めて読む</li>
 <li>書かなかった項目は、その車のホイールの値になる</li>
 </ul>
 </div>
 </details>
 <details class="more en">
-<summary>Set the starting offset, camber and width</summary>
+<summary>Set the starting offset and width</summary>
 <div class="more-body">
 <p>Write them under <code>wheel</code> in the looks file <code>assets/mypack/car_parts/my_wheel.json</code>. They become where the parts-screen sliders start, and "R" returns to them.</p>
 <pre><code>{
@@ -481,14 +482,13 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
     "model": "mypack:models/entity/my_wheel.glb",
     "texture": "mypack:textures/entity/my_wheel.png",
     "offset": [0.02, 0.0, 0.0],
-    "scale": [1.3, 1.0, 1.0],
-    "camber": -4.0
+    "scale": [1.3, 1.0, 1.0]
   }
 }</code></pre>
 <ul>
 <li><code>offset</code> — X is how far out to push the wheel [m] (−0.05 to 0.10; the starting value of the parts-screen slider). Y (up) and Z (along the car) also shift it, so normally leave them at 0</li>
 <li><code>scale</code> — X is the width multiplier (0.5 to 2.5). Leave Y and Z at 1.0 (changing them alters the diameter and breaks ground contact). <b>A single number sets all three axes</b>, so for width only write e.g. <code>[1.2, 1, 1]</code></li>
-<li><code>camber</code> — camber in degrees. Negative leans the top inward (−30 to 10)</li>
+<li><code>camber</code> — camber added when drawing, in degrees. Negative leans the top inward (−30 to 10). It corrects the mesh and does not change the driving; players cannot change it. <b>To give the car camber, write <code>front_camber</code> and <code>rear_camber</code> in the spec</b></li>
 <li>Values outside the range are clamped to the nearest end</li>
 <li>Anything you leave out takes the car's own wheel value</li>
 </ul>
@@ -496,26 +496,24 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 </details>
 
 <details class="more ja">
-<summary>メッシュを作らず、角度や太さだけ変えた部品にしたい</summary>
+<summary>メッシュを作らず、太さだけ変えた部品にしたい</summary>
 <div class="more-body">
 <p><code>model</code> と <code>texture</code> を書かなければ、その車のホイールのまま、書いた値だけが変わります。たとえば <code>assets/mypack/car_parts/my_wide.json</code>:</p>
 <pre><code>{
   "wheel": {
-    "scale": [1.6, 1.0, 1.0],
-    "camber": -12.0
+    "scale": [1.6, 1.0, 1.0]
   }
 }</code></pre>
 <p>ただし、スライダーで作れる状態に名前を付けるだけになるので、ふつうはメッシュを持つホイールを作ります。</p>
 </div>
 </details>
 <details class="more en">
-<summary>A part with no mesh, only a different angle or width</summary>
+<summary>A part with no mesh, only a different width</summary>
 <div class="more-body">
 <p>Leave out <code>model</code> and <code>texture</code>; the car's own wheel is kept and only the values you write change. For example, <code>assets/mypack/car_parts/my_wide.json</code>:</p>
 <pre><code>{
   "wheel": {
-    "scale": [1.6, 1.0, 1.0],
-    "camber": -12.0
+    "scale": [1.6, 1.0, 1.0]
   }
 }</code></pre>
 <p>This only names something players can already make with the sliders, so usually you would build a wheel with its own mesh.</p>
@@ -656,7 +654,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <tr><td><code>designRadius</code></td><td>数字</td><td><code>0.45</code>（ゲージ）。<code>model</code> を書かない部品はその車の純正ホイールのもの</td><td><b>メッシュが何 m の半径で作られているか</b>。ゲージどおりなら書かない</td></tr>
 <tr><td><code>offset</code></td><td><code>[x,y,z]</code></td><td>その車の純正ホイールのもの（無ければ 0）</td><td>平行移動 [m]。X は外向き。X はオフセットのスライダーの既定値（−0.05 〜 0.10。外れたら端へ丸める）</td></tr>
 <tr><td><code>scale</code></td><td>数字 1 つ or <code>[x,y,z]</code></td><td>その車の純正ホイールのもの（無ければ 1）</td><td>X は太さ（スライダーの既定値。0.5 〜 2.5 に丸める）。Y・Z は 1 のまま。数字 1 つで書くと 3 軸とも同じ値になり直径も変わるので、太さだけなら <code>[x, 1, 1]</code></td></tr>
-<tr><td><code>camber</code></td><td>数字</td><td>その車の純正ホイールのもの（無ければ 0）</td><td>キャンバー角 [度]。スライダーの既定値（−30 〜 10 に丸める）</td></tr>
+<tr><td><code>camber</code></td><td>数字</td><td>その車の純正ホイールのもの（無ければ 0）</td><td>描くときに足すキャンバー角 [度]（−30 〜 10 に丸める）。メッシュの補正用で、走りには効かない。走りのキャンバーは諸元の <code>front_camber</code>・<code>rear_camber</code></td></tr>
 <tr><td><code>rimRadius</code></td><td>数字</td><td>（測る）</td><td>タイヤの内径（ビード）を置く半径 [m]（メッシュの寸法）。<a href="guide-tire.html#s-tire-model">タイヤの 1 章</a></td></tr>
 </table>
 <h4 class="en">Looks — <code>assets/&lt;pack&gt;/car_parts/&lt;part&gt;.json</code> (inside <code>"wheel": { ... }</code>, or at the top level without the nesting)</h4>
@@ -667,7 +665,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <tr><td><code>designRadius</code></td><td>number</td><td><code>0.45</code> (the gauge). A part without <code>model</code> takes the car's stock wheel's</td><td><b>The radius the mesh was built at, in m</b>. Leave it out if you followed the gauge</td></tr>
 <tr><td><code>offset</code></td><td><code>[x,y,z]</code></td><td>the car's stock wheel's (0 if none)</td><td>Translation [m]. X points outward; it is the offset slider's default (−0.05 to 0.10, clamped)</td></tr>
 <tr><td><code>scale</code></td><td>one number or <code>[x,y,z]</code></td><td>the car's stock wheel's (1 if none)</td><td>X is width (the slider's default, clamped to 0.5–2.5). Keep Y/Z at 1. A single number sets all three axes and changes the diameter, so for width only write <code>[x, 1, 1]</code></td></tr>
-<tr><td><code>camber</code></td><td>number</td><td>the car's stock wheel's (0 if none)</td><td>Camber [degrees]. The slider's default (clamped to −30 to 10)</td></tr>
+<tr><td><code>camber</code></td><td>number</td><td>the car's stock wheel's (0 if none)</td><td>Camber added when drawing [degrees] (clamped to −30 to 10). Corrects the mesh and does not change the driving. The driving camber is the spec's <code>front_camber</code> and <code>rear_camber</code></td></tr>
 <tr><td><code>rimRadius</code></td><td>number</td><td>(measured)</td><td>Radius where the tyre's bead sits [m], in mesh units. <a href="guide-tire.html#s-tire-model">Tyre guide, chapter 1</a></td></tr>
 </table>
 <h4 class="ja">車の側 — <code>data/&lt;pack&gt;/cars/&lt;car&gt;.json</code> のいちばん外側</h4>
