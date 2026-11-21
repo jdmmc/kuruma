@@ -12,6 +12,9 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 sourceSets.main.java { srcDir new File(repoRoot, 'core/src/main/java') }
 sourceSets.main.java { srcDir rootProject.file('common/src/main/java') }
+// core の client/input/sdl/（MOD が持ち込む SDL3 を一時フォルダへ書き出して読む）は 1.20.1・1.21.1 用。
+// 26.3 は Minecraft の SDL3 を LWJGL のバインディングで呼ぶので要らない
+sourceSets.main.java { exclude 'com/jdmmc/kurumamod/client/input/sdl/**' }
 sourceSets.main.resources { srcDir rootProject.file('common/src/main/resources') }
 tasks.named('processResources', ProcessResources).configure {
     from(new File(repoRoot, 'core/src/main/resources')) {
