@@ -145,6 +145,18 @@ public final class CarPhysics {
      * 舵を限界まで切りたければアクセルを抜けばよい。</p>
      */
     private static final double DRIVE_RESERVE = 0.7;
+    /**
+     * 舵の上限を決めるとき、ブレーキの減速のうち「縦に使っている」と数える割合。
+     *
+     * <p><b>全部数えると、ブレーキしながら曲がれない。</b>舵の上限は「縦に使っているぶんを摩擦円から引いた残り」で
+     * 前輪のスリップ角を決めるので、フルブレーキの減速（0.67G）を全部引くと前輪はピークの 0.65 倍までしか切れない。
+     * スリップ角が浅いと ABS も縦を緩めない（{@link #absExcess} は横の深さを見て閾値を下げる）ので、力は縦を向いたまま
+     * 釣り合う（S15・100km/h・キーボードでフルブレーキ＋右いっぱい、1 秒で 16.8°・横 0.48G。惰性なら 22.7°）。
+     * 半分だけ数えれば前輪が深く切れ、ABS が縦を譲る: 21.8°・横 0.63G・減速 0.54G（60km/h は 20.5→26.4°）。
+     * 0.25 や 0 にしても 22.0°・22.1° とほとんど変わらない。直進の制動距離は変わらない（舵を切っていなければ効かない）。
+     * 2026-11-21、ユーザーの「ブレーキ中の曲がりが足りない」から。ハンコンの直結はこの上限を通らない。</p>
+     */
+    private static final double BRAKE_STEER_SHARE = 0.5;
 
     /**
      * 舵の変化率の基準にする範囲の下限。最大切れ角に対する割合。
@@ -546,9 +558,15 @@ public final class CarPhysics {
      *
      * <p>求めている駆動は、いまの回転数でエンジンが出せる駆動力 × アクセル開度（TCS で絞る前）。
      * 後退中・ブレーキ中は見ない。どれだけ余地を取るかは {@link #DRIVE_RESERVE}。</p>
+     *
+     * <p><b>ブレーキで減速しているときは、実際の減速の {@link #BRAKE_STEER_SHARE} 倍</b>（半分）。</p>
      */
     private static double longitudinalDemand(CarSpec spec, CarState state, double gripAccel) {
         double actual = Math.abs(state.longitudinalAcceleration);
+        if (state.brake > 0.0 && state.longitudinalAcceleration < 0.0) {
+            // ブレーキで減速しているぶんは半分だけ数える（BRAKE_STEER_SHARE）。全部数えると舵が浅いまま ABS も縦を譲らない
+            return actual * BRAKE_STEER_SHARE;
+        }
         if (state.gear < 1 || state.brake > 0.0 || state.throttle <= 0.0) {
             return actual;
         }
