@@ -42,6 +42,12 @@ public final class SteeringTorque {
      * 1 に張り付かない（0.7 前後に来る）ところ。張り付くと、限界の手前で増えていく手応えが消える。
      */
     private static final double REFERENCE_SHARE = 0.6;
+    /**
+     * 解いたときの横力が直線（剛性 × スリップ角）からこれ以内（グリップの上限に対する比）なら、摩擦円で削られて
+     * いなかったとみなす。直線からのずれはキャンバースラストで、上限はグリップの 2 割（{@code CarPhysics} の
+     * キャンバースラストの上限）。少し余裕を足してある。
+     */
+    private static final double SOLVED_LINEAR_SHARE = 0.25;
 
     private SteeringTorque() {
     }
@@ -57,9 +63,32 @@ public final class SteeringTorque {
      * @return -1〜1。正でハンドルを右へ回す向き
      */
     public static double of(CarSpec spec, CarState state, GroundContact contact, double caster) {
+        return of(spec, state, contact, caster, state.steerAngle);
+    }
+
+    /**
+     * ハンドルが {@code steerAngle} にあるとしたときにハンドルに返る力。<b>物理の刻みの合間に、手元のハンドルの今の
+     * 位置で手応えを出し直す</b>ためのもの（{@code ForceFeedback} が毎フレーム呼ぶ）。
+     *
+     * <p>セルフアライニングトルクは「前輪が進んでいる向き」へハンドルを引くバネとして働く。物理は 1 秒に 20 回しか
+     * 進まないので、その結果だけで力を出すと、バネが手の動きに最大 50ms 遅れて付いてくる。遅れたバネは振動を育てる
+     * （手を離すとハンドルが行き過ぎて往復する）。車の動き（速度・ヨー）は最後に解いたままにして、<b>ハンドルを動かした
+     * ぶんだけ前輪のスリップ角を動かし</b>、横力とトレールを求め直す。</p>
+     * <ul>
+     *   <li>スリップ角は物理（{@code CarPhysics#wheelContact}）と同じ式で、切れ角だけ変えて求め、その差を記録に足す</li>
+     *   <li>横力はスリップ角に比例して動かす（剛性は物理と同じ）。上限は、解いたときに滑っていたならそのときの力、
+     *       滑っていなかったならグリップの上限</li>
+     * </ul>
+     * <p>{@code steerAngle} が解いたときの値（{@link CarState#steerAngle}）と同じなら、{@link #of(CarSpec, CarState,
+     * GroundContact, double)} と同じ値になる。</p>
+     *
+     * @param steerAngle ハンドルの角度（{@link CarState#steerAngle} と同じ単位。前輪の切れ角 [rad]、正で右）
+     */
+    public static double of(CarSpec spec, CarState state, GroundContact contact, double caster, double steerAngle) {
         double peak = spec.tireFriction() / Math.max(spec.effectiveCorneringStiffness(), 1e-6);
         // メカニカルトレール。諸元のキャスター角で決まり、FFB の「戻す力」（プレイヤーの好み）を掛ける
         double mechanical = Math.tan(Math.max(0.0, spec.caster())) / Math.tan(REFERENCE_CASTER) * Math.max(0.0, caster);
+        boolean moved = Double.isFinite(steerAngle) && steerAngle != state.steerAngle;
         double torque = 0.0;
         double reference = 0.0;
         for (Wheel wheel : Wheel.VALUES) {
@@ -69,10 +98,18 @@ public final class SteeringTorque {
             int index = wheel.ordinal();
             double grip = contact != null ? contact.gripScale(wheel) : 1.0;
             double zero = peak * Math.max(grip, 0.01) * TRAIL_ZERO_RATIO;
-            double alpha = Math.abs(state.wheelSlipAngle[index]);
-            double pneumatic = PNEUMATIC_TRAIL * Math.max(0.0, 1.0 - alpha / zero);
+            double slipAngle = state.wheelSlipAngle[index];
+            double force = state.wheelLateralForce[index];
+            if (moved && state.wheelLoad[index] > 0.0) {
+                double turned = spec.staticSteer(wheel, steerAngle) - spec.staticSteer(wheel, state.steerAngle);
+                double steer = state.wheelSteerAngle[index];
+                double shifted = slipAngleAt(spec, state, wheel, steer + turned) - slipAngleAt(spec, state, wheel, steer);
+                force = lateralForceAt(spec, state, wheel, grip, slipAngle, force, slipAngle + shifted);
+                slipAngle += shifted;
+            }
+            double pneumatic = PNEUMATIC_TRAIL * Math.max(0.0, 1.0 - Math.abs(slipAngle) / zero);
             // 横力はタイヤの右向きが正。後ろのトレールで働く右向きの力は、タイヤを左へ回す（＝負）
-            torque -= state.wheelLateralForce[index] * (pneumatic + mechanical);
+            torque -= force * (pneumatic + mechanical);
             reference += spec.staticWheelLoad(wheel) * spec.tireFriction()
                     * (PNEUMATIC_TRAIL + mechanical) * REFERENCE_SHARE;
         }
@@ -80,5 +117,40 @@ public final class SteeringTorque {
             return 0.0;
         }
         return Math.max(-1.0, Math.min(1.0, torque / reference));
+    }
+
+    /** その輪の切れ角が {@code steer} のときのスリップ角 [rad]。{@code CarPhysics#wheelContact} と同じ測り方。 */
+    private static double slipAngleAt(CarSpec spec, CarState state, Wheel wheel, double steer) {
+        double wheelForward = state.forwardSpeed - spec.wheelRightOffset(wheel) * state.yawRate;
+        double wheelRight = state.lateralSpeed + spec.wheelForwardOffset(wheel) * state.yawRate;
+        double rolling = wheelForward * Math.cos(steer) + wheelRight * Math.sin(steer);
+        double sliding = -wheelForward * Math.sin(steer) + wheelRight * Math.cos(steer);
+        return Math.atan2(sliding, Math.max(Math.abs(rolling), CarPhysics.SLIP_REFERENCE_SPEED));
+    }
+
+    /**
+     * 解いたときの横力が、スリップ角だけ動いたらどうなるか [N]。
+     *
+     * <p>物理の横力は「剛性 × スリップ角（＋キャンバースラスト）」を摩擦円で削ったもの。解いたときに削られて
+     * いなければ、直線のまま動かしてグリップの上限で止める（キャンバースラストのぶんは記録との差として持ち越す）。
+     * 削られていた（滑っていた）なら、そのときの力を上限にする——縦の力に食われているぶんも、滑りで落ちたぶんも
+     * そこに入っている。</p>
+     *
+     * @param solvedAngle 解いたときのスリップ角 [rad]
+     * @param solvedForce 解いたときの横力 [N]
+     * @param angle       動かしたあとのスリップ角 [rad]
+     */
+    private static double lateralForceAt(CarSpec spec, CarState state, Wheel wheel, double grip,
+                                         double solvedAngle, double solvedForce, double angle) {
+        double tireLoad = spec.tireLoadFactor(wheel, state.wheelLoad[wheel.ordinal()]);
+        double stiffness = spec.effectiveCorneringStiffness() * tireLoad;
+        double gripLimit = spec.tireFriction() * Math.max(grip, 0.0) * tireLoad;
+        double offset = solvedForce + stiffness * solvedAngle;
+        if (Math.abs(offset) <= SOLVED_LINEAR_SHARE * gripLimit) {
+            double limit = Math.max(gripLimit, Math.abs(solvedForce));
+            return Math.max(-limit, Math.min(limit, -stiffness * angle + offset));
+        }
+        double limit = Math.abs(solvedForce);
+        return Math.max(-limit, Math.min(limit, -stiffness * angle));
     }
 }

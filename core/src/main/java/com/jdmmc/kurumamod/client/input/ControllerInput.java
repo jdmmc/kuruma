@@ -84,6 +84,17 @@ public final class ControllerInput {
 
         /** 読み取った機器。並びは OS が振った番号の順。つながっていなければ空。 */
         List<Reading> readings();
+
+        /**
+         * その機器の軸を<b>いま</b>読み直す（{@link Reading#axes} と同じ並び・同じ範囲）。フォースフィードバックが
+         * 毎フレーム、手元のハンドルの位置を知るのに使う（{@link #poll()} は 1 秒に 20 回なので、その間の動きが見えない）。
+         * 接続は探さない。読めない（GLFW で読んでいる・抜かれた）なら null。例外は投げないこと。
+         *
+         * @param nativeId {@link Reading#nativeId}
+         */
+        default float[] axesNow(int nativeId) {
+            return null;
+        }
     }
 
     /**
@@ -152,6 +163,8 @@ public final class ControllerInput {
     private static boolean feedbackInvert;
     /** キャスター（戻す力）の倍率。0〜{@link #FEEDBACK_CASTER_MAX}、1 で既定。 */
     private static double feedbackCaster = 1.0;
+    /** ダンパー（ハンドルが回る速さに逆らう力）の強さ（0〜1）。 */
+    private static double feedbackDamper = ControllerInput.FEEDBACK_DAMPER_DEFAULT;
     /** 最小加重（機器の最大に対する割合）。0〜{@link #FEEDBACK_MINIMUM_FORCE_MAX}。 */
     private static double feedbackMinimumForce;
     /** 縁石エフェクトの強さ（0〜1）。 */
@@ -370,6 +383,24 @@ public final class ControllerInput {
         save();
     }
 
+    /** ダンパーの既定。手を離したハンドルが、どの種類のハンコンでも往復せずに落ち着く強さ（{@code docs/input.md}）。 */
+    public static final double FEEDBACK_DAMPER_DEFAULT = 0.3;
+
+    /**
+     * ダンパーの強さ（0〜1）。ハンドルが回る速さに逆らう力で、実車のステアリングの摩擦・パワステの抵抗・タイヤの
+     * ジャイロにあたる。0 だと、戻す力で回ったハンドルが行き過ぎて往復する（内部の摩擦が少ない DD で目立つ）。
+     */
+    public static double feedbackDamper() {
+        load();
+        return feedbackDamper;
+    }
+
+    public static void setFeedbackDamper(double value) {
+        load();
+        feedbackDamper = clamp01(value, FEEDBACK_DAMPER_DEFAULT);
+        save();
+    }
+
     /** 最小加重の上限。これより上は直進中のカタつきが強すぎる。 */
     public static final double FEEDBACK_MINIMUM_FORCE_MAX = 0.2;
     /** 縁石エフェクトの既定（パッドの振動の縁石と同じ）。 */
@@ -481,6 +512,7 @@ public final class ControllerInput {
         feedbackStrength = 0.3;
         feedbackInvert = false;
         feedbackCaster = 1.0;
+        feedbackDamper = FEEDBACK_DAMPER_DEFAULT;
         feedbackMinimumForce = 0.0;
         feedbackKerb = FEEDBACK_KERB_DEFAULT;
         feedbackSlip = 0.0;
@@ -601,6 +633,9 @@ public final class ControllerInput {
                 }
                 if (ffb.has("caster")) {
                     feedbackCaster = clampCaster(ffb.get("caster").getAsDouble());
+                }
+                if (ffb.has("damper")) {
+                    feedbackDamper = clamp01(ffb.get("damper").getAsDouble(), FEEDBACK_DAMPER_DEFAULT);
                 }
                 if (ffb.has("minimum_force")) {
                     feedbackMinimumForce = clampMinimumForce(ffb.get("minimum_force").getAsDouble());
@@ -724,6 +759,7 @@ public final class ControllerInput {
         ffb.addProperty("strength", feedbackStrength);
         ffb.addProperty("invert", feedbackInvert);
         ffb.addProperty("caster", feedbackCaster);
+        ffb.addProperty("damper", feedbackDamper);
         ffb.addProperty("minimum_force", feedbackMinimumForce);
         ffb.addProperty("kerb", feedbackKerb);
         ffb.addProperty("slip", feedbackSlip);
@@ -1101,9 +1137,40 @@ public final class ControllerInput {
         if (!isDirectSteer()) {
             return 0.0;
         }
-        double degrees = handwheelDegrees();
+        return beyondLockDegrees(handwheelDegrees());
+    }
+
+    /** 手元のハンコンが {@code degrees} のとき、車のロックより先へ回している量 [度]。越えていなければ 0。 */
+    public static double beyondLockDegrees(double degrees) {
         double over = Math.abs(degrees) - CAR_LOCK_DEGREES;
         return over > 0.0 ? Math.copySign(over, degrees) : 0.0;
+    }
+
+    /**
+     * ハンコンの組のハンドルの軸を<b>いま</b>読み直した値（-1〜1、遊びを抜いたあと。{@link #value} と同じ尺度）。
+     * フォースフィードバックが毎フレーム呼ぶ——{@link #poll()} は 1 秒に 20 回なので、その値だけで力を出すと、
+     * 手の動きに最大 50ms 遅れる。<b>運転の入力はティックで読んだ値のまま</b>（ここで読んだ値は力にしか使わない）。
+     *
+     * @return 読み直せなければ、ティックで読んだ値。機器がつながっていなければ NaN
+     */
+    public static double steerNow() {
+        ControllerBinding binding = binding(Setup.WHEEL, ControllerAction.STEER);
+        Pad pad = padOf(binding);
+        if (pad == null) {
+            return Double.NaN;
+        }
+        float[] axes = null;
+        try {
+            if (device != null) {
+                axes = device.axesNow(pad.nativeId());
+            }
+        } catch (RuntimeException | LinkageError e) {
+            // 読めなければティックの値で続ける
+        }
+        if (axes == null || axes.length != pad.axes().length) {
+            axes = pad.axes();
+        }
+        return applyDeadzone(binding.read(axes, pad.buttons()), binding.deadzone());
     }
 
     /**

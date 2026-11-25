@@ -123,8 +123,25 @@ public final class SdlControllerDevice implements ControllerInput.Device {
         readings = result;
     }
 
-    private ControllerInput.Reading readGamepad(Opened device) {
-        long gamepad = device.gamepad;
+    @Override
+    public float[] axesNow(int nativeId) {
+        if (mode <= 0) {
+            return null;
+        }
+        Opened device = opened.get(nativeId);
+        if (device == null) {
+            return null;
+        }
+        try {
+            // SDL のイベントは汲んでいないので、状態はここで更新する（poll と同じ）
+            sdl.updateJoysticks.call();
+            return device.gamepad != 0L ? gamepadAxes(device.gamepad) : rawAxes(device.rawJoystick);
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
+    private float[] gamepadAxes(long gamepad) {
         float[] axes = new float[Sdl3.SDL_GAMEPAD_AXIS_COUNT];
         for (int i = 0; i < axes.length; i++) {
             float value = sdl.getGamepadAxis.call(gamepad, i) / 32767.0F;
@@ -134,6 +151,21 @@ public final class SdlControllerDevice implements ControllerInput.Device {
             }
             axes[i] = Math.max(-1.0F, Math.min(1.0F, value));
         }
+        return axes;
+    }
+
+    private float[] rawAxes(long joystick) {
+        int axisCount = (int) Math.max(0L, sdl.getNumJoystickAxes.call(joystick));
+        float[] axes = new float[axisCount];
+        for (int i = 0; i < axisCount; i++) {
+            axes[i] = Math.max(-1.0F, Math.min(1.0F, sdl.getJoystickAxis.call(joystick, i) / 32767.0F));
+        }
+        return axes;
+    }
+
+    private ControllerInput.Reading readGamepad(Opened device) {
+        long gamepad = device.gamepad;
+        float[] axes = gamepadAxes(gamepad);
         boolean[] buttons = new boolean[SDL_BUTTON_OF.length];
         for (int i = 0; i < buttons.length; i++) {
             buttons[i] = sdl.getGamepadButton.call(gamepad, SDL_BUTTON_OF[i]) != 0L;
@@ -144,11 +176,7 @@ public final class SdlControllerDevice implements ControllerInput.Device {
 
     private ControllerInput.Reading readRaw(Opened device) {
         long joystick = device.rawJoystick;
-        int axisCount = (int) Math.max(0L, sdl.getNumJoystickAxes.call(joystick));
-        float[] axes = new float[axisCount];
-        for (int i = 0; i < axisCount; i++) {
-            axes[i] = Math.max(-1.0F, Math.min(1.0F, sdl.getJoystickAxis.call(joystick, i) / 32767.0F));
-        }
+        float[] axes = rawAxes(joystick);
         int buttonCount = (int) Math.max(0L, sdl.getNumJoystickButtons.call(joystick));
         int hatCount = (int) Math.max(0L, sdl.getNumJoystickHats.call(joystick));
         boolean[] buttons = new boolean[buttonCount + hatCount * 4];

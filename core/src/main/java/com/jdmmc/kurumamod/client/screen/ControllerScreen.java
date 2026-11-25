@@ -333,14 +333,17 @@ public class ControllerScreen extends UiScreen {
         addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.strength",
                 ControllerInput.feedbackStrength(), ControllerInput::setFeedbackStrength)).setTooltip(tip("strength"));
         y += ROW_HEIGHT;
-        // 戻す力。車のキャスター角（諸元）で決まるメカニカルトレールに掛ける好みの倍率。0〜200%、10% 刻み
-        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, w, "screen.kurumamod.controller.feedback.caster",
-                ControllerInput.feedbackCaster(), ControllerInput.FEEDBACK_CASTER_MAX, ControllerInput::setFeedbackCaster))
-                .setTooltip(tip("caster"));
-        y += ROW_HEIGHT;
-        // 最小加重とエフェクトは 2 列に並べる（1 列ずつだと下の説明が画面の下の釦に掛かる）
+        // ここから下は 2 列に並べる（1 列ずつだと下の説明が画面の下の釦に掛かる）
         int half = (w - 6) / 2;
         int right = bodyLeft + half + 6;
+        // 戻す力。車のキャスター角（諸元）で決まるメカニカルトレールに掛ける好みの倍率。0〜200%、10% 刻み
+        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, half, "screen.kurumamod.controller.feedback.caster",
+                ControllerInput.feedbackCaster(), ControllerInput.FEEDBACK_CASTER_MAX, ControllerInput::setFeedbackCaster))
+                .setTooltip(tip("caster"));
+        // ダンパー。戻す力で回ったハンドルが行き過ぎて往復するのを抑える（戻す力と対になるので隣に置く）
+        addRenderableWidget(new StrengthSlider(right, y + 2, w - half - 6, "screen.kurumamod.controller.feedback.damper",
+                ControllerInput.feedbackDamper(), ControllerInput::setFeedbackDamper)).setTooltip(tip("damper"));
+        y += ROW_HEIGHT;
         // 最小加重。0〜20%、0.5% 刻み（DD では 1〜2% を細かく選ぶので、5% 刻みでは粗い）
         addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, half, "screen.kurumamod.controller.feedback.minimum_force",
                 ControllerInput.feedbackMinimumForce(), ControllerInput.FEEDBACK_MINIMUM_FORCE_MAX, 40, 1,

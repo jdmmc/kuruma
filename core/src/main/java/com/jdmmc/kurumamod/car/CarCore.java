@@ -521,6 +521,12 @@ public final class CarCore {
     }
 
     private float visualSteerAngle(float steer) {
+        // ハンコンの直結で運転している間は、手元のハンドルの角度がそのままタイヤの角度。見た目だけを
+        // 進む向きの近くへ寄せると、後ろが出た瞬間に<b>切っている向きと違う向きへタイヤが跳んで見える</b>
+        // （物理は手元の角度で解いているので、当たっていないカウンターが当たって見える）
+        if (hasLocalState() && driverInput.directSteer()) {
+            return steer;
+        }
         // 計算は core の CarPose。基準のカウンター角は手元で解いているかで組み立て方が違う
         return CarPose.visualSteerAngle(baseSpec, steer, renderGroundSpeed(), counterSteerAngle());
     }
@@ -1318,6 +1324,19 @@ public final class CarCore {
      */
     public double steeringTorque(double caster) {
         return com.jdmmc.kurumamod.physics.SteeringTorque.of(spec(), state(), hasLocalState() ? ground.contact() : null, caster);
+    }
+
+    /**
+     * ハンドルが {@code steerAxis} にあるとしたときにハンドルに返る力。物理の刻みの合間に、手元のハンドルの今の位置で
+     * 手応えを出し直すためのもの（車の動きは最後に解いたまま。{@link com.jdmmc.kurumamod.physics.SteeringTorque}）。
+     *
+     * @param caster    キャスター（戻す力）の倍率。1 で既定
+     * @param steerAxis ハンドルの位置（-1〜1。{@code CarInput#steerAxis} と同じ。直結で運転しているときの値）
+     */
+    public double steeringTorque(double caster, double steerAxis) {
+        double steer = Math.max(-1.0, Math.min(1.0, steerAxis)) * spec().maxSteerAngle();
+        return com.jdmmc.kurumamod.physics.SteeringTorque.of(spec(), state(), hasLocalState() ? ground.contact() : null,
+                caster, steer);
     }
 
     /**

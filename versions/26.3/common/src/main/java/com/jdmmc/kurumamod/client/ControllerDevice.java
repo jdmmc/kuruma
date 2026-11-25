@@ -134,9 +134,24 @@ public final class ControllerDevice implements ControllerInput.Device {
         readings = result;
     }
 
-    /** 対応表がある機器は Xbox 系の並びへ正規化して読む。 */
-    private static ControllerInput.Reading readGamepad(Opened device) {
-        long gamepad = device.gamepad;
+    @Override
+    public float[] axesNow(int nativeId) {
+        if (sdlState <= 0) {
+            return null;
+        }
+        Opened device = opened.get(nativeId);
+        if (device == null) {
+            return null;
+        }
+        try {
+            // 状態は Minecraft のイベントの汲み出しで更新されている（毎フレーム）
+            return device.gamepad != 0L ? gamepadAxes(device.gamepad) : rawAxes(device.rawJoystick);
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
+    private static float[] gamepadAxes(long gamepad) {
         float[] axes = new float[SDLGamepad.SDL_GAMEPAD_AXIS_COUNT];
         for (int i = 0; i < axes.length; i++) {
             float value = SDLGamepad.SDL_GetGamepadAxis(gamepad, i) / 32767.0F;
@@ -146,6 +161,22 @@ public final class ControllerDevice implements ControllerInput.Device {
             }
             axes[i] = Math.max(-1.0F, Math.min(1.0F, value));
         }
+        return axes;
+    }
+
+    private static float[] rawAxes(long rawJoystick) {
+        int axisCount = Math.max(0, SDLJoystick.SDL_GetNumJoystickAxes(rawJoystick));
+        float[] axes = new float[axisCount];
+        for (int i = 0; i < axisCount; i++) {
+            axes[i] = Math.max(-1.0F, Math.min(1.0F, SDLJoystick.SDL_GetJoystickAxis(rawJoystick, i) / 32767.0F));
+        }
+        return axes;
+    }
+
+    /** 対応表がある機器は Xbox 系の並びへ正規化して読む。 */
+    private static ControllerInput.Reading readGamepad(Opened device) {
+        long gamepad = device.gamepad;
+        float[] axes = gamepadAxes(gamepad);
         boolean[] buttons = new boolean[SDL_BUTTON_OF.length];
         for (int i = 0; i < buttons.length; i++) {
             buttons[i] = SDLGamepad.SDL_GetGamepadButton(gamepad, SDL_BUTTON_OF[i]);
@@ -157,11 +188,7 @@ public final class ControllerDevice implements ControllerInput.Device {
     /** 対応表に無い機器は生のまま。GLFW と同じく、ハット（十字キー）は上・右・下・左の 4 つのボタンとして後ろへ足す。 */
     private static ControllerInput.Reading readRaw(Opened device) {
         long rawJoystick = device.rawJoystick;
-        int axisCount = Math.max(0, SDLJoystick.SDL_GetNumJoystickAxes(rawJoystick));
-        float[] axes = new float[axisCount];
-        for (int i = 0; i < axisCount; i++) {
-            axes[i] = Math.max(-1.0F, Math.min(1.0F, SDLJoystick.SDL_GetJoystickAxis(rawJoystick, i) / 32767.0F));
-        }
+        float[] axes = rawAxes(rawJoystick);
         int buttonCount = Math.max(0, SDLJoystick.SDL_GetNumJoystickButtons(rawJoystick));
         int hatCount = Math.max(0, SDLJoystick.SDL_GetNumJoystickHats(rawJoystick));
         boolean[] buttons = new boolean[buttonCount + hatCount * 4];
