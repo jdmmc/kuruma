@@ -636,7 +636,9 @@ public final class CarPhysics {
      */
     private static double longitudinalDemand(CarSpec spec, CarState state, double gripAccel) {
         double actual = Math.abs(state.longitudinalAcceleration);
-        if (state.brake > 0.0 && state.longitudinalAcceleration < 0.0) {
+        // オートマの後退では S（brake）がアクセルで、後ろへの加速が負の加速度になる。ブレーキの減速ではない
+        boolean reverseDrive = !spec.isManual() && state.gear == -1;
+        if (state.brake > 0.0 && state.longitudinalAcceleration < 0.0 && !reverseDrive) {
             // ブレーキで減速しているぶんは、低速では半分だけ数える（brakeSteerShare）。全部数えると舵が浅いまま ABS も縦を譲らない
             return actual * brakeSteerShare(Math.abs(state.forwardSpeed));
         }
@@ -715,7 +717,11 @@ public final class CarPhysics {
         // 効ききるまでの時間をかけて上げる。<b>放したら即座に抜く</b>——ロックした後輪を
         // 戻すのに遅れがあると、当て舵より先に車が回りきってしまう
         if (input.analog()) {
-            state.handbrake = input.handbrakeAxis();
+            // 遊びを置いて伸ばし直す（クラッチペダルと同じ）。引いているかどうかでクラッチを切り、センターデフと
+            // ブレーキ LSD を止めるので、止まっているレバーの読みが 0 からわずかに浮いているだけで駆動が
+            // 切れたままになった（軸 0.01 で全開にしても動かない）
+            state.handbrake = Math.max(0.0, input.handbrakeAxis() - CarInput.AXIS_THRESHOLD)
+                    / (1.0 - CarInput.AXIS_THRESHOLD);
         } else {
             state.handbrake = input.handbrake()
                     ? approach(state.handbrake, 1.0, 1.0, spec.handbrakePressSeconds(), dt)
@@ -1197,7 +1203,10 @@ public final class CarPhysics {
         // 横の深さを縦と同じ尺度（既定の車・舗装の滑り率）へ直す。後軸にも掛ける——前だけだと前輪だけ横が立ち、
         // 深く滑ったままの後輪に負けて回る（停止まで制動＋右いっぱい、μ 1.0/0.6/0.3 × 60/100/140km/h の
         // 9 通りで 5 件スピン。両軸なら 0 件）
-        double peakAngle = spec.tireFriction() * contact.gripScale(wheel) / spec.effectiveCorneringStiffness();
+        // 下限を置く（aidSlipScale と同じ）。グリップの倍率が 0 の路面でスリップ角も 0 だと 0/0 になり、
+        // ブレーキの解放量から車速まで NaN が広がった
+        double peakAngle = Math.max(1e-6,
+                spec.tireFriction() * contact.gripScale(wheel) / spec.effectiveCorneringStiffness());
         double lateral = wheelSlipAngle(spec, state, wheel) / peakAngle * DEFAULT_PEAK_SLIP;
         double combined = ABS_CORNER_TARGET * DEFAULT_PEAK_SLIP;
         double cornering = Math.max(ABS_CORNER_FLOOR * DEFAULT_PEAK_SLIP,
@@ -1309,10 +1318,15 @@ public final class CarPhysics {
             return;
         }
 
+        // 数えるのは空転の向き（段の向きへ路面より速く回っている）だけ。大きさで見ると、ブレーキやサイドで
+        // ロックしかけた滑りも空転として数え、ABS が許す滑り（既定で 0.14）が閾値（0.05）より深いので、
+        // 強く踏むたびにアクセルを 0 まで絞っていた（踏み替えた直後の駆動が遅れ、TCS の表示も点いた）
+        double direction = driveDirection(state);
         double slip = 0.0;
         for (Wheel wheel : Wheel.VALUES) {
             if (spec.driveShare(wheel) > 0.0) {
-                double longitudinal = state.wheelSlipRatio[wheel.ordinal()] / aidSlipScale(spec, contact, wheel);
+                double longitudinal = Math.max(0.0, direction * state.wheelSlipRatio[wheel.ordinal()])
+                        / aidSlipScale(spec, contact, wheel);
                 slip = Math.max(slip, Math.hypot(longitudinal, rearSlipAngleAsSlip(spec, state, contact, wheel)));
             }
         }
@@ -1720,6 +1734,12 @@ public final class CarPhysics {
             // 摩擦の仕事率は 0 に戻す。踏み切りの値が残ると、跳んでいる間ずっと
             // 空中にタイヤ痕が引かれ、煙も出続けた
             java.util.Arrays.fill(state.wheelFrictionPower, 0.0);
+            // 路面から受ける力の記録も 0 に戻す。残すと、跳んでいる間ずっとハンドルに踏み切りのときの手応えが
+            // 返り（SteeringTorque）、空転したまま踏み切ると古い滑り率で TCS が空中でも絞り続けた
+            java.util.Arrays.fill(state.wheelLateralForce, 0.0);
+            java.util.Arrays.fill(state.wheelGripLimit, 0.0);
+            java.util.Arrays.fill(state.wheelSlipAngle, 0.0);
+            java.util.Arrays.fill(state.wheelSlipRatio, 0.0);
             return TireForces.NONE;
         }
 
@@ -1744,7 +1764,9 @@ public final class CarPhysics {
                 // 浮いている輪は路面へ力を出せないが、駆動トルクでは回る。
                 // ここで回さずに放置すると角速度が止まったままになり、
                 // 差動制限が「こちらが遅い輪だ」と誤認してトルクを空転側へ送ってしまう
-                spinFreeWheel(spec, state, wheel, dt, brakeForce * spec.brakeShare(wheel));
+                // 配分（brakeShare）は spinFreeWheel が掛ける。ここでも掛けると 2 乗になり、浮いた輪だけ
+                // ブレーキが数分の一しか効かなかった
+                spinFreeWheel(spec, state, wheel, dt, brakeForce);
                 continue;
             }
             double forwardOffset = c.forwardOffset;
@@ -2066,6 +2088,9 @@ public final class CarPhysics {
      * （{@link #advanceGrippingWheel} の式を駆動トルクについて解く）1 刻みで目標の滑り率に置けば振れない。</p>
      *
      * <p>TCS を切っていれば何もしない（全開でホイールスピンする）。</p>
+     *
+     * <p><b>段の向きで見る。</b>後退の駆動トルクは負なので、正のトルクだけを見ていた頃は後退の発進が素通しで、
+     * 上の空転と回復がそのまま出た（既定の 4WD・舗装の後退で 0.5〜2 秒の加速が 0.32G ±0.30、滑り率 0.83）。</p>
      */
     private static void limitConverterSpin(CarSpec spec, CarState state, GroundContact contact,
                                            WheelContact[] contacts, double dt) {
@@ -2073,10 +2098,12 @@ public final class CarPhysics {
             return;
         }
         double radius = spec.wheelRadius();
+        double direction = driveDirection(state);
         for (Wheel wheel : Wheel.VALUES) {
             int index = wheel.ordinal();
             WheelContact c = contacts[index];
-            double torque = state.wheelDriveTorque[index];
+            // 段の向きを正にした駆動トルク
+            double torque = state.wheelDriveTorque[index] * direction;
             if (c == null || torque <= 0.0) {
                 continue;
             }
@@ -2085,12 +2112,17 @@ public final class CarPhysics {
             double usable = Math.sqrt(Math.max(0.0, c.gripLimit * c.gripLimit - c.lateralForce * c.lateralForce));
             double slip = Math.max(spec.tractionControlSlip() * aidSlipScale(spec, contact, wheel),
                     usable / c.longitudinalStiffness);
-            double target = (c.rollingSpeed + slip * c.slipReference) / radius;
+            double target = (c.rollingSpeed + direction * slip * c.slipReference) / radius;
             double implicitTerm = dt * c.longitudinalStiffness * radius * radius / (c.inertia * c.slipReference);
-            double hold = (target * (1.0 + implicitTerm) - state.wheelAngularVelocity[index]) * c.inertia / dt
-                    - c.brakeTorque - c.longitudinalStiffness * radius * c.rollingSpeed / c.slipReference;
-            state.wheelDriveTorque[index] = Math.min(torque, Math.max(0.0, hold));
+            double hold = ((target * (1.0 + implicitTerm) - state.wheelAngularVelocity[index]) * c.inertia / dt
+                    - c.brakeTorque - c.longitudinalStiffness * radius * c.rollingSpeed / c.slipReference) * direction;
+            state.wheelDriveTorque[index] = direction * Math.min(torque, Math.max(0.0, hold));
         }
+    }
+
+    /** 段が駆動する向き。後退の段で -1、ほかは 1。空転の向き（路面より速く回る向き）もこれで決まる。 */
+    private static double driveDirection(CarState state) {
+        return state.gear == -1 ? -1.0 : 1.0;
     }
 
     /**
@@ -2116,6 +2148,9 @@ public final class CarPhysics {
      * 必要なトルクは {@link #lockAxle} と同じく、タイヤの反力込みの応答から解く。
      * TCS を切っている（{@code tractionControlSlip} 0）とき、サイドブレーキを引いているとき、
      * アクセルを戻しているときは効かない。</p>
+     *
+     * <p><b>後退でも働く</b>（段の向きを正にして同じ式を通す）。正のトルクだけを見ていた頃は、片側だけ氷の
+     * 後退の発進で反対側へ回らなかった（4WD の 0-20 が前進 2.3 秒・後退 4.9 秒）。</p>
      */
     private static void applyTractionBrake(CarSpec spec, CarState state, GroundContact contact,
                                            WheelContact[] contacts, double dt, Wheel left, Wheel right) {
@@ -2124,25 +2159,29 @@ public final class CarPhysics {
         double[] torque = state.wheelDriveTorque;
         double leftTarget = 0.0;
         double rightTarget = 0.0;
+        // 段の向きを正にした駆動トルクで見る（後退の駆動トルクは負）
+        double direction = driveDirection(state);
+        double leftDrive = torque[leftIndex] * direction;
+        double rightDrive = torque[rightIndex] * direction;
         boolean active = Double.isFinite(spec.tractionControlSlip())
                 && spec.driveShare(left) > 0.0
                 && state.handbrake <= 0.0
-                && torque[leftIndex] + torque[rightIndex] > 0.0;
+                && leftDrive + rightDrive > 0.0;
         if (active) {
             double[] leftResponse = wheelResponse(spec, state, contacts[leftIndex], left, dt);
             double[] rightResponse = wheelResponse(spec, state, contacts[rightIndex], right, dt);
             double leftNeed = brakeToHold(spec, contact, contacts[leftIndex], left,
-                    leftResponse, rightResponse[0]);
+                    leftResponse, rightResponse[0], direction);
             double rightNeed = brakeToHold(spec, contact, contacts[rightIndex], right,
-                    rightResponse, leftResponse[0]);
+                    rightResponse, leftResponse[0], direction);
             // 掛けるのは空転の深い側だけ。両側に掛けると移し合って打ち消す。
             // 量は反対側が受け取れるぶんまで（spareTorque）
             if (leftNeed > rightNeed) {
-                leftTarget = Math.min(Math.min(leftNeed, Math.max(0.0, torque[leftIndex])),
-                        spareTorque(spec, state, contacts[rightIndex], right));
+                leftTarget = Math.min(Math.min(leftNeed, Math.max(0.0, leftDrive)),
+                        spareTorque(spec, state, contacts[rightIndex], right, direction));
             } else {
-                rightTarget = Math.min(Math.min(rightNeed, Math.max(0.0, torque[rightIndex])),
-                        spareTorque(spec, state, contacts[leftIndex], left));
+                rightTarget = Math.min(Math.min(rightNeed, Math.max(0.0, rightDrive)),
+                        spareTorque(spec, state, contacts[leftIndex], left, direction));
             }
         }
         double response = 1.0 - Math.exp(-dt * TRACTION_BRAKE_RATE);
@@ -2150,10 +2189,10 @@ public final class CarPhysics {
         state.tractionBrake[rightIndex] += (rightTarget - state.tractionBrake[rightIndex]) * response;
 
         // 油圧の遅れで目標より残っていても、その輪の駆動トルクより多くは掛けない
-        double leftBrake = Math.min(state.tractionBrake[leftIndex], Math.max(0.0, torque[leftIndex]));
-        double rightBrake = Math.min(state.tractionBrake[rightIndex], Math.max(0.0, torque[rightIndex]));
-        torque[leftIndex] += rightBrake - leftBrake;
-        torque[rightIndex] += leftBrake - rightBrake;
+        double leftBrake = Math.min(state.tractionBrake[leftIndex], Math.max(0.0, leftDrive));
+        double rightBrake = Math.min(state.tractionBrake[rightIndex], Math.max(0.0, rightDrive));
+        torque[leftIndex] += direction * (rightBrake - leftBrake);
+        torque[rightIndex] += direction * (leftBrake - rightBrake);
     }
 
     /**
@@ -2165,7 +2204,7 @@ public final class CarPhysics {
      * 横に使っているぶんを引いた残りのうち、TCS が許すところ（ピークの 0.9 倍）までにする。
      * 後輪だけに掛ける。</p>
      */
-    private static double spareTorque(CarSpec spec, CarState state, WheelContact c, Wheel wheel) {
+    private static double spareTorque(CarSpec spec, CarState state, WheelContact c, Wheel wheel, double direction) {
         if (c == null) {
             return 0.0;
         }
@@ -2178,7 +2217,7 @@ public final class CarPhysics {
         }
         double usable = c.gripLimit * TRACTION_SPARE_GRIP;
         double longitudinal = Math.sqrt(Math.max(0.0, usable * usable - c.lateralForce * c.lateralForce));
-        double current = c.longitudinalStiffness * state.wheelSlipRatio[wheel.ordinal()];
+        double current = c.longitudinalStiffness * state.wheelSlipRatio[wheel.ordinal()] * direction;
         return Math.max(0.0, longitudinal - current) * spec.wheelRadius();
     }
 
@@ -2190,21 +2229,23 @@ public final class CarPhysics {
      *
      * @param response この輪の {@link #wheelResponse}
      * @param partnerOmega 反対側の輪の、この刻みの後の角速度の見積もり
+     * @param direction 段が駆動する向き（{@link #driveDirection}）。後退では角速度の大小が逆になる
      */
     private static double brakeToHold(CarSpec spec, GroundContact contact, WheelContact c, Wheel wheel,
-                                      double[] response, double partnerOmega) {
+                                      double[] response, double partnerOmega, double direction) {
+        // 段の向きを正にした角速度で比べる
         double targetOmega;
         if (c == null) {
-            targetOmega = partnerOmega;
+            targetOmega = partnerOmega * direction;
         } else {
             double allowed = spec.tractionControlSlip() * TRACTION_BRAKE_TARGET * aidSlipScale(spec, contact, wheel);
             // 反対側も同じだけ回っているなら、それは軸ごとの空転なのでエンジンを絞る側（TCS）の仕事。
             // ブレーキで片側へ寄せても、寄せた先が空転するだけになる
-            targetOmega = Math.max((c.rollingSpeed + allowed * c.slipReference) / spec.wheelRadius(),
-                    partnerOmega);
+            targetOmega = Math.max((c.rollingSpeed * direction + allowed * c.slipReference) / spec.wheelRadius(),
+                    partnerOmega * direction);
         }
         // ω' = A − B·brake を目標へ下ろす
-        return Math.max(0.0, (response[0] - targetOmega) / response[1]);
+        return Math.max(0.0, (response[0] * direction - targetOmega) / response[1]);
     }
 
     /**
@@ -3130,9 +3171,13 @@ public final class CarPhysics {
                         <= spec.rollingResistance() * averageRollingScale(state, contact) * dt) {
             state.forwardSpeed = 0.0;
         }
-        // 前進も後退も、レブまで回しきった速度が上限（エンジンが回れる以上には進めない）。
-        // 実際の最高速は抵抗と釣り合う速度で決まり、ふつうはここまで届かない
-        state.forwardSpeed = Math.max(-spec.maxReverseSpeed(), Math.min(spec.topGearSpeed(), state.forwardSpeed));
+        // 最高段でレブまで回しきった速度が上限（前後とも。ふつうは抵抗と釣り合う速度が先に来て、ここまで届かない）。
+        // <b>後退の最高速（1 速のレブ相当。既定の車で 57km/h）ではここで切らない。</b>切っていた頃は、スピンして
+        // 後ろ向きに滑っている車（150km/h で半回転すれば後ろ向きに 150km/h）が 1 刻みで 57km/h まで削られ、
+        // 勢いが消えた。後ろへ弾かれた車・後ろ向きに坂を転がる車も同じ。後退の段で出せる速さは、回転の上限
+        // （revLimit が駆動を絞り、clampToRedline が駆動輪の回転を抑える）がタイヤの力を通して決める
+        double limit = spec.topGearSpeed();
+        state.forwardSpeed = Math.max(-limit, Math.min(limit, state.forwardSpeed));
     }
 
     /** 接地荷重で重み付けした転がり抵抗の倍率。停止しきい値に使う。 */
