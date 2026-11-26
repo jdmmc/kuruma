@@ -1320,23 +1320,26 @@ public final class CarCore {
      * ハンドルに返る力（{@link com.jdmmc.kurumamod.physics.SteeringTorque}。-1〜1、正で右へ回す）。足元のグリップは
      * 手元で解いている車だけが分かり、ほかは乾いた舗装として扱う。
      *
-     * @param caster キャスター（戻す力）の倍率。1 で既定
+     * @param caster     キャスター（戻す力）の倍率。1 で既定
+     * @param limitBuild 限界の重さ（0〜1）。前輪がグリップの上限に近づくほど足す力。0 で素のまま
      */
-    public double steeringTorque(double caster) {
-        return com.jdmmc.kurumamod.physics.SteeringTorque.of(spec(), state(), hasLocalState() ? ground.contact() : null, caster);
+    public double steeringTorque(double caster, double limitBuild) {
+        return com.jdmmc.kurumamod.physics.SteeringTorque.of(spec(), state(), hasLocalState() ? ground.contact() : null,
+                caster, limitBuild);
     }
 
     /**
      * ハンドルが {@code steerAxis} にあるとしたときにハンドルに返る力。物理の刻みの合間に、手元のハンドルの今の位置で
      * 手応えを出し直すためのもの（車の動きは最後に解いたまま。{@link com.jdmmc.kurumamod.physics.SteeringTorque}）。
      *
-     * @param caster    キャスター（戻す力）の倍率。1 で既定
-     * @param steerAxis ハンドルの位置（-1〜1。{@code CarInput#steerAxis} と同じ。直結で運転しているときの値）
+     * @param caster     キャスター（戻す力）の倍率。1 で既定
+     * @param limitBuild 限界の重さ（0〜1）
+     * @param steerAxis  ハンドルの位置（-1〜1。{@code CarInput#steerAxis} と同じ。直結で運転しているときの値）
      */
-    public double steeringTorque(double caster, double steerAxis) {
+    public double steeringTorque(double caster, double limitBuild, double steerAxis) {
         double steer = Math.max(-1.0, Math.min(1.0, steerAxis)) * spec().maxSteerAngle();
         return com.jdmmc.kurumamod.physics.SteeringTorque.of(spec(), state(), hasLocalState() ? ground.contact() : null,
-                caster, steer);
+                caster, limitBuild, steer);
     }
 
     /**

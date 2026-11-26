@@ -48,6 +48,29 @@ public final class SteeringTorque {
      * キャンバースラストの上限）。少し余裕を足してある。
      */
     private static final double SOLVED_LINEAR_SHARE = 0.25;
+    /**
+     * 「限界の重さ」100% のとき、前輪がグリップの上限をちょうど使いきったところで届く力（-1〜1 の尺度）。
+     * 素のセルフアライニングトルクは限界の手前で最大になり、限界では 1 割ほど軽くなる。そこから先も重くなり
+     * 続けるように、<b>素の力からここまでの残り</b>を、グリップを使っている割合に応じて埋める。決まった量を足すと、
+     * 素の力が大きいとき（「戻す力」を上げている・前輪の荷重が増えている）に限界の手前で ±1 に張り付き、
+     * 限界へ向かって重くなる手応えが平らになった。1 より少し下なのは、路面の凹凸で跳ねるぶんの余裕
+     * （実測は {@code docs/input.md}）。
+     *
+     * <p><b>乾いた舗装・停車時の荷重での値。</b>前輪の「路面のグリップ × 荷重」に比例して下げる。
+     * 氷の上でも舗装と同じ重さまで足すと足元の滑りやすさが手から消え、前輪の荷重が抜けた場面では素の力が
+     * 消えているのに足した力だけが残る。</p>
+     */
+    private static final double LIMIT_BUILD_TARGET = 0.95;
+    /**
+     * 足す力の立ち上がり（グリップを使っている割合の何乗か）。大きいほど、ふだんの旋回では足さず、限界の近くでだけ
+     * 重くなる。1 だと横力に比例するだけで、キャスターを増やしたのと同じ形になる。
+     */
+    private static final double LIMIT_BUILD_POWER = 3.0;
+    /**
+     * 限界を越えたあと、足した力が抜けきるまでのスリップ角の幅（横力のピーク角に対する比）。
+     * 越えたら早く抜く——重いままだと、前輪が滑り出した（アンダー）ことが手に伝わらない。
+     */
+    private static final double LIMIT_BUILD_FADE = 0.5;
 
     private SteeringTorque() {
     }
@@ -60,10 +83,14 @@ public final class SteeringTorque {
      *                割合が増え、限界の手前で軽くなる差は小さくなる。<b>正規化の基準にも同じ倍率を掛ける</b>ので、全体の
      *                重さはおよそ保ったまま手応えの形だけが変わる（全体の重さは FFB の「強さ」で決める）。基準を 1 のまま
      *                にすると、2 倍で限界の手前から上限に張り付き、3 倍では限界の手前で軽くなる手応えが消えた
+     * @param limitBuild 「限界の重さ」（0〜1。プレイヤーの好み）。前輪が横のグリップの上限に近づくほど、中央へ戻す向きの
+     *                力を足す。素の手応えは限界の手前で最大になってから軽くなるが、これを上げると限界まで重くなり続け、
+     *                越えたところで抜ける。0 で素のまま。<b>実車には無い足し算</b>で、ブレーキや加速にグリップを
+     *                使っているぶんと、前輪の荷重が抜けているぶんは足さない（そこは実車どおり軽い）
      * @return -1〜1。正でハンドルを右へ回す向き
      */
-    public static double of(CarSpec spec, CarState state, GroundContact contact, double caster) {
-        return of(spec, state, contact, caster, state.steerAngle);
+    public static double of(CarSpec spec, CarState state, GroundContact contact, double caster, double limitBuild) {
+        return of(spec, state, contact, caster, limitBuild, state.steerAngle);
     }
 
     /**
@@ -80,17 +107,25 @@ public final class SteeringTorque {
      *       滑っていなかったならグリップの上限</li>
      * </ul>
      * <p>{@code steerAngle} が解いたときの値（{@link CarState#steerAngle}）と同じなら、{@link #of(CarSpec, CarState,
-     * GroundContact, double)} と同じ値になる。</p>
+     * GroundContact, double, double)} と同じ値になる。</p>
      *
      * @param steerAngle ハンドルの角度（{@link CarState#steerAngle} と同じ単位。前輪の切れ角 [rad]、正で右）
      */
-    public static double of(CarSpec spec, CarState state, GroundContact contact, double caster, double steerAngle) {
+    public static double of(CarSpec spec, CarState state, GroundContact contact, double caster, double limitBuild,
+                            double steerAngle) {
         double peak = spec.tireFriction() / Math.max(spec.effectiveCorneringStiffness(), 1e-6);
         // メカニカルトレール。諸元のキャスター角で決まり、FFB の「戻す力」（プレイヤーの好み）を掛ける
         double mechanical = Math.tan(Math.max(0.0, spec.caster())) / Math.tan(REFERENCE_CASTER) * Math.max(0.0, caster);
         boolean moved = Double.isFinite(steerAngle) && steerAngle != state.steerAngle;
         double torque = 0.0;
         double reference = 0.0;
+        // 「限界の重さ」。輪ごとに求めて、荷重で重みを付けて平均する（旋回中は外の輪が主役）
+        double build = 0.0;
+        double buildWeight = 0.0;
+        // 前輪の「路面のグリップ × 荷重」と、乾いた舗装・停車時の荷重でのそれ。荷重は荷重感度を通さない実際の値で
+        // 持つ——通すと、旋回の左右の荷重移動だけで（外の輪が割り引かれて）届く先が 1 割近く下がり、限界の手前から軽くなる
+        double available = 0.0;
+        double staticAvailable = 0.0;
         for (Wheel wheel : Wheel.VALUES) {
             if (!wheel.isFront()) {
                 continue;
@@ -110,13 +145,53 @@ public final class SteeringTorque {
             double pneumatic = PNEUMATIC_TRAIL * Math.max(0.0, 1.0 - Math.abs(slipAngle) / zero);
             // 横力はタイヤの右向きが正。後ろのトレールで働く右向きの力は、タイヤを左へ回す（＝負）
             torque -= force * (pneumatic + mechanical);
+            double load = state.wheelLoad[index];
+            staticAvailable += spec.staticWheelLoad(wheel);
+            if (limitBuild > 0.0 && load > 0.0) {
+                double tireLoad = spec.tireLoadFactor(wheel, load);
+                available += Math.max(grip, 0.0) * load;
+                // 物理が摩擦円に使った上限そのもの（キャンバーで縮んだぶんも入っている）。式を書き写すと、キャンバーで
+                // グリップが落ちている車では使いきっても割合が 1 に届かず、抜き始める角度も実際の限界より先になった
+                double gripLimit = gripLimit(spec, state, wheel, grip, tireLoad);
+                double stiffness = spec.effectiveCorneringStiffness() * tireLoad;
+                if (gripLimit > 0.0 && stiffness > 0.0) {
+                    // グリップを使っている割合。縦の力（加速・制動）に食われているぶんは横力に出ないので、そのぶん軽い
+                    // （実車のハンドルも、ブレーキで前輪を使いきっている間は軽い）
+                    double use = Math.min(1.0, Math.abs(force) / gripLimit);
+                    // 横力が上限に届くスリップ角
+                    double limitAngle = gripLimit / stiffness;
+                    double over = Math.max(0.0, Math.abs(slipAngle) - limitAngle) / (limitAngle * LIMIT_BUILD_FADE);
+                    build -= Math.signum(force) * Math.pow(use, LIMIT_BUILD_POWER) * Math.max(0.0, 1.0 - over) * load;
+                    buildWeight += load;
+                }
+            }
             reference += spec.staticWheelLoad(wheel) * spec.tireFriction()
                     * (PNEUMATIC_TRAIL + mechanical) * REFERENCE_SHARE;
         }
         if (reference <= 0.0) {
             return 0.0;
         }
-        return Math.max(-1.0, Math.min(1.0, torque / reference));
+        double result = torque / reference;
+        if (buildWeight > 0.0 && staticAvailable > 0.0) {
+            double level = build / buildWeight;
+            double direction = Math.signum(level);
+            // 届く先は、前輪の「路面のグリップ × 荷重」に比例して下げる。使っている割合は路面にも荷重にも依らない（横力も上限も
+            // 一緒に縮む）ので、そのままだと氷の上や前が浮きかけた場面でも舗装と同じ重さまで足してしまう
+            double target = LIMIT_BUILD_TARGET * Math.min(1.0, available / staticAvailable);
+            // 素の力から届く先までの残りを埋める。素の力がすでに越えていれば足さない
+            double room = Math.max(0.0, target - direction * result);
+            result += direction * Math.min(1.0, limitBuild) * Math.abs(level) * room;
+        }
+        return Math.max(-1.0, Math.min(1.0, result));
+    }
+
+    /**
+     * その輪のグリップの上限 [N]。物理が解いたときの値（{@link CarState#wheelGripLimit}）を読む。記録が無い
+     * （手元で解いていない）ときは、キャンバー抜きの式で求める。
+     */
+    private static double gripLimit(CarSpec spec, CarState state, Wheel wheel, double grip, double tireLoad) {
+        double solved = state.wheelGripLimit[wheel.ordinal()];
+        return solved > 0.0 ? solved : spec.tireFriction() * Math.max(grip, 0.0) * tireLoad;
     }
 
     /** その輪の切れ角が {@code steer} のときのスリップ角 [rad]。{@code CarPhysics#wheelContact} と同じ測り方。 */
@@ -144,7 +219,7 @@ public final class SteeringTorque {
                                          double solvedAngle, double solvedForce, double angle) {
         double tireLoad = spec.tireLoadFactor(wheel, state.wheelLoad[wheel.ordinal()]);
         double stiffness = spec.effectiveCorneringStiffness() * tireLoad;
-        double gripLimit = spec.tireFriction() * Math.max(grip, 0.0) * tireLoad;
+        double gripLimit = gripLimit(spec, state, wheel, grip, tireLoad);
         double offset = solvedForce + stiffness * solvedAngle;
         if (Math.abs(offset) <= SOLVED_LINEAR_SHARE * gripLimit) {
             double limit = Math.max(gripLimit, Math.abs(solvedForce));

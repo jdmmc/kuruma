@@ -19,7 +19,7 @@ import com.jdmmc.kurumamod.physics.Wheel;
  * 内部の摩擦が少ない DD では振れが育ってロックまで回った。ゲーム抜きの閉じた輪の実験。{@code docs/input.md}）。</p>
  * <ul>
  *   <li><b>ハンドルの位置は毎フレーム読み直す</b>（{@link ControllerInput#steerNow}）。車の動きは最後に解いたままにして、
- *       ハンドルを動かしたぶんだけ力を求め直す（{@code CarCore#steeringTorque(double, double)}）。低速のセンタリングと
+ *       ハンドルを動かしたぶんだけ力を求め直す（{@code CarCore#steeringTorque(double, double, double)}）。低速のセンタリングと
  *       ソフトロックも同じ位置で求める。<b>運転の入力はティックで読んだ値のまま</b>——変わるのは力だけ</li>
  *   <li><b>ダンパー</b>（{@link #damperLevel}）… ハンドルが回る速さに逆らう力。実車のステアリングの摩擦・パワステの抵抗・
  *       タイヤのジャイロにあたる。これが無いと、戻す力だけが働いて行き過ぎる。回る速さは毎フレームの読みの差から求め、
@@ -287,7 +287,7 @@ public final class ForceFeedback {
     private static double target;
     /**
      * ハンドルの位置（-1〜1。車のロックで ±1）から、いまの車の状態での元の力（-1〜1）を求めるもの。{@link #tick} が
-     * 運転している車のもの（{@code CarCore#steeringTorque(double, double)}）を置く。フレームごとに、手元のハンドルの
+     * 運転している車のもの（{@code CarCore#steeringTorque(double, double, double)}）を置く。フレームごとに、手元のハンドルの
      * 今の位置で力を求め直すのに使う。無ければティックで受け取った力のまま
      */
     private static java.util.function.DoubleUnaryOperator live;
@@ -379,9 +379,10 @@ public final class ForceFeedback {
         }
         SLIP.update(car);
         double slipping = SLIP.level(SLIP_REAR_SHARE);
-        drive(car.steeringTorque(ControllerInput.feedbackCaster()), Math.hypot(state.forwardSpeed, state.lateralSpeed),
+        drive(car.steeringTorque(ControllerInput.feedbackCaster(), ControllerInput.feedbackLimitBuild()),
+                Math.hypot(state.forwardSpeed, state.lateralSpeed),
                 front ? 1.0 : rear ? KERB_REAR_SHARE : 0.0, slipping);
-        live = axis -> car.steeringTorque(ControllerInput.feedbackCaster(), axis);
+        live = axis -> car.steeringTorque(ControllerInput.feedbackCaster(), ControllerInput.feedbackLimitBuild(), axis);
         double side = Math.atan2(Math.abs(state.lateralSpeed), Math.max(Math.abs(state.forwardSpeed), 3.0));
         damperKeep = 1.0 - Math.max(0.0, Math.min(1.0, (side - DAMPER_SLIDE_START) / DAMPER_SLIDE_WIDTH));
         RoadBump.Hit hit = RoadBump.of(car);

@@ -165,6 +165,8 @@ public final class ControllerInput {
     private static double feedbackCaster = 1.0;
     /** ダンパー（ハンドルが回る速さに逆らう力）の強さ（0〜1）。 */
     private static double feedbackDamper = ControllerInput.FEEDBACK_DAMPER_DEFAULT;
+    /** 限界の重さ（0〜1）。前輪がグリップの上限に近づくほど足す力。 */
+    private static double feedbackLimitBuild;
     /** 最小加重（機器の最大に対する割合）。0〜{@link #FEEDBACK_MINIMUM_FORCE_MAX}。 */
     private static double feedbackMinimumForce;
     /** 縁石エフェクトの強さ（0〜1）。 */
@@ -401,6 +403,22 @@ public final class ControllerInput {
         save();
     }
 
+    /**
+     * 限界の重さ（0〜1）。グリップで曲がっているとき、前輪がグリップの上限に近づくほどハンドルを重くする
+     * （{@code SteeringTorque}）。素の手応えは限界の手前で最大になってから軽くなるので、限界がどこかを「軽くなり始め」で
+     * 読むことになる。これを上げると限界まで重くなり続け、越えたところで抜ける。0 で素のまま。
+     */
+    public static double feedbackLimitBuild() {
+        load();
+        return feedbackLimitBuild;
+    }
+
+    public static void setFeedbackLimitBuild(double value) {
+        load();
+        feedbackLimitBuild = clamp01(value, 0.0);
+        save();
+    }
+
     /** 最小加重の上限。これより上は直進中のカタつきが強すぎる。 */
     public static final double FEEDBACK_MINIMUM_FORCE_MAX = 0.2;
     /** 縁石エフェクトの既定（パッドの振動の縁石と同じ）。 */
@@ -513,6 +531,7 @@ public final class ControllerInput {
         feedbackInvert = false;
         feedbackCaster = 1.0;
         feedbackDamper = FEEDBACK_DAMPER_DEFAULT;
+        feedbackLimitBuild = 0.0;
         feedbackMinimumForce = 0.0;
         feedbackKerb = FEEDBACK_KERB_DEFAULT;
         feedbackSlip = 0.0;
@@ -637,6 +656,9 @@ public final class ControllerInput {
                 if (ffb.has("damper")) {
                     feedbackDamper = clamp01(ffb.get("damper").getAsDouble(), FEEDBACK_DAMPER_DEFAULT);
                 }
+                if (ffb.has("limit_build")) {
+                    feedbackLimitBuild = clamp01(ffb.get("limit_build").getAsDouble(), 0.0);
+                }
                 if (ffb.has("minimum_force")) {
                     feedbackMinimumForce = clampMinimumForce(ffb.get("minimum_force").getAsDouble());
                 }
@@ -760,6 +782,7 @@ public final class ControllerInput {
         ffb.addProperty("invert", feedbackInvert);
         ffb.addProperty("caster", feedbackCaster);
         ffb.addProperty("damper", feedbackDamper);
+        ffb.addProperty("limit_build", feedbackLimitBuild);
         ffb.addProperty("minimum_force", feedbackMinimumForce);
         ffb.addProperty("kerb", feedbackKerb);
         ffb.addProperty("slip", feedbackSlip);

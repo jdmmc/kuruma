@@ -223,6 +223,11 @@ public final class CarState {
      * <b>物理は読まない</b>（フォースフィードバックのセルフアライニングトルクに使う）。
      */
     public final double[] wheelLateralForce = new double[Wheel.COUNT];
+    /**
+     * 各輪のグリップの上限 [N]（摩擦円の半径。路面・荷重感度・キャンバーを掛けたあと）。浮いている輪は 0。
+     * <b>物理は読まない</b>（フォースフィードバックが「上限のどこまで使っているか」を物理と同じ値で測る）。
+     */
+    public final double[] wheelGripLimit = new double[Wheel.COUNT];
     /** 各輪のスリップ角 [rad]（タイヤの向きと進む向きのずれ）。浮いている輪は 0。物理は読まない。 */
     public final double[] wheelSlipAngle = new double[Wheel.COUNT];
     /**

@@ -783,6 +783,8 @@
   "screen.kurumamod.controller.tip.strength": "整体强度（增益），占方向盘最大力的比例。先从弱开始，逐渐调高到合适为止。",
   "screen.kurumamod.controller.tip.caster": "方向盘朝车辆行进方向回正的力度。它是车辆主销后倾角（调校界面 G）所决定的回正力的倍率，所以后倾角为 0° 的车没有效果。调高后，侧滑时方向盘往反打方向转的力会更强（适合漂移）；调低后更容易感觉到抓地极限前方向盘变轻。",
   "screen.kurumamod.controller.tip.damper": "方向盘转得越快，阻力越大，相当于真实转向系统的摩擦。可防止松手后的方向盘转过头并左右摆动。调高更稳定，但方向盘转向反打方向会变慢；过高可能会抖动。如果方向盘驱动已经加了较强的阻尼，请调低。",
+  "screen.kurumamod.controller.feedback.limit_build": "极限加重: %s%%",
+  "screen.kurumamod.controller.tip.limit_build": "过弯时，前轮越接近抓地极限，方向盘越重。0% 时与真车相同：在极限稍前最重，之后变轻。调高后方向盘会一直加重到极限，前轮开始打滑后变轻。制动或加速占用抓地力时，以及在湿滑路面上，方向盘会相应保持较轻。",
   "screen.kurumamod.controller.tip.minimum_force": "适合皮带或齿轮驱动、弱力会被摩擦吃掉的方向盘。把所有的力都抬高这么多。过高会在直线行驶时发顿，达到增益或以上时力就没有强弱了。",
   "screen.kurumamod.controller.tip.kerb": "轮胎压在路肩（地毯）上时，方向盘左右小幅摆动。",
   "screen.kurumamod.controller.tip.slip": "轮胎打滑时（空转、抱死、推头、漂移）方向盘细细震动。漂移时太吵就设为 0%。",

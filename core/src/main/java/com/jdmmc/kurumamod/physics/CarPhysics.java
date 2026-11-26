@@ -1798,6 +1798,7 @@ public final class CarPhysics {
             double slipSpeed = Math.hypot(angularVelocity * spec.wheelRadius() - rollingSpeed, slidingSpeed);
             state.wheelFrictionPower[index] = Math.hypot(longitudinalForce, lateralForce) * slipSpeed;
             state.wheelLateralForce[index] = lateralForce;
+            state.wheelGripLimit[index] = gripLimit;
             state.wheelSlipAngle[index] = c.slipAngle;
 
             // タイヤの力を車体基準へ戻す。切れ角のぶん、縦力と横力が混ざる
@@ -2329,6 +2330,7 @@ public final class CarPhysics {
         // 路面に触れていないので摩擦は生じない。空転していても煙は出ない
         state.wheelFrictionPower[index] = 0.0;
         state.wheelLateralForce[index] = 0.0;
+        state.wheelGripLimit[index] = 0.0;
         state.wheelSlipAngle[index] = 0.0;
     }
 

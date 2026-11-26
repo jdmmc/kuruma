@@ -361,6 +361,9 @@ public class ControllerScreen extends UiScreen {
                 ControllerInput.feedbackRoad(), ControllerInput::setFeedbackRoad)).setTooltip(tip("road"));
         addThresholdSliders(right, y + 2, w - half - 6);
         y += ROW_HEIGHT;
+        // 限界の重さ。グリップの上限に近づくほど重くする（素の手応えは限界の手前から軽くなる）。向きの反転は右の列へ
+        addRenderableWidget(new StrengthSlider(bodyLeft, y + 2, half, "screen.kurumamod.controller.feedback.limit_build",
+                ControllerInput.feedbackLimitBuild(), ControllerInput::setFeedbackLimitBuild)).setTooltip(tip("limit_build"));
         addRenderableWidget(UiButton.builder(
                         RaceText.translatable(ControllerInput.feedbackInvert()
                                 ? "screen.kurumamod.controller.feedback.inverted"
@@ -369,7 +372,7 @@ public class ControllerScreen extends UiScreen {
                             ControllerInput.setFeedbackInvert(!ControllerInput.feedbackInvert());
                             rebuildWidgets();
                         })
-                .bounds(bodyLeft, y + 2, w, 20).tooltip(tip("invert")).build());
+                .bounds(right, y + 2, w - half - 6, 20).tooltip(tip("invert")).build());
         y += ROW_HEIGHT;
         noteTop = y + 6;
     }
