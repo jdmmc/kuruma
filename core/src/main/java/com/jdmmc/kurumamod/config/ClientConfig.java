@@ -94,6 +94,25 @@ public final class ClientConfig {
                     "シェーダーパックを使っている間は、この設定に関係なく以前の描き方になる")
             .define("gpuCarMeshes", true);
 
+    public static final ConfigSpec.BooleanValue SIMPLIFY_FAR_CARS = BUILDER
+            .comment("遠くの車を、頂点を間引いた形で描くかどうか（軽くなる）。",
+                    "simplifyFarCarsDistance より遠い車に効く。距離しか見ないので、遠くから視野角を絞って",
+                    "寄せる（望遠で撮る）と粗い形が大写しになる。動画を撮るときは切る。",
+                    "シェーダーパックの影は、この設定に関係なく間引いた形で描く")
+            .define("simplifyFarCars", true);
+
+    public static final ConfigSpec.DoubleValue SIMPLIFY_FAR_CARS_DISTANCE = BUILDER
+            .comment("遠くの車を間引き始める距離 [ブロック]。既定は 32。",
+                    "この 2 倍より遠い車は、さらに粗い形で描く（既定で 64 ブロックから）。",
+                    "大きくするほど近くの車がきれいに映り、重くなる")
+            .defineInRange("simplifyFarCarsDistance", 32.0, 8.0, 256.0);
+
+    public static final ConfigSpec.DoubleValue CAR_RENDER_DISTANCE = BUILDER
+            .comment("車を描く距離 [ブロック]。これより遠い車は描かない（煙・土煙・タイヤ痕も）。既定は 128。",
+                    "ビデオ設定の「エンティティの描画距離」が 100% のときの距離で、そちらの割合も掛かる。",
+                    "サーバーが車を配る距離（ふつう 160 ブロックまで）より遠くは、伸ばしても見えない")
+            .defineInRange("carRenderDistance", 128.0, 16.0, 320.0);
+
     public static final ConfigSpec.BooleanValue TIME_ATTACK_GHOST = BUILDER
             .comment("タイムアタックで、そのコースの自己ベストのゴーストを一緒に走らせるかどうか。",
                     "ゴーストは周回ごとに自動で記録され、速い周が出たら置き換わる（自分のパソコンにだけ保存）")
@@ -316,6 +335,13 @@ public final class ClientConfig {
     /** 車のメッシュを GPU に置いたまま描くか（{@code CarMeshes}）。 */
     public static boolean gpuCarMeshes = true;
 
+    /** 遠くの車を間引いた形で描くか（{@code CarObjRenderer#lodLevel}）。 */
+    public static boolean simplifyFarCars = true;
+    /** 遠くの車を間引き始める距離 [ブロック]。 */
+    public static double simplifyFarCarsDistance = 32.0;
+    /** 車を描く距離 [ブロック]（{@code CarEntity#shouldRenderAtSqrDistance}）。 */
+    public static double carRenderDistance = 128.0;
+
     /** タイムアタックで自己ベストのゴーストを走らせるか。 */
     public static boolean timeAttackGhost = true;
 
@@ -432,6 +458,9 @@ public final class ClientConfig {
         speedUnit = SPEED_UNIT.get();
         liveMirrors = LIVE_MIRRORS.get();
         gpuCarMeshes = GPU_CAR_MESHES.get();
+        simplifyFarCars = SIMPLIFY_FAR_CARS.get();
+        simplifyFarCarsDistance = SIMPLIFY_FAR_CARS_DISTANCE.get();
+        carRenderDistance = CAR_RENDER_DISTANCE.get();
         timeAttackGhost = TIME_ATTACK_GHOST.get();
         virtualWalls = VIRTUAL_WALLS.get();
         showDust = SHOW_DUST.get();

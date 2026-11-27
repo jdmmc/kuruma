@@ -176,6 +176,14 @@ public class KurumaMenuScreen extends UiScreen {
                         display -> RaceText.translatable(display.translationKey()));
                 header("screen.kurumamod.menu.group.mirror");
                 toggle("live_mirrors", ClientOptions.get().bool("LIVE_MIRRORS"));
+                // 動画を撮る人が切る項目。遠くから望遠で寄せると間引いた形が大写しになる
+                header("screen.kurumamod.menu.group.car_model");
+                slider("car_render_distance", 16.0, 320.0, true,
+                        ClientOptions.get().number("CAR_RENDER_DISTANCE"));
+                toggle("simplify_far_cars", ClientOptions.get().bool("SIMPLIFY_FAR_CARS"));
+                // 8〜256 ブロック。近い側を細かく選べるように対数で割り当てる
+                slider("simplify_far_cars_distance", 8.0, 256.0, true,
+                        ClientOptions.get().number("SIMPLIFY_FAR_CARS_DISTANCE"));
             }
             case EFFECTS -> {
                 // 走りながら煙の見え方と重さを詰めるページ。描き方・品質・濃さはどれも走っている画面で決めるもの

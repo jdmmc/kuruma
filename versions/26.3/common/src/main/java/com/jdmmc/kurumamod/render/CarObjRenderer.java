@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import com.jdmmc.kurumamod.client.model.CarModel;
+import com.jdmmc.kurumamod.config.ClientConfig;
 import com.jdmmc.kurumamod.client.model.CarAnimator;
 import com.jdmmc.kurumamod.client.model.CarPartModel;
 import com.jdmmc.kurumamod.client.model.CarRig;
@@ -334,9 +335,11 @@ public class CarObjRenderer extends EntityRenderer<CarEntity, CarObjRenderer.Car
         return (car.level().getGameTime() + (double) partialTick) / 20.0;
     }
 
-    /** ここより遠い車は頂点を間引いた版で描く [ブロック]（{@link ObjModel#lod}）。 */
-    private static final double LOD_NEAR = 24.0;
-    private static final double LOD_FAR = 64.0;
+    /**
+     * いちばん粗い段へ切り替える距離の、間引き始める距離に対する倍率（{@link ObjModel#lod}）。
+     * 間引き始める距離は H メニューの「軽量化を始める距離」（既定 32 ブロックで、粗い段は 64 ブロックから）。
+     */
+    private static final double LOD_FAR_RATIO = 2.0;
 
     /** シェーダーパックの影を描くときの間引き（{@link ObjModel#lod} のいちばん粗い段）。 */
     private static final int SHADOW_LOD = 2;
@@ -347,11 +350,19 @@ public class CarObjRenderer extends EntityRenderer<CarEntity, CarObjRenderer.Car
      * <p>遠い車ほど画面では小さく、細部は数画素に潰れて見分けられない。シェーダーパックを使っていると
      * 車 1 台の頂点の数がそのまま重さになる（影の段と本描画で 2 回描くうえ、1 頂点ごとにパック用の
      * 情報を足す）ので、見えないぶんを減らす。</p>
+     *
+     * <p>H メニューの「遠くの車を軽量化」を切っていれば間引かない。距離しか見ていないので、遠くから
+     * 視野角を絞って寄せる（望遠で撮る）と粗い形が大写しになるため。影の段の間引きはそのまま。</p>
      */
     private static int lodLevel(CarEntity car, float partialTick) {
+        if (!ClientConfig.simplifyFarCars) {
+            return 0;
+        }
         Vec3 eye = Minecraft.getInstance().gameRenderer.mainCamera().position();
         double distance = eye.distanceToSqr(car.getPosition(partialTick));
-        return distance > LOD_FAR * LOD_FAR ? 2 : distance > LOD_NEAR * LOD_NEAR ? 1 : 0;
+        double near = ClientConfig.simplifyFarCarsDistance;
+        double far = near * LOD_FAR_RATIO;
+        return distance > far * far ? 2 : distance > near * near ? 1 : 0;
     }
 
     private void renderBody(CarEntity car, CarModel model, CarSpec spec, PoseStack pose,

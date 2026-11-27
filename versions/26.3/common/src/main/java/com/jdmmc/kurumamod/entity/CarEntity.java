@@ -233,8 +233,13 @@ public class CarEntity extends CarEntityBase implements CarHost, HudCar, GroundS
      * （＝ {@code EntityType.Builder#clientTrackingRange(10)} で要求している距離）。
      *
      * <p>これ以上伸ばしても、サーバーがそこまで車を配らないので意味がない。</p>
+     *
+     * <p>H メニューの「車の描画距離」（{@code ClientConfig#carRenderDistance}。既定は 128 ブロック）が
+     * {@link #SCALED_RENDER_DISTANCE} のときの値。設定を変えると比例して伸び縮みする。</p>
      */
     private static final double RENDER_DISTANCE_SCALE = 1.75;
+    /** {@link #RENDER_DISTANCE_SCALE} を掛けたときの距離 [ブロック]。サーバーが車を配る距離と同じ。 */
+    private static final double SCALED_RENDER_DISTANCE = 160.0;
     /**
      * 運転席の位置（右ハンドル）。シャシー基準面から見た乗員の座り位置。
      *
@@ -387,7 +392,8 @@ public class CarEntity extends CarEntityBase implements CarHost, HudCar, GroundS
         if (!(size > 0.0)) {
             size = REGISTERED_BOX_SIZE;
         }
-        double scale = RENDER_DISTANCE_SCALE * REGISTERED_BOX_SIZE / size;
+        double scale = RENDER_DISTANCE_SCALE * REGISTERED_BOX_SIZE / size
+                * com.jdmmc.kurumamod.config.ClientConfig.carRenderDistance / SCALED_RENDER_DISTANCE;
         return super.shouldRenderAtSqrDistance(distanceSq / (scale * scale));
     }
 
