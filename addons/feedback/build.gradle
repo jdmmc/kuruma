@@ -1,0 +1,125 @@
+// KurumaMod Controller Feedback Add-on（別 MOD）。1.20.1・1.21.1 でハンコンへ力を出し、パッドを振動させる。
+//
+// <b>KurumaMod 本体は Java だけで、ネイティブを持たず、呼びもしない。</b>SDL3 の native（DLL など）と、それを
+// LWJGL core の libffi で呼ぶコードは、全部この jar に入る。本体は起動時にこの jar のクラス
+// （com.jdmmc.kurumamodcontrollerfeedback.KurumaModControllerFeedback）を名前で探し、あれば使う（core の ControllerAddon）。
+//
+// Minecraft にもローダーにも触らないので、jar は 1 つ。カーパックと同じく 3 つのローダーのメタデータを全部入れる
+// （mods.toml・neoforge.mods.toml・fabric.mod.json）。ローダーに呼ばれる入口のクラスは無い。
+// 26.3 は Minecraft 自身が SDL3 を持っているので対象外（メタデータの Minecraft の範囲で弾く）。
+//
+//   ./gradlew :feedback-addon:build        jar を作ってルートの build/libs/ へ置く（kurumamod-controller-feedback-addon-<feedback_version>.jar）
+//   ./gradlew :feedback-addon:devInstall   開発環境の mods/ へ入れる（runs/1.20.1/forge*・runs/1.21.1/neoforge*・fabric*）
+//   ./gradlew :feedback-addon:devRemove    開発環境の mods/ から外す
+plugins {
+    id 'java'
+}
+
+version = feedback_version
+group = mod_group_id
+
+base {
+    archivesName = 'kurumamod-controller-feedback-addon'
+}
+
+// いちばん古い相手（1.20.1 ＝ Java 17）に合わせる
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // KurumaMod の口（ControllerAddon・ControllerInput・ForceFeedback・Rumble）。core だけをコンパイルしたもの
+    // （ルートの checkCore の出力）を見る。jar には入れない
+    compileOnly files(rootProject.layout.buildDirectory.dir('check-core')) {
+        builtBy rootProject.tasks.named('checkCore')
+    }
+    // 1.20.1 の Minecraft が持っている版（新しい版にしか無い API を使わないため）。
+    // libffi の口は LWJGL 3.3.1 から変わっていない
+    compileOnly 'org.lwjgl:lwjgl:3.3.1'
+    compileOnly 'org.slf4j:slf4j-api:2.0.1'
+}
+
+// SDL3 の native を jar の kurumamodcontrollerfeedback/natives/<os>-<arch>/ へ入れる
+apply from: rootProject.file('gradle/sdl-natives.gradle')
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+def metadata = [
+        feedback_mod_id       : feedback_mod_id,
+        feedback_mod_name     : feedback_mod_name,
+        feedback_version      : feedback_version,
+        feedback_description  : feedback_description,
+        feedback_sdl_version  : feedback_sdl_version,
+        mod_id           : mod_id,
+        mod_license      : mod_license,
+        mod_authors      : mod_authors,
+        // このアドオンが要る KurumaMod の版。いっしょに作った本体の版から（それより古い本体には口が無い）
+        kuruma_version   : mod_version,
+]
+
+processResources {
+    inputs.properties metadata
+    filesMatching(['META-INF/mods.toml', 'META-INF/neoforge.mods.toml', 'fabric.mod.json', 'pack.mcmeta']) {
+        expand metadata
+    }
+    // MOD 一覧に出す画像は本体のロゴを使う
+    from(rootProject.file('core/src/main/resources/kurumamod.png')) {
+        rename { 'kurumamod_controller_feedback_addon.png' }
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes(['Specification-Title'   : feedback_mod_id,
+                    'Specification-Vendor'  : mod_authors,
+                    'Implementation-Title'  : feedback_mod_name,
+                    'Implementation-Version': feedback_version])
+    }
+    // コードは GPLv3（本体の口を実装する派生物）。条文を一緒に渡す。SDL の条文は resources の LICENSE-SDL.txt
+    from(rootProject.file('LICENSE'))
+}
+
+// できた jar をルートの build/libs/ へも置く（本体の jar と並べて受け取れるように）
+tasks.named('build').configure {
+    doLast {
+        copy {
+            from tasks.named('jar').flatMap { it.archiveFile }
+            into rootProject.layout.buildDirectory.dir('libs')
+        }
+    }
+}
+
+// 開発環境の mods/。実行フォルダがあるものだけ（2 人目のぶんも）。ファイル名は版を付けず、入れ直しで重ならないようにする
+def devModsDirs = ['1.20.1/forge', '1.20.1/forge-client2', '1.21.1/neoforge', '1.21.1/neoforge-client2',
+                   '1.21.1/fabric', '1.21.1/fabric-client2']
+        .collect { rootProject.file("runs/${it}") }
+        .findAll { it.isDirectory() }
+        .collect { new File(it, 'mods') }
+def devJarName = 'kurumamod-controller-feedback-addon-dev.jar'
+
+tasks.register('devInstall') {
+    group = 'kurumamod'
+    description = 'アドオンの jar を開発環境の mods/ へ入れる'
+    dependsOn 'jar'
+    doLast {
+        devModsDirs.each { dir ->
+            copy {
+                from tasks.named('jar').flatMap { it.archiveFile }
+                into dir
+                rename { devJarName }
+            }
+            logger.lifecycle("入れた: ${dir}")
+        }
+    }
+}
+
+tasks.register('devRemove', Delete) {
+    group = 'kurumamod'
+    description = 'アドオンの jar を開発環境の mods/ から外す'
+    delete devModsDirs.collect { new File(it, devJarName) }
+}

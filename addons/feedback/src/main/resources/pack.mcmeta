@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "${feedback_mod_name}",
+    "pack_format": 15,
+    "supported_formats": [15, 34]
+  }
+}

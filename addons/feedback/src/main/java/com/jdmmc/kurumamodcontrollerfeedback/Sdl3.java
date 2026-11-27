@@ -1,6 +1,6 @@
-package com.jdmmc.kurumamod.client.input.sdl;
+package com.jdmmc.kurumamodcontrollerfeedback;
 
-import com.jdmmc.kurumamod.client.input.sdl.NativeFunction.Type;
+import com.jdmmc.kurumamodcontrollerfeedback.NativeFunction.Type;
 import org.lwjgl.system.APIUtil;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -18,7 +18,8 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 
 /**
- * MOD が jar に入れて持ち込んだ SDL3（1.20.1・1.21.1 のコントローラの入力とフォースフィードバック）。
+ * このアドオンが jar に入れて持ち込んだ SDL3（1.20.1・1.21.1 のコントローラの入力とフォースフィードバック）。
+ * <b>KurumaMod 本体はネイティブを持たず、呼びもしない</b>（SDL3 を読み込んで呼ぶのは、このアドオンだけ）。
  *
  * <p><b>入力も力も SDL3 で扱う</b>（レースシムが DirectInput 1 つで読んで力を出すのと同じ形。読む機器と力を出す機器が
  * 同じなので、結ぶ処理が要らない）。26.3 は Minecraft 自身が SDL3 を持っているので、これは使わない
@@ -28,7 +29,7 @@ import java.util.Locale;
  * SDL のイベントは誰も汲まないので切ってあり、状態は {@link SdlControllerDevice#poll} が {@code SDL_UpdateJoysticks}
  * で更新する。</p>
  *
- * <p>native は jar の {@code kurumamod/natives/<os>-<arch>/} にある（ビルドが LWJGL の lwjgl-sdl の natives から
+ * <p>native は jar の {@code kurumamodcontrollerfeedback/natives/<os>-<arch>/} にある（ビルドが LWJGL の lwjgl-sdl の natives から
  * 取り出して入れる。{@code gradle/sdl-natives.gradle}）。読み込む前に一時フォルダへ書き出す。フォルダの名前は
  * 中身のハッシュなので、同じ版のゲームを 2 つ同時に起動しても同じファイルを読むだけで、書き換えでぶつからない。</p>
  *
@@ -251,7 +252,7 @@ final class Sdl3 {
             return null;
         }
         // フォルダ名に「-」を入れておく。パッケージ名として読めない名前なら、モジュールの決まりで隠されない
-        return "/kurumamod/natives/" + folder + "-" + cpu + "/" + file;
+        return "/kurumamodcontrollerfeedback/natives/" + folder + "-" + cpu + "/" + file;
     }
 
     /** native を一時フォルダへ書き出す。すでに同じ中身があればそれを使う（読み込み中のファイルは上書きできない）。 */
@@ -264,7 +265,7 @@ final class Sdl3 {
             bytes = in.readAllBytes();
         }
         String name = resource.substring(resource.lastIndexOf('/') + 1);
-        Path dir = Path.of(System.getProperty("java.io.tmpdir"), "kurumamod-natives", hash(bytes));
+        Path dir = Path.of(System.getProperty("java.io.tmpdir"), "kurumamod-controller-feedback-natives", hash(bytes));
         Path file = dir.resolve(name);
         if (Files.isRegularFile(file) && Files.size(file) == bytes.length) {
             return file;

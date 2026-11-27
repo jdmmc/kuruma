@@ -1,4 +1,4 @@
-package com.jdmmc.kurumamod.client.input.sdl;
+package com.jdmmc.kurumamodcontrollerfeedback;
 
 import com.jdmmc.kurumamod.client.input.ControllerInput;
 import org.slf4j.Logger;
@@ -11,14 +11,14 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * 1.20.1・1.21.1 でコントローラを SDL3 で読む（core の {@link ControllerInput.Device}）。<b>中身は 26.3 の
+ * 1.20.1・1.21.1 でコントローラを SDL3 で読む（KurumaMod の {@link ControllerInput.Device}）。<b>中身は 26.3 の
  * {@code ControllerDevice} と同じ</b>（LWJGL のバインディングの代わりに {@link Sdl3} の libffi で呼ぶ）。
  *
  * <p>対応表のある機器はゲームパッドとして Xbox 系の並びへ正規化し、無い機器は生の軸とボタン（ハットは 4 つの
  * ボタンとして後ろへ）で読む。番号と値の範囲は GLFW のゲームパッドに揃える（トリガーは離して −1・引ききって 1）。
  * つながっている機器を全部開く。</p>
  *
- * <p><b>SDL3 が使えなければ {@code fallback}（版の GLFW の読み方）に任せる。</b>この OS・CPU 向けの native が無い、
+ * <p><b>SDL3 が使えなければ {@code fallback}（KurumaMod の GLFW の読み方）に任せる。</b>この OS・CPU 向けの native が無い、
  * 読み込みに失敗した、のどちらでも。そのときはフォースフィードバックを出さない（{@link #usingSdl}）。</p>
  *
  * <p>SDL のイベントは汲まないので、毎回 {@code SDL_UpdateJoysticks} で状態を更新する。</p>

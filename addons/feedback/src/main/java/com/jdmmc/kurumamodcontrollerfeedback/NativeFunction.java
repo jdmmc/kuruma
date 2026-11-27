@@ -1,4 +1,4 @@
-package com.jdmmc.kurumamod.client.input.sdl;
+package com.jdmmc.kurumamodcontrollerfeedback;
 
 import org.lwjgl.BufferUtils;
 import org.lwjgl.PointerBuffer;

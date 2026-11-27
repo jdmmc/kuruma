@@ -1,9 +1,9 @@
-// 1.20.1・1.21.1 の jar に SDL3 の native を入れる（ハンコンのフォースフィードバック用）。
-// 入力は GLFW のまま読み、力を出すところだけ MOD が持ち込んだ SDL3 を使う（core の client/input/sdl/）。
+// アドオン（addons/feedback/。KurumaMod Controller Feedback Add-on）の jar に SDL3 の native を入れる。
+// <b>KurumaMod 本体の jar には入れない</b>（本体は Java だけ。native を持つのも呼ぶのもアドオン）。
 // 26.3 は Minecraft が SDL3 を持っているので要らない。
 //
 // native は LWJGL が配っている lwjgl-sdl の natives jar から取り出す（中身は素の SDL3。LWJGL のバインディングは使わない）。
-// jar の中では kurumamod/natives/<os>-<arch>/ に置く。org/lwjgl/ の下に置かないのは、LWJGL の読み込みが拾わないようにするため。
+// jar の中では kurumamodcontrollerfeedback/natives/<os>-<arch>/ に置く。org/lwjgl/ の下に置かないのは、LWJGL の読み込みが拾わないようにするため。
 
 def sdlNativesVersion = '3.4.3'
 def sdlNativesPlatforms = ['windows', 'windows-arm64', 'linux', 'linux-arm64', 'macos', 'macos-arm64']
@@ -39,9 +39,9 @@ def extractSdlNatives = tasks.register('extractSdlNatives', Sync) {
         include '*/*/org/lwjgl/sdl/SDL3.dll', '*/*/org/lwjgl/sdl/libSDL3.so', '*/*/org/lwjgl/sdl/libSDL3.dylib'
         exclude 'META-INF/**'
         eachFile { f ->
-            // windows/x64/org/lwjgl/sdl/SDL3.dll → kurumamod/natives/windows-x64/SDL3.dll
+            // windows/x64/org/lwjgl/sdl/SDL3.dll → kurumamodcontrollerfeedback/natives/windows-x64/SDL3.dll
             def seg = f.relativePath.segments
-            f.relativePath = new RelativePath(true, 'kurumamod', 'natives', "${seg[0]}-${seg[1]}" as String, seg[-1])
+            f.relativePath = new RelativePath(true, 'kurumamodcontrollerfeedback', 'natives', "${seg[0]}-${seg[1]}" as String, seg[-1])
         }
     }
 }

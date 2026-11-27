@@ -72,7 +72,7 @@ If you make one, tell us on **[Discord](https://discord.gg/q3YNqaveRd)** and we'
 Videos and streams are welcome, just link to this page.  
 License: `GPL-3.0-only`
 
-**Bundled native library:** the Forge 1.20.1, NeoForge 1.21.1 and Fabric 1.21.1 versions include **SDL 3.4.3** (`SDL3.dll` / `libSDL3.so` / `libSDL3.dylib`) for steering wheel input and force feedback.
+**Rumble and force feedback on 1.20.1 and 1.21.1** need the separate **KurumaMod Controller Feedback Add-on** installed next to KurumaMod. On 26.3 they are built in. KurumaMod itself contains no native libraries; the add-on bundles SDL3.
 
 **[Join the KurumaMod Discord](https://discord.gg/q3YNqaveRd)**
 
@@ -152,6 +152,6 @@ Kurumaは、本格的な物理シミュレーションにより、実車のよ�
 動画・配信は、このページへのリンクを載せていただければ歓迎です。  
 ライセンス: `GPL-3.0-only`
 
-**同梱しているネイティブライブラリ:** Forge 1.20.1・NeoForge 1.21.1・Fabric 1.21.1 版には、ハンコンの入力とフォースフィードバックのために **SDL 3.4.3**（`SDL3.dll` / `libSDL3.so` / `libSDL3.dylib`）を同梱しています。
+**1.20.1・1.21.1 で振動とフォースフィードバックを使うには**、別 MOD の **KurumaMod Controller Feedback Add-on** を KurumaMod と一緒に入れてください。26.3 では最初から使えます。KurumaMod 本体はネイティブライブラリを含みません（SDL3 はアドオンに入っています）。
 
 **[KurumaMod の Discord に参加する](https://discord.gg/q3YNqaveRd)**

@@ -191,8 +191,6 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 // 物理・諸元と、両方の版で同じリソース（assets・車種・部品）。NeoForge 版も同じものを取り込む
 sourceSets.main.java { srcDir rootProject.file('core/src/main/java') }
 sourceSets.main.resources { srcDir rootProject.file('core/src/main/resources') }
-// ハンコンのフォースフィードバック用の SDL3 の native（中身は gradle/sdl-natives.gradle）
-apply from: rootProject.file('gradle/sdl-natives.gradle')
 
 // 開発環境へ持ち込む外部 MOD。gradle.properties で指定する。
 // ディレクトリが無ければ何も足さずに起動するので、他の環境でこのビルドが壊れない

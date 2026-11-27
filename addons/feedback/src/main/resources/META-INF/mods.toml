@@ -1,0 +1,30 @@
+# Forge 1.20.1 用。ローダーに呼ばれる入口のクラスは無い（KurumaMod が com.jdmmc.kurumamodcontrollerfeedback.KurumaModControllerFeedback を名前で探す）。
+# 1 つの jar に neoforge.mods.toml と fabric.mod.json も入れてあり、それぞれのローダーは自分のファイルだけを読む。
+modLoader = "lowcodefml"
+loaderVersion = "[47,)"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${feedback_mod_id}"
+version = "${feedback_version}"
+displayName = "${feedback_mod_name}"
+authors = "${mod_authors}"
+logoFile = "kurumamod_controller_feedback_addon.png"
+# クライアントだけの MOD。サーバーに無くても、サーバー一覧で「合わない」と出さない
+displayTest = "IGNORE_ALL_VERSION"
+description = '''${feedback_description} (SDL ${feedback_sdl_version})'''
+
+[[dependencies.${feedback_mod_id}]]
+modId = "${mod_id}"
+mandatory = true
+versionRange = "[${kuruma_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+# 26.3 は Minecraft 自身が SDL3 を持っているので、このアドオンは要らない
+[[dependencies.${feedback_mod_id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"

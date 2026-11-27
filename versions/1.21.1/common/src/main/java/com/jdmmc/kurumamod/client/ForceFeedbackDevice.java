@@ -2,27 +2,17 @@ package com.jdmmc.kurumamod.client;
 
 import com.jdmmc.kurumamod.client.input.ForceFeedback;
 import com.jdmmc.kurumamod.client.input.Rumble;
-import com.jdmmc.kurumamod.client.input.sdl.SdlControllerDevice;
-import com.jdmmc.kurumamod.client.input.sdl.SdlForceFeedback;
-import com.jdmmc.kurumamod.client.input.sdl.SdlRumble;
 import com.jdmmc.kurumamod.entity.CarEntity;
 import net.minecraft.client.Minecraft;
 
 /**
- * ハンコンへ力を出し、パッドを振動させる（26.3 の同じ名前のクラスと同じ役目）。<b>力を出すのは core の {@link SdlForceFeedback}</b>
- * （MOD が持ち込んだ SDL3。入力を読んでいる {@link SdlControllerDevice} と同じ機器へ出す）。ここは Minecraft から
- * 力の元を拾って core へ渡すだけ。
+ * ハンコンへ力を出し、パッドを振動させる（26.3 の同じ名前のクラスと同じ役目）。<b>力を出すのは別 MOD の
+ * KurumaMod Controller Feedback Add-on</b>（core の {@code ControllerAddon} が起動時に置く。入っていなければ何も出さない）。
+ * ここは Minecraft から力の元を拾って core へ渡すだけ。
  */
 public final class ForceFeedbackDevice {
 
     private ForceFeedbackDevice() {
-    }
-
-    /** クライアントの起動時に 1 回。この OS・CPU 向けの SDL3 が jar に入っていれば出す口（力と振動）を置く。 */
-    public static void install(SdlControllerDevice controllers) {
-        SdlForceFeedback feedback = SdlForceFeedback.createIfBundled(controllers);
-        ForceFeedback.setOutput(feedback);
-        Rumble.setOutput(feedback != null ? new SdlRumble(controllers) : null);
     }
 
     /** 毎ティックの終わり（車の物理が進んだあと）。運転している車の力を core へ渡す。 */

@@ -1,0 +1,27 @@
+# NeoForge 1.21.1 用。中身は同じフォルダの mods.toml（Forge 1.20.1 用）と同じで、違うのはローダーの版と Minecraft の版だけ。
+modLoader = "lowcodefml"
+loaderVersion = "[4,)"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${feedback_mod_id}"
+version = "${feedback_version}"
+displayName = "${feedback_mod_name}"
+authors = "${mod_authors}"
+logoFile = "kurumamod_controller_feedback_addon.png"
+description = '''${feedback_description} (SDL ${feedback_sdl_version})'''
+
+[[dependencies.${feedback_mod_id}]]
+modId = "${mod_id}"
+type = "required"
+versionRange = "[${kuruma_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+# 26.3 は Minecraft 自身が SDL3 を持っているので、このアドオンは要らない
+[[dependencies.${feedback_mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"

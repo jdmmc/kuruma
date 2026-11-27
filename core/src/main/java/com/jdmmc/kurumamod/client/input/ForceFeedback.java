@@ -6,8 +6,8 @@ import com.jdmmc.kurumamod.physics.Wheel;
 
 /**
  * フォースフィードバック（ハンコンへ返す力）を決めるところ。<b>力を出すのは版の {@link Output}</b>
- * （26.3 は Minecraft が持っている SDL3 の haptic。1.20.1・1.21.1 は MOD が持ち込んだ SDL3 の haptic
- * （{@code client/input/sdl/}）。SDL3 の native が無い OS・CPU では置かない）。
+ * （26.3 は Minecraft が持っている SDL3 の haptic。1.20.1・1.21.1 は別 MOD の KurumaMod Controller Feedback Add-on が
+ * 持ち込んだ SDL3 の haptic（{@link ControllerAddon}）。アドオンが入っていなければ置かない）。
  *
  * <p>元になる力は物理の {@code SteeringTorque}（セルフアライニングトルク）で、毎ティック {@link #tick} で受け取る。
  * 出すのは毎フレーム（{@link #frame}）。物理は 1 秒に 20 回しか進まないので、そのまま出すと力が階段状に変わる。

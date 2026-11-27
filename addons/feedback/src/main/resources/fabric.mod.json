@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "${feedback_mod_id}",
+  "version": "${feedback_version}",
+  "name": "${feedback_mod_name}",
+  "description": "${feedback_description} (SDL ${feedback_sdl_version})",
+  "authors": ["${mod_authors}"],
+  "contact": {
+    "homepage": "https://kuruma.jdm-mc.com/"
+  },
+  "license": "${mod_license}",
+  "icon": "kurumamod_controller_feedback_addon.png",
+  "environment": "client",
+  "depends": {
+    "${mod_id}": ">=${kuruma_version}",
+    "minecraft": ">=1.21.1 <1.22",
+    "java": ">=17"
+  }
+}

@@ -1,10 +1,10 @@
-package com.jdmmc.kurumamod.client.input.sdl;
+package com.jdmmc.kurumamodcontrollerfeedback;
 
 import com.jdmmc.kurumamod.client.input.ControllerInput;
 import com.jdmmc.kurumamod.client.input.Rumble;
 
 /**
- * 1.20.1・1.21.1 でパッドを振動させる（core の {@link Rumble.Output}）。入力を読んでいる {@link SdlControllerDevice} が
+ * 1.20.1・1.21.1 でパッドを振動させる（KurumaMod の {@link Rumble.Output}）。入力を読んでいる {@link SdlControllerDevice} が
  * 開いている同じ機器へ {@code SDL_RumbleJoystick} で出す。SDL3 が使えず GLFW で読んでいるときは何もしない。
  *
  * <p><b>振動は {@link #RUMBLE_MILLIS} で切れる長さで出し、出し直し続ける。</b>ゲームが固まって出し直しが止まれば、

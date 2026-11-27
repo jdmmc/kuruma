@@ -34,6 +34,7 @@ rootProject.name = 'kurumamod'
 //   versions/1.21.1/common/   Minecraft 1.21.1 に触るが、ローダーには触らないコード（下の 2 つが取り込む）
 //   versions/1.21.1/neoforge/ NeoForge 21.1 / Minecraft 1.21.1 の jar
 //   versions/1.21.1/fabric/   Fabric / Minecraft 1.21.1 の jar
+//   addons/feedback/               KurumaMod Controller Feedback Add-on の jar（別 MOD。SDL3 の native と、それを呼ぶコード）
 // core/ と common/ は Gradle のプロジェクトではなく、ソースとして取り込むだけのフォルダ。
 // 開発環境の実行フォルダは runs/<版>/<ローダー>/。
 //
@@ -43,6 +44,7 @@ rootProject.name = 'kurumamod'
         'forge-1.20.1'   : 'versions/1.20.1/forge',
         'neoforge-1.21.1': 'versions/1.21.1/neoforge',
         'fabric-1.21.1'  : 'versions/1.21.1/fabric',
+        'feedback-addon'      : 'addons/feedback',
 ].each { name, dir ->
     include name
     project(":${name}").projectDir = file(dir)

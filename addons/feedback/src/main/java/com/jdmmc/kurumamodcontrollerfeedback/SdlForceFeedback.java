@@ -1,4 +1,4 @@
-package com.jdmmc.kurumamod.client.input.sdl;
+package com.jdmmc.kurumamodcontrollerfeedback;
 
 import com.jdmmc.kurumamod.client.input.ControllerInput;
 import com.jdmmc.kurumamod.client.input.ForceFeedback;
@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import java.nio.ByteBuffer;
 
 /**
- * 1.20.1・1.21.1 でハンコンへ力を出す（core の {@link ForceFeedback.Output}）。<b>入力を読んでいる
+ * 1.20.1・1.21.1 でハンコンへ力を出す（KurumaMod の {@link ForceFeedback.Output}）。<b>入力を読んでいる
  * {@link SdlControllerDevice} が開いている同じ機器へ出す</b>（レースシムと同じく、読む機器と力を出す機器が同じ）。
  * SDL3 が使えず GLFW で読んでいるときは何もしない。
  *
