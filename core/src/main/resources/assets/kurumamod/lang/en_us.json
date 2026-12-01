@@ -45,6 +45,7 @@
   "screen.kurumamod.part.need_driving": "You can only swap parts while driving",
   "part_slot.kurumamod.wheel": "Wheels",
   "part_slot.kurumamod.tire": "Tyres",
+  "preset.kurumamod.sport": "Sport",
   "preset.kurumamod.drift": "Drift",
   "preset.kurumamod.dirt": "Dirt",
   "preset.kurumamod.offroad": "Off-road",

@@ -1,0 +1,10 @@
+{
+  "order": 5,
+  "cornering_stiffness": 16.0,
+  "friction": 1.2,
+  "front_anti_roll": 4000.0,
+  "front_camber": -0.04363323129985824,
+  "rear_anti_roll": 3000.0,
+  "rear_camber": -0.02617993877991494,
+  "stroke": 0.22
+}
