@@ -17,8 +17,8 @@ public final class SteeringArms {
     private static final float MAX_STRETCH = 1.35F;
     /** 握る位置の半径。メッシュの外形の直径に対する割合（リムの太さの真ん中あたり）。 */
     private static final double RIM_RATIO = 0.45;
-    /** 持ち替えで手をリムから浮かせる高さ [m]（運転者の側へ）。 */
-    private static final double LIFT = 0.07;
+    /** 持ち替えで手をリムから浮かせる高さ [m]（運転者の側へ）。もう片方の腕の上を越える */
+    private static final double LIFT = 0.08;
 
     private SteeringArms() {
     }
@@ -76,12 +76,13 @@ public final class SteeringArms {
      * @param diameter メッシュの外形の直径
      * @param fit      車体のメッシュの拡大（諸元のホイールベース ÷ 設計のホイールベース）
      * @param scale    車体の拡大 {x, y, z}
+     * @param reach    中心からの距離（リムを 1 とする。持ち替えで面を横切る間は小さくなる）
      * @param lift     持ち替えで浮かせる割合 0..1
      * @param tilt     Ctrl+G で足した傾き [度]
      * @param offset   Ctrl+G で足した位置 [m] {x, y, z}
      */
     public static float[] rimPoint(double[] center, double[] axis, double diameter, double fit, double[] scale,
-                                   double angle, double lift, double tilt, double[] offset) {
+                                   double angle, double reach, double lift, double tilt, double[] offset) {
         double[] a = axis;
         // 面内の上（世界の上を面へ落としたもの）と右（上 × 運転者向きの軸）
         double ux = -a[0] * a[1];
@@ -95,7 +96,7 @@ public final class SteeringArms {
         double ry = uz * a[0] - ux * a[2];
         double rz = ux * a[1] - uy * a[0];
 
-        double radius = diameter * RIM_RATIO;
+        double radius = diameter * RIM_RATIO * reach;
         double theta = Math.toRadians(angle);
         double cos = Math.cos(theta) * radius;
         double sin = Math.sin(theta) * radius;

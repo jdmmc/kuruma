@@ -98,9 +98,9 @@ public final class SteeringHands {
         float shoulderY = (slim ? 2.5F : 2.0F) / 16.0F;
         Matrix4f toCar = bodyToCar(model, spec);
         float[] right = arm(feet, -5.0F / 16.0F, shoulderY,
-                gripPoint(model, axis, car, toCar, grip.angle(true), grip.lift(true)));
+                gripPoint(model, axis, car, toCar, grip.angle(true), grip.radius(true), grip.lift(true)));
         float[] left = arm(feet, 5.0F / 16.0F, shoulderY,
-                gripPoint(model, axis, car, toCar, grip.angle(false), grip.lift(false)));
+                gripPoint(model, axis, car, toCar, grip.angle(false), grip.radius(false), grip.lift(false)));
         return new Arms(right, left);
     }
 
@@ -122,12 +122,12 @@ public final class SteeringHands {
      * 平行移動と傾きを掛ける。ハンドルの回転ぶんは角度に入っているので掛けない。
      */
     private static Vector3f gripPoint(CarModel model, SteeringWheelAxis.Result axis, CarEntity car,
-                                      Matrix4f toCar, double angle, double lift) {
+                                      Matrix4f toCar, double angle, double reach, double lift) {
         double fit = CarSpec.DEFAULT.wheelBase() / model.designWheelBase();
         CarModel.Vec3 scale = model.bodyScale();
         CarModel.Vec3 offset = CarSeat.currentSteering(car.getCarId());
         float[] p = SteeringArms.rimPoint(axis.center(), axis.axis(), axis.diameter(), fit,
-                new double[]{scale.x(), scale.y(), scale.z()}, angle, lift,
+                new double[]{scale.x(), scale.y(), scale.z()}, angle, reach, lift,
                 CarSeat.currentSteeringTilt(car.getCarId()), new double[]{offset.x(), offset.y(), offset.z()});
         return toCar.transformPosition(new Vector3f(p[0], p[1], p[2]));
     }
