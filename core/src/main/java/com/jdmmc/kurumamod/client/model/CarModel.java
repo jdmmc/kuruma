@@ -59,15 +59,16 @@ import com.jdmmc.kurumamod.client.sound.CarSoundSet;
  *
  * <h2>車の JSON はホイールの項目を持たない</h2>
  *
- * <p>ホイールのメッシュ・テクスチャ・大きさ・キャンバー・太さ・ツラはホイールの JSON
+ * <p>ホイールのメッシュ・テクスチャ・大きさ・太さ・ツラはホイールの JSON
  * （{@code assets/<ns>/car_parts/<id>.json}）にだけ書く。車は諸元側の {@code default_parts.wheel} で
  * どれを純正にするかを指し、書かなければ TE37（{@code CarPartModel#STOCK_WHEEL}）が純正になる。
  * <b>タイヤの位置は物理の寸法（ホイールベース・トレッド・タイヤ半径）が決める</b>ので、車体のほうを
  * {@code designWheelBase}・{@code designRideHeight}・{@code body.offset}・{@code body.scale} でタイヤに合わせる。
  * 見た目だけでタイヤを動かすと、描いたタイヤと物理が接地させているタイヤの位置が食い違う。</p>
  *
- * <p>{@code wheel} ブロック（{@code model}・{@code texture}・{@code offset}・{@code scale}・{@code camber}・
- * {@code rimRadius}）と一番外の {@code designWheelRadius} はすべて以前の書き方で、配布済みのパックのために読む。
+ * <p>{@code wheel} ブロック（{@code model}・{@code texture}・{@code offset}・{@code scale}・
+ * {@code rimRadius}）と一番外の {@code designWheelRadius} はすべて以前の書き方で、配布済みのパックのために読む
+ * （{@code camber} は 2026-12-03 から読まない。キャンバーは諸元の {@code front_camber}・{@code rear_camber} だけ）。
  * {@code wheel.model} が {@link #DEFAULT_WHEEL_MODEL} 以外ならそれが純正になる。</p>
  *
  * <h2>{@code designWheelRadius}（以前の書き方）は「ホイールのメッシュが何 m で作られているか」</h2>
@@ -95,7 +96,6 @@ import com.jdmmc.kurumamod.client.sound.CarSoundSet;
  * @param bodyScale         車体の拡大率。原点が地面なので、上げると<b>上へ伸びる</b>
  * @param wheelOffset       タイヤの平行移動 [m]。<b>X は外向き</b>（左右で符号が反転する）、Y は上、Z は後ろ
  * @param wheelScale        タイヤの拡大率。<b>X はタイヤの太さ、Y・Z は直径</b>（直径は接地に効く）
- * @param camber            キャンバー角 [度]。自動車の慣習どおり<b>負で「上が内側」</b>（ネガティブキャンバー）
  * @param shadowRadius      影の大きさ。車の大きさを変えたら一緒に見直す
  * @param sounds            音の差し替え（{@code sounds}）。書かなかった音は KurumaMod の音のまま
  * @param partObjects       部品 id → 付けたときに車体の OBJ で出す・消すオブジェクト（{@code parts}）。
@@ -118,7 +118,6 @@ public record CarModel(
         Vec3 bodyScale,
         Vec3 wheelOffset,
         Vec3 wheelScale,
-        double camber,
         /**
          * ホイールのメッシュで、タイヤの内径（ビード）が乗る半径 [m]（メッシュの寸法）。null なら測る
          * （付属のタイヤがあればその内径、無ければリムの外縁の {@code CarPartModel#BEAD_RATIO} 倍）。
@@ -159,6 +158,14 @@ public record CarModel(
          * 書かなければ 0（外形の幅の中点）。下が平らな D 型のように、外形の中点が本当の中心とずれる形のため。
          */
         double steeringCenter,
+        /**
+         * シフトノブの頭の位置 [m]（{@code shifter}。<b>車体メッシュの原点が基準</b>、+X 右・+Y 上・-Z 前。{@code plates} の
+         * {@code pos} と同じ）。<b>書かなければ null で、変速しても運転者の手は動かない</b>。
+         *
+         * <p>マニュアルの車で変速すると、運転者はノブに近いほうの手（右ハンドルなら左手）を一瞬ここへ置く
+         * （{@code SteeringArms}）。位置を教えるだけで、ノブの形は車体のメッシュに作っておく。</p>
+         */
+        @org.jetbrains.annotations.Nullable Vec3 shifter,
         float shadowRadius,
         CarSoundSet sounds,
         Map<CarId, PartObjects> partObjects,
@@ -365,8 +372,8 @@ public record CarModel(
     private CarModel withDesign(Design design) {
         return new CarModel(bodyModel, bodyTexture, wheelModel, wheelTexture,
                 design.wheelBase(), wheelDesignRadius, design.rideHeight(),
-                bodyOffset, bodyScale, wheelOffset, wheelScale, camber, wheelRimRadius,
-                seatOffset, steeringOffset, steeringTilt, steeringColumn, steeringCenter, shadowRadius, sounds, partObjects, icon, paints,
+                bodyOffset, bodyScale, wheelOffset, wheelScale, wheelRimRadius,
+                seatOffset, steeringOffset, steeringTilt, steeringColumn, steeringCenter, shifter, shadowRadius, sounds, partObjects, icon, paints,
                 animations);
     }
 
@@ -417,13 +424,13 @@ public record CarModel(
                 Vec3.ONE,
                 Vec3.ZERO,
                 Vec3.ONE,
-                0.0,
                 null,
                 new Vec3(0.5, -0.55, 0.2),
                 Vec3.ZERO,
                 0.0,
                 Double.NaN,
                 0.0,
+                null,
                 1.4F,
                 CarSoundSet.NONE,
                 Map.of(),
@@ -472,13 +479,13 @@ public record CarModel(
                 vector(body, "scale", Vec3.ONE),
                 wheelOffsetInRange(location, vector(wheel, "offset", Vec3.ZERO)),
                 wheelScaleInRange(location, vector(wheel, "scale", Vec3.ONE)),
-                wheelCamberInRange(location, number(wheel, "camber", base.camber())),
                 wheel.has("rimRadius") ? number(wheel, "rimRadius", 0.0) : null,
                 vector(root, "seat", base.seatOffset()),
                 vector(child(root, "steering"), "offset", Vec3.ZERO),
                 number(child(root, "steering"), "tilt", 0.0),
                 number(child(root, "steering"), "column", Double.NaN),
                 number(child(root, "steering"), "center", 0.0),
+                root.has("shifter") ? vector(root, "shifter", null) : null,
                 (float) number(root, "shadowRadius", base.shadowRadius()),
                 CarSoundSet.parse(child(root, "sounds")),
                 parsePartObjects(child(root, "parts"), location),
@@ -609,16 +616,11 @@ public record CarModel(
      */
 
     /*
-     * ホイールの見た目のうち、プレイヤーが換装画面で動かせる 3 つ（キャンバー・オフセット・太さ）は、
+     * ホイールの見た目のうち、プレイヤーが換装画面で動かせる 2 つ（オフセット・太さ）は、
      * パックが書いた値も<b>その範囲（PartFitment）へ丸める</b>。上に外れたら上限、下に外れたら下限。
      * パックの値は換装画面の「R」の戻り先になるので、範囲の外にあるとスライダーでは二度と
      * 戻れない値になる。車の JSON と部品の JSON が同じものを使う。
      */
-
-    /** キャンバー角 [度]。 */
-    static double wheelCamberInRange(CarId location, double camber) {
-        return clampLogged(location, "camber", camber, PartFitment.CAMBER_MIN, PartFitment.CAMBER_MAX);
-    }
 
     /**
      * 取り付け位置。<b>X（外向き [m]）だけが範囲を持つ。</b>範囲は実車と同じ向きの mm

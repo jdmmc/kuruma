@@ -102,7 +102,31 @@ public final class ShowroomCamera {
      */
     private static float showroom;
 
+    /**
+     * 回転の中心をフロアからどれだけ上に置くかの指定 [m]。NaN なら {@link #SHOWROOM_PIVOT_LIFT}。
+     * 見た目の調整画面（Ctrl+G）が、いま動かしている物の高さを入れる（寄っても画面から外れないように）。
+     */
+    private static double focusTarget = Double.NaN;
+    /** いまの中心の高さ。指定へ少しずつ寄せる（項目を替えた瞬間にカメラが飛ばないように） */
+    private static double focusLift = SHOWROOM_PIVOT_LIFT;
+
     private ShowroomCamera() {
+    }
+
+    /**
+     * 回転の中心の高さを指定する。
+     *
+     * @param lift フロアからの高さ [m]。NaN でふだんの高さへ戻す（画面を閉じるときに必ず戻すこと）
+     */
+    public static void focus(double lift) {
+        focusTarget = lift;
+    }
+
+    /** 決まった角度から見る（視点のボタン）。そのあとはドラッグでそのまま回せる。寄り引きは戻す。 */
+    public static void look(float yaw, float pitch) {
+        orbitYaw = Mth.wrapDegrees(yaw);
+        orbitPitch = Mth.clamp(pitch, ORBIT_PITCH_MIN, ORBIT_PITCH_MAX);
+        orbitZoom = 0.0;
     }
 
     /**
@@ -157,6 +181,7 @@ public final class ShowroomCamera {
     public static float update(float deltaTicks) {
         float target = ScreenStyle.isCarScreen() ? 1.0F : 0.0F;
         float rate = Mth.clamp(deltaTicks * SHOWROOM_BLEND_PER_TICK, 0.0F, 1.0F);
+        focusLift += ((Double.isNaN(focusTarget) ? SHOWROOM_PIVOT_LIFT : focusTarget) - focusLift) * rate;
         showroom += (target - showroom) * rate;
         if (Math.abs(target - showroom) < 0.002F) {
             showroom = target;
@@ -171,7 +196,7 @@ public final class ShowroomCamera {
      * @param floorY 車体メッシュの原点（フロア）の Y
      */
     public static double pivotY(double bodyY, double floorY, float lift) {
-        return Mth.lerp(lift, bodyY + ClientConfig.cameraHeight, floorY + SHOWROOM_PIVOT_LIFT);
+        return Mth.lerp(lift, bodyY + ClientConfig.cameraHeight, floorY + focusLift);
     }
 
     /**

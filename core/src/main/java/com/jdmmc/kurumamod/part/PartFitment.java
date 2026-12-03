@@ -65,13 +65,6 @@ public final class PartFitment {
     private static final Logger LOGGER = org.slf4j.LoggerFactory.getLogger(PartFitment.class);
 
     /**
-     * カーパックが見た目の JSON（{@code wheel.camber}・ホイールの部品の {@code camber}）に書く、描くときに足す角度の範囲 [度]。
-     * プレイヤーは変えられない（走りのキャンバーは諸元）。
-     */
-    public static final double CAMBER_MIN = -30.0;
-    public static final double CAMBER_MAX = 10.0;
-
-    /**
      * ホイールオフセットの範囲 [mm]。<b>実車と同じ向きで、小さいほど外へ出る。</b>
      *
      * <p>ET38 の代わりに ET18 を履けばツラが 20mm 出るのと同じ勘定。値そのものは

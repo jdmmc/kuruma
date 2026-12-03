@@ -49,6 +49,47 @@ public final class CarSeat {
         OVERRIDES.remove(carId);
     }
 
+    /** シフトノブの頭の位置を調整画面で動かした値。座席と同じく<b>このクライアントだけ・ゲームを閉じるまで</b>。 */
+    private static final Map<CarId, CarModel.Vec3> SHIFTER_OVERRIDES = new HashMap<>();
+
+    /**
+     * いま使っているシフトノブの頭の位置（車体メッシュの座標）。<b>無ければ null</b>（変速しても手は動かない）。
+     *
+     * <p>調整画面で動かした値 → JSON の {@code shifter} → 車体のメッシュの {@code shift} で始まるオブジェクト、の順で探す。
+     * ふつうはオブジェクトに名前を付けるだけでよく、JSON は位置を直したいときだけ書く。</p>
+     */
+    @org.jetbrains.annotations.Nullable
+    public static CarModel.Vec3 currentShifter(CarId carId) {
+        CarModel.Vec3 override = SHIFTER_OVERRIDES.get(carId);
+        return override != null ? override : writtenShifter(carId);
+    }
+
+    /** 調整画面で動かす前のシフトノブの位置（JSON、無ければメッシュのオブジェクト）。どちらも無ければ null。 */
+    @org.jetbrains.annotations.Nullable
+    public static CarModel.Vec3 writtenShifter(CarId carId) {
+        CarModel model = CarModel.fromJson(carId);
+        return model.shifter() != null ? model.shifter() : meshShifter(carId);
+    }
+
+    /** 車体のメッシュのオブジェクトから読んだシフトノブの位置。オブジェクトが無ければ null。 */
+    @org.jetbrains.annotations.Nullable
+    public static CarModel.Vec3 meshShifter(CarId carId) {
+        double[] top = com.jdmmc.kurumamod.client.model.MeshShape.get(CarModel.fromJson(carId).bodyModel()).shifterTop();
+        return top == null ? null : new CarModel.Vec3(top[0], top[1], top[2]);
+    }
+
+    public static void setShifterOverride(CarId carId, CarModel.Vec3 position) {
+        SHIFTER_OVERRIDES.put(carId, position);
+    }
+
+    public static void clearShifterOverride(CarId carId) {
+        SHIFTER_OVERRIDES.remove(carId);
+    }
+
+    public static boolean hasShifterOverride(CarId carId) {
+        return SHIFTER_OVERRIDES.containsKey(carId);
+    }
+
     /**
      * ハンドルの位置を調整画面で動かした値。座席と同じく<b>このクライアントだけ・ゲームを閉じるまで</b>。
      * ハンドルの位置は座席から見て決めるものなので、同じ画面・同じ置き場にまとめてある。

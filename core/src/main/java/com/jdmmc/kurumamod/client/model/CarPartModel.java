@@ -25,7 +25,7 @@ import com.jdmmc.kurumamod.client.Assets;
  * <h2>書かなかった項目は「車種の既定」になる</h2>
  *
  * <p>{@link CarModel} が「書かなかった項目は MOD 既定」なのに対し、こちらは<b>その車種の
- * {@code wheel} の定義</b>へ落ちる。キャンバーだけ変えたい部品に、モデルとテクスチャの
+ * {@code wheel} の定義</b>へ落ちる。太さだけ変えたい部品に、モデルとテクスチャの
  * パスを書き写させないため。</p>
  *
  * <pre>
@@ -35,7 +35,6 @@ import com.jdmmc.kurumamod.client.Assets;
  *     "texture": "mypack:textures/entity/te37.png",
  *     "offset": [0.02, 0.0, 0.0],
  *     "scale": [1.3, 1.0, 1.0],
- *     "camber": -4.0,
  *     "designRadius": 0.45
  *   }
  * }
@@ -54,7 +53,6 @@ public record CarPartModel(
         @Nullable CarId texture,
         @Nullable CarModel.Vec3 offset,
         @Nullable CarModel.Vec3 scale,
-        @Nullable Double camber,
         @Nullable Double designRadius,
         @Nullable Double rimRadius,
         @Nullable Tire tire,
@@ -98,7 +96,7 @@ public record CarPartModel(
 
     /** 何も書かれていない定義。＝すべて車種の既定のまま。 */
     private static final CarPartModel EMPTY =
-            new CarPartModel(null, null, null, null, null, null, null, null, null);
+            new CarPartModel(null, null, null, null, null, null, null, null);
 
     /**
      * マフラーの音。{@code assets/<ns>/car_parts/<id>.json} の {@code exhaust} ブロック。
@@ -169,7 +167,6 @@ public record CarPartModel(
             CarId texture,
             CarModel.Vec3 offset,
             CarModel.Vec3 scale,
-            double camber,
             double designRadius,
             @Nullable Double rimRadius) {
     }
@@ -188,8 +185,6 @@ public record CarPartModel(
                 mesh != null && mesh.texture != null ? mesh.texture : car.wheelTexture(),
                 offsetOf(car, layers, parts.getOffset(PartSlot.WHEEL)),
                 scaleOf(car, layers, parts.getWidth(PartSlot.WHEEL)),
-                // 重ねる順は「履いた部品 → 純正の部品 → 車種の指定」。描くときは走りのキャンバー（諸元）に足す
-                camberOf(car, layers),
                 // 大きさとリムの半径はメッシュに付いた値なので、描くメッシュの持ち主の値だけを見る
                 mesh != null ? designRadiusOf(mesh) : car.wheelDesignRadius(),
                 mesh != null ? positive(mesh.rimRadius) : positive(car.wheelRimRadius()));
@@ -289,18 +284,6 @@ public record CarPartModel(
     }
 
     /**
-     * カーパックが書いた、描くときに足すキャンバー角 [度]。部品の指定、無ければ車種の指定。
-     *
-     * <p><b>プレイヤーは変えられない</b>（2026-11-21 に換装画面の上書きを消した）。キャンバーは走りに効く諸元
-     * （{@code CarSpec#frontCamber}・G の画面）になり、描画はその傾きにこの角度を足す。パックはメッシュの作りに
-     * 合わせる補正として使う（今はどのパックも書いていない）。</p>
-     */
-    private static double camberOf(CarModel car, Layers layers) {
-        return layers.fitted().camber != null ? layers.fitted().camber
-                : layers.stock().camber != null ? layers.stock().camber : car.camber();
-    }
-
-    /**
      * 実際に描く取り付け位置。<b>X（外向き）だけがオフセットで動く。</b>
      *
      * <p>上書きは<b>実車と同じ向きの mm</b>（小さいほど外）で来るので、ここで
@@ -359,7 +342,7 @@ public record CarPartModel(
                 : new CarModel.Vec3(mesh.width(), model.scale != null ? model.scale.y() : 1.0,
                         model.scale != null ? model.scale.z() : 1.0);
         return new CarPartModel(model.model, model.texture, model.offset, scale,
-                mesh.camber(), mesh.designRadius(), mesh.rimRadius(), model.tire, model.exhaust);
+                mesh.designRadius(), mesh.rimRadius(), model.tire, model.exhaust);
     }
 
     /** JSON に書かれたままの定義（座席の調整画面で動かした値を被せる前）。 */
@@ -370,12 +353,10 @@ public record CarPartModel(
     /**
      * ホイールの JSON の値の上書き（座席の調整画面の 3 ページ目）。
      *
-     * @param camber    キャンバー角の既定値 [度]。null なら書いていない（車の値へ落ちる）
      * @param width     太さの既定値（{@code scale} の X）。null なら書いていない
      * @param rimRadius null なら測る
      */
-    public record MeshOverride(@Nullable Double camber, @Nullable Double width,
-                               double designRadius, @Nullable Double rimRadius) {
+    public record MeshOverride(@Nullable Double width, double designRadius, @Nullable Double rimRadius) {
     }
 
     /**
@@ -456,12 +437,12 @@ public record CarPartModel(
                     CarModel.location(block, "texture", DEFAULT_TIRE.texture()),
                     block.has("innerRadius") ? CarModel.number(block, "innerRadius", 0.0) : null,
                     block.has("outerRadius") ? CarModel.number(block, "outerRadius", 0.0) : null);
-            return new CarPartModel(null, null, null, null, null, null, null, tire, null);
+            return new CarPartModel(null, null, null, null, null, null, tire, null);
         }
         // マフラーは exhaust ブロックに書く（タイヤと同じく根には書けない）
         JsonObject exhaustBlock = CarModel.child(root, PartSlot.EXHAUST.getSerializedName());
         if (exhaustBlock.size() > 0) {
-            return new CarPartModel(null, null, null, null, null, null, null, null,
+            return new CarPartModel(null, null, null, null, null, null, null,
                     parseExhaust(exhaustBlock, location));
         }
         JsonObject wheel = CarModel.child(root, PartSlot.WHEEL.getSerializedName());
@@ -470,15 +451,12 @@ public record CarPartModel(
         return new CarPartModel(
                 CarModel.location(block, "model", null),
                 CarModel.location(block, "texture", null),
-                // 換装画面で動かせる 3 つは、その範囲へ丸める（CarModel と同じ）
+                // 換装画面で動かせる 2 つは、その範囲へ丸める（CarModel と同じ）。camber は 2026-12-03 から読まない
                 block.has("offset")
                         ? CarModel.wheelOffsetInRange(location, CarModel.vector(block, "offset", CarModel.Vec3.ZERO))
                         : null,
                 block.has("scale")
                         ? CarModel.wheelScaleInRange(location, CarModel.vector(block, "scale", CarModel.Vec3.ONE))
-                        : null,
-                block.has("camber")
-                        ? CarModel.wheelCamberInRange(location, CarModel.number(block, "camber", 0.0))
                         : null,
                 block.has("designRadius") ? CarModel.number(block, "designRadius", 0.0) : null,
                 block.has("rimRadius") ? CarModel.number(block, "rimRadius", 0.0) : null,

@@ -6,6 +6,12 @@
     -0.55,
     0.2
   ],
+  "_shifter": "シフトノブの頭の位置 [m]（車体メッシュの原点が基準。+X 右・+Y 上・-Z 前）。マニュアルで変速するたびに運転者の手がここへ動く。車体の OBJ に shift で始まる名前のオブジェクト（shift_knob など）があれば書かなくてよい。この車のノブは内装と一体なので書いてある",
+  "shifter": [
+    0.0,
+    0.83,
+    -0.262
+  ],
   "body": {
     "model": "kurumamod:models/entity/s15.obj",
     "texture": "kurumamod:textures/entity/s15.png",

@@ -579,6 +579,71 @@ public class ObjMesh implements MeshShape {
         return optionalFaces.values().stream().anyMatch(faces -> faces[index].length > 0);
     }
 
+    @Override
+    @Nullable
+    public double[] steeringCenter(double column, double up) {
+        SteeringWheelAxis.Result axis = steeringAxis(column, up);
+        return axis == null ? null : axis.center().clone();
+    }
+
+    /**
+     * シフトノブの名前の頭（大文字小文字を問わない）。{@code shift_knob} など。
+     *
+     * <p>ハンドルと違って<b>本体から外さない</b>（動かさないので、ふつうの面として描く）。読むのは頭の位置だけで、
+     * マニュアルで変速したときに運転者の手を置く先になる（{@code SteeringArms}）。レバーごと 1 つのオブジェクトでよい
+     * ——いちばん上の 2 割の頂点から位置を出す。</p>
+     */
+    public static final String SHIFTER_PREFIX = "shift";
+
+    /** {@link #shifterTop()} の答え。メッシュだけから決まるので 1 回だけ測る。 */
+    private double[] shifterTop;
+    private boolean shifterMeasured;
+
+    @Override
+    @Nullable
+    public double[] shifterTop() {
+        if (!shifterMeasured) {
+            shifterTop = measureShifterTop();
+            shifterMeasured = true;
+        }
+        return shifterTop;
+    }
+
+    /** 名前が {@link #SHIFTER_PREFIX} で始まるオブジェクトの、いちばん上の 2 割の頂点の {中心 X, 上端 Y, 中心 Z}。 */
+    @Nullable
+    private double[] measureShifterTop() {
+        List<String> names = new ArrayList<>();
+        for (String name : facesByName.keySet()) {
+            if (name.toLowerCase(java.util.Locale.ROOT).startsWith(SHIFTER_PREFIX)) {
+                names.add(name);
+            }
+        }
+        double[] range = {Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
+        for (String name : names) {
+            forEachVertex(name, offset -> {
+                range[0] = Math.min(range[0], vertices[offset + 1]);
+                range[1] = Math.max(range[1], vertices[offset + 1]);
+            });
+        }
+        if (range[1] < range[0]) {
+            return null;
+        }
+        double floor = range[1] - (range[1] - range[0]) * 0.2;
+        double[] box = {Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY,
+                Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
+        for (String name : names) {
+            forEachVertex(name, offset -> {
+                if (vertices[offset + 1] >= floor) {
+                    box[0] = Math.min(box[0], vertices[offset]);
+                    box[1] = Math.max(box[1], vertices[offset]);
+                    box[2] = Math.min(box[2], vertices[offset + 2]);
+                    box[3] = Math.max(box[3], vertices[offset + 2]);
+                }
+            });
+        }
+        return new double[]{(box[0] + box[1]) / 2.0, range[1], (box[2] + box[3]) / 2.0};
+    }
+
     /** ハンドルのオブジェクト名か。Blender で付けがちな大文字（{@code Steering}）も拾う。 */
     protected static boolean isSteeringName(String name) {
         return name.toLowerCase(java.util.Locale.ROOT).startsWith(STEERING_PREFIX);

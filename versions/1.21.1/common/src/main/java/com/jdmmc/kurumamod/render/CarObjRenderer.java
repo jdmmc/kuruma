@@ -584,8 +584,7 @@ public class CarObjRenderer extends EntityRenderer<CarEntity> {
             Wheel axleRight = wheel.isFront() ? Wheel.FRONT_RIGHT : Wheel.REAR_RIGHT;
             double lean = CarPhysics.wheelLeanOnBody(spec, wheel, wheelSteer,
                     car.getRenderSuspensionLength(axleLeft, partialTick),
-                    car.getRenderSuspensionLength(axleRight, partialTick))
-                    + Math.toRadians(wheel.isLeft() ? -look.camber() : look.camber());
+                    car.getRenderSuspensionLength(axleRight, partialTick));
             if (lean != 0.0) {
                 pose.mulPose(Axis.ZP.rotation((float) -lean));
             }

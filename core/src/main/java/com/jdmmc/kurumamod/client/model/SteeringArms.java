@@ -19,6 +19,12 @@ public final class SteeringArms {
     private static final double RIM_RATIO = 0.45;
     /** 持ち替えで手をリムから浮かせる高さ [m]（運転者の側へ）。もう片方の腕の上を越える */
     private static final double LIFT = 0.08;
+    /** 変速のあと、手をシフトノブに置いておく時間 [s]（向かう時間を含む） */
+    private static final double SHIFT_HOLD = 0.32;
+    /** ハンドルからシフトノブまで手を移すのに掛ける時間 [s]（戻りも同じ） */
+    private static final double SHIFT_TRAVEL = 0.14;
+    /** ハンドルとシフトノブのあいだで手を持ち上げる高さ [m]（まっすぐ結ぶと膝やコンソールをかすめる） */
+    private static final float SHIFT_ARC = 0.04F;
 
     private SteeringArms() {
     }
@@ -30,26 +36,79 @@ public final class SteeringArms {
         private int driverId = -1;
         /** 前のフレームのハンドルの角度 [度]。他人の車で「放している」を推し量るのに使う */
         private double lastWheel;
+        /** 前のフレームの段。変わったら変速したと見る */
+        private int lastGear;
+        /** 手をシフトノブに置いておく残り時間 [s] */
+        private double shiftHold;
+        /** 手がシフトノブへ寄っている割合 0〜1（0 でハンドル、1 でノブ） */
+        private double shift;
 
         /**
          * 1 フレーム進める。
          *
          * @param wheel ハンドルの角度 [度]
          * @param input 自分が運転している車なら舵の入力があるか。他人の車は null
+         * @param gear  いまの段（他人の車は同期された段）
+         * @param shifts 変速で手をシフトノブへ動かす車か（マニュアルで、ノブの位置が書いてある）
          */
-        public SteeringGrip update(int driver, double wheel, Boolean input) {
+        public SteeringGrip update(int driver, double wheel, Boolean input, int gear, boolean shifts) {
             long now = System.nanoTime();
             if (driverId != driver || now - lastNanos > 1_000_000_000L) {
                 // 乗り換えた・しばらく見ていなかった。定位置で握らせ直す
                 grip.reset(wheel);
                 driverId = driver;
+                shiftHold = 0.0;
+                shift = 0.0;
             } else {
-                grip.update(wheel, (now - lastNanos) / 1.0e9, steeringHeld(input, wheel, lastWheel));
+                double dt = (now - lastNanos) / 1.0e9;
+                grip.update(wheel, dt, steeringHeld(input, wheel, lastWheel));
+                if (!shifts) {
+                    shiftHold = 0.0;
+                } else if (gear != lastGear) {
+                    shiftHold = SHIFT_HOLD;
+                } else {
+                    shiftHold = Math.max(0.0, shiftHold - dt);
+                }
+                double step = dt / SHIFT_TRAVEL;
+                shift = shiftHold > 0.0 ? Math.min(1.0, shift + step) : Math.max(0.0, shift - step);
             }
             lastNanos = now;
             lastWheel = wheel;
+            lastGear = gear;
             return grip;
         }
+
+        /** 手がシフトノブへ寄っている割合 0〜1。0 ならハンドルを握ったまま。 */
+        public double shift() {
+            return shift;
+        }
+    }
+
+    /**
+     * 変速で動かすのは右手か。<b>シフトノブがハンドルのどちら側にあるかで決める</b>（右ハンドルならノブは左にあるので左手、
+     * 左ハンドルなら右手）。座標は左右の向きが同じならどれでもよい。
+     *
+     * @param knobX  シフトノブの X（+X が右）
+     * @param wheelX ハンドルの中心の X
+     */
+    public static boolean shiftsWithRightHand(double knobX, double wheelX) {
+        return knobX > wheelX;
+    }
+
+    /**
+     * ハンドルの握る位置からシフトノブへ、手を {@code shift} の割合だけ寄せた点（車体の座標）。
+     * 動き出しと止まり際をゆるめ、途中は少し持ち上げる。
+     *
+     * @param shift {@link Grip#shift()}
+     */
+    public static float[] towardShifter(float rimX, float rimY, float rimZ,
+                                        float knobX, float knobY, float knobZ, double shift) {
+        float t = (float) (shift * shift * (3.0 - 2.0 * shift));
+        float arc = (float) Math.sin(Math.PI * t) * SHIFT_ARC;
+        return new float[]{
+                rimX + (knobX - rimX) * t,
+                rimY + (knobY - rimY) * t + arc,
+                rimZ + (knobZ - rimZ) * t};
     }
 
     /**

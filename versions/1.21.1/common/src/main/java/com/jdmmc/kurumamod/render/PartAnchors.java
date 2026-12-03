@@ -20,6 +20,7 @@ import com.jdmmc.kurumamod.client.model.CarModel;
 import com.jdmmc.kurumamod.client.screen.CarPartScreen;
 import com.jdmmc.kurumamod.client.model.PartAnchorLayout;
 import com.jdmmc.kurumamod.client.model.PlateMounts;
+import com.jdmmc.kurumamod.client.model.SeatGizmo;
 import com.jdmmc.kurumamod.client.CarClientDriver;
 import com.jdmmc.kurumamod.platform.McUiScreen;
 
@@ -73,7 +74,8 @@ public final class PartAnchors {
         paint = null;
         center = null;
         Minecraft minecraft = Minecraft.getInstance();
-        if (!(McUiScreen.unwrap(minecraft.screen) instanceof CarPartScreen)) {
+        // 見た目の調整画面（Ctrl+G）のギズモも同じ行列で写す（頼まれているときだけ）
+        if (!(McUiScreen.unwrap(minecraft.screen) instanceof CarPartScreen) && !SeatGizmo.wanted()) {
             return;
         }
         CarEntity car = CarClientDriver.driving();
@@ -116,6 +118,10 @@ public final class PartAnchors {
                 return projector.distance(frame == PartAnchorLayout.Frame.CAR ? carFrame : bodyFrame, point);
             }
         };
+        if (SeatGizmo.wanted()) {
+            SeatGizmo.measure(frames);
+            return;
+        }
         float[][] marks = PartAnchorLayout.layout(frames, spec, suspension, ObjModel.get(model.bodyModel()).bounds(),
                 front != null ? new double[]{front.x(), front.y(), front.z()} : null,
                 rear != null ? new double[]{rear.x(), rear.y(), rear.z()} : null, POINTS);

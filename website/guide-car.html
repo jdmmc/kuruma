@@ -1551,7 +1551,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <tr><td><code>body.texture</code></td><td>既定の車</td><td>車体のテクスチャ</td></tr>
 <tr><td><code>body.offset</code></td><td><code>[0,0,0]</code></td><td>車体をずらす [m]（+X 右・+Y 上・−Z 前）</td></tr>
 <tr><td><code>body.scale</code></td><td><code>1.0</code></td><td>車体の大きさの微調整。数字 1 つか <code>[x,y,z]</code>。上へ伸びる</td></tr>
-<tr><td><code>wheel</code>（<code>model</code>・<code>texture</code>・<code>offset</code>・<code>camber</code>・<code>scale</code>・<code>rimRadius</code>）、<code>designWheelRadius</code></td><td>—</td><td>以前の書き方（読める）。いまはホイールの JSON に書き、諸元の <code>default_parts.wheel</code> で指す（書かなければ TE37）。タイヤの位置は諸元のトレッド・ホイールベース</td></tr>
+<tr><td><code>wheel</code>（<code>model</code>・<code>texture</code>・<code>offset</code>・<code>scale</code>・<code>rimRadius</code>）、<code>designWheelRadius</code></td><td>—</td><td>以前の書き方（読める）。いまはホイールの JSON に書き、諸元の <code>default_parts.wheel</code> で指す（書かなければ TE37）。タイヤの位置は諸元のトレッド・ホイールベース</td></tr>
 <tr><td><code>designWheelBase</code></td><td><code>3.12</code></td><td>メッシュのホイールアーチが何 m 離れているか</td></tr>
 <tr><td><code>designRideHeight</code></td><td><code>0.632</code></td><td>車体をシャシー基準面から下げる量 [m]</td></tr>
 <tr><td><code>seat</code></td><td><code>[0.5, -0.55, 0.2]</code></td><td>運転席の位置 [m]。右ハンドル。助手席は左右反転（<a href="#s-seat">9 章</a>）</td></tr>
@@ -1577,7 +1577,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <tr><td><code>body.texture</code></td><td>built-in car</td><td>Body texture</td></tr>
 <tr><td><code>body.offset</code></td><td><code>[0,0,0]</code></td><td>Shift the body [m] (+X right, +Y up, −Z forward)</td></tr>
 <tr><td><code>body.scale</code></td><td><code>1.0</code></td><td>Fine size adjustment; one number or <code>[x,y,z]</code>. Grows upward</td></tr>
-<tr><td><code>wheel</code> (<code>model</code>, <code>texture</code>, <code>offset</code>, <code>camber</code>, <code>scale</code>, <code>rimRadius</code>), <code>designWheelRadius</code></td><td>—</td><td>The older way (still read). Now write them in the wheel's JSON and point to it with <code>default_parts.wheel</code> in the spec (left out, the TE37). Wheel position comes from the spec's track and wheelbase</td></tr>
+<tr><td><code>wheel</code> (<code>model</code>, <code>texture</code>, <code>offset</code>, <code>scale</code>, <code>rimRadius</code>), <code>designWheelRadius</code></td><td>—</td><td>The older way (still read). Now write them in the wheel's JSON and point to it with <code>default_parts.wheel</code> in the spec (left out, the TE37). Wheel position comes from the spec's track and wheelbase</td></tr>
 <tr><td><code>designWheelBase</code></td><td><code>3.12</code></td><td>How far apart the arches are in your mesh</td></tr>
 <tr><td><code>designRideHeight</code></td><td><code>0.632</code></td><td>How far to drop the body below the chassis plane [m]</td></tr>
 <tr><td><code>seat</code></td><td><code>[0.5, -0.55, 0.2]</code></td><td>Driver's seat [m]. Right-hand drive; the passenger seat is mirrored (<a href="#s-seat">chapter 9</a>)</td></tr>

@@ -28,9 +28,13 @@ import com.jdmmc.kurumamod.client.CarClient;
 import com.jdmmc.kurumamod.client.model.CarModel;
 import com.jdmmc.kurumamod.client.model.CarPartModel;
 import com.jdmmc.kurumamod.client.CarSeat;
+import com.jdmmc.kurumamod.client.camera.ShowroomCamera;
 import com.jdmmc.kurumamod.client.DrivenCar;
 import com.jdmmc.kurumamod.client.model.MeshShape;
+import com.jdmmc.kurumamod.client.model.PartAnchorLayout;
 import com.jdmmc.kurumamod.client.model.PlateMounts;
+import com.jdmmc.kurumamod.client.model.CarRig;
+import com.jdmmc.kurumamod.client.model.SeatGizmo;
 import com.jdmmc.kurumamod.client.race.RaceClient;
 
 /**
@@ -55,14 +59,17 @@ import com.jdmmc.kurumamod.client.race.RaceClient;
  * 座席の位置は車体の大きさが決まってから合わせるものなので、同じ画面に置いてある。
  * {@link CarModel#setDesignOverride} で、座席と同じく<b>このクライアントだけ・ゲームを閉じるまで</b>効く。</p>
  *
- * <p><b>画面は貼り先のファイルで分ける。</b>上のタブが「車の JSON」（{@code vehicles/<車>.json}）と
+ * <p><b>左に項目のメニュー、右に選んだ項目の値、真ん中は車</b>（ゲームの画面そのまま。ドラッグで回し、ホイールで寄り引き。
+ * 2026-12-03 に上 2 段のタブから組み直した）。ボタンは自分で描く（{@link Tile}）。スライダーとナンバーの候補だけがウィジェット。</p>
+ *
+ * <p><b>画面は貼り先のファイルで分ける。</b>メニューの見出しが「車の JSON」（{@code vehicles/<車>.json}）と
  * 「ホイールの JSON」（いま描いているホイールの部品の {@code car_parts/<id>.json}）で、
  * どちらのファイルの値を動かしているのかが常に見える。コピーもそのファイルにそのまま貼れる形だけを出す。</p>
  * <ul>
  *   <li>車の JSON はボディ・座席・ハンドルの 3 セクション。ボディは車体メッシュの寸法
  *       （{@code designWheelBase}・{@code designRideHeight}）。<b>車の JSON はホイールの項目を持たない</b>
  *       ——タイヤの位置は物理の寸法（ホイールベース・トレッド）が決めるので、調整画面（G）で動かす</li>
- *   <li>ホイールの JSON は {@code camber}・{@code scale}・{@code designRadius}・{@code rimRadius}。
+ *   <li>ホイールの JSON は {@code scale}・{@code designRadius}・{@code rimRadius}。
  *       車の JSON にメッシュを直接書いた以前の車では動かせない</li>
  * </ul>
  *
@@ -73,12 +80,12 @@ public final class SeatScreen extends UiScreen {
 
     /** 何を動かすか。 */
     private enum Group {
-        SEAT, STEERING, DESIGN, WHEEL_PART, PLATE
+        SEAT, STEERING, SHIFTER, DESIGN, WHEEL_PART, PLATE
     }
 
     /** ページ。{@link #WHEEL} だけがホイールの JSON、残りは車の JSON のセクション。 */
     private enum Page {
-        BODY, SEAT, STEERING, PLATE_FRONT, PLATE_REAR, WHEEL;
+        BODY, SEAT, STEERING, SHIFTER, PLATE_FRONT, PLATE_REAR, WHEEL;
 
         boolean isCar() {
             return this != WHEEL;
@@ -135,11 +142,22 @@ public final class SeatScreen extends UiScreen {
             new Row(Group.STEERING, "center", CENTER, -0.1, 0.1, 0.001),
     };
 
-    /** {@link Row#axis} のうち、ホイールの JSON の 4 つ。 */
-    private static final int CAMBER = 0;
-    private static final int WIDTH = 1;
-    private static final int DESIGN_RADIUS = 2;
-    private static final int RIM_RADIUS = 3;
+    /**
+     * シフトノブの頭（{@code shifter}）。車体メッシュの座標（ナンバーと同じ基準）。
+     * JSON にもメッシュ（{@code shift} で始まるオブジェクト）にも無い車では、動かしたときに初めて位置ができる。
+     */
+    private static final Row[] SHIFTER_ROWS = {
+            new Row(Group.SHIFTER, "x", 0, -1.5, 1.5, 0.005),
+            new Row(Group.SHIFTER, "y", 1, -0.5, 2.5, 0.005),
+            new Row(Group.SHIFTER, "z", 2, -3.0, 3.0, 0.005),
+    };
+    /** シフトノブの位置がどこにも無い車で、動かし始める場所。 */
+    private static final CarModel.Vec3 SHIFTER_START = new CarModel.Vec3(0.0, 0.8, 0.0);
+
+    /** {@link Row#axis} のうち、ホイールの JSON の 3 つ。 */
+    private static final int WIDTH = 0;
+    private static final int DESIGN_RADIUS = 1;
+    private static final int RIM_RADIUS = 2;
 
     /** ボディ。車体メッシュの寸法。メッシュの作りの申告なので、範囲は広めに取ってある。 */
     private static final Row[] BODY_ROWS = {
@@ -147,9 +165,8 @@ public final class SeatScreen extends UiScreen {
             new Row(Group.DESIGN, "ride_height", RIDE_HEIGHT, -0.5, 2.0, 0.005),
     };
 
-    /** ホイールの JSON。キャンバー・太さの範囲は換装画面と同じ。並びは {@link #CAMBER} などの値と揃える。 */
+    /** ホイールの JSON。太さの範囲は換装画面と同じ。並びは {@link #WIDTH} などの値と揃える。 */
     private static final Row[] PART_ROWS = {
-            new Row(Group.WHEEL_PART, "camber", CAMBER, PartFitment.CAMBER_MIN, PartFitment.CAMBER_MAX, 0.5),
             new Row(Group.WHEEL_PART, "width", WIDTH, PartFitment.WIDTH_MIN, PartFitment.WIDTH_MAX, 0.01),
             new Row(Group.WHEEL_PART, "design_radius", DESIGN_RADIUS, 0.1, 1.5, 0.005),
             new Row(Group.WHEEL_PART, "rim_radius", RIM_RADIUS, 0.05, 1.5, 0.001),
@@ -182,22 +199,74 @@ public final class SeatScreen extends UiScreen {
     /** 車の JSON で最後に開いていたセクション。ホイールの JSON から戻るときにここへ戻す。 */
     private static Page carPage = Page.BODY;
 
-    // 1080p の GUI スケール自動（高さ 270）に収まるよう詰めてある。行を足すならここを見直す。
-    // 上に 2 段のタブ（ファイル・セクション）があるので、行はその下から
-    private static final int ROW_HEIGHT = 21;
-    private static final int TOP = 50;
-    private static final int TAB_HEIGHT = 14;
-    private static final int LABEL_WIDTH = 84;
-    private static final int SLIDER_WIDTH = 200;
-    private static final int BUTTON_WIDTH = 20;
-    private static final int ROW_WIDTH = LABEL_WIDTH + BUTTON_WIDTH + 4 + SLIDER_WIDTH + 4 + BUTTON_WIDTH + 4 + BUTTON_WIDTH;
-    /** 下のボタンの位置はいちばん行の多いページ（ハンドル・ホイール）に揃える。ページを替えてもボタンが動かないように。 */
-    private static final int BOTTOM_ROW = Math.max(PART_ROWS.length, STEERING_ROWS.length) + 2;
+    // 左に項目のメニュー、右に値、真ん中は車（ゲームの画面）。上下に細い帯。
+    // 1080p の GUI スケール自動（高さ 270）と、いちばん狭い 427×240 に収まるよう詰めてある
+    private static final int TOP_BAR = 14;
+    private static final int BOTTOM_BAR = 12;
+    private static final int MENU_WIDTH = 92;
+    private static final int MENU_ITEM = 15;
+    private static final int MENU_HEAD = 21;
+    private static final int PAD = 6;
+    private static final int BUTTON_WIDTH = 13;
+    private static final int TITLE_HEIGHT = 14;
+    private static final int CHIPS_HEIGHT = 16;
+    private static final int NOTE_HEIGHT = 10;
+    private static final int COPY_HEIGHT = 18;
+    /** 行の高さの下限と上限。名前の行（10）の下にスライダーを置く */
+    private static final int ROW_MIN = 24;
+    private static final int ROW_MAX = 28;
+    /** 左右のパネルと上下の帯の地。車は透けて見えなくてよい所なので、行の下敷きより濃い */
+    private static final int PANEL = 0xB4000000;
+    private static final int BAR = 0xD8000000;
+    /** 直す所がある（docs/ui-style.md の警告の色） */
+    private static final int WARN = 0xFFE08080;
+
+    /** メニューの「車の JSON」の下に並べる項目。 */
+    private static final Page[] CAR_PAGES = {Page.BODY, Page.SEAT, Page.STEERING, Page.SHIFTER,
+            Page.PLATE_FRONT, Page.PLATE_REAR};
+
+    /**
+     * 自分で描くボタン 1 つ（{@code ScreenStyle#tileBox}）。毎フレーム並べ直し、押されたかも自分で見る。
+     *
+     * @param badge    右端に出す短い文字（変えた行の数）。null なら名前を中央に置く
+     * @param selected 黄色の地に黒い文字
+     * @param marked   名前を黄色い文字で出す（JSON から変えた項目）
+     */
+    private record Tile(int x, int y, int w, int h, String label, @org.jetbrains.annotations.Nullable String badge,
+                        boolean selected, boolean enabled, boolean marked, Runnable action) {
+        boolean contains(double mouseX, double mouseY) {
+            return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+        }
+    }
 
     private final CarId carId;
     private final List<Slider> sliders = new ArrayList<>();
     /** 「コピーした」を出しておく残りのフレーム数。 */
     private int copiedFrames;
+    /** 枠（{@link UiFrame}）と右のパネル、その中の段の位置。{@link #init} で決める。 */
+    private int frameLeft;
+    private int frameRight;
+    private int panelLeft;
+    private int panelWidth;
+    private int helpLines;
+    private int jsonLines;
+    private int rowsTop;
+    private int rowPitch;
+
+    /** ギズモの軸の長さ [m]（世界での長さ） */
+    private static final double GIZMO_LENGTH = 0.3;
+    /** 軸の先のつまみの大きさと、つまめる距離 [GUI のピクセル] */
+    private static final int GIZMO_KNOB = 5;
+    private static final double GIZMO_GRAB = 6.0;
+    /** このフレームのギズモ {中心, X の先, Y の先, Z の先}（画面の座標）。出していなければ null */
+    @org.jetbrains.annotations.Nullable
+    private float[][] gizmo;
+    /** 軸の先まで動かしたときに行の値がどれだけ変わるか（行の単位。X・Y・Z の順） */
+    private final double[] gizmoSpan = new double[3];
+    /** つまんでいる軸（0〜2）。つまんでいなければ -1 */
+    private int gizmoAxis = -1;
+    /** つまんでいる間の値。行の刻みに丸める前（丸めた値から足していくと、小さな動きが捨てられて動かない） */
+    private double gizmoValue;
 
     public SeatScreen(CarId carId) {
         super(RaceText.translatable("screen.kurumamod.seat.title"));
@@ -209,6 +278,7 @@ public final class SeatScreen extends UiScreen {
             case BODY -> BODY_ROWS;
             case SEAT -> SEAT_ROWS;
             case STEERING -> STEERING_ROWS;
+            case SHIFTER -> SHIFTER_ROWS;
             case PLATE_FRONT, PLATE_REAR -> PLATE_ROWS;
             case WHEEL -> PART_ROWS;
         };
@@ -377,9 +447,6 @@ public final class SeatScreen extends UiScreen {
      */
     private double meshValue(CarPartModel part, Row row) {
         CarModel car = CarModel.get(carId);
-        if (row.axis() == CAMBER) {
-            return part.camber() != null ? part.camber() : car.camber();
-        }
         if (row.axis() == WIDTH) {
             return part.scale() != null ? part.scale().x() : car.wheelScale().x();
         }
@@ -397,7 +464,7 @@ public final class SeatScreen extends UiScreen {
     private double measuredRim() {
         CarPartModel.Wheel look = CarPartModel.wheelOf(carId, CarModel.get(carId), fitment());
         CarPartModel.Wheel unwritten = new CarPartModel.Wheel(look.model(), look.texture(), look.offset(),
-                look.scale(), look.camber(), look.designRadius(), null);
+                look.scale(), look.designRadius(), null);
         return CarClient.get().beadRadius(unwritten);
     }
 
@@ -414,9 +481,7 @@ public final class SeatScreen extends UiScreen {
         }
         CarPartModel.Wheel look = CarPartModel.wheelOf(carId, CarModel.get(carId), fitment());
         double drawn;
-        if (row.axis() == CAMBER) {
-            drawn = look.camber();
-        } else if (row.axis() == WIDTH) {
+        if (row.axis() == WIDTH) {
             drawn = look.scale().x();
         } else {
             return false;
@@ -440,6 +505,10 @@ public final class SeatScreen extends UiScreen {
         if (row.group() == Group.PLATE) {
             PlateMounts.Mount mount = plateMount();
             return mount == null ? 0.0 : plateValue(mount, row);
+        }
+        if (row.group() == Group.SHIFTER) {
+            CarModel.Vec3 knob = CarSeat.currentShifter(carId);
+            return component(knob != null ? knob : SHIFTER_START, row);
         }
         if (row.group() == Group.DESIGN) {
             return component(CarModel.get(carId).design(), row);
@@ -471,6 +540,11 @@ public final class SeatScreen extends UiScreen {
         if (row.group() == Group.PLATE) {
             double original = plateOriginal(row);
             return Double.isNaN(original) ? get(row) : original;
+        }
+        if (row.group() == Group.SHIFTER) {
+            // JSON にもメッシュにも無ければ NaN。R で「位置が無い」へ戻る
+            CarModel.Vec3 knob = CarSeat.writtenShifter(carId);
+            return knob == null ? Double.NaN : component(knob, row);
         }
         CarModel model = CarModel.fromJson(carId);
         if (row.group() == Group.DESIGN) {
@@ -507,7 +581,11 @@ public final class SeatScreen extends UiScreen {
             }
             return;
         }
-        if (row.axis() == COLUMN && Double.isNaN(value)) {
+        if (row.group() == Group.SHIFTER && Double.isNaN(value)) {
+            CarSeat.clearShifterOverride(carId);
+            return;
+        }
+        if (row.axis() == COLUMN && row.group() == Group.STEERING && Double.isNaN(value)) {
             CarSeat.clearSteeringColumnOverride(carId);
             return;
         }
@@ -529,6 +607,13 @@ public final class SeatScreen extends UiScreen {
             if (owner != null) {
                 setPart(owner, row, v);
             }
+            return;
+        }
+        if (row.group() == Group.SHIFTER) {
+            CarModel.Vec3 knob = CarSeat.currentShifter(carId);
+            CarModel.Vec3 from = knob != null ? knob : SHIFTER_START;
+            CarSeat.setShifterOverride(carId, new CarModel.Vec3(
+                    row.axis() == 0 ? v : from.x(), row.axis() == 1 ? v : from.y(), row.axis() == 2 ? v : from.z()));
             return;
         }
         if (row.group() == Group.DESIGN) {
@@ -569,117 +654,435 @@ public final class SeatScreen extends UiScreen {
      */
     private void setPart(CarId owner, Row row, @org.jetbrains.annotations.Nullable Double value) {
         CarPartModel now = CarPartModel.get(owner);
-        Double camber = row.axis() == CAMBER ? value : now.camber();
         Double width = row.axis() == WIDTH ? value : now.scale() != null ? Double.valueOf(now.scale().x()) : null;
         double design = row.axis() == DESIGN_RADIUS && value != null ? value
                 : meshValue(now, PART_ROWS[DESIGN_RADIUS]);
         Double rim = row.axis() == RIM_RADIUS ? value : now.rimRadius();
-        CarPartModel.setMeshOverride(owner, new CarPartModel.MeshOverride(camber, width, design, rim));
+        CarPartModel.setMeshOverride(owner, new CarPartModel.MeshOverride(width, design, rim));
     }
 
-    private int left() {
-        return (width - ROW_WIDTH) / 2;
+    private int rowY(int index) {
+        return rowsTop + index * rowPitch;
     }
 
-    private static int rowY(int index) {
-        return TOP + index * ROW_HEIGHT;
+    /** 右のパネルの中身の左端と幅。 */
+    private int contentLeft() {
+        return panelLeft + PAD;
+    }
+
+    private int contentWidth() {
+        return panelWidth - PAD * 2;
+    }
+
+    /** 真ん中（車の見える所）か。ここでのドラッグとホイールだけがカメラを動かす。 */
+    private boolean inCenter(double mouseX, double mouseY) {
+        return mouseX >= frameLeft + MENU_WIDTH && mouseX < panelLeft
+                && mouseY >= TOP_BAR && mouseY < height - BOTTOM_BAR;
+    }
+
+    /**
+     * 次のフレームで車に重ねるギズモを頼む（{@link SeatGizmo}）。座標を動かす項目（座席・ハンドル・シフトノブ・ナンバー）だけ。
+     * 行の 0〜2 番目が X・Y・Z なので、軸と行はそのまま対応する。
+     */
+    private void aimGizmo() {
+        CarModel model = CarModel.get(carId);
+        double[] scale = CarRig.bodyScale(model);
+        // 車体メッシュの座標で、世界の GIZMO_LENGTH になる長さ
+        double[] onMesh = {GIZMO_LENGTH / scale[0], GIZMO_LENGTH / scale[1], GIZMO_LENGTH / scale[2]};
+        double[] meters = {GIZMO_LENGTH, GIZMO_LENGTH, GIZMO_LENGTH};
+        switch (page) {
+            case SEAT -> {
+                // 座席は姿勢だけ掛けた車の座標（m）にそのまま置かれる
+                CarModel.Vec3 seat = CarSeat.current(carId);
+                aimGizmo(PartAnchorLayout.Frame.CAR, new double[]{seat.x(), seat.y(), seat.z()}, meters, meters);
+            }
+            case STEERING -> {
+                // 中心はメッシュから。ずらし（m）は車体の拡大で割ってから足される（CarObjRenderer の drawSteeringWheel）
+                double[] center = MeshShape.get(model.bodyModel()).steeringCenter(
+                        CarSeat.currentSteeringColumn(carId), CarSeat.currentSteeringCenter(carId));
+                CarModel.Vec3 offset = CarSeat.currentSteering(carId);
+                if (center == null) {
+                    SeatGizmo.clear();
+                } else {
+                    aimGizmo(PartAnchorLayout.Frame.BODY, new double[]{center[0] + offset.x() / scale[0],
+                            center[1] + offset.y() / scale[1], center[2] + offset.z() / scale[2]}, onMesh, meters);
+                }
+            }
+            case SHIFTER -> {
+                CarModel.Vec3 knob = CarSeat.currentShifter(carId);
+                if (knob == null) {
+                    SeatGizmo.clear();
+                } else {
+                    aimGizmo(PartAnchorLayout.Frame.BODY, new double[]{knob.x(), knob.y(), knob.z()}, onMesh, onMesh);
+                }
+            }
+            case PLATE_FRONT, PLATE_REAR -> {
+                PlateMounts.Mount mount = plateMount();
+                if (mount == null) {
+                    SeatGizmo.clear();
+                } else {
+                    aimGizmo(PartAnchorLayout.Frame.BODY, new double[]{mount.x(), mount.y(), mount.z()}, onMesh, onMesh);
+                }
+            }
+            default -> SeatGizmo.clear();
+        }
+    }
+
+    private void aimGizmo(PartAnchorLayout.Frame frame, double[] origin, double[] lengths, double[] span) {
+        SeatGizmo.aim(frame, origin, lengths);
+        System.arraycopy(span, 0, gizmoSpan, 0, 3);
+    }
+
+    /** ギズモの、マウスの下にある軸（0〜2）。先のつまみか、軸の線の近く。無ければ -1。 */
+    private int gizmoAxisAt(double mouseX, double mouseY) {
+        float[][] points = gizmo;
+        if (points == null || points[0] == null || !inCenter(mouseX, mouseY)) {
+            return -1;
+        }
+        int best = -1;
+        double bestDistance = GIZMO_GRAB;
+        for (int axis = 0; axis < 3; axis++) {
+            float[] tip = points[axis + 1];
+            if (tip == null) {
+                continue;
+            }
+            // 中心の近くは 3 本が重なるので、線は中心から 3 割より先だけを見る
+            double ax = tip[0] - points[0][0];
+            double ay = tip[1] - points[0][1];
+            double length2 = ax * ax + ay * ay;
+            double t = length2 < 1.0e-6 ? 1.0
+                    : Mth.clamp(((mouseX - points[0][0]) * ax + (mouseY - points[0][1]) * ay) / length2, 0.3, 1.0);
+            double dx = mouseX - (points[0][0] + ax * t);
+            double dy = mouseY - (points[0][1] + ay * t);
+            double distance = Math.sqrt(dx * dx + dy * dy);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = axis;
+            }
+        }
+        return best;
+    }
+
+    /** つまんだ軸を、マウスの動きのうち軸に沿ったぶんだけ動かす。 */
+    private void dragGizmo(double dragX, double dragY) {
+        float[][] points = gizmo;
+        Row[] rows = rows();
+        if (points == null || points[0] == null || points[gizmoAxis + 1] == null || gizmoAxis >= rows.length) {
+            return;
+        }
+        double ax = points[gizmoAxis + 1][0] - points[0][0];
+        double ay = points[gizmoAxis + 1][1] - points[0][1];
+        double length2 = ax * ax + ay * ay;
+        // 軸がほぼ視線と重なっている（画面で点になる）ときは動かさない。少しの動きで飛ぶ
+        if (length2 < 16.0) {
+            return;
+        }
+        Row row = rows[gizmoAxis];
+        gizmoValue = Mth.clamp(gizmoValue + (dragX * ax + dragY * ay) / length2 * gizmoSpan[gizmoAxis],
+                row.min(), row.max());
+        set(row, Math.round(gizmoValue / row.step()) * row.step());
+        syncSliders();
+    }
+
+    /** ギズモを描く。黄色の 3 本の軸と先のつまみ。マウスの下・つまんでいる軸は白。 */
+    private void drawGizmo(UiGraphics graphics, int mouseX, int mouseY) {
+        float[][] points = gizmo;
+        if (points == null || points[0] == null) {
+            return;
+        }
+        graphics.enableScissor(frameLeft + MENU_WIDTH, TOP_BAR, panelLeft, height - BOTTOM_BAR);
+        int hot = gizmoAxis >= 0 ? gizmoAxis : gizmoAxisAt(mouseX, mouseY);
+        String[] names = {"X", "Y", "Z"};
+        int cx = Math.round(points[0][0]);
+        int cy = Math.round(points[0][1]);
+        for (int axis = 0; axis < 3; axis++) {
+            float[] tip = points[axis + 1];
+            if (tip == null) {
+                continue;
+            }
+            int color = axis == hot ? 0xFFFFFFFF : ScreenStyle.ACCENT;
+            int tx = Math.round(tip[0]);
+            int ty = Math.round(tip[1]);
+            line(graphics, cx, cy, tx, ty, color);
+            int half = GIZMO_KNOB / 2;
+            graphics.fill(tx - half - 1, ty - half - 1, tx + half + 2, ty + half + 2, 0xFF141414);
+            graphics.fill(tx - half, ty - half, tx + half + 1, ty + half + 1, color);
+            graphics.drawString(font, names[axis], tx + half + 3, ty - 4, color);
+        }
+        graphics.fill(cx - 2, cy - 2, cx + 3, cy + 3, 0xFF141414);
+        graphics.fill(cx - 1, cy - 1, cx + 2, cy + 2, ScreenStyle.ACCENT);
+        graphics.disableScissor();
+    }
+
+    /** 2 点を結ぶ線（1 ピクセルの点を並べる。画面の外へ長く伸びた線は端で止める）。 */
+    private static void line(UiGraphics graphics, int x0, int y0, int x1, int y1, int color) {
+        int steps = Math.min(600, Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)));
+        for (int i = 0; i <= steps; i++) {
+            int x = steps == 0 ? x0 : x0 + (x1 - x0) * i / steps;
+            int y = steps == 0 ? y0 : y0 + (y1 - y0) * i / steps;
+            graphics.fill(x, y, x + 1, y + 1, color);
+        }
+    }
+
+    /** 開いている項目の説明。 */
+    private RaceText helpText() {
+        return RaceText.translatable(switch (page) {
+            case BODY -> "screen.kurumamod.seat.design.note";
+            case SEAT -> "screen.kurumamod.seat.help.seat";
+            case STEERING -> "screen.kurumamod.seat.help.steering";
+            case SHIFTER -> "screen.kurumamod.seat.help.shifter";
+            case PLATE_FRONT, PLATE_REAR -> "screen.kurumamod.seat.help.plate";
+            case WHEEL -> "screen.kurumamod.seat.wheel.gauge_note";
+        });
+    }
+
+    /**
+     * いま動かしている物の、フロアからの高さ [m]。カメラの回転の中心をここへ上げる（寄っても画面から外れないように）。
+     * 車体の拡大は掛けていない——だいたいの高さで足りる。
+     */
+    private double focusHeight() {
+        return switch (page) {
+            case BODY -> 0.6;
+            case SEAT, STEERING -> 0.9;
+            case SHIFTER -> {
+                CarModel.Vec3 knob = CarSeat.currentShifter(carId);
+                yield knob != null ? knob.y() : SHIFTER_START.y();
+            }
+            case PLATE_FRONT, PLATE_REAR -> {
+                PlateMounts.Mount mount = plateMount();
+                yield mount != null ? mount.y() : 0.6;
+            }
+            case WHEEL -> 0.45;
+        };
     }
 
     @Override
     protected void init() {
         sliders.clear();
+        frameLeft = UiFrame.left(width);
+        frameRight = UiFrame.right(width);
+        panelWidth = Mth.clamp((int) ((frameRight - frameLeft) * 0.36), 176, 236);
+        panelLeft = frameRight - panelWidth;
+        ShowroomCamera.focus(focusHeight());
+
+        // 右のパネルの段取り。上から題・説明・（ナンバーの候補）・行・ひとこと・貼る JSON・コピー。
+        // 行が入りきらなければ、説明、JSON の順に行数を削る
         Row[] rows = rows();
-        int x = left() + LABEL_WIDTH;
+        int top = TOP_BAR + 3;
+        int bottom = height - BOTTOM_BAR - 3;
+        int chips = page.isPlate() ? CHIPS_HEIGHT : 0;
+        helpLines = Math.min(2, font.split(helpText(), contentWidth()).size());
+        jsonLines = 3;
+        while (rowSpace(top, bottom, chips) < rows.length * ROW_MIN && (helpLines > 0 || jsonLines > 1)) {
+            // JSON は 2 行あればだいたい読めるので先に 1 行削り、次に説明、最後に JSON を 1 行まで
+            if (jsonLines > 2 || helpLines == 0) {
+                jsonLines--;
+            } else {
+                helpLines--;
+            }
+        }
+        rowPitch = Mth.clamp(rowSpace(top, bottom, chips) / rows.length, ROW_MIN, ROW_MAX);
+        rowsTop = top + TITLE_HEIGHT + helpHeight() + chips;
+
+        int x = contentLeft();
+        int sliderWidth = contentWidth() - 3 * (BUTTON_WIDTH + 2);
         for (int i = 0; i < rows.length; i++) {
             Row row = rows[i];
-            int y = rowY(i);
-            Slider slider = new Slider(x + BUTTON_WIDTH + 4, y, SLIDER_WIDTH, 20, row);
+            Slider slider = new Slider(x + BUTTON_WIDTH + 2, rowY(i) + 10, sliderWidth, rowPitch - 12, row);
             // メッシュの持ち主がいない（車の JSON にメッシュを直接書いた以前の車）ときは動かせない
             slider.active = !(row.group() == Group.WHEEL_PART && meshOwner() == null)
                     && !(row.group() == Group.PLATE && plateMount() == null);
             sliders.add(slider);
-            addRenderableWidget(UiButton.builder(RaceText.literal("-"), button -> nudge(row, slider, -1))
-                    .bounds(x, y, BUTTON_WIDTH, 20).build());
             addRenderableWidget(slider);
-            addRenderableWidget(UiButton.builder(RaceText.literal("+"), button -> nudge(row, slider, 1))
-                    .bounds(x + BUTTON_WIDTH + 4 + SLIDER_WIDTH + 4, y, BUTTON_WIDTH, 20).build());
-            addRenderableWidget(UiButton.builder(RaceText.literal("R"), button -> {
-                        set(row, original(row));
-                        slider.sync();
-                    })
-                    .bounds(x + BUTTON_WIDTH + 4 + SLIDER_WIDTH + 4 + BUTTON_WIDTH + 4, y, BUTTON_WIDTH, 20).build());
-        }
-        // 上段のタブは貼り先のファイル。ファイル名も出す（どこへ貼るのかが常に見えるように）
-        CarId owner = meshOwner();
-        UiButton carTab = addRenderableWidget(UiButton.builder(
-                        RaceText.translatable("screen.kurumamod.seat.tab.car")
-                                .append(": " + carId.getPath() + ".json"),
-                        button -> open(carPage))
-                .bounds(width / 2 - 162, 16, 160, TAB_HEIGHT).build());
-        UiButton wheelTab = addRenderableWidget(UiButton.builder(
-                        RaceText.translatable("screen.kurumamod.seat.tab.wheel")
-                                .append(owner == null ? "" : ": " + owner.getPath() + ".json"),
-                        button -> open(Page.WHEEL))
-                .bounds(width / 2 + 2, 16, 160, TAB_HEIGHT).build());
-        // 開いているタブは押せなくする（それで選ばれていることも分かる）
-        carTab.active = !page.isCar();
-        wheelTab.active = page.isCar();
-        if (page.isCar()) {
-            // 下段は車の JSON のセクション
-            Page[] sections = {Page.BODY, Page.SEAT, Page.STEERING, Page.PLATE_FRONT, Page.PLATE_REAR};
-            for (int i = 0; i < sections.length; i++) {
-                Page section = sections[i];
-                UiButton tab = addRenderableWidget(UiButton.builder(RaceText.translatable(
-                                "screen.kurumamod.seat.section." + section.name().toLowerCase(Locale.ROOT)),
-                                button -> open(section))
-                        .bounds(width / 2 - 170 + i * 68, 32, 66, TAB_HEIGHT).build());
-                tab.active = page != section;
-            }
         }
         if (page.isPlate()) {
-            addPlateButtons(x, rowY(rows.length));
+            addPlateButtons(x, rowsTop - CHIPS_HEIGHT, contentWidth());
+        }
+    }
+
+    private int helpHeight() {
+        return helpLines == 0 ? 0 : helpLines * font.lineHeight + 3;
+    }
+
+    private int jsonHeight() {
+        return jsonLines * font.lineHeight + 5;
+    }
+
+    /** 行に使える高さ。 */
+    private int rowSpace(int top, int bottom, int chips) {
+        return bottom - top - TITLE_HEIGHT - helpHeight() - chips - NOTE_HEIGHT - jsonHeight() - COPY_HEIGHT;
+    }
+
+    /** いまの画面のボタン（自分で描くもの）を並べる。描くときと押されたときに同じ並びを使う。 */
+    private List<Tile> tiles() {
+        List<Tile> tiles = new ArrayList<>();
+        // 左: 項目のメニュー
+        int menuLeft = frameLeft + 4;
+        int menuWidth = MENU_WIDTH - 8;
+        int y = TOP_BAR + 2 + MENU_HEAD;
+        for (Page each : CAR_PAGES) {
+            tiles.add(menuTile(each, menuLeft, y, menuWidth));
+            y += MENU_ITEM + 1;
+        }
+        y += MENU_HEAD;
+        tiles.add(menuTile(Page.WHEEL, menuLeft, y, menuWidth));
+        int bottom = height - BOTTOM_BAR - 3;
+        tiles.add(new Tile(menuLeft, bottom - 2 * MENU_ITEM - 1, menuWidth, MENU_ITEM,
+                text("screen.kurumamod.seat.copy_changed"), null, false, true, false, this::copyChanged));
+        tiles.add(new Tile(menuLeft, bottom - MENU_ITEM, menuWidth, MENU_ITEM,
+                text("gui.done"), null, false, true, false, this::onClose));
+
+        // 真ん中の上: 決まった角度から見る。一人称では回せないので押せない
+        boolean orbit = !CarClient.get().firstPerson();
+        int vx = frameLeft + MENU_WIDTH + 6 + font.width(text("screen.kurumamod.seat.view")) + 5;
+        String[] views = {"rear", "side", "front", "top"};
+        float[][] angles = {{0.0F, 10.0F}, {90.0F, 8.0F}, {150.0F, 12.0F}, {0.0F, 50.0F}};
+        for (int i = 0; i < views.length; i++) {
+            String label = text("screen.kurumamod.seat.view." + views[i]);
+            int w = font.width(label) + 10;
+            float[] angle = angles[i];
+            tiles.add(new Tile(vx, TOP_BAR + 4, w, 13, label, null, false, orbit, false,
+                    () -> ShowroomCamera.look(angle[0], angle[1])));
+            vx += w + 2;
         }
 
-        // 3 つ並べて 308。実効幅 427 の画面にも収まる
-        int bottom = rowY(BOTTOM_ROW) + 2;
-        addRenderableWidget(UiButton.builder(RaceText.translatable("screen.kurumamod.seat.copy"), button -> {
-                    CarClient.get().setClipboard(json());
-                    copiedFrames = 60;
-                })
-                .bounds(width / 2 - 154, bottom, 100, 20).build());
-        addRenderableWidget(UiButton.builder(RaceText.translatable("screen.kurumamod.seat.reset_all"), button -> {
-                    // 戻すのは開いているページの分だけ
-                    switch (page) {
-                        case BODY -> CarModel.clearDesignOverride(carId);
-                        case SEAT -> CarSeat.clearOverride(carId);
-                        case STEERING -> CarSeat.clearSteeringOverride(carId);
-                        case PLATE_FRONT, PLATE_REAR -> {
-                            PlateMounts.clearOverride(carId);
-                            rebuildWidgets();
-                        }
-                        case WHEEL -> {
-                            CarId part = meshOwner();
-                            if (part != null) {
-                                CarPartModel.clearMeshOverride(part);
-                            }
-                        }
-                    }
-                    for (Slider slider : sliders) {
-                        slider.sync();
-                    }
-                })
-                .bounds(width / 2 - 50, bottom, 100, 20).build());
-        addRenderableWidget(UiButton.builder(RaceText.translatable("gui.done"), button -> onClose())
-                .bounds(width / 2 + 54, bottom, 100, 20).build());
+        // 右: 題の右に「全部戻す」、各行に − ＋ R、下にコピー
+        String reset = text("screen.kurumamod.seat.reset_all");
+        int resetWidth = font.width(reset) + 8;
+        tiles.add(new Tile(panelLeft + panelWidth - PAD - resetWidth, TOP_BAR + 3, resetWidth, 12,
+                reset, null, false, true, false, this::resetSection));
+        Row[] rows = rows();
+        int x = contentLeft();
+        int right = x + contentWidth();
+        for (int i = 0; i < rows.length && i < sliders.size(); i++) {
+            Row row = rows[i];
+            Slider slider = sliders.get(i);
+            int wy = rowY(i) + 10;
+            int wh = rowPitch - 12;
+            tiles.add(new Tile(x, wy, BUTTON_WIDTH, wh, "-", null, false, slider.active, false,
+                    () -> nudge(row, slider, -1)));
+            tiles.add(new Tile(right - 2 * BUTTON_WIDTH - 2, wy, BUTTON_WIDTH, wh, "+", null, false, slider.active,
+                    false, () -> nudge(row, slider, 1)));
+            // 変えていない行の R は押せない見た目にする（G の画面と同じ）
+            tiles.add(new Tile(right - BUTTON_WIDTH, wy, BUTTON_WIDTH, wh, "R", null, false,
+                    slider.active && changed(row), false, () -> {
+                        set(row, original(row));
+                        syncSliders();
+                    }));
+        }
+        tiles.add(new Tile(x, bottom - COPY_HEIGHT + 2, contentWidth(), COPY_HEIGHT - 2,
+                text("screen.kurumamod.seat.copy"), null, true, true, false, () -> copy(json())));
+        return tiles;
+    }
+
+    private Tile menuTile(Page each, int x, int y, int w) {
+        int changed = changedCount(each);
+        return new Tile(x, y, w, MENU_ITEM,
+                text("screen.kurumamod.seat.section." + each.name().toLowerCase(Locale.ROOT)),
+                changed > 0 ? Integer.toString(changed) : "", each == page, true, changed > 0, () -> open(each));
+    }
+
+    private static String text(String key) {
+        return RaceText.translatable(key).getString();
+    }
+
+    private void syncSliders() {
+        for (Slider slider : sliders) {
+            slider.sync();
+        }
+    }
+
+    private void copy(String json) {
+        CarClient.get().setClipboard(json);
+        copiedFrames = 60;
     }
 
     /**
-     * ナンバーのページの下の段。左がこの側のどの候補を動かすか（中央・左・右など）、右が揃える端。
+     * 開いているファイルの、JSON から変えた項目をまとめてコピーする。1 つも変えていなければ開いている項目だけ。
+     * ナンバーは前後で 1 つのブロックなので 1 回だけ出す。
+     */
+    private void copyChanged() {
+        if (!page.isCar()) {
+            copy(json());
+            return;
+        }
+        List<String> blocks = new ArrayList<>();
+        Page keep = page;
+        try {
+            boolean plates = false;
+            for (Page each : CAR_PAGES) {
+                if (changedCount(each) == 0 || each.isPlate() && plates) {
+                    continue;
+                }
+                plates |= each.isPlate();
+                page = each;
+                blocks.add(json());
+            }
+        } finally {
+            page = keep;
+        }
+        copy(blocks.isEmpty() ? json() : String.join(",\n", blocks));
+    }
+
+    /** その項目で、JSON の値から動かした行の数。ナンバーの行はどちら側かをページで見るので、数える間だけ切り替える。 */
+    private int changedCount(Page each) {
+        Page keep = page;
+        page = each;
+        try {
+            int count = 0;
+            for (Row row : rows()) {
+                if (changed(row)) {
+                    count++;
+                }
+            }
+            return count;
+        } finally {
+            page = keep;
+        }
+    }
+
+    /** JSON の値から動かした行か。JSON に書いていない項目（NaN）は、手で値を入れたかで見る。 */
+    private boolean changed(Row row) {
+        double original = original(row);
+        if (!Double.isNaN(original)) {
+            return Math.abs(get(row) - original) > 1.0e-6;
+        }
+        return switch (row.group()) {
+            case SHIFTER -> CarSeat.hasShifterOverride(carId);
+            case STEERING -> row.axis() == COLUMN && CarSeat.hasSteeringColumnOverride(carId);
+            case WHEEL_PART -> meshOwner() != null && hasPartOverride(row);
+            default -> false;
+        };
+    }
+
+    /** 開いている項目を JSON の値へ戻す。 */
+    private void resetSection() {
+        switch (page) {
+            case BODY -> CarModel.clearDesignOverride(carId);
+            case SEAT -> CarSeat.clearOverride(carId);
+            case STEERING -> CarSeat.clearSteeringOverride(carId);
+            case SHIFTER -> CarSeat.clearShifterOverride(carId);
+            case PLATE_FRONT, PLATE_REAR -> {
+                PlateMounts.clearOverride(carId);
+                rebuildWidgets();
+            }
+            case WHEEL -> {
+                CarId part = meshOwner();
+                if (part != null) {
+                    CarPartModel.clearMeshOverride(part);
+                }
+            }
+        }
+        syncSliders();
+    }
+
+    /**
+     * ナンバーの項目の、行の上の段。左がこの側のどの候補を動かすか（中央・左・右など）、右が揃える端。
      * 候補を替えると乗っている車もその候補に付け替える。
      */
-    private void addPlateButtons(int x, int y) {
+    private void addPlateButtons(int x, int y, int total) {
         List<PlateMounts.Mount> side = PlateMounts.get(carId).side(plateFront());
-        int half = (BUTTON_WIDTH + 4 + SLIDER_WIDTH + 4 + BUTTON_WIDTH - 4) / 2;
+        int half = (total - 4) / 2;
         if (side.isEmpty()) {
             return;
         }
@@ -691,7 +1094,7 @@ public final class SeatScreen extends UiScreen {
                         index -> RaceText.literal(side.get(index).id()))
                 .withValues(choices)
                 .withInitialValue(plateIndex(side.size()))
-                .create(x, y, half, 20, RaceText.translatable("screen.kurumamod.seat.plate.mount"),
+                .create(x, y, half, 14, RaceText.translatable("screen.kurumamod.seat.plate.mount"),
                         (button, index) -> selectPlateMount(index)));
         PlateMounts.Mount mount = plateMount();
         if (mount != null) {
@@ -700,7 +1103,7 @@ public final class SeatScreen extends UiScreen {
                                     + anchor.serializedName()))
                     .withValues(PlateMounts.Anchor.values())
                     .withInitialValue(mount.anchor())
-                    .create(x + half + 4, y, half, 20, RaceText.translatable("screen.kurumamod.seat.plate.anchor"),
+                    .create(x + half + 4, y, half, 14, RaceText.translatable("screen.kurumamod.seat.plate.anchor"),
                             (button, anchor) -> {
                                 PlateMounts.Mount now = plateMount();
                                 if (now != null) {
@@ -724,6 +1127,7 @@ public final class SeatScreen extends UiScreen {
             case BODY -> designJson();
             case SEAT -> seatJson();
             case STEERING -> steeringJson();
+            case SHIFTER -> shifterJson();
             case PLATE_FRONT, PLATE_REAR -> platesJson();
             case WHEEL -> {
                 CarId owner = meshOwner();
@@ -751,9 +1155,6 @@ public final class SeatScreen extends UiScreen {
                 fields.add("\"offset\": " + array(part.offset()));
             }
         }
-        if (part.camber() != null) {
-            fields.add("\"camber\": " + number(part.camber()));
-        }
         if (part.scale() != null) {
             fields.add("\"scale\": " + array(part.scale()));
         }
@@ -768,6 +1169,12 @@ public final class SeatScreen extends UiScreen {
 
     private String seatJson() {
         return "\"seat\": " + array(CarSeat.current(carId));
+    }
+
+    /** {@code shifter}。位置がどこにも無ければ空（貼るものが無い）。 */
+    private String shifterJson() {
+        CarModel.Vec3 knob = CarSeat.currentShifter(carId);
+        return knob == null ? "" : "\"shifter\": " + array(knob);
     }
 
     private String steeringJson() {
@@ -802,88 +1209,205 @@ public final class SeatScreen extends UiScreen {
 
     @Override
     public void render(UiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // renderBackground は呼ばない。一人称の見え方を見ながら動かす画面なので。
-        // 目線は実際のプレイヤーの目から測る（座席の Y に乗り方のずれと目の高さが足される）。
-        // 縦に余裕が無いので題名の横に並べる
-        RaceText head = title.append("    " + carId);
-        double eye = CarClient.get().eyeAboveVehicle();
-        if (!Double.isNaN(eye)) {
-            head = head.append("    ").append(RaceText.translatable("screen.kurumamod.seat.eye",
-                    String.format(Locale.ROOT, "%.3f", eye)));
+        // renderBackground は呼ばない。車を見ながら動かす画面なので、暗くするのは左右のパネルと上下の帯だけ
+        // ギズモ: 世界を描くときに写しておいてもらった点を受け取り、次のフレームのぶんを頼む。パネルより先に描く
+        gizmo = SeatGizmo.take();
+        aimGizmo();
+        drawGizmo(graphics, mouseX, mouseY);
+        int bottomBar = height - BOTTOM_BAR;
+        graphics.fill(frameLeft, 0, frameRight, TOP_BAR, BAR);
+        graphics.fill(frameLeft, bottomBar, frameRight, height, BAR);
+        graphics.fill(frameLeft, TOP_BAR, frameLeft + MENU_WIDTH, bottomBar, PANEL);
+        graphics.fill(panelLeft, TOP_BAR, frameRight, bottomBar, PANEL);
+
+        // 上の帯: 題と車種、右にいま動かしているファイル（貼り先）
+        graphics.fill(frameLeft + 4, 3, frameLeft + 6, TOP_BAR - 3, ScreenStyle.ACCENT);
+        String head = title.getString();
+        graphics.drawString(font, head, frameLeft + 10, 3, ScreenStyle.LABEL, false);
+        graphics.drawString(font, carId.toString(), frameLeft + 10 + font.width(head) + 8, 3, ScreenStyle.SUB, false);
+        String target = pasteTarget();
+        graphics.drawString(font, target, frameRight - 6 - font.width(target), 3, ScreenStyle.ACCENT, false);
+
+        // 左: ファイルの見出し（項目のボタンは下でまとめて描く）
+        CarId owner = meshOwner();
+        int headY = TOP_BAR + 2;
+        menuHead(graphics, headY, "screen.kurumamod.seat.tab.car", carId.getPath() + ".json");
+        menuHead(graphics, headY + MENU_HEAD + CAR_PAGES.length * (MENU_ITEM + 1),
+                "screen.kurumamod.seat.tab.wheel", owner == null ? "-" : owner.getPath() + ".json");
+
+        // 真ん中の上: 視点
+        graphics.drawString(font, text("screen.kurumamod.seat.view"), frameLeft + MENU_WIDTH + 6, TOP_BAR + 7,
+                ScreenStyle.LABEL);
+
+        // 右: 題（白い文字と左の短い黄色の線）と説明
+        int x = contentLeft();
+        int top = TOP_BAR + 3;
+        graphics.fill(x, top + 5, x + 8, top + 6, ScreenStyle.ACCENT);
+        graphics.drawString(font, text("screen.kurumamod.seat.section." + page.name().toLowerCase(Locale.ROOT)),
+                x + 12, top + 2, ScreenStyle.LABEL, false);
+        List<RaceText> help = font.split(helpText(), contentWidth());
+        for (int i = 0; i < helpLines && i < help.size(); i++) {
+            graphics.drawString(font, help.get(i), x, top + TITLE_HEIGHT + i * font.lineHeight, ScreenStyle.HINT, false);
         }
-        graphics.drawCenteredString(font, head, width / 2, 4, 0xFFFFFF);
+
+        // 行。名前（JSON から変えていれば黄色、動かしても見えなければ灰色）と、右に JSON の中での名前
         Row[] rows = rows();
-        int left = left();
         for (int i = 0; i < rows.length; i++) {
             Row row = rows[i];
-            // JSON の値から動かした項目は黄色（調整画面と同じ）
-            double original = original(row);
-            boolean changed = Double.isNaN(original)
-                    ? row.axis() == COLUMN && row.group() == Group.STEERING
-                    ? CarSeat.hasSteeringColumnOverride(carId)
-                    : row.group() == Group.WHEEL_PART && meshOwner() != null && hasPartOverride(row)
-                    : Math.abs(get(row) - original) > 1.0e-6;
-            // 座席とハンドルはセクションのタブで分かるので、軸の名前だけ
+            int y = rowY(i);
+            graphics.fill(panelLeft + 2, y - 1, frameRight - 2, y + rowPitch - 1,
+                    (i & 1) == 0 ? ScreenStyle.ROW : ScreenStyle.ROW_ALT);
             RaceText label = row.group() == Group.DESIGN
                     ? RaceText.translatable("screen.kurumamod.seat.design." + row.key())
                     : isWheel(row)
                     ? RaceText.translatable("screen.kurumamod.seat.wheel." + row.key())
                     : RaceText.translatable("screen.kurumamod.seat." + row.key());
-            // 動かしても見えない行は灰色（換装画面の上書き・部品の指定が勝っている、メッシュの持ち主がいない）
-            int color = shadowed(row) ? 0x777777 : changed ? 0xFFFF55 : 0xFFFFFF;
-            graphics.drawString(font, label, left, rowY(i) + 6, color);
+            int color = shadowed(row) ? ScreenStyle.SUB : changed(row) ? ScreenStyle.ACCENT : ScreenStyle.LABEL;
+            graphics.drawString(font, label, x, y + 1, color, false);
+            String key = jsonKey(row);
+            graphics.drawString(font, key, x + contentWidth() - font.width(key), y + 1, ScreenStyle.SUB, false);
         }
-        // ナンバーのページは行の下に候補と端のボタンがあるので、説明はその下
-        int below = rowY(rows.length + (page.isPlate() ? 1 : 0)) + 6;
-        switch (page) {
-            case BODY -> {
-                graphics.drawCenteredString(font, RaceText.literal(designJson()), width / 2, below, 0xFFFFFF);
-                graphics.drawCenteredString(font, RaceText.translatable("screen.kurumamod.seat.design.note"),
-                        width / 2, below + 14, 0xAAAAAA);
-            }
-            case SEAT -> graphics.drawCenteredString(font, RaceText.literal(seatJson()), width / 2, below, 0xFFFFFF);
-            case STEERING -> graphics.drawCenteredString(font, RaceText.literal(steeringJson()),
-                    width / 2, below, 0xFFFFFF);
-            case PLATE_FRONT, PLATE_REAR -> {
-                PlateMounts.Mount mount = plateMount();
-                graphics.drawCenteredString(font, mount == null
-                                ? RaceText.translatable("screen.kurumamod.seat.plate.none")
-                                : RaceText.literal(mountJson(mount)),
-                        width / 2, below, mount == null ? 0xAAAAAA : 0xFFFFFF);
-                // 自動で置いた位置なら、それと分かるように（JSON に貼れば固定される）
-                if (PlateMounts.get(carId).automatic()) {
-                    graphics.drawCenteredString(font, RaceText.translatable("screen.kurumamod.seat.plate.auto"),
-                            width / 2, below + 12, 0xAAAAAA);
-                }
-            }
-            case WHEEL -> {
-                CarId owner = meshOwner();
-                RaceText mesh = owner == null
-                        ? RaceText.translatable("screen.kurumamod.seat.wheel.legacy")
-                        : RaceText.literal(wheelMeshJson(owner, false));
-                graphics.drawCenteredString(font, mesh, width / 2, below, owner == null ? 0xAAAAAA : 0xFFFFFF);
-                // 触らなくてよいことを先に言う。ずれて見えると、まずここを動かしたくなるので
-                graphics.drawCenteredString(font, RaceText.translatable("screen.kurumamod.seat.wheel.gauge_note"),
-                        width / 2, below + 14, 0xAAAAAA);
-            }
-        }
-        // 「コピーした」は説明の行に重ねて出す（縦に余裕が無い）
+
+        // 行の下のひとこと（1 行。入りきらなければ切る）
+        int bottom = bottomBar - 3;
+        int jsonTop = bottom - COPY_HEIGHT - jsonHeight();
         if (copiedFrames > 0) {
             copiedFrames--;
-            graphics.drawCenteredString(font, RaceText.translatable("screen.kurumamod.seat.copied"),
-                    width / 2, rowY(BOTTOM_ROW) + 26, 0x55FF55);
-        } else if (anyShadowed()) {
-            graphics.drawCenteredString(font, RaceText.translatable("screen.kurumamod.seat.wheel.shadowed"),
-                    width / 2, rowY(BOTTOM_ROW) + 26, 0xAAAAAA);
-        } else {
-            // 貼り先は開いているタブのファイル
-            graphics.drawCenteredString(font, RaceText.translatable("screen.kurumamod.seat.hint", pasteTarget()),
-                    width / 2, rowY(BOTTOM_ROW) + 26, 0xAAAAAA);
         }
-        // 車に重ねている水色の線が何か（色は CarObjRenderer のゲージと揃える）
-        graphics.drawCenteredString(font, RaceText.translatable("screen.kurumamod.seat.gauge_legend"),
-                width / 2, rowY(BOTTOM_ROW) + 38, 0x4DE6FF);
+        String note = copiedFrames > 0 ? text("screen.kurumamod.seat.copied") : noteText();
+        if (note != null) {
+            graphics.drawString(font, font.plainSubstrByWidth(note, contentWidth()), x, jsonTop - NOTE_HEIGHT,
+                    copiedFrames > 0 ? ScreenStyle.ACCENT : noteWarns() ? WARN : ScreenStyle.SUB, false);
+        }
+
+        // 貼る JSON（コピーされる中身そのまま。長ければ折り返して入るぶんだけ）
+        graphics.fill(x - 2, jsonTop, x + contentWidth() + 2, jsonTop + jsonHeight() - 2, ScreenStyle.ROW_ALT);
+        List<RaceText> json = font.split(RaceText.literal(json()), contentWidth());
+        for (int i = 0; i < jsonLines && i < json.size(); i++) {
+            graphics.drawString(font, json.get(i), x, jsonTop + 2 + i * font.lineHeight, ScreenStyle.LABEL, false);
+        }
+
+        // 下の帯: 操作。ボディとホイールは、車に重ねている水色の線（Blender のゲージ）が何かを出す
+        String hint = page == Page.BODY || page == Page.WHEEL
+                ? text("screen.kurumamod.seat.gauge_legend")
+                : RaceText.translatable("screen.kurumamod.seat.hint", pasteTarget()).getString();
+        graphics.drawString(font, font.plainSubstrByWidth(hint, frameRight - frameLeft - 12), frameLeft + 6,
+                bottomBar + 2, ScreenStyle.HINT, false);
+
+        for (Tile tile : tiles()) {
+            drawTile(graphics, tile, tile.enabled() && tile.contains(mouseX, mouseY));
+        }
         super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    /** メニューの、ファイルの見出し。名前の下にファイル名。 */
+    private void menuHead(UiGraphics graphics, int y, String key, String file) {
+        graphics.drawString(font, text(key), frameLeft + 6, y + 2, ScreenStyle.LABEL, false);
+        graphics.drawString(font, font.plainSubstrByWidth(file, MENU_WIDTH - 12), frameLeft + 6, y + 11,
+                ScreenStyle.SUB, false);
+    }
+
+    private void drawTile(UiGraphics graphics, Tile tile, boolean hovered) {
+        ScreenStyle.tileBox(graphics, tile.x(), tile.y(), tile.w(), tile.h(), tile.selected(), hovered, tile.h());
+        int color = tile.selected() ? ScreenStyle.LABEL_ON_ACCENT
+                : !tile.enabled() ? ScreenStyle.SUB : tile.marked() ? ScreenStyle.ACCENT : ScreenStyle.LABEL;
+        int textY = tile.y() + (tile.h() - 8) / 2;
+        if (tile.badge() == null) {
+            graphics.drawString(font, tile.label(), tile.x() + (tile.w() - font.width(tile.label())) / 2, textY,
+                    color, false);
+            return;
+        }
+        // メニューの項目。名前は左、変えた行の数は右
+        graphics.drawString(font, font.plainSubstrByWidth(tile.label(), tile.w() - 10 - font.width(tile.badge())),
+                tile.x() + 5, textY, color, false);
+        graphics.drawString(font, tile.badge(), tile.x() + tile.w() - 5 - font.width(tile.badge()), textY, color, false);
+    }
+
+    /** その行の、JSON の中での名前。貼った先でどれがどれか分かるように。 */
+    private static String jsonKey(Row row) {
+        return switch (row.group()) {
+            case SEAT -> "seat[" + row.axis() + "]";
+            case SHIFTER -> "shifter[" + row.axis() + "]";
+            case STEERING -> row.axis() <= 2 ? "offset[" + row.axis() + "]" : row.key();
+            case DESIGN -> row.axis() == WHEEL_BASE ? "designWheelBase" : "designRideHeight";
+            case PLATE -> row.axis() <= 2 ? "pos[" + row.axis() + "]"
+                    : row.axis() == PLATE_PITCH ? "pitch" : row.axis() == PLATE_YAW ? "yaw" : "scale";
+            case WHEEL_PART -> switch (row.axis()) {
+                case WIDTH -> "scale[0]";
+                case DESIGN_RADIUS -> "designRadius";
+                default -> "rimRadius";
+            };
+        };
+    }
+
+    /** 行の下に出すひとこと。無ければ null。 */
+    @org.jetbrains.annotations.Nullable
+    private String noteText() {
+        if (anyShadowed()) {
+            return text("screen.kurumamod.seat.wheel.shadowed");
+        }
+        switch (page) {
+            case SEAT -> {
+                // 目線は実際のプレイヤーの目から測る（座席の Y に乗り方のずれと目の高さが足される）
+                double eye = CarClient.get().eyeAboveVehicle();
+                return Double.isNaN(eye) ? null : RaceText.translatable("screen.kurumamod.seat.eye",
+                        String.format(Locale.ROOT, "%.3f", eye)).getString();
+            }
+            case SHIFTER -> {
+                if (CarSeat.currentShifter(carId) == null) {
+                    return text("screen.kurumamod.seat.shifter.none");
+                }
+                // メッシュのオブジェクトから読めているなら、JSON に書かなくてよい
+                return !CarSeat.hasShifterOverride(carId) && CarModel.fromJson(carId).shifter() == null
+                        ? text("screen.kurumamod.seat.shifter.mesh") : null;
+            }
+            case PLATE_FRONT, PLATE_REAR -> {
+                if (plateMount() == null) {
+                    return text("screen.kurumamod.seat.plate.none");
+                }
+                // 自動で置いた位置なら、それと分かるように（JSON に貼れば固定される）
+                return PlateMounts.get(carId).automatic() ? text("screen.kurumamod.seat.plate.auto") : null;
+            }
+            case WHEEL -> {
+                return meshOwner() == null ? text("screen.kurumamod.seat.wheel.legacy") : null;
+            }
+            default -> {
+                return null;
+            }
+        }
+    }
+
+    /** ひとことが「直す所がある」の話か（赤みで出す）。 */
+    private boolean noteWarns() {
+        return anyShadowed() || page == Page.SHIFTER && CarSeat.currentShifter(carId) == null;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // ギズモの軸をつまんだら、離すまで（＝次に押すまで）その軸を動かす
+        gizmoAxis = gizmoAxisAt(mouseX, mouseY);
+        if (gizmoAxis >= 0) {
+            Row[] rows = rows();
+            gizmoValue = gizmoAxis < rows.length ? get(rows[gizmoAxis]) : 0.0;
+            return true;
+        }
+        for (Tile tile : tiles()) {
+            if (tile.contains(mouseX, mouseY)) {
+                if (tile.enabled()) {
+                    tile.action().run();
+                }
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    /** 回転の中心をふだんの高さへ戻す（{@link ShowroomCamera#focus}）。 */
+    @Override
+    public void removed() {
+        ShowroomCamera.focus(Double.NaN);
+        SeatGizmo.clear();
+        super.removed();
     }
 
     /** コピーした行の貼り先（画面に収まるよう、assets/<名前空間>/ を省いた形）。 */
@@ -923,7 +1447,6 @@ public final class SeatScreen extends UiScreen {
     @org.jetbrains.annotations.Nullable
     private static Double written(CarPartModel part, Row row) {
         return switch (row.axis()) {
-            case CAMBER -> part.camber();
             case WIDTH -> part.scale() != null ? Double.valueOf(part.scale().x()) : null;
             case RIM_RADIUS -> part.rimRadius() != null && part.rimRadius() > 0.0 ? part.rimRadius() : null;
             default -> part.designRadius() != null && part.designRadius() > 0.0
@@ -947,7 +1470,12 @@ public final class SeatScreen extends UiScreen {
         if (super.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
             return true;
         }
-        if (!RaceClient.get().hasPlayer()) {
+        if (gizmoAxis >= 0) {
+            dragGizmo(dragX, dragY);
+            return true;
+        }
+        // 左右のパネルの上では動かさない（スライダーの脇をつまんで車が回らないように）
+        if (!RaceClient.get().hasPlayer() || !inCenter(mouseX, mouseY)) {
             return false;
         }
         if (CarClient.get().firstPerson()) {
@@ -967,7 +1495,7 @@ public final class SeatScreen extends UiScreen {
         if (super.mouseScrolled(mouseX, mouseY, scrollX, delta)) {
             return true;
         }
-        if (!CarClient.get().firstPerson()) {
+        if (!CarClient.get().firstPerson() && inCenter(mouseX, mouseY)) {
             CarClient.get().zoomCamera(delta);
         }
         return true;
@@ -1018,6 +1546,10 @@ public final class SeatScreen extends UiScreen {
 
         @Override
         protected void updateMessage() {
+            if (row.group() == Group.SHIFTER && CarSeat.currentShifter(carId) == null) {
+                setMessage(RaceText.literal("-"));
+                return;
+            }
             if (row.group() == Group.DESIGN) {
                 setMessage(RaceText.literal(designText()));
                 return;
@@ -1080,9 +1612,6 @@ public final class SeatScreen extends UiScreen {
                 return "-";
             }
             double v = get(row);
-            if (row.axis() == CAMBER) {
-                return String.format(Locale.ROOT, "%+.1f°", v);
-            }
             if (row.axis() == WIDTH) {
                 return String.format(Locale.ROOT, "%.0f %%", v * 100.0);
             }

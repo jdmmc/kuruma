@@ -88,23 +88,31 @@ public final class SteeringHands {
         }
         CarSpec spec = car.getSpec();
         double wheel = Math.toDegrees(CarObjRenderer.handwheelAngle(car, spec, partialTick));
-        SteeringGrip grip = gripOf(car, driver, wheel);
+        CarModel.Vec3 knob = CarSeat.currentShifter(car.getCarId());
+        SteeringArms.Grip hands = GRIPS.computeIfAbsent(car, key -> new SteeringArms.Grip());
+        SteeringGrip grip = hands.update(driver.getId(), wheel, car.steeringInputHeld(),
+                car.getRenderGear(), knob != null && spec.isManual());
 
         // 肩（車体の座標）。足元からモデルの付け根まで: 足元 + Rz(180)·0.9375·(付け根 − 原点の下げ)
         Vec3 seat = car.riderSeatLocal(driver);
         Vector3f feet = new Vector3f((float) -seat.x, (float) seat.y, (float) -seat.z);
         float shoulderY = (slim ? 2.5F : 2.0F) / 16.0F;
         Matrix4f toCar = bodyToCar(model, spec);
-        float[] right = arm(feet, -5.0F / 16.0F, shoulderY,
-                gripPoint(model, axis, car, toCar, grip.angle(true), grip.radius(true), grip.lift(true)));
-        float[] left = arm(feet, 5.0F / 16.0F, shoulderY,
-                gripPoint(model, axis, car, toCar, grip.angle(false), grip.radius(false), grip.lift(false)));
+        Vector3f rightGrip = gripPoint(model, axis, car, toCar, grip.angle(true), grip.radius(true), grip.lift(true));
+        Vector3f leftGrip = gripPoint(model, axis, car, toCar, grip.angle(false), grip.radius(false), grip.lift(false));
+        if (knob != null && hands.shift() > 0.0) {
+            // 変速の間、シフトノブに近いほうの手（右ハンドルなら左手）をノブへ移す
+            Vector3f knobAt = toCar.transformPosition(new Vector3f((float) knob.x(), (float) knob.y(), (float) knob.z()));
+            Vector3f wheelAt = gripPoint(model, axis, car, toCar, 0.0, 0.0, 0.0);
+            // 肩は右腕が +X（arm の pivotX の向き）なので、同じ向きで比べる
+            Vector3f hand = SteeringArms.shiftsWithRightHand(knobAt.x, wheelAt.x) ? rightGrip : leftGrip;
+            float[] moved = SteeringArms.towardShifter(hand.x, hand.y, hand.z,
+                    knobAt.x, knobAt.y, knobAt.z, hands.shift());
+            hand.set(moved[0], moved[1], moved[2]);
+        }
+        float[] right = arm(feet, -5.0F / 16.0F, shoulderY, rightGrip);
+        float[] left = arm(feet, 5.0F / 16.0F, shoulderY, leftGrip);
         return new Arms(right, left);
-    }
-
-    private static SteeringGrip gripOf(CarEntity car, LivingEntity driver, double wheel) {
-        return GRIPS.computeIfAbsent(car, key -> new SteeringArms.Grip())
-                .update(driver.getId(), wheel, car.steeringInputHeld());
     }
 
     /** 車体のメッシュの座標から車体の座標へ（{@link CarObjRenderer#applyBodyTransform}）。 */

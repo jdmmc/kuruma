@@ -28,6 +28,26 @@ public interface MeshShape {
     /** ハンドルの軸の傾き [度]（{@code ObjModel#steeringColumnAngle}）。測れなければ NaN。 */
     double steeringColumnAngle(double column);
 
+    /**
+     * シフトノブの頭の位置 {x, y, z}（メッシュの座標）。名前が {@code shift} で始まるオブジェクトから読む。
+     * そのオブジェクトが無ければ null。
+     */
+    @org.jetbrains.annotations.Nullable
+    default double[] shifterTop() {
+        return null;
+    }
+
+    /**
+     * ハンドルを回す中心 {x, y, z}（メッシュの座標。{@code steering.offset} を足す前）。ハンドルが無い・軸が取れなければ null。
+     *
+     * @param column {@code steering.column}。NaN なら形から読む
+     * @param up     {@code steering.center}
+     */
+    @org.jetbrains.annotations.Nullable
+    default double[] steeringCenter(double column, double up) {
+        return null;
+    }
+
     /** そのメッシュ（読み込み済みのものを返す）。 */
     static MeshShape get(CarId location) {
         return Holder.meshes.apply(location);
