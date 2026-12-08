@@ -36,7 +36,15 @@ public final class SurfaceLookup {
     /** 縁石。路面の種類とは別に見る（舗装路のまま、パッドの振動だけに使う）。 */
     private static final TagKey<Block> CURB = BlockTags.create(new ResourceLocation(Kurumamod.MODID, "curb"));
 
+    /** ミニマップに道路として描くブロック（既定は Roads のアスファルト。カーパックやデータパックが足せる）。 */
+    private static final TagKey<Block> MINIMAP_ROAD = BlockTags.create(new ResourceLocation(Kurumamod.MODID, "minimap_road"));
+
     private SurfaceLookup() {
+    }
+
+    /** そのブロックをミニマップに道路として描くか（タグ {@code kurumamod:minimap_road}）。 */
+    public static boolean isMinimapRoad(BlockState state) {
+        return state.is(MINIMAP_ROAD);
     }
 
     /**

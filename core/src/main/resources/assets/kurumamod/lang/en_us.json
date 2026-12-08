@@ -1174,5 +1174,18 @@
   "race.kurumamod.notice_disqualified_sub": "Your car went outside the regulation during the race (for example by switching cars)",
   "race.kurumamod.notice_kicked": "Your entry was withdrawn",
   "race.kurumamod.notice_kicked_sub": "%s removed you",
-  "race.kurumamod.countdown_aborted": "The start was called off because no one is entered"
+  "race.kurumamod.countdown_aborted": "The start was called off because no one is entered",
+  "screen.kurumamod.menu.section.minimap": "Minimap",
+  "config.kurumamod.show_minimap": "Show minimap",
+  "config.kurumamod.show_minimap.tooltip": "While you ride, shows a map that draws only roads as white lines. Asphalt from the Roads mod counts as road. Hidden when there is no road in range",
+  "config.kurumamod.minimap_range": "Minimap range",
+  "config.kurumamod.minimap_range.tooltip": "Distance from the center of the map to its edge, in blocks. Roads beyond the loaded chunks appear once you drive closer",
+  "config.kurumamod.minimap_size": "Minimap size",
+  "config.kurumamod.minimap_size.tooltip": "Diameter of the map. You can also drag its corner on the Position and size screen",
+  "config.kurumamod.minimap_rotate": "Heading up",
+  "config.kurumamod.minimap_rotate.tooltip": "Rotates the map with the car. When off, north stays up and the arrow turns instead",
+  "screen.kurumamod.menu.minimap.edit": "Position and size",
+  "screen.kurumamod.menu.minimap.edit_open": "Move",
+  "screen.kurumamod.minimap_edit.title": "Minimap position and size",
+  "screen.kurumamod.minimap_edit.hint": "Drag to move  Drag the corner or scroll to resize"
 }

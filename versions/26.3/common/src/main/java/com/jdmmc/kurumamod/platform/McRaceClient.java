@@ -68,6 +68,7 @@ public final class McRaceClient implements RaceClient {
         // パッドの振動（入力で開いている同じ機器へ）
         com.jdmmc.kurumamod.client.input.Rumble.setOutput(new com.jdmmc.kurumamod.client.RumbleDevice(controllers));
         CarClient.set(new McCarClient());
+        com.jdmmc.kurumamod.client.hud.Minimap.setWorld(new McMinimapWorld());
         CarGhosts.install();
         com.jdmmc.kurumamod.client.CarClientDriver.install();
         RaceText.setResolver(text -> RaceTexts.of(text).getString());

@@ -177,6 +177,7 @@ public final class ClientHooks {
         CarGaugeHud.onRenderGui(graphics);
         CarHelp.onRenderGui(graphics);
         CarHud.onRenderGui(graphics);
+        com.jdmmc.kurumamod.client.hud.Minimap.onRenderGui(graphics);
         // アクションバーはいちばん最後（この MOD の HUD より手前）
         OverlayMessageFront.draw(event);
     }

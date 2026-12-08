@@ -1,0 +1,8 @@
+{
+	"replace": false,
+	"values": [
+		{ "id": "roads:asphalt", "required": false },
+		{ "id": "roads:asphalt_worn", "required": false },
+		{ "id": "roads:asphalt_damaged", "required": false }
+	]
+}

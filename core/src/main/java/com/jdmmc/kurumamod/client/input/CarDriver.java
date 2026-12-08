@@ -282,7 +282,8 @@ public final class CarDriver {
             return !preset.isTyping();
         }
         return screen instanceof CarTuningScreen || screen instanceof CarPartScreen
-                || screen instanceof KurumaMenuScreen || screen instanceof SeatScreen;
+                || screen instanceof KurumaMenuScreen || screen instanceof SeatScreen
+                || screen instanceof com.jdmmc.kurumamod.client.screen.MinimapEditScreen;
     }
 
     /** いま運転している車。運転していなければ null。 */

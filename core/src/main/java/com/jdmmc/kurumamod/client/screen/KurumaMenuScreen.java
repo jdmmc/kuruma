@@ -90,7 +90,7 @@ public class KurumaMenuScreen extends UiScreen {
      * ページにした。最後に開いたページを覚えておく（走りながら同じ項目を何度も触るので）。
      */
     private enum Page {
-        DISPLAY("display"), EFFECTS("effects"), GAUGES("gauges"), DRIVING("driving"), SOUND("sound"), CAMERA("camera"),
+        DISPLAY("display"), EFFECTS("effects"), GAUGES("gauges"), MINIMAP("minimap"), DRIVING("driving"), SOUND("sound"), CAMERA("camera"),
         /** 操作説明（キーの一覧）。右下の操作ヘルプと同じ中身。ヘルプを消した人もここで見られる */
         CONTROLS("controls"),
         /** サイトと Discord へのリンク（プレイヤーガイド・パック作成ガイド・Discord） */
@@ -213,6 +213,20 @@ public class KurumaMenuScreen extends UiScreen {
                         unit -> RaceText.translatable(unit.translationKey()));
                 slider("gauge_scale", 0.5, 2.0, ClientOptions.get().number("GAUGE_SCALE"));
                 slider("gauge_opacity", 0.15, 1.0, ClientOptions.get().number("GAUGE_OPACITY"));
+            }
+            case MINIMAP -> {
+                toggle("show_minimap", ClientOptions.get().bool("SHOW_MINIMAP"));
+                // 距離と大きさは 2 倍が意味を持つ量なので対数で割り当てる（整数で出る）
+                slider("minimap_range", 32.0, 256.0, true, ClientOptions.get().number("MINIMAP_RANGE"));
+                slider("minimap_size", 40.0, 240.0, true, ClientOptions.get().number("MINIMAP_SIZE"));
+                toggle("minimap_rotate", ClientOptions.get().bool("MINIMAP_ROTATE"));
+                // 置き場所はマウスでつかんで動かす（数字のスライダーでは決めにくい）
+                UiButton edit = UiButton.builder(RaceText.translatable("screen.kurumamod.menu.minimap.edit_open"),
+                                button -> RaceClient.get().setScreen(new MinimapEditScreen(parent)))
+                        .bounds(widgetLeft(), 0, widgetWidth(), 18)
+                        .build();
+                addRenderableWidget(edit);
+                rows.add(new Row(RaceText.translatable("screen.kurumamod.menu.minimap.edit"), edit, false));
             }
             case DRIVING -> toggle("virtual_walls", ClientOptions.get().bool("VIRTUAL_WALLS"));
             case SOUND -> {

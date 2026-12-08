@@ -286,6 +286,34 @@ public final class ClientConfig {
                     "短いほど軽い。光は距離の 2 乗で弱まるので、遠くはもともと暗い")
             .defineInRange("headlightRange", 150.0, 16.0, 192.0);
 
+    // ---- ミニマップ（道路だけを白い線で描く。置き場所と大きさは H の「ミニマップ」から動かす） ----
+
+    public static final ConfigSpec.BooleanValue SHOW_MINIMAP = BUILDER
+            .comment("乗っている間、ミニマップを出すかどうか。道路（タグ kurumamod:minimap_road。既定は Roads のアスファルト）だけを",
+                    "白い線で描く。範囲に道路が 1 つも無ければ出ない")
+            .define("showMinimap", true);
+
+    public static final ConfigSpec.DoubleValue MINIMAP_RANGE = BUILDER
+            .comment("ミニマップに出す距離 [ブロック]。地図の中心から縁まで。",
+                    "読み込まれているチャンクより遠くは、走って近づくまで出ない")
+            .defineInRange("minimapRange", 96.0, 32.0, 256.0);
+
+    public static final ConfigSpec.DoubleValue MINIMAP_SIZE = BUILDER
+            .comment("ミニマップの直径 [GUI の画素]")
+            .defineInRange("minimapSize", 80.0, 40.0, 240.0);
+
+    public static final ConfigSpec.DoubleValue MINIMAP_X = BUILDER
+            .comment("ミニマップの横の位置。0 で画面の左端、1 で右端")
+            .defineInRange("minimapX", 0.015, 0.0, 1.0);
+
+    public static final ConfigSpec.DoubleValue MINIMAP_Y = BUILDER
+            .comment("ミニマップの縦の位置。0 で画面の上端、1 で下端")
+            .defineInRange("minimapY", 0.03, 0.0, 1.0);
+
+    public static final ConfigSpec.BooleanValue MINIMAP_ROTATE = BUILDER
+            .comment("ミニマップを車の向きに合わせて回すか（進む向きが上）。切ると北が上")
+            .define("minimapRotate", true);
+
     public static final ConfigSpec SPEC = BUILDER.build();
 
     /** {@code config/} の中のファイル名。NeoForge の設定の仕組みを使っていた頃と同じ名前（それまでの値がそのまま読める）。 */
@@ -422,6 +450,17 @@ public final class ClientConfig {
     public static boolean headlightPackPreComposite = true;
     /** 照らす光の色。 */
     public static HeadlightColor headlightColor = HeadlightColor.HALOGEN;
+    /** ミニマップを出すか。 */
+    public static boolean showMinimap = true;
+    /** ミニマップに出す距離 [ブロック]。 */
+    public static double minimapRange = 96.0;
+    /** ミニマップの直径 [GUI の画素]。 */
+    public static double minimapSize = 80.0;
+    /** ミニマップの位置 0..1（動かせる幅に対する割合）。 */
+    public static double minimapX = 0.015;
+    public static double minimapY = 0.03;
+    /** ミニマップを車の向きに合わせて回すか。 */
+    public static boolean minimapRotate = true;
     /** 「光を描く台数」のこの値は無制限を意味する（スライダーの右端）。 */
     public static final int UNLIMITED_HEADLIGHT_CARS = 11;
 
@@ -499,6 +538,12 @@ public final class ClientConfig {
         headlightPackAdd = HEADLIGHT_PACK_ADD.get();
         headlightPackPreComposite = HEADLIGHT_PACK_PRE_COMPOSITE.get();
         headlightColor = HEADLIGHT_COLOR.get();
+        showMinimap = SHOW_MINIMAP.get();
+        minimapRange = MINIMAP_RANGE.get();
+        minimapSize = MINIMAP_SIZE.get();
+        minimapX = MINIMAP_X.get();
+        minimapY = MINIMAP_Y.get();
+        minimapRotate = MINIMAP_ROTATE.get();
     }
 
     /**

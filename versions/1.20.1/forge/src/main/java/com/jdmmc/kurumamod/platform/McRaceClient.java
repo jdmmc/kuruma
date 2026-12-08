@@ -62,6 +62,7 @@ public final class McRaceClient implements RaceClient {
         // 同じ機器へ力と振動を出す（この MOD はネイティブを持たず、呼びもしない）
         com.jdmmc.kurumamod.client.input.ControllerAddon.install(new ControllerDevice(), net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get());
         CarClient.set(new McCarClient());
+        com.jdmmc.kurumamod.client.hud.Minimap.setWorld(new McMinimapWorld());
         CarGhosts.install();
         com.jdmmc.kurumamod.client.CarClientDriver.install();
         RaceText.setResolver(text -> RaceTexts.of(text).getString());

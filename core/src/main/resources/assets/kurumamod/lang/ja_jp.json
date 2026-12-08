@@ -1174,5 +1174,18 @@
   "race.kurumamod.notice_disqualified_sub": "レース中に車がレギュレーションの外へ出たため（別の車への乗り換えなど）",
   "race.kurumamod.notice_kicked": "エントリーが取り消されました",
   "race.kurumamod.notice_kicked_sub": "%s が外しました",
-  "race.kurumamod.countdown_aborted": "エントリーがいなくなったため、スタートを取りやめました"
+  "race.kurumamod.countdown_aborted": "エントリーがいなくなったため、スタートを取りやめました",
+  "screen.kurumamod.menu.section.minimap": "ミニマップ",
+  "config.kurumamod.show_minimap": "ミニマップを表示",
+  "config.kurumamod.show_minimap.tooltip": "乗っている間、道路だけを白い線で描いた地図を出します。Roads のアスファルトを道路として拾います。範囲に道路が無ければ出ません",
+  "config.kurumamod.minimap_range": "ミニマップの距離",
+  "config.kurumamod.minimap_range.tooltip": "地図の中心から縁までの距離（ブロック）。読み込まれているチャンクより遠くは、走って近づくまで出ません",
+  "config.kurumamod.minimap_size": "ミニマップの大きさ",
+  "config.kurumamod.minimap_size.tooltip": "地図の直径です。「位置と大きさ」の画面でも、角をつかんで変えられます",
+  "config.kurumamod.minimap_rotate": "進む向きを上にする",
+  "config.kurumamod.minimap_rotate.tooltip": "地図を車の向きに合わせて回します。切ると北が上のまま、矢印が回ります",
+  "screen.kurumamod.menu.minimap.edit": "位置と大きさ",
+  "screen.kurumamod.menu.minimap.edit_open": "動かす",
+  "screen.kurumamod.minimap_edit.title": "ミニマップの位置と大きさ",
+  "screen.kurumamod.minimap_edit.hint": "つかんで移動  右下の角かホイールで大きさ"
 }
