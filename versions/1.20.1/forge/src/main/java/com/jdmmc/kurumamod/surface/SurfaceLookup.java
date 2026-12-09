@@ -39,7 +39,18 @@ public final class SurfaceLookup {
     /** ミニマップに道路として描くブロック（既定は Roads のアスファルト。カーパックやデータパックが足せる）。 */
     private static final TagKey<Block> MINIMAP_ROAD = BlockTags.create(new ResourceLocation(Kurumamod.MODID, "minimap_road"));
 
+    /**
+     * 車には背の高い壁として当てるブロック（既定は Roads のガードレール。カーパックやデータパックが足せる）。
+     * 当たりの形は {@code BlockField#addBarrier}。
+     */
+    private static final TagKey<Block> TALL_BARRIER = BlockTags.create(new ResourceLocation(Kurumamod.MODID, "tall_barrier"));
+
     private SurfaceLookup() {
+    }
+
+    /** そのブロックを、車には背の高い壁として当てるか（タグ {@code kurumamod:tall_barrier}）。 */
+    public static boolean isTallBarrier(BlockState state) {
+        return state.is(TALL_BARRIER);
     }
 
     /** そのブロックをミニマップに道路として描くか（タグ {@code kurumamod:minimap_road}）。 */

@@ -1,0 +1,6 @@
+{
+	"replace": false,
+	"values": [
+		{ "id": "roads:guardrail", "required": false }
+	]
+}

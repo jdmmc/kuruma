@@ -94,6 +94,11 @@ public final class CarBody {
      * ハーフブロック（0.5m）を含み、1 ブロックは含まない。
      */
     public static final double STEP_LIFT = 0.55;
+    /**
+     * 斜めの向きで受けた当たりが、横の速さから作ってよい上向きの速さ [m/s]（{@link #flattenSlope}）。
+     * 前の斜面で言うと 15km/h までは今までどおり乗り上げ、それより速いぶんは水平へ寝かせる。
+     */
+    private static final double SLOPE_LIFT_MAX = 2.0;
     /** 車輪の地面とほぼ同じ高さのブロックは低い段に含めない [m]（平らな地面は今どおり硬く受ける）。 */
     private static final double STEP_MIN = 0.02;
     /**
@@ -442,7 +447,11 @@ public final class CarBody {
         double stepBase = Math.cos(state.pitch) * Math.cos(state.roll) >= STEP_UPRIGHT_MIN
                 ? stepBase(ground) : Double.NEGATIVE_INFINITY;
         VirtualWalls virtual = virtualWallsEnabled ? virtualWalls(field, x, z, carFloor(ground)) : VirtualWalls.NONE;
-        List<Contact> contacts = findContacts(x, y, z, ax, field, stepBase, virtual);
+        // 低い段の下限は、いちばん低い輪の地面から測る（上限はいちばん高い輪から）。両方をいちばん高い輪から
+        // 測ると、ハーフの段へ斜めに入って前輪が 1 本先に乗った時点でハーフが「平らな地面」になり、まだ下にいる
+        // 側の斜面が縁に硬く当たって車が飛んだ（20 度の斜めで 72km/h なら 2.6m 跳ねてロール 66 度）
+        double stepFloor = stepBase > Double.NEGATIVE_INFINITY ? carFloor(ground) : stepBase;
+        List<Contact> contacts = findContacts(x, y, z, ax, field, stepFloor, stepBase, virtual);
         addBottomOutContacts(contacts, spec, state, ground, x, z);
         double[] span = Double.isNaN(tireInner) ? defaultTireSpan(spec) : new double[]{tireInner, tireOuter};
         addTireContacts(contacts, spec, state, x, z, field, virtual, span[0], span[1]);
@@ -475,6 +484,8 @@ public final class CarBody {
         for (int i = 0; i < n; i++) {
             Contact c = contacts.get(i);
             arms[i] = new double[]{c.px - x, c.py - y, c.pz - z};
+            c = flattenSlope(c, pointVelocity(v, w, rotAxes, arms[i]));
+            contacts.set(i, c);
             double[] dir = {c.nx, c.ny, c.nz};
             normalMass[i] = effectiveMass(arms[i], dir, rotAxes, inertia, mass);
             double approach = -dot(pointVelocity(v, w, rotAxes, arms[i]), dir);
@@ -547,6 +558,34 @@ public final class CarBody {
         state.pitchRate = w[1];
         state.rollRate = w[2];
         return result;
+    }
+
+    /**
+     * 斜めの向きで受けた車体の当たりを、速いときだけ水平へ寝かせる。
+     *
+     * <p>車体は緩衝のない硬い箱なので、前後の下の斜面が段の縁に当たると、近づく速さがまるごと斜面の向き
+     * （後ろ上）に打ち消され、<b>前向きの速さの約半分が 1 刻みで上向きの速さに変わる</b>。0.75 ブロックの段へ
+     * 108km/h で入ると 1 ティックで上向き 6.4m/s、5.7m 飛んで縦に 1 回転した（162km/h で 15m）。実車は
+     * バンパーが潰れてそこまで持ち上がらない。</p>
+     *
+     * <p>横の速さから生まれる上向きの速さが {@link #SLOPE_LIFT_MAX} を超えるぶんは、向きの上成分を削って
+     * 水平へ寄せる。遅ければ今までどおり斜面で乗り上げ、速ければ壁と同じ正面衝突になる。真上・真横の向き
+     * （床・壁・低い段）と、落ちてきて当たるぶん（縦の速さ）には触れない。</p>
+     *
+     * @param pointVelocity 当たった点の速度（ワールド）
+     */
+    private static Contact flattenSlope(Contact c, double[] pointVelocity) {
+        if (c.kind() != Kind.BODY || c.depth() < 0.0 || c.ny() <= 1.0e-3 || c.ny() >= 0.999) {
+            return c;
+        }
+        double closing = -(pointVelocity[0] * c.nx() + pointVelocity[2] * c.nz());
+        double lift = closing * c.ny();
+        if (lift <= SLOPE_LIFT_MAX) {
+            return c;
+        }
+        double ny = c.ny() * SLOPE_LIFT_MAX / lift;
+        double length = Math.sqrt(c.nx() * c.nx() + ny * ny + c.nz() * c.nz());
+        return new Contact(c.px(), c.py(), c.pz(), c.nx() / length, ny / length, c.nz() / length, c.depth(), c.kind());
     }
 
     /**
@@ -889,7 +928,7 @@ public final class CarBody {
     }
 
     private List<Contact> findContacts(double x, double y, double z, double[][] ax, BlockField field,
-                                       double stepBase, VirtualWalls virtual) {
+                                       double stepFloor, double stepBase, VirtualWalls virtual) {
         List<Contact> out = new ArrayList<>();
         double[] reach = bounds(x, y, z, ax);
         double[][] corners = corners();
@@ -956,7 +995,7 @@ public final class CarBody {
             if (separated || bestNormal == null || bestDepth > MAX_DEPTH) {
                 continue;
             }
-            if (box[4] > stepBase + STEP_MIN && box[4] <= stepBase + STEP_LIFT) {
+            if (box[4] > stepFloor + STEP_MIN && box[4] <= stepBase + STEP_LIFT) {
                 addLiftContacts(out, box, samplePoints, x, y, z, ax);
                 continue;
             }
@@ -1080,6 +1119,37 @@ public final class CarBody {
     }
 
     /**
+     * 段の形を見るときに、周りのマスを「壁」と数えるための 2 つ目の高さ（{@link #wallAt}）。{@code box} の列が
+     * 天面の 0.5m 上まで続いていればその高さ、続いていなければ NaN（2 つ目は見ない）。
+     *
+     * <p>段の形は、ブロックの真ん中の高さで周りのマスが埋まっているかで見ていた。壁の前に<b>低い層ブロック
+     * （roads の路肩や路面。坂では 1/16 ずつ高さが変わる）</b>が並ぶと、半ブロックより高いものが「手前の段」
+     * 「壁から飛び出した柱」「面を塞ぐ隣のブロック」に数えられ、壁から路肩へ張り出した見えない壁ができる一方、
+     * 本物の段の線は消えた（段 4 マスの壁に坂の路肩を並べると、正しい線 44 本が 1 本になり、路肩の上に
+     * 壁と平行な線が 7 本）。壁は 2 ブロック以上立ち上がったもの（{@link #wallFace}）なので、見えない壁を
+     * 作る段（列のいちばん下）の天面の 0.5m 上は必ず埋まっている。そこも埋まっているマスだけを壁と数える。</p>
+     */
+    private static double wallProbe(double[] box, BlockField field) {
+        double high = box[4] + 0.5;
+        return field.solidAt((box[0] + box[3]) / 2.0, high, (box[2] + box[5]) / 2.0) ? high : Double.NaN;
+    }
+
+    /** 点のマスが壁か。高さ {@code y} と、{@code high}（{@link #wallProbe}。NaN なら見ない）の両方で埋まっていること。 */
+    private static boolean wallAt(BlockField field, double x, double y, double z, double high) {
+        return field.solidAt(x, y, z) && (Double.isNaN(high) || field.solidAt(x, high, z));
+    }
+
+    /** 段の面として見るとき、ブロックの水平な面（外向き n）の外が空いているか。低いブロックは塞ぐものに数えない。 */
+    private static boolean stepFaceIsOpen(double[] box, double[] n, BlockField field, double high) {
+        double cx = (box[0] + box[3]) / 2.0;
+        double cy = (box[1] + box[4]) / 2.0;
+        double cz = (box[2] + box[5]) / 2.0;
+        double hx = (box[3] - box[0]) / 2.0;
+        double hz = (box[5] - box[2]) / 2.0;
+        return !wallAt(field, cx + n[0] * (hx + 0.02), cy, cz + n[2] * (hz + 0.02), high);
+    }
+
+    /**
      * 見えない壁 1 枚。階段状の壁（斜めの道の壁）や壁から飛び出した柱の、<b>張り出しの角どうしを結んだ線</b>
      * （{@code (cx, cz)} から {@code (ex, ez)}）と、本物の壁との間を埋める。
      *
@@ -1174,9 +1244,10 @@ public final class CarBody {
         Map<double[], List<double[]>> stepFaces = new IdentityHashMap<>();
         Set<Long> tried = new HashSet<>();
         for (double[] box : field.boxes()) {
+            double high = wallProbe(box, field);
             for (int f = 0; f < HORIZONTAL_FACES.length; f++) {
                 double[] n = HORIZONTAL_FACES[f];
-                if (!facesCar(box, n, carX, carZ) || !faceIsOpen(box, n, field)) {
+                if (!facesCar(box, n, carX, carZ) || !stepFaceIsOpen(box, n, field, high)) {
                     continue;
                 }
                 addStep(walls, stepFaces, tried, box, f, field, carX, carZ, carFloor);
@@ -1191,8 +1262,8 @@ public final class CarBody {
                     for (int k = 1; k <= VIRTUAL_WALL_REACH; k++) {
                         double wx = cx + dx * k;
                         double wz = cz + dz * k;
-                        // 道の側にブロックが出てきたら、それが段の角（その面は来た向きを向く）
-                        if (field.solidAt(wx + n[0], cy, wz + n[2])) {
+                        // 道の側に壁が出てきたら、それが段の角（その面は来た向きを向く）。低いブロックは角ではない
+                        if (wallAt(field, wx + n[0], cy, wz + n[2], high)) {
                             int back = faceIndex(-dx, -dz);
                             double[] corner = field.boxAt(wx + n[0], cy, wz + n[2]);
                             if (corner == null) {
@@ -1292,10 +1363,11 @@ public final class CarBody {
             return;
         }
         double[] n = HORIZONTAL_FACES[f];
-        if (!faceIsOpen(box, n, field)) {
+        double high = wallProbe(box, field);
+        if (!stepFaceIsOpen(box, n, field, high)) {
             return;
         }
-        double[] step = staircaseStep(box, n, field);
+        double[] step = staircaseStep(box, n, field, high);
         if (step == null) {
             return;
         }
@@ -1484,6 +1556,7 @@ public final class CarBody {
     /**
      * 階段状の壁の段の面なら {@code {tx, tz, L, 柱の間}}（手前の段がずれている横の向き、手前の段の長さ、
      * 壁から飛び出した柱なら手前の柱までのマス数。柱でなければ 0）。そうでなければ null。
+     * 周りのマスが壁かどうかは {@link #wallAt} で見る（{@code high} は {@link #wallProbe}）。
      *
      * <p><b>壁から飛び出した柱は、手前の柱の先端と結ぶ。</b>柱の手前も壁が続いているので、柱だけを見ると
      * 「段の長さ 8 マスの階段」になり、柱の 8 マス手前から 1 マスせり出す坂の壁ができて、壁に沿って走る車が
@@ -1492,7 +1565,7 @@ public final class CarBody {
      * <b>ひとりで立っている柱どうしは結ばない</b>（後ろに壁が続いていないので、ここには来ない）——
      * 柱と柱の間を通れなくなる。</p>
      */
-    private static double[] staircaseStep(double[] box, double[] n, BlockField field) {
+    private static double[] staircaseStep(double[] box, double[] n, BlockField field, double high) {
         if (n[1] != 0) {
             return null;
         }
@@ -1507,17 +1580,17 @@ public final class CarBody {
             double tx = -n[2] * sign;
             double tz = n[0] * sign;
             // 張り出しの角: 反対側（-t）の横の面が空いていること
-            if (field.solidAt(cx - tx * (ht + 0.5), cy, cz - tz * (ht + 0.5))) {
+            if (wallAt(field, cx - tx * (ht + 0.5), cy, cz - tz * (ht + 0.5), high)) {
                 continue;
             }
             // 手前に柱があるか。後ろの壁（t 側）が続いている間に、柱の列（-t 側）にブロックが出てきたら柱
             for (int k = 1; k <= PILLAR_MAX_GAP; k++) {
                 double qx = cx + n[0] * (hn + k - 0.5) + tx * (ht + 0.5);
                 double qz = cz + n[2] * (hn + k - 0.5) + tz * (ht + 0.5);
-                if (!field.solidAt(qx, cy, qz)) {
+                if (!wallAt(field, qx, cy, qz, high)) {
                     break;
                 }
-                if (field.solidAt(qx - tx, cy, qz - tz)) {
+                if (wallAt(field, qx - tx, cy, qz - tz, high)) {
                     if (k > 1) {
                         return new double[]{tx, tz, 0, k - 1};
                     }
@@ -1529,7 +1602,7 @@ public final class CarBody {
                 double qx = cx + n[0] * (hn + k - 0.5) + tx * (ht + 0.5);
                 double qz = cz + n[2] * (hn + k - 0.5) + tz * (ht + 0.5);
                 // 手前の段のマスが壁で、その -t 側（道の側）が空いている
-                if (!field.solidAt(qx, cy, qz) || field.solidAt(qx - tx, cy, qz - tz)) {
+                if (!wallAt(field, qx, cy, qz, high) || wallAt(field, qx - tx, cy, qz - tz, high)) {
                     break;
                 }
                 run++;

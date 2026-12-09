@@ -51,6 +51,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -66,6 +67,7 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -80,8 +82,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * ドライブ可能な車両エンティティ。
@@ -742,12 +746,66 @@ public class CarEntity extends Entity implements IEntityAdditionalSpawnData, Car
         return BlockField.outsideBorder(border, x, z);
     }
 
+    /**
+     * 範囲 {@code area} にある、車には背の高い壁として当てるブロック（{@link SurfaceLookup#isTallBarrier}。
+     * roads のガードレール）を壁として足す。足したマスを返す。
+     *
+     * <p>壁は置いたマスから上へ伸びるので、範囲の下の {@link BlockField#BARRIER_HEIGHT} ブロックも見る。</p>
+     */
+    private Set<Long> addBarriers(BlockField field, AABB area) {
+        Set<Long> cells = new HashSet<>();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int minY = Mth.floor(area.minY) - (BlockField.BARRIER_HEIGHT - 1);
+        for (int bx = Mth.floor(area.minX); bx <= Mth.floor(area.maxX); bx++) {
+            for (int bz = Mth.floor(area.minZ); bz <= Mth.floor(area.maxZ); bz++) {
+                for (int by = minY; by <= Mth.floor(area.maxY); by++) {
+                    double bottom = barrierBottom(pos.set(bx, by, bz));
+                    if (bottom != Double.POSITIVE_INFINITY) {
+                        field.addBarrier(bx, by, bz, bottom);
+                        cells.add(BlockPos.asLong(bx, by, bz));
+                    }
+                }
+            }
+        }
+        return cells;
+    }
+
+    /** {@code pos} が背の高い壁として当てるブロックなら、その形の下端（ワールド）。違えば正の無限大。 */
+    private double barrierBottom(BlockPos pos) {
+        BlockState state = level().getBlockState(pos);
+        if (state.isAir() || !SurfaceLookup.isTallBarrier(state)) {
+            return Double.POSITIVE_INFINITY;
+        }
+        VoxelShape shape = state.getCollisionShape(level(), pos);
+        return shape.isEmpty() ? Double.POSITIVE_INFINITY : pos.getY() + shape.min(Direction.Axis.Y);
+    }
+
+    /** 範囲の外を引いた、背の高い壁の下端（{@link #barrierBottom}）。1 ティックの間だけ覚えておく。 */
+    private final Map<Long, Double> outsideBarriers = new HashMap<>();
+
+    /** 点が背の高い壁（{@link BlockField#addBarrier}）の中か。範囲の外を聞かれたときに使う。 */
+    private boolean insideBarrier(double x, double y, double z) {
+        int bx = Mth.floor(x);
+        int by = Mth.floor(y);
+        int bz = Mth.floor(z);
+        // 形がマスより下へはみ出していることがあるので、1 つ上のマスから見る
+        for (int cy = by + 1; cy > by - BlockField.BARRIER_HEIGHT; cy--) {
+            int cellY = cy;
+            double bottom = outsideBarriers.computeIfAbsent(BlockPos.asLong(bx, cy, bz),
+                    key -> barrierBottom(new BlockPos(bx, cellY, bz)));
+            if (bottom != Double.POSITIVE_INFINITY && BlockField.insideBarrier(y, cy, bottom)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 当たり判定の箱の範囲の外を引いたブロックの形。1 ティックの間だけ覚えておく。 */
     private final Map<Long, VoxelShape> outsideShapes = new HashMap<>();
 
     /** 点がブロックの当たり判定の中か。当たり判定の箱の範囲の外を聞かれたときに使う。 */
     private boolean solidOutside(double x, double y, double z) {
-        if (outsideBorder(x, z)) {
+        if (outsideBorder(x, z) || insideBarrier(x, y, z)) {
             return true;
         }
         BlockPos pos = BlockPos.containing(x, y, z);
@@ -1618,14 +1676,22 @@ public class CarEntity extends Entity implements IEntityAdditionalSpawnData, Car
     @Override
     public void collectBlocks(BlockField field, double[] area, double x, double z) {
         AABB box = new AABB(area[0], area[1], area[2], area[3], area[4], area[5]);
+        Set<Long> barriers = addBarriers(field, box);
         for (VoxelShape shape : level().getBlockCollisions(this, box)) {
             for (AABB b : shape.toAabbs()) {
+                // 背の高い壁にしたブロック自身の形は足さない（細い箱が壁の中に残る）。形はマスより下へ
+                // はみ出すことがあるので、天面のすぐ下でマスを決める
+                if (!barriers.isEmpty() && barriers.contains(BlockPos.asLong(Mth.floor((b.minX + b.maxX) / 2.0),
+                        Mth.floor(b.maxY - 1.0e-3), Mth.floor((b.minZ + b.maxZ) / 2.0)))) {
+                    continue;
+                }
                 field.add(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
             }
         }
         addWorldBorder(field, box, x, z);
         // 範囲の外は、聞かれたときにワールドを引く（見えない壁の端の角を、壁に沿って探すため）
         outsideShapes.clear();
+        outsideBarriers.clear();
         field.setOutside(new double[]{box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ},
                 this::solidOutside);
     }

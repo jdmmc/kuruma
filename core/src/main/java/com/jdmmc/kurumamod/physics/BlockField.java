@@ -83,6 +83,37 @@ public final class BlockField {
         }
     }
 
+    /**
+     * 背の高い壁として当てるブロック（タグ {@code kurumamod:tall_barrier}。roads のガードレール）を、
+     * 置いたマスから何ブロックの高さまで壁にするか。
+     */
+    public static final int BARRIER_HEIGHT = 5;
+
+    /**
+     * マス {@code (x, y, z)} に置かれたブロックを、背の高い壁として足す。<b>横はマスいっぱい、上は
+     * {@link #BARRIER_HEIGHT} ブロックまで、1 ブロックずつ積んだ箱</b>にする。ブロック自身の形の箱は足さないこと。
+     *
+     * <p>ガードレールは高さ 1 ブロック・厚さ 4/16 で、そのままだと斜めの道に沿った階段がならされず
+     * （{@code CarBody} の見えない壁は 2 ブロック以上立ち上がった壁だけ）、跳ねた車は乗り越える。
+     * 細い形のまま高さだけ伸ばしても、段の形を見る側がマスいっぱいのブロックを前提にしているので
+     * 見えない壁はできなかった（段 2・4・8 マス、斜め隣・4 連結のどれも 0 本）。1 本の箱にしても、
+     * 面の前の地面を天面から 4m しか探さないので届かない。積んだブロックの壁と同じ形にしておけば、
+     * 今ある壁の扱いがそのまま効く。</p>
+     *
+     * @param bottom ブロックの形の下端（ワールド）。下の層ブロックに合わせてマスより下がっていることがある
+     */
+    public void addBarrier(int x, int y, int z, double bottom) {
+        add(x, Math.min(bottom, y), z, x + 1, y + 1, z + 1);
+        for (int level = 1; level < BARRIER_HEIGHT; level++) {
+            add(x, y + level, z, x + 1, y + level + 1, z + 1);
+        }
+    }
+
+    /** 高さ {@code py} が、マスの高さ {@code y} に置かれた背の高い壁（{@link #addBarrier}）の中か。 */
+    public static boolean insideBarrier(double py, int y, double bottom) {
+        return py > Math.min(bottom, y) && py < y + BARRIER_HEIGHT;
+    }
+
     public List<double[]> boxes() {
         return boxes;
     }
