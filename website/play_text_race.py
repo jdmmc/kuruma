@@ -347,7 +347,7 @@ HELP = [
             (("Match the car packs", "カーパックも揃える"), ("Install the same car packs as the server, so cars and parts look right.", "車と部品が正しく見えるように、サーバーと同じカーパックを入れます。")),
             (("Fabric needs Fabric API", "Fabric は Fabric API が要る"), ("On Fabric, Fabric API must be installed too.", "Fabric では、Fabric API も入れる必要があります。")),
         ],
-        "related": [("start.html#download", ("Download", "ダウンロード"))],
+        "related": [("download.html", ("Download", "ダウンロード"))],
     },
     {
         "id": "pulled",
@@ -389,7 +389,7 @@ SERVER = [
             (("One pack file for all", "パックのファイルは共通"), ("The same car pack jar works on every Minecraft version and loader.", "カーパックの jar は、どの版・どのローダーでも同じものが使えます。")),
             (("26.3 starts with a whitelist", "26.3 はホワイトリストが有効"), ("A 26.3 dedicated server has its whitelist on by default.", "26.3 の専用サーバーは、最初からホワイトリストが有効になっています。")),
         ],
-        "related": [("start.html#download", ("Download", "ダウンロード"))],
+        "related": [("download.html", ("Download", "ダウンロード"))],
     },
     {
         "id": "course",

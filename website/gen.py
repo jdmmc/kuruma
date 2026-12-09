@@ -30,9 +30,12 @@ CF_DREAM_DRIFT = "https://www.curseforge.com/minecraft/mc-mods/dream-drift-pack"
 GUIDE = "guide.html"
 DISCORD = "https://discord.gg/q3YNqaveRd"
 X = "https://x.com/kurumamod"
-# 寄付の窓口。MOD は無料のままで、寄付は任意（特典は付けない）
+# 寄付の窓口。MOD は無料のままで、寄付は任意（特典は付けない）。ロゴは Simple Icons の Ko-fi
 KOFI = "https://ko-fi.com/jdmmc"
-ICON_KOFI = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2.5v2M12 2.5v2"/></svg>'
+# Ko-fi の公式のボタン（Widget_2）。id と色は Ko-fi の管理画面が出したコードのまま
+KOFI_ID = "B6Q52B1A8T"
+KOFI_COLOR = "#72a4f2"
+ICON_KOFI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg>'
 # 公開先。OGP の画像とページの URL は絶対 URL でないと X や Discord が読めない
 SITE = "https://kuruma.jdm-mc.com/"
 DEFAULT_DESC = "A driving mod for Minecraft with real car physics: suspension, weight transfer, tyre grip, engine and gearbox. Minecraft 1.20.1, 1.21.1 and 26.3 on Forge, NeoForge and Fabric."
@@ -106,7 +109,6 @@ HEADER = f"""<header class="bar">
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-links" aria-label="Menu / メニュー"><span></span></button>
       <div class="menu-links" id="menu-links">
         <a href="index.html">{T("Home", "トップ")}</a>
-        <a href="start.html">{T("Get started", "はじめかた")}</a>
         <a href="features.html">{T("Features", "特徴")}</a>
         <a href="race.html">{T("Racing", "レース")}</a>
         <a href="shaders.html">{T("Shaders", "シェーダー")}</a>
@@ -120,7 +122,7 @@ HEADER = f"""<header class="bar">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9s1.3-6.4 3.9-9z"/></svg>
         <span class="lang-t" data-l="en">日本語</span><span class="lang-t" data-l="ja">English</span>
       </button>
-      <a class="dl" href="start.html#download" aria-label="Download / ダウンロード"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="dl-t">{T("Download", "ダウンロード")}</span></a>
+      <a class="dl" href="download.html" aria-label="Download / ダウンロード"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="dl-t">{T("Download", "ダウンロード")}</span></a>
     </div>
   </div>
 </header>
@@ -130,9 +132,9 @@ FOOTER = f"""<footer>
   <div class="wrap">
     <a class="wordmark" href="index.html">KURUMA</a>
     <div class="cols">
-      <div><h4>KurumaMod</h4><ul><li><a href="index.html">{T("Home", "トップ")}</a></li><li><a href="start.html">{T("Get started", "はじめかた")}</a></li><li><a href="features.html">{T("Features", "特徴")}</a></li><li><a href="race.html">{T("Racing", "レース")}</a></li><li><a href="shaders.html">{T("Shaders", "シェーダー")}</a></li><li><a href="play.html">{T("Player Guide", "プレイヤーガイド")}</a></li></ul></div>
+      <div><h4>KurumaMod</h4><ul><li><a href="index.html">{T("Home", "トップ")}</a></li><li><a href="download.html">{T("Download", "ダウンロード")}</a></li><li><a href="features.html">{T("Features", "特徴")}</a></li><li><a href="race.html">{T("Racing", "レース")}</a></li><li><a href="shaders.html">{T("Shaders", "シェーダー")}</a></li><li><a href="play.html">{T("Player Guide", "プレイヤーガイド")}</a></li></ul></div>
       <div><h4>{T("Car Pack Guide", "作成ガイド")}</h4><ul><li><a href="guide.html">{T("Overview", "はじめに")}</a></li><li><a href="guide-prep.html">{T("Setup", "準備")}</a></li><li><a href="guide-car.html">{T("Car", "車")}</a></li><li><a href="guide-parts.html">{T("Parts", "パーツ")}</a></li><li><a href="guide-wheel.html">{T("Wheel", "ホイール")}</a></li><li><a href="guide-tire.html">{T("Tyre", "タイヤ")}</a></li><li><a href="guide-ship.html">{T("Shipping", "配布")}</a></li></ul></div>
-      <div><h4>{T("Download", "ダウンロード")}</h4><ul><li><a href="start.html#download">{T("KurumaMod jars", "KurumaMod の jar")}</a></li><li><a href="{CF}">CurseForge</a></li><li><a href="{MR}">Modrinth</a></li><li><a href="{CF_BASIC}">Basic Car Pack</a></li><li><a href="{CF_EXAMPLE}">Example Car Pack</a></li></ul></div>
+      <div><h4>{T("Download", "ダウンロード")}</h4><ul><li><a href="download.html">{T("KurumaMod jars", "KurumaMod の jar")}</a></li><li><a href="{CF}">CurseForge</a></li><li><a href="{MR}">Modrinth</a></li><li><a href="{CF_BASIC}">Basic Car Pack</a></li><li><a href="{CF_EXAMPLE}">Example Car Pack</a></li></ul></div>
       <div><h4>{T("Community", "コミュニティ")}</h4><ul><li><a href="{DISCORD}">Discord</a></li><li><a href="{X}">X @kurumamod</a></li><li><a href="{KOFI}">{T("Support on Ko-fi", "Ko-fi で支援する")}</a></li></ul></div>
     </div>
     <div class="legal">
@@ -329,7 +331,7 @@ def dl_modal():
   <label><span>Minecraft</span><select id="dl-mc" autofocus></select></label>
   <label><span>{T("Mod loader", "MOD ローダー")}</span><select id="dl-loader"></select></label>
   <p class="need" id="dl-need"></p>
-  <a class="btn" id="dl-go" href="start.html#download">{ICON_DL}{T("Direct download", "直接ダウンロード")}</a>
+  <a class="btn" id="dl-go" href="download.html#download">{ICON_DL}{T("Direct download", "直接ダウンロード")}</a>
   <div class="or">{T("or", "または")}</div>
   <a class="btn outline" href="{CF}" target="_blank" rel="noopener" data-via="curseforge">{ICON_CF}{T("Download on CurseForge", "CurseForge でダウンロード")}</a>
   <a class="btn outline" href="{MR}" target="_blank" rel="noopener" data-via="modrinth">{ICON_MR}{T("Download on Modrinth", "Modrinth でダウンロード")}</a>
@@ -512,7 +514,7 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
       <h1 class="brand" aria-label="KurumaMod">KURUMA</h1>
       <p>{T("Real car physics, in Minecraft.", "Minecraft で、本格物理のドライブを。")}</p>
       <div class="cta">
-        <a class="btn light arrow" href="start.html#download">{T("Download", "ダウンロード")}</a>
+        <a class="btn light arrow" href="download.html">{T("Download", "ダウンロード")}</a>
       </div>
     </div>
   </div>
@@ -583,7 +585,7 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
       <li><h3>{T("Put it in mods/", "mods に入れる")}</h3><p>{T("Add the Basic Car Pack too if you want the 911 and the Prado.", "911 とプラドに乗るなら、Basic Car Pack も一緒に。")}</p></li>
       <li><h3>{T("Place a car and get in", "車を置いて、乗る")}</h3><p>{T("Take a car from the KurumaMod creative tab, right-click the ground to place it, then right-click the car.", "クリエイティブの KurumaMod タブから車を取り、地面を右クリックで置いて、車を右クリックで乗ります。")}</p></li>
     </ol>
-    <div class="cta-row"><a class="btn arrow" href="start.html#download">{T("Download", "ダウンロード")}</a></div>
+    <div class="cta-row"><a class="btn arrow" href="download.html">{T("Download", "ダウンロード")}</a></div>
   </div>
 </section>
 
@@ -593,7 +595,7 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
     <p class="lead">{T("A car pack is a single jar. Put it in mods/ and the cars are there.", "カーパックは jar ひとつ。mods に入れるだけで車が増えます。")}</p>
     <div class="packs four">
       <a class="pack" href="{CF_BASIC}"><small>{T("Official", "公式")}</small><h3>Basic Car Pack</h3><p>{T("Adds the Porsche 911 and the Toyota Land Cruiser Prado.", "ポルシェ 911 とトヨタ ランドクルーザー プラドを追加します。")}</p><span class="go">CurseForge</span></a>
-      <a class="pack" href="start.html#carpacks"><small>{T("Community", "コミュニティ")}</small><h3>{T("Community car packs", "コミュニティのカーパック")}</h3><p>{T("Car packs made by players.", "プレイヤーが作ったカーパック。")}</p><span class="go">{T("See car packs", "カーパックを見る")}</span></a>
+      <a class="pack" href="download.html#carpacks"><small>{T("Community", "コミュニティ")}</small><h3>{T("Community car packs", "コミュニティのカーパック")}</h3><p>{T("Car packs made by players.", "プレイヤーが作ったカーパック。")}</p><span class="go">{T("See car packs", "カーパックを見る")}</span></a>
       <a class="pack" href="{GUIDE}"><small>{T("Create", "作る")}</small><h3>{T("Car pack guide", "カーパック作成ガイド")}</h3><p>{T("Build your own car in Blender. No coding, and no Blender experience needed.", "Blender で自分の車を作る。コードは不要、Blender 未経験でも大丈夫。")}</p><span class="go">{T("Read the guide", "ガイドを読む")}</span></a>
       <a class="pack" href="{CF_EXAMPLE}"><small>{T("Template", "ひな型")}</small><h3>Example Car Pack</h3><p>{T("A sample car and wheels to copy as your starting point. No credit required.", "土台にできるサンプルの車とホイール。クレジット表記も不要です。")}</p><span class="go">CurseForge</span></a>
     </div>
@@ -607,7 +609,7 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
         <div class="eyebrow">{T("What's new", "新着")}</div>
         <h2 class="title">KurumaMod 2.2.0</h2>
         <p>{T("Feel the road through your controller: gamepad rumble, force feedback on every version with new effects, and glTF cars with animations.", "コントローラーで路面を感じる。パッドの振動、すべての版でのフォースフィードバックと新しいエフェクト、glTF の車とアニメーション。")}</p>
-        <div class="cta-row"><a class="btn arrow" href="start.html#download">{T("Download", "ダウンロード")}</a></div>
+        <div class="cta-row"><a class="btn arrow" href="download.html">{T("Download", "ダウンロード")}</a></div>
       </div>
       <dl class="news-list">{news}</dl>
     </div>
@@ -702,7 +704,7 @@ page("features.html", "Features | KurumaMod", "特徴 | KurumaMod", f"""
       <a href="#offroad">{T("Off-road", "オフロード")}</a>
       <a href="#controls">{T("Controls", "操作")}</a>
     </nav>
-    <a class="btn" href="start.html#download">{T("Download", "ダウンロード")}</a>
+    <a class="btn" href="download.html">{T("Download", "ダウンロード")}</a>
   </div>
 </div>
 
@@ -775,7 +777,7 @@ page("features.html", "Features | KurumaMod", "特徴 | KurumaMod", f"""
 """)
 
 
-# ---------- はじめかた ----------
+# ---------- ダウンロード（以前の start.html） ----------
 guide_en = f'Follow the <a href="{GUIDE}">car pack guide</a> and start from the <a href="{CF_EXAMPLE}">Example Car Pack</a>. No coding, and no credit required.'
 guide_ja = f'<a href="{GUIDE}">カーパック作成ガイド</a>を見ながら、<a href="{CF_EXAMPLE}">Example Car Pack</a> をひな型に。コードは不要、クレジット表記も不要です。'
 
@@ -893,7 +895,7 @@ page("race.html", "Racing | KurumaMod", "レース | KurumaMod", f"""
       <a href="#hud">{T("On track", "走行中")}</a>
       <a href="#timeattack">{T("Time attack", "タイムアタック")}</a>
     </nav>
-    <a class="btn" href="start.html#download">{T("Download", "ダウンロード")}</a>
+    <a class="btn" href="download.html">{T("Download", "ダウンロード")}</a>
   </div>
 </div>
 
@@ -1003,8 +1005,8 @@ page("thanks.html", "Thank you for downloading | KurumaMod", "ダウンロード
     <p class="lead" id="thanks-file" data-files="{html.escape(json.dumps([dl_name(b[0], b[1]) for b in DL_BUILDS]))}">{T("Your download should start in a moment.", "まもなくダウンロードが始まります。")} <code id="thanks-name"></code></p>
     <p class="lead" id="thanks-via" data-curseforge="{CF}" data-modrinth="{MR}">{T('The <b></b> page has opened in a new tab. Download KurumaMod there.', '<b></b> のページを新しいタブで開きました。そちらでダウンロードしてください。')}</p>
     <div class="cta-row">
-      <a class="btn light" id="thanks-retry" href="start.html#download" data-table>{ICON_DL}{T("Download again", "もう一度ダウンロード")}</a>
-      <a class="btn light arrow" id="thanks-open" href="start.html#download" target="_blank" rel="noopener">{T("Open the page again", "ページをもう一度開く")}</a>
+      <a class="btn light" id="thanks-retry" href="download.html#download" data-table>{ICON_DL}{T("Download again", "もう一度ダウンロード")}</a>
+      <a class="btn light arrow" id="thanks-open" href="download.html#download" target="_blank" rel="noopener">{T("Open the page again", "ページをもう一度開く")}</a>
     </div>
   </div>
 </section>
@@ -1012,11 +1014,17 @@ page("thanks.html", "Thank you for downloading | KurumaMod", "ダウンロード
 <section class="support">
   <div class="wrap">
     <div>
-      <div class="eyebrow">{T("Support", "支援")}</div>
+      <div class="kofi-logo">{ICON_KOFI}<span>Ko-fi</span></div>
       <h2 class="title">{T("Enjoying the drive? Buy me a coffee.", "気に入ったら、コーヒーを 1 杯。")}</h2>
       <p class="lead">{T("KurumaMod is free, and it stays free. If you like it, a small tip on Ko-fi helps keep development going. It is entirely optional, and supporters get the same mod as everyone else.", "KurumaMod は無料で、これからも無料です。気に入ってもらえたら、Ko-fi からの少しの支援が開発を続ける力になります。支援は任意で、支援してもしなくても MOD の中身は同じです。")}</p>
+      <div class="kofi-button">
+        <script src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script>
+        <span data-l="en"><script>kofiwidget2.init('Support me on Ko-fi', '{KOFI_COLOR}', '{KOFI_ID}');kofiwidget2.draw();</script></span>
+        <span data-l="ja"><script>kofiwidget2.init('Ko-fi で支援する', '{KOFI_COLOR}', '{KOFI_ID}');kofiwidget2.draw();</script></span>
+        <noscript><a class="btn" href="{KOFI}">{ICON_KOFI}Support me on Ko-fi</a></noscript>
+      </div>
     </div>
-    <a class="btn" href="{KOFI}">{ICON_KOFI}{T("Support on Ko-fi", "Ko-fi で支援する")}</a>
+    <iframe class="kofi-panel" id="kofiframe" src="{KOFI}/?hidefeed=true&amp;widget=true&amp;embed=true&amp;preview=true" height="640" title="Ko-fi: jdmmc" loading="lazy"></iframe>
   </div>
 </section>
 
@@ -1037,25 +1045,28 @@ page("thanks.html", "Thank you for downloading | KurumaMod", "ダウンロード
     <div class="eyebrow">{T("While it downloads", "待っているあいだに")}</div>
     <h2 class="title">{T("Get more out of it.", "もっと楽しむ。")}</h2>
     <div class="packs">
-      <a class="pack" href="start.html#carpacks"><small>{T("Car packs", "カーパック")}</small><h3>{T("Add more cars", "車を増やす")}</h3><p>{T("The Basic Car Pack adds the Porsche 911 and the Toyota Land Cruiser Prado. One jar works on every version.", "Basic Car Pack でポルシェ 911 とランドクルーザー プラドが増えます。1 つの jar でどの版でも動きます。")}</p><span class="go">{T("See car packs", "カーパックを見る")}</span></a>
+      <a class="pack" href="download.html#carpacks"><small>{T("Car packs", "カーパック")}</small><h3>{T("Add more cars", "車を増やす")}</h3><p>{T("The Basic Car Pack adds the Porsche 911 and the Toyota Land Cruiser Prado. One jar works on every version.", "Basic Car Pack でポルシェ 911 とランドクルーザー プラドが増えます。1 つの jar でどの版でも動きます。")}</p><span class="go">{T("See car packs", "カーパックを見る")}</span></a>
       <a class="pack" href="play.html"><small>{T("How to play", "遊び方")}</small><h3>{T("Learn the controls", "操作を覚える")}</h3><p>{T("Driving, tuning, part swaps, races and time attack, explained page by page.", "運転、セッティング、パーツの換装、レースとタイムアタックを、ページごとに説明しています。")}</p><span class="go">{T("Open the guide", "遊び方を開く")}</span></a>
       <a class="pack" href="{DISCORD}"><small>{T("Community", "コミュニティ")}</small><h3>Discord</h3><p>{T("Ask questions, share your cars and courses, and hear about new releases first.", "質問、作った車やコースの共有、新しい版のお知らせはこちらで。")}</p><span class="go">{T("Join the Discord", "Discord に参加する")}</span></a>
     </div>
   </div>
 </section>
+
 """, desc="Thank you for downloading KurumaMod.")
 PAGES.pop()  # お礼のページは検索に載せない（sitemap から外す）
 
-page("start.html", "Get started | KurumaMod", "はじめかた | KurumaMod", f"""
-<section class="hero page" style="padding:0">
-  <img src="img/hud.jpg" {ALT("Silvia S15 on the start line", "スタートラインに止まる S15")}>
-  <div class="copy">
-    <div class="wrap">
-      <div class="crumb"><a href="index.html">KurumaMod</a> / {T("Get started", "はじめかた")}</div>
-      <h1>Get started</h1>
-      <p>{T("From download to driving in four steps.", "ダウンロードから走り出すまで、4 ステップ。")}</p>
-      <div class="cta"><a class="btn light arrow" href="#download">{T("Download", "ダウンロード")}</a></div>
-    </div>
+page("download.html", "Download | KurumaMod", "ダウンロード | KurumaMod", f"""
+<section class="dark thanks dl-head">
+  <div class="wrap">
+    <div class="crumb"><a href="index.html">KurumaMod</a> / {T("Download", "ダウンロード")}</div>
+    <h1>{T("Download", "ダウンロード")}</h1>
+    <p class="lead">{T("Free, with no ads and no account. Pick your Minecraft version and mod loader, and you are driving in four steps.", "無料、広告なし、登録なし。Minecraft の版と MOD ローダーを選べば、4 ステップで走り出せます。")}</p>
+    <dl class="dl-facts">
+      <div><dt>Minecraft</dt><dd>1.20.1 / 1.21.1 / 26.3</dd></div>
+      <div><dt>{T("Mod loader", "MOD ローダー")}</dt><dd>Forge / NeoForge / Fabric</dd></div>
+      <div><dt>{T("Latest version", "最新版")}</dt><dd>{RELEASE}</dd></div>
+      <div><dt>{T("License", "ライセンス")}</dt><dd>GPL-3.0</dd></div>
+    </dl>
   </div>
 </section>
 
@@ -1329,6 +1340,22 @@ play.build(page, T)
 # サイトマップ。page() で書き出したページをそのまま並べるので、ページを足せば自動で載る。
 # 英語と日本語は同じ URL（site.js が切り替える）なので、言語ごとの URL は持たない。
 # lastmod は書かない——作り直すたびに全ページの日付が今日になり、かえって当てにならなくなる
+# 以前の URL。外に貼られたリンクが切れないよう、新しいページへ送るだけのページを残す（sitemap には載せない）
+(OUT / "start.html").write_text(f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Download | KurumaMod</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{SITE}download.html">
+<meta http-equiv="refresh" content="0; url=download.html">
+<script>location.replace('download.html' + location.hash);</script>
+</head>
+<body><a href="download.html">Download KurumaMod</a></body>
+</html>
+""", encoding="utf-8")
+
+
 def write_sitemap():
     # 順番に意味は無いが、読んだときに分かりやすいようトップを先頭に
     ordered = sorted(PAGES, key=lambda u: u != SITE)

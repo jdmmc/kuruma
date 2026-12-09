@@ -255,4 +255,22 @@ section.thanks .btn svg { fill: none; }
 section.support .wrap { display: flex; align-items: center; justify-content: space-between; gap: 32px 64px; flex-wrap: wrap; }
 section.support .wrap > div { flex: 1 1 420px; }
 section.support .btn { flex: none; min-height: 60px; padding: 0 32px; font-size: 16px; }
-section.support .btn svg { fill: none; width: 22px; height: 22px; }
+section.support .btn svg { width: 22px; height: 22px; }
+.kofi-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font: 600 24px var(--f-latin); letter-spacing: -.01em; }
+.kofi-logo svg { width: 44px; height: 44px; fill: currentColor; }
+
+/* ダウンロードのページの頭。お礼のページと同じ黒地で、下に対応の一覧を並べる */
+section.dl-head .crumb { margin-bottom: 20px; }
+section.dl-head h1 { font-family: var(--f-latin), var(--f-ja); font-size: clamp(36px, 6vw, 88px); line-height: 1.05; }
+section.dl-head .lead { max-width: 34em; }
+dl.dl-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 32px; margin: clamp(48px, 6vw, 88px) 0 0; }
+dl.dl-facts div { border-top: 1px solid #2a2b2e; padding-top: 16px; }
+dl.dl-facts dt { font-size: 13px; color: #8b8d92; letter-spacing: .06em; }
+dl.dl-facts dd { margin: 6px 0 0; font-family: var(--f-latin), var(--f-ja); font-size: clamp(16px, 1.6vw, 22px); font-weight: 500; }
+@media (max-width: 860px) { dl.dl-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; } }
+/* Ko-fi の公式の埋め込み（その場で支援できるパネル） */
+section.support .wrap { align-items: flex-start; }
+iframe.kofi-panel { flex: 0 1 440px; width: 440px; max-width: 100%; border: 0; border-radius: 12px; padding: 24px 4px 4px; background: #f9f9f9; box-sizing: content-box; }
+section.support .cta-row .btn svg { fill: currentColor; }
+@media (max-width: 940px) { iframe.kofi-panel { flex-basis: 100%; width: 100%; box-sizing: border-box; height: 668px; margin-top: 16px; } }
+.kofi-button { margin-top: 28px; }

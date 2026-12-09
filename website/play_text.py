@@ -66,7 +66,7 @@ RIDE = [
                      "クリックしたブロックの隣に、自分が向いている方向へ向いて出ます。"),
              "shot": ("play-place", ("A car just placed on the ground", "地面に置いたばかりの車"))},
         ],
-        "related": [("start.html#carpacks", ("Add car packs", "カーパックを足す"))],
+        "related": [("download.html#carpacks", ("Add car packs", "カーパックを足す"))],
     },
     {
         "id": "ride",
