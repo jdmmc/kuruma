@@ -1,9 +1,11 @@
 package com.jdmmc.kurumamod.platform;
 
 import com.jdmmc.kurumamod.client.hud.Minimap;
+import com.jdmmc.kurumamod.entity.CarEntity;
 import com.jdmmc.kurumamod.surface.SurfaceLookup;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -48,7 +50,15 @@ public final class McMinimapWorld implements Minimap.World {
     @Override
     public float viewYaw() {
         Entity subject = subject();
-        return subject == null ? 180.0F : subject.getViewYRot(partialTick());
+        if (subject == null) {
+            return 180.0F;
+        }
+        // 車は描画と同じヨー（量子化されていない値を、折り返しを考えて補間したもの）
+        if (subject instanceof CarEntity car) {
+            return car.getRenderYaw(partialTick());
+        }
+        // バニラの getViewYRot は折り返しを考えずに補間するので、0 度をまたぐ瞬間に 1 周回る
+        return Mth.rotLerp(partialTick(), subject.yRotO, subject.getYRot());
     }
 
     /**
