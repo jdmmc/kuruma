@@ -1,0 +1,26 @@
+{
+	"kurumamod-fabric-1.21.1-2.2.0.jar": {
+		"sha256": "f9bfcf21cd7a3158ee46e623832113a0fc12383eaf7b8d4a86a47fc599d66712",
+		"size": 12317652
+	},
+	"kurumamod-fabric-26.3-2.2.0.jar": {
+		"sha256": "c3129585968c76715255ad1e652d867e0dcc0b2255b2b12365039b3f71d59c2d",
+		"size": 4726833
+	},
+	"kurumamod-forge-1.20.1-2.2.0.jar": {
+		"sha256": "8d83ecd705a2a63332bde8c0c5a95ff15f553070e7da232831e225308b2883ad",
+		"size": 12276293
+	},
+	"kurumamod-forge-26.3-2.2.0.jar": {
+		"sha256": "3150516fa026fc97395863100ef8939d23fcc0a077c8b658be8e398b88f35683",
+		"size": 4701218
+	},
+	"kurumamod-neoforge-1.21.1-2.2.0.jar": {
+		"sha256": "122c5a8174ab8dd5d17672538cf4d1408644d0e7790ab27a085d14f526c8d930",
+		"size": 12275687
+	},
+	"kurumamod-neoforge-26.3-2.2.0.jar": {
+		"sha256": "422d76d640d0d4947349402f527554402b66d52c59199d56d379b46bcd71afa2",
+		"size": 4698022
+	}
+}

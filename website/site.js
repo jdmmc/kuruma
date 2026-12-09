@@ -96,3 +96,81 @@ if (bar) {
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 }
+
+// ダウンロードのモーダル。#download へのリンクで開き、版とローダーを選んで落とす
+const dlModal = document.getElementById('dl-modal');
+if (dlModal && dlModal.showModal) {
+  const builds = JSON.parse(dlModal.dataset.builds);
+  const mcSel = dlModal.querySelector('#dl-mc'), loaderSel = dlModal.querySelector('#dl-loader');
+  const need = dlModal.querySelector('#dl-need'), go = dlModal.querySelector('#dl-go');
+  const picked = () => builds.find(b => b.mc === mcSel.value && b.loader === loaderSel.value);
+  const show = () => {
+    const b = picked();
+    need.textContent = `${b.label} ${ja() ? b.ja : b.en} · ${b.size}`;
+    go.href = 'thanks.html?file=' + encodeURIComponent(b.file);
+  };
+  const fillLoaders = () => {
+    const keep = loaderSel.value;
+    loaderSel.innerHTML = '';
+    builds.filter(b => b.mc === mcSel.value).forEach(b => loaderSel.add(new Option(b.label, b.loader)));
+    if ([...loaderSel.options].some(o => o.value === keep)) loaderSel.value = keep;
+    show();
+  };
+  [...new Set(builds.map(b => b.mc))].forEach(mc => mcSel.add(new Option(mc, mc)));
+  try {
+    const last = JSON.parse(localStorage.getItem('kuruma-dl') || 'null');
+    if (last && builds.some(b => b.mc === last.mc)) { mcSel.value = last.mc; fillLoaders(); loaderSel.value = last.loader; }
+  } catch (e) {}
+  fillLoaders();
+  mcSel.addEventListener('change', fillLoaders);
+  loaderSel.addEventListener('change', show);
+  go.addEventListener('click', () => { try { localStorage.setItem('kuruma-dl', JSON.stringify({ mc: mcSel.value, loader: loaderSel.value })); } catch (e) {} });
+  const open = e => { e.preventDefault(); if (bar) bar.classList.remove('open'); show(); dlModal.showModal(); };
+  document.querySelectorAll('a[href$="#download"]:not([data-table]):not(#dl-go)').forEach(a => a.addEventListener('click', open));
+  // 表の jar のリンクは、その版とローダーを選んだ状態で開く
+  document.querySelectorAll('a[data-dl-mc]').forEach(a => a.addEventListener('click', e => {
+    mcSel.value = a.dataset.dlMc;
+    fillLoaders();
+    loaderSel.value = a.dataset.dlLoader;
+    open(e);
+  }));
+  // CurseForge・Modrinth は新しいタブで開き（リンクそのものの動き）、こちらのタブはお礼のページへ移る
+  dlModal.querySelectorAll('a[data-via]').forEach(a => a.addEventListener('click', () => {
+    setTimeout(() => { location.href = 'thanks.html?via=' + a.dataset.via; }, 0);
+  }));
+  // 外の暗いところを押したら閉じる。余白も dialog 自身なので、押した場所が枠の外かで見分ける
+  dlModal.addEventListener('mousedown', e => {
+    const r = dlModal.getBoundingClientRect();
+    if (e.target === dlModal && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dlModal.close();
+  });
+  if (toggle) toggle.addEventListener('click', show);
+}
+
+// お礼のページ。?file= なら渡された jar を落とす（一覧に無い名前は相手にしない）。?via= なら開いたサイトの案内に替える
+const thanksFile = document.getElementById('thanks-file');
+if (thanksFile) {
+  const query = new URLSearchParams(location.search);
+  const file = query.get('file'), via = query.get('via');
+  const viaText = document.getElementById('thanks-via'), viaUrl = via && viaText.dataset[via];
+  const retry = document.getElementById('thanks-retry'), reopen = document.getElementById('thanks-open');
+  if (viaUrl) {
+    viaText.querySelectorAll('b').forEach(b => { b.textContent = via === 'curseforge' ? 'CurseForge' : 'Modrinth'; });
+    reopen.href = viaUrl;
+    thanksFile.remove();
+    retry.remove();
+  } else {
+    viaText.remove();
+    reopen.remove();
+    if (file && JSON.parse(thanksFile.dataset.files).includes(file)) {
+      retry.href = 'dl/' + file;
+      document.getElementById('thanks-name').textContent = file;
+      retry.setAttribute('download', '');
+      const start = document.createElement('a');
+      start.href = retry.href;
+      start.download = '';
+      document.body.appendChild(start);
+      start.click();
+      start.remove();
+    }
+  }
+}

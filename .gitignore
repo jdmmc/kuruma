@@ -41,3 +41,6 @@ gradle-local.properties
 
 # 開発用のメモ（公開しない詳細）
 docs/
+
+# 公式サイトで配る jar（website/gen.py の RELEASE。大きさとハッシュは website/dl/files.json に残る）
+website/dl/*.jar
