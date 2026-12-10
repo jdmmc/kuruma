@@ -241,7 +241,7 @@ public final class CarPacketHandlers {
 
     /** {@link CarRulesPacket}（"car_rules"）が届いたとき。 */
     public static void handleCarRules(CarRulesPacket packet, Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(() -> CarRules.setCarCollision(packet.carCollision()));
+        context.get().enqueueWork(packet::apply);
         context.get().setPacketHandled(true);
     }
 

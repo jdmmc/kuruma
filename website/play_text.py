@@ -562,7 +562,7 @@ CHAPTERS = [
      "sub": ("Swap tyres, turbos and wings, and make the car yours with wheels, paint and plates. All of it happens on one screen, while you sit in the car.",
              "タイヤやターボ、ウイングを付け替え、ホイール・塗装・ナンバーで自分の車に仕上げます。どれも、車に乗ったまま 1 つの画面でできます。"), "units": PARTS},
     {"file": "play-view.html", "tab": ("Lights &amp; camera", "ライト・カメラ"), "title": ("Lights, camera and display", "ライト・カメラ・表示"),
-     "sub": ("Headlights, camera modes, mirrors, gauges, smoke and sound.", "ヘッドライト、カメラ、ミラー、メーター、煙、音。"), "units": VIEW},
+     "sub": ("Headlights, camera modes, mirrors, gauges, the minimap, smoke and sound.", "ヘッドライト、カメラ、ミラー、メーター、ミニマップ、煙、音。"), "units": VIEW},
     {"file": "play-controller.html", "tab": ("Controllers", "コントローラ"), "title": ("Controllers and wheels", "コントローラとハンコン"),
      "sub": ("Binding a gamepad or a steering wheel, force feedback and the clutch pedal.", "パッドやハンコンの割り当て、フォースフィードバック、クラッチペダル。"), "units": CONTROLLER},
     {"file": "play-race.html", "tab": ("Racing", "レース"), "title": ("Time attack and races", "タイムアタックとレース"),
@@ -570,5 +570,5 @@ CHAPTERS = [
     {"file": "play-help.html", "tab": ("Help", "困ったとき"), "title": ("Troubleshooting", "困ったとき"),
      "sub": ("Shader packs, performance, controllers and servers.", "シェーダーパック、重いとき、コントローラ、サーバー。"), "units": HELP},
     {"file": "play-server.html", "tab": ("Servers", "サーバー"), "title": ("For server owners", "サーバーを開く人へ"),
-     "sub": ("Building courses, collision rules and server settings.", "コースの作り方、当たり判定、サーバーの設定。"), "units": SERVER},
+     "sub": ("Building courses, collision rules, minimap roads and server settings.", "コースの作り方、当たり判定、ミニマップの道路、サーバーの設定。"), "units": SERVER},
 ]

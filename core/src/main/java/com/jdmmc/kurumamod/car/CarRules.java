@@ -1,5 +1,8 @@
 package com.jdmmc.kurumamod.car;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * サーバーが決める走行のルール。両側が同じものを持つ。
  *
@@ -24,7 +27,60 @@ public final class CarRules {
      */
     private static boolean carCollision = true;
 
+    /** ミニマップの道路の既定。この MOD のタグ（中身は Roads のアスファルト。データパックが足せる）。 */
+    public static final List<String> DEFAULT_MINIMAP_ROADS = List.of("#kurumamod:minimap_road");
+
+    /** 配る一覧の上限。パケットが際限なく大きくならないようにするだけの値。 */
+    public static final int MAX_MINIMAP_ROADS = 256;
+
+    /**
+     * ミニマップに道路として描くブロック。ブロックの id（{@code roads:asphalt}）か、頭に {@code #} を付けた
+     * タグ（{@code #kurumamod:minimap_road}）の並び。<b>どの MOD のブロックでも書ける。</b>
+     *
+     * <p>地図を描くのはクライアントだが、何を道路とするかはサーバーが決めて配る（同じサーバーの全員が同じ地図を見る）。
+     * そのクライアントに無いブロックとタグは、版の {@code SurfaceLookup} が黙って読み飛ばす。</p>
+     */
+    private static List<String> minimapRoads = DEFAULT_MINIMAP_ROADS;
+
+    /** {@link #minimapRoads} が変わるたびに増える。読む側（{@code SurfaceLookup}・{@code Minimap}）が作り直しの合図にする。 */
+    private static int minimapRoadsVersion;
+
     private CarRules() {
+    }
+
+    public static List<String> minimapRoads() {
+        return minimapRoads;
+    }
+
+    public static int minimapRoadsVersion() {
+        return minimapRoadsVersion;
+    }
+
+    /** サーバー側は設定から、クライアント側は受け取ったパケットから呼ぶ。書き方のおかしい項目は捨てる。 */
+    public static void setMinimapRoads(List<? extends String> entries) {
+        List<String> kept = new ArrayList<>();
+        if (entries != null) {
+            for (String entry : entries) {
+                if (kept.size() < MAX_MINIMAP_ROADS && isMinimapRoadEntry(entry) && !kept.contains(entry)) {
+                    kept.add(entry);
+                }
+            }
+        }
+        if (!kept.equals(minimapRoads)) {
+            minimapRoads = List.copyOf(kept);
+            minimapRoadsVersion++;
+        }
+    }
+
+    /**
+     * 設定の 1 項目として読める形か（id か {@code #} 付きのタグ）。<b>そのブロックが実際にあるかは見ない</b>
+     * ——サーバーに入っていない MOD のブロックを書いても設定が既定へ戻されないようにするため。
+     */
+    public static boolean isMinimapRoadEntry(Object entry) {
+        if (!(entry instanceof String text) || text.isEmpty()) {
+            return false;
+        }
+        return CarId.parse(text.startsWith("#") ? text.substring(1) : text) != null;
     }
 
     public static boolean carCollision() {

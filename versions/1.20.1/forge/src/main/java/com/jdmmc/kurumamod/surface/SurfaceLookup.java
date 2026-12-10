@@ -1,14 +1,21 @@
 package com.jdmmc.kurumamod.surface;
 
 import com.jdmmc.kurumamod.Kurumamod;
+import com.jdmmc.kurumamod.car.CarRules;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * ブロックから路面の種類を引く。
@@ -36,9 +43,6 @@ public final class SurfaceLookup {
     /** 縁石。路面の種類とは別に見る（舗装路のまま、パッドの振動だけに使う）。 */
     private static final TagKey<Block> CURB = BlockTags.create(new ResourceLocation(Kurumamod.MODID, "curb"));
 
-    /** ミニマップに道路として描くブロック（既定は Roads のアスファルト。カーパックやデータパックが足せる）。 */
-    private static final TagKey<Block> MINIMAP_ROAD = BlockTags.create(new ResourceLocation(Kurumamod.MODID, "minimap_road"));
-
     /**
      * 車には背の高い壁として当てるブロック（既定は Roads のガードレール。カーパックやデータパックが足せる）。
      * 当たりの形は {@code BlockField#addBarrier}。
@@ -53,9 +57,50 @@ public final class SurfaceLookup {
         return state.is(TALL_BARRIER);
     }
 
-    /** そのブロックをミニマップに道路として描くか（タグ {@code kurumamod:minimap_road}）。 */
+    /** {@link #minimapBlocks}・{@link #minimapTags} を作ったときの一覧の版（{@link CarRules#minimapRoadsVersion()}）。 */
+    private static int minimapVersion = -1;
+    private static Set<Block> minimapBlocks = Set.of();
+    private static List<TagKey<Block>> minimapTags = List.of();
+
+    /**
+     * そのブロックをミニマップに道路として描くか。一覧はサーバーの設定 {@code minimapRoadBlocks} で、
+     * {@link CarRules#minimapRoads()} に配られたもの（ブロックの id と {@code #} 付きのタグ。どの MOD のブロックでもよい）。
+     * クライアントの描画スレッドからだけ呼ぶ。
+     */
     public static boolean isMinimapRoad(BlockState state) {
-        return state.is(MINIMAP_ROAD);
+        if (minimapVersion != CarRules.minimapRoadsVersion()) {
+            resolveMinimapRoads();
+        }
+        if (minimapBlocks.contains(state.getBlock())) {
+            return true;
+        }
+        for (TagKey<Block> tag : minimapTags) {
+            if (state.is(tag)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 一覧の文字列をブロックとタグへ直す。このクライアントに無いブロック（入れていない MOD のもの）は読み飛ばす。 */
+    private static void resolveMinimapRoads() {
+        minimapVersion = CarRules.minimapRoadsVersion();
+        Set<Block> blocks = new HashSet<>();
+        List<TagKey<Block>> tags = new ArrayList<>();
+        for (String entry : CarRules.minimapRoads()) {
+            boolean tag = entry.startsWith("#");
+            ResourceLocation id = ResourceLocation.tryParse(tag ? entry.substring(1) : entry);
+            if (id == null) {
+                continue;
+            }
+            if (tag) {
+                tags.add(TagKey.create(Registries.BLOCK, id));
+            } else {
+                BuiltInRegistries.BLOCK.getOptional(id).ifPresent(blocks::add);
+            }
+        }
+        minimapBlocks = blocks;
+        minimapTags = tags;
     }
 
     /**

@@ -12,7 +12,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
  * core の {@link Minimap.World} を Minecraft で実装する。地図の中心（乗っている車）の位置と向き、
- * チャンクの中の道路の列（タグ {@code kurumamod:minimap_road}）を渡す。
+ * チャンクの中の道路の列（サーバーの設定 {@code minimapRoadBlocks} のブロックとタグ）を渡す。
  */
 public final class McMinimapWorld implements Minimap.World {
 

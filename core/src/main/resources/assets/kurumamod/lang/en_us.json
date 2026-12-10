@@ -1177,7 +1177,7 @@
   "race.kurumamod.countdown_aborted": "The start was called off because no one is entered",
   "screen.kurumamod.menu.section.minimap": "Minimap",
   "config.kurumamod.show_minimap": "Show minimap",
-  "config.kurumamod.show_minimap.tooltip": "While you ride, shows a map that draws only roads as white lines. Asphalt from the Roads mod counts as road. Hidden when there is no road in range",
+  "config.kurumamod.show_minimap.tooltip": "While you ride, shows a map that draws only roads as white lines. Which blocks count as road is set in the server config (minimapRoadBlocks); the default is asphalt from the Roads mod. Hidden when there is no road in range",
   "config.kurumamod.minimap_range": "Minimap range",
   "config.kurumamod.minimap_range.tooltip": "Distance from the center of the map to its edge, in blocks. Roads beyond the loaded chunks appear once you drive closer",
   "config.kurumamod.minimap_size": "Minimap size",

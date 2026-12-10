@@ -474,15 +474,46 @@ SERVER = [
         ],
     },
     {
+        "id": "minimap-roads",
+        "title": ("Road blocks on the minimap", "ミニマップの道路にするブロック"),
+        "what": ("By default, the minimap treats only the asphalt blocks of <a href=\"https://www.curseforge.com/minecraft/mc-mods/roads\" target=\"_blank\" rel=\"noopener\">Roads</a> as roads. Change the server settings file and any block can be treated as a road.",
+                 "ミニマップで道路として識別するのは、デフォルトで <a href=\"https://www.curseforge.com/minecraft/mc-mods/roads\" target=\"_blank\" rel=\"noopener\">Roads</a> のアスファルトブロックのみです。サーバー設定ファイルを変更すると任意のブロックを道路と識別させることが出来ます。"),
+        "text": [
+            ("Edit <code>minimapRoadBlocks</code> in config/kurumamod-common.toml on the server, then restart the server.",
+             "サーバーの config/kurumamod-common.toml にある <code>minimapRoadBlocks</code> を書き換えて、サーバーを起動し直します。"),
+            ("Default:<br><code>minimapRoadBlocks = [\"#kurumamod:minimap_road\"]</code>",
+             "デフォルト：<br><code>minimapRoadBlocks = [\"#kurumamod:minimap_road\"]</code>"),
+            ("An example that adds a vanilla concrete block and a block id from another mod:<br><code>minimapRoadBlocks = [\"#kurumamod:minimap_road\", \"minecraft:gray_concrete\", \"othermod:road\"]</code>",
+             "バニラのコンクリートブロックと、別MODのブロックIDを指定する例です。<br><code>minimapRoadBlocks = [\"#kurumamod:minimap_road\", \"minecraft:gray_concrete\", \"othermod:road\"]</code>"),
+        ],
+        "tables": [{
+            "title": ("WHAT YOU CAN WRITE", "書けるもの"),
+            "head": [("Entry", "書き方"), ("Example", "例"), ("What it adds", "道路になるもの")],
+            "rows": [
+                (("A block id", "ブロックの ID"), ("<code>\"minecraft:gray_concrete\"</code>", "<code>\"minecraft:gray_concrete\"</code>"), ("That one block", "そのブロック 1 つ")),
+                (("A block tag, with # in front", "ブロックのタグ（頭に #）"), ("<code>\"#kurumamod:minimap_road\"</code>", "<code>\"#kurumamod:minimap_road\"</code>"), ("Every block in the tag", "そのタグに入っているブロックすべて")),
+            ],
+            "note": ("The default is the single tag <code>#kurumamod:minimap_road</code>, which holds the asphalt blocks of the Roads mod.",
+                     "初期は <code>#kurumamod:minimap_road</code> のタグ 1 つで、中身は Roads のアスファルトです。"),
+        }],
+        "facts": [
+            (("Everyone gets the same map", "全員同じマップになります"), ("The server setting applies to every player.", "サーバー設定は全てのプレイヤーに適用されます。")),
+            (("Find a block's id", "ブロックの ID の調べ方"), ("Press [[F3]] and look at a block. Its id is shown under Targeted Block.", "[[F3]] を押してブロックを見ると、「Targeted Block」の下に ID が出ます。")),
+            (("Unknown blocks are ignored", "無いブロックは無視されます"), ("An id of a mod that is not installed does no harm. It is simply ignored.", "入っていない MOD のブロックを書いても、無視されるだけで害はありません。")),
+        ],
+        "related": [("play-view.html#minimap", ("Minimap", "ミニマップ")), ("#config", ("Server settings", "サーバーの設定"))],
+    },
+    {
         "id": "config",
         "title": ("Server settings", "サーバーの設定"),
-        "what": ("Two settings live in config/kurumamod-common.toml on the server.", "サーバーの config/kurumamod-common.toml に、設定が 2 つあります。"),
+        "what": ("Three settings live in config/kurumamod-common.toml on the server.", "サーバーの config/kurumamod-common.toml に、設定が 3 つあります。"),
         "tables": [{
             "title": ("SETTINGS", "項目"),
             "head": [("Key", "キー"), ("Default", "初期"), ("What it does", "すること")],
             "rows": [
                 (("<code>abandonedCarLifetimeSeconds</code>", "<code>abandonedCarLifetimeSeconds</code>"), ("600", "600"), ("Seconds before a car nobody rides is removed. 0 never removes cars. Up to 86400.", "誰も乗っていない車を消すまでの秒数。0 で消さない。上限は 86400")),
                 (("<code>carCollision</code>", "<code>carCollision</code>"), ("true", "true"), ("Whether cars collide. The collide command changes it too.", "車同士が当たるか。collide のコマンドでも変わる")),
+                (("<code>minimapRoadBlocks</code>", "<code>minimapRoadBlocks</code>"), ("<code>[\"#kurumamod:minimap_road\"]</code>", "<code>[\"#kurumamod:minimap_road\"]</code>"), ("The blocks the minimap draws as roads. See above.", "ミニマップが道路として描くブロック。上の節のとおり")),
             ],
         }],
         "facts": [

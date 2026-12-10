@@ -1177,7 +1177,7 @@
   "race.kurumamod.countdown_aborted": "エントリーがいなくなったため、スタートを取りやめました",
   "screen.kurumamod.menu.section.minimap": "ミニマップ",
   "config.kurumamod.show_minimap": "ミニマップを表示",
-  "config.kurumamod.show_minimap.tooltip": "乗っている間、道路だけを白い線で描いた地図を出します。Roads のアスファルトを道路として拾います。範囲に道路が無ければ出ません",
+  "config.kurumamod.show_minimap.tooltip": "乗っている間、道路だけを白い線で描いた地図を出します。道路として拾うブロックはサーバーの設定（minimapRoadBlocks）で決まり、既定は Roads のアスファルトです。範囲に道路が無ければ出ません",
   "config.kurumamod.minimap_range": "ミニマップの距離",
   "config.kurumamod.minimap_range.tooltip": "地図の中心から縁までの距離（ブロック）。読み込まれているチャンクより遠くは、走って近づくまで出ません",
   "config.kurumamod.minimap_size": "ミニマップの大きさ",

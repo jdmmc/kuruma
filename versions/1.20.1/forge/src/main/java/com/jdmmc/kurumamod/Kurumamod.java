@@ -145,6 +145,7 @@ public class Kurumamod {
         // 走行のルールはサーバーの設定が正。ここで一度移しておき、以降は
         // ログイン時とコマンドで配る（クライアントは自分の toml を見ない）
         CarRules.setCarCollision(Config.carCollision);
+        CarRules.setMinimapRoads(Config.minimapRoadBlocks);
     }
 
     /**

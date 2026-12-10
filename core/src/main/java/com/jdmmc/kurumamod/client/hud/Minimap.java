@@ -1,5 +1,6 @@
 package com.jdmmc.kurumamod.client.hud;
 
+import com.jdmmc.kurumamod.car.CarRules;
 import com.jdmmc.kurumamod.client.CarClient;
 import com.jdmmc.kurumamod.client.race.RaceClient;
 import com.jdmmc.kurumamod.client.screen.MinimapEditScreen;
@@ -14,7 +15,8 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
- * ミニマップ。<b>道路（タグ {@code kurumamod:minimap_road}。既定は Roads のアスファルト）だけを白い線で描く。</b>
+ * ミニマップ。<b>道路（サーバーの設定 {@code minimapRoadBlocks} に並べたブロックとタグ。既定はタグ
+ * {@code kurumamod:minimap_road}＝Roads のアスファルト）だけを白い線で描く。</b>
  * ほかのブロックは出さない。乗っている車を中心に置き、進む向きを上にする（設定で北を上にもできる）。
  *
  * <p>世界は {@link World} の口だけで読む（チャンク 1 つぶんの「道路のある列」を 256 ビットでもらう）。
@@ -66,6 +68,8 @@ public final class Minimap {
 
     private static final Map<Long, long[]> chunks = new HashMap<>();
     private static String worldId = "";
+    /** 覚えている列を読んだときの、道路の一覧の版（{@link CarRules#minimapRoadsVersion()}）。 */
+    private static int roadsVersion = -1;
     private static long lastWork;
     private static int refreshCursor;
 
@@ -131,8 +135,11 @@ public final class Minimap {
 
         if (inWorld) {
             String id = client.worldKey() + "|" + client.currentDimension();
-            if (!id.equals(worldId)) {
+            // 道路とするブロックの一覧（サーバーの設定）が変わったら、覚えた列は全部読み直す
+            int version = CarRules.minimapRoadsVersion();
+            if (!id.equals(worldId) || version != roadsVersion) {
                 worldId = id;
+                roadsVersion = version;
                 chunks.clear();
                 dirty = true;
             }

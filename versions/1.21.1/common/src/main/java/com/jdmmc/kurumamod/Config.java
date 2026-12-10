@@ -37,6 +37,13 @@ public class Config {
                     "ゲーム中に /kuruma-admin collide でも切り替えられる（こちらへ書き戻される）")
             .define("carCollision", true);
 
+    // ミニマップに道路として描くブロック
+    private static final ConfigSpec.ConfigValue<List<? extends String>> MINIMAP_ROAD_BLOCKS = BUILDER
+            .comment("ミニマップに道路として描くブロック。ブロックの id（\"roads:asphalt\"）か、頭に # を付けたタグ（\"#kurumamod:minimap_road\"）を並べる",
+                    "どの MOD のブロックでも書ける（例: [\"#kurumamod:minimap_road\", \"minecraft:gray_concrete\", \"othermod:road\"]）",
+                    "既定のタグ kurumamod:minimap_road の中身は Roads のアスファルト。サーバーの値が参加者全員に配られる。変えたらサーバーを起動し直す")
+            .defineListAllowEmpty("minimapRoadBlocks", CarRules.DEFAULT_MINIMAP_ROADS, CarRules::isMinimapRoadEntry);
+
     static final ConfigSpec SPEC = BUILDER.build();
 
     /** {@code config/} の中のファイル名。NeoForge の設定の仕組みを使っていた頃と同じ名前（それまでの値がそのまま読める）。 */
@@ -53,6 +60,12 @@ public class Config {
      * 手元の値が接続先と食い違う。効いている値はサーバーが配る。</p>
      */
     public static boolean carCollision;
+
+    /**
+     * ミニマップに道路として描くブロックとタグ（サーバーの設定）。
+     * <b>描く側はこれではなく {@link CarRules#minimapRoads()} を読むこと</b>（{@link #carCollision} と同じ理由）。
+     */
+    public static List<String> minimapRoadBlocks = CarRules.DEFAULT_MINIMAP_ROADS;
 
     public static boolean logDirtBlock;
     public static int magicNumber;
@@ -88,6 +101,7 @@ public class Config {
         SPEC.load(Platform.configDir().resolve(FILE));
         abandonedCarLifetimeSeconds = ABANDONED_CAR_LIFETIME.get();
         carCollision = CAR_COLLISION.get();
+        minimapRoadBlocks = List.copyOf(MINIMAP_ROAD_BLOCKS.get());
 
         logDirtBlock = LOG_DIRT_BLOCK.get();
         magicNumber = MAGIC_NUMBER.get();
