@@ -45,7 +45,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="style.css?v=81fb5760">
-<link rel="stylesheet" href="pages.css?v=5d7983fb">
+<link rel="stylesheet" href="pages.css?v=42647865">
 <link rel="stylesheet" href="guide.css?v=197bc6c9">
 <link rel="stylesheet" href="play.css?v=5ea75af0">
 </head>
@@ -92,7 +92,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="en">Your own car pack starts from the ExampleCarPack. Copy its contents and swap its name for your pack's. Cars, wheels and parts all go into this folder.</p>
 <p class="ja">ここでは、パックの名前を <code>mypack</code> とします。</p>
 <p class="en">Here the pack is called <code>mypack</code>.</p>
-<p class="ja">このガイドは <b>Example Car Pack 1.6.0 以降</b>を前提にしています。Forge・NeoForge・Fabric と Minecraft 1.20.1・1.21.1・26.3 に対応しているのは、この版からです。</p>
+<p class="ja">このガイドは <b>Example Car Pack 1.6.0 以降</b>を前提にしています。Forge・NeoForge・Fabric と Minecraft 1.20.1・1.21.1・26.3 に対応しているのは、このバージョンからです。</p>
 <p class="en">This guide assumes <b>Example Car Pack 1.6.0 or later</b>. That is the first version that works on Forge, NeoForge and Fabric, and on Minecraft 1.20.1, 1.21.1 and 26.3.</p>
 
 <ol class="steps ja">
@@ -116,15 +116,15 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <li><code>META-INF/mods.toml</code> と <code>META-INF/neoforge.mods.toml</code> の中身。<code>modId</code>・<code>logoFile</code>（<code>neoforge.mods.toml</code> では <code>bannerFile</code>）・<code>[[dependencies.…]]</code>（2 か所）を置き換え、<code>version</code>・<code>displayName</code>・<code>description</code> も自分のものにする。2 つのファイルとも同じように直す
 <pre><code>[[mods]]
 modId = "<span class="hl">mypack</span>"                     # 置き換える
-version = "1.0.0"                    # 自分のパックの版
+version = "1.0.0"                    # 自分のパックのバージョン
 displayName = "My Car Pack"          # MOD 一覧に出る名前
 logoFile = "<span class="hl">mypack</span>.png"              # 置き換える
 description = '''...'''              # MOD 一覧に出る説明文
 
 [[dependencies.<span class="hl">mypack</span>]]              # 置き換える（2 か所とも）</code></pre>
-KurumaMod への依存の <code>versionRange</code> は、使う機能が入った版を下限にする（エンジン音の <code>type</code>・<code>load</code> は 1.10.0、ナンバーは 2.0.0 から）。古い本体に入れると、新しい書き方は黙って無視される</li>
+KurumaMod への依存の <code>versionRange</code> は、使う機能が入ったバージョンを下限にする（エンジン音の <code>type</code>・<code>load</code> は 1.10.0、ナンバーは 2.0.0 から）。古い本体に入れると、新しい書き方は黙って無視される</li>
 <li><code>fabric.mod.json</code>（いちばん上）の <code>"id"</code>・<code>"icon"</code> を置き換え、<code>"version"</code>・<code>"name"</code>・<code>"description"</code> も自分のものにする</li>
-<li><code>pack.mcmeta</code> の <code>"description"</code> を自分のものにする。<code>"supported_formats"</code>・<code>"min_format"</code>・<code>"max_format"</code> は消さない（どの版の Minecraft でも読まれるのに要る）</li>
+<li><code>pack.mcmeta</code> の <code>"description"</code> を自分のものにする。<code>"supported_formats"</code>・<code>"min_format"</code>・<code>"max_format"</code> は消さない（どのバージョンの Minecraft でも読まれるのに要る）</li>
 <li>JSON の中のパス</li>
 </ul>
 <p class="en"><b>Replace every <code>kurumamod_example_carpack</code> with <code>mypack</code>.</b> Use only <code>a-z</code>, <code>0-9</code> and <code>_</code></p>

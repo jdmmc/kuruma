@@ -299,7 +299,7 @@ HELP = [
             "rows": [
                 (("“No controller found”", "「コントローラが見つかりません」"), ("Check the cable and that Windows sees the device. A device plugged in later is picked up in a few seconds.", "ケーブルと、Windows に機器が見えているかを確かめる。あとからつないだ機器は、数秒で読まれる")),
                 (("A row says “not connected”", "行に「未接続」と出る"), ("The device that row was bound to is missing. Reconnect it or bind the row again.", "その行に割り当てた機器がつながっていない。つなぎ直すか、割り当て直す")),
-                (("The pad worked before an update", "前は動いていたパッドが動かない"), ("Bindings saved by an older version may no longer match. Bind the controls again.", "古い版で保存した割り当てが合わなくなることがある。割り当て直す")),
+                (("The pad worked before an update", "前は動いていたパッドが動かない"), ("Bindings saved by an older version may no longer match. Bind the controls again.", "古いバージョンで保存した割り当てが合わなくなることがある。割り当て直す")),
                 (("An Xbox pad vanished after installing vJoy", "vJoy を入れたら Xbox パッドが消えた"), ("In Device Manager, set the pad's driver back to “XINPUT compatible HID device”.", "デバイスマネージャーで、パッドのドライバーを「XINPUT 互換 HID デバイス」に戻す")),
                 (("No force feedback", "フォースフィードバックが出ない"), ("The FFB page says why. Common causes: Steering wheel is not chosen at the top of the screen, the wheel is in Xbox mode, or another program is using it.", "「FFB」のページに理由が出る。多いのは、画面のいちばん上で「ハンコン」を選んでいない、ハンコンが Xbox モード、ほかのソフトが使っている")),
             ],
@@ -341,9 +341,9 @@ HELP = [
     {
         "id": "server",
         "title": ("Cannot join a server", "サーバーに入れない"),
-        "what": ("The server and your game need the same version of KurumaMod.", "サーバーと自分のゲームで、KurumaMod の版を揃える必要があります。"),
+        "what": ("The server and your game need the same version of KurumaMod.", "サーバーと自分のゲームで、KurumaMod のバージョンを揃える必要があります。"),
         "facts": [
-            (("Match the mod version", "MOD の版を揃える"), ("If the versions differ, the connection is refused. Install the version the server uses.", "版が違うと、接続の時点で弾かれます。サーバーと同じ版を入れてください。")),
+            (("Match the mod version", "MOD のバージョンを揃える"), ("If the versions differ, the connection is refused. Install the version the server uses.", "バージョンが違うと、接続の時点で弾かれます。サーバーと同じバージョンを入れてください。")),
             (("Match the car packs", "カーパックも揃える"), ("Install the same car packs as the server, so cars and parts look right.", "車と部品が正しく見えるように、サーバーと同じカーパックを入れます。")),
             (("Fabric needs Fabric API", "Fabric は Fabric API が要る"), ("On Fabric, Fabric API must be installed too.", "Fabric では、Fabric API も入れる必要があります。")),
         ],
@@ -365,7 +365,7 @@ HELP = [
         "id": "contact",
         "title": ("Still stuck?", "それでも直らないとき"),
         "what": ("Ask on Discord. Say which Minecraft version and loader you use, and what you did just before.",
-                 "Discord で聞いてください。Minecraft の版とローダー、直前にしたことを書いてもらえると早く分かります。"),
+                 "Discord で聞いてください。Minecraft のバージョンとローダー、直前にしたことを書いてもらえると早く分かります。"),
         "related": [("https://discord.gg/q3YNqaveRd", ("KurumaMod on Discord", "KurumaMod の Discord"))],
     },
 ]
@@ -380,13 +380,13 @@ SERVER = [
             "title": ("WHERE EACH THING GOES", "どこに入れるか"),
             "head": [("What", "入れるもの"), ("Server", "サーバー"), ("Players", "プレイヤー"), ("Why", "理由")],
             "rows": [
-                (("KurumaMod", "KurumaMod"), ("Yes", "要る"), ("Yes", "要る"), ("Versions must match, or the connection is refused", "版が違うと、接続の時点で弾かれる")),
+                (("KurumaMod", "KurumaMod"), ("Yes", "要る"), ("Yes", "要る"), ("Versions must match, or the connection is refused", "バージョンが違うと、接続の時点で弾かれる")),
                 (("Car packs", "カーパック"), ("Yes", "要る"), ("Yes", "要る"), ("The server reads how cars drive. Players' games read how they look.", "サーバーは車の走りを読み、プレイヤーのゲームは見た目を読む")),
-                (("Fabric API", "Fabric API"), ("On Fabric", "Fabric のとき"), ("On Fabric", "Fabric のとき"), ("Required by the Fabric version", "Fabric 版に必要")),
+                (("Fabric API", "Fabric API"), ("On Fabric", "Fabric のとき"), ("On Fabric", "Fabric のとき"), ("Required by the Fabric version", "Fabric では必要")),
             ],
         }],
         "facts": [
-            (("One pack file for all", "パックのファイルは共通"), ("The same car pack jar works on every Minecraft version and loader.", "カーパックの jar は、どの版・どのローダーでも同じものが使えます。")),
+            (("One pack file for all", "パックのファイルは共通"), ("The same car pack jar works on every Minecraft version and loader.", "カーパックの jar は、どのバージョン・どのローダーでも同じものが使えます。")),
             (("26.3 starts with a whitelist", "26.3 はホワイトリストが有効"), ("A 26.3 dedicated server has its whitelist on by default.", "26.3 の専用サーバーは、最初からホワイトリストが有効になっています。")),
         ],
         "related": [("download.html", ("Download", "ダウンロード"))],

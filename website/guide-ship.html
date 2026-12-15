@@ -45,7 +45,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="style.css?v=81fb5760">
-<link rel="stylesheet" href="pages.css?v=5d7983fb">
+<link rel="stylesheet" href="pages.css?v=42647865">
 <link rel="stylesheet" href="guide.css?v=197bc6c9">
 <link rel="stylesheet" href="play.css?v=5ea75af0">
 </head>
@@ -246,10 +246,10 @@ Rename-Item ..\mypack.zip mypack.jar</code></pre></li>
 <details class="more ja">
 <summary>Forge・NeoForge・Fabric のどれでも使いたい</summary>
 <div class="more-body">
-<p>Example Car Pack 1.6.0 以降をコピーしていれば、もうそうなっています。それより前の見本から作ったパックは、下の版の範囲と <code>pack.mcmeta</code> を書き足し、<code>fabric.mod.json</code> は 1.6.0 の見本からコピーしてください。Forge は <code>META-INF/mods.toml</code> だけを、NeoForge は <code>META-INF/neoforge.mods.toml</code> だけを、Fabric は <code>fabric.mod.json</code> だけを読むので、3 つとも入れておけば同じ jar がどれでも動きます（Minecraft 1.20.1・1.21.1・26.3）。</p>
+<p>Example Car Pack 1.6.0 以降をコピーしていれば、もうそうなっています。それより前の見本から作ったパックは、下のバージョンの範囲と <code>pack.mcmeta</code> を書き足し、<code>fabric.mod.json</code> は 1.6.0 の見本からコピーしてください。Forge は <code>META-INF/mods.toml</code> だけを、NeoForge は <code>META-INF/neoforge.mods.toml</code> だけを、Fabric は <code>fabric.mod.json</code> だけを読むので、3 つとも入れておけば同じ jar がどれでも動きます（Minecraft 1.20.1・1.21.1・26.3）。</p>
 <ul>
-<li><code>mods.toml</code> と <code>neoforge.mods.toml</code> の中身はほぼ同じ。違うのはローダーの版（<code>loaderVersion</code>）、Minecraft の版、依存の書き方（<code>mandatory = true</code> が <code>type = "required"</code>）だけ</li>
-<li>Minecraft の版の範囲は、使う版を全部含める。Forge は <code>"[1.20.1,1.21),[26.3,26.4)"</code>、NeoForge は <code>"[1.21.1,1.22),[26.3,26.4)"</code>、Fabric は <code>[">=1.21.1 &lt;1.22", "~26.3"]</code>。外れた版では読み込まれない</li>
+<li><code>mods.toml</code> と <code>neoforge.mods.toml</code> の中身はほぼ同じ。違うのはローダーのバージョン（<code>loaderVersion</code>）、Minecraft のバージョン、依存の書き方（<code>mandatory = true</code> が <code>type = "required"</code>）だけ</li>
+<li>Minecraft のバージョンの範囲は、使うバージョンを全部含める。Forge は <code>"[1.20.1,1.21),[26.3,26.4)"</code>、NeoForge は <code>"[1.21.1,1.22),[26.3,26.4)"</code>、Fabric は <code>[">=1.21.1 &lt;1.22", "~26.3"]</code>。外れたバージョンでは読み込まれない</li>
 <li><code>pack.mcmeta</code> は <code>"pack_format": 15</code>、<code>"supported_formats": [15, 121]</code>、<code>"min_format": 15</code>、<code>"max_format": 121</code> の 4 つを書く。26.3 は <code>min_format</code>・<code>max_format</code> で読み、<code>supported_formats</code> の範囲がそれと食い違っていると読まない。1.20.1・1.21.1 は <code>supported_formats</code> で読む</li>
 </ul>
 </div>
@@ -279,7 +279,7 @@ Rename-Item ..\mypack.zip mypack.jar</code></pre></li>
 <li>諸元・見た目・lang のファイル名と翻訳キーが車種 id と揃っている</li>
 <li>部品の表示名を <code>part.&lt;パック&gt;.&lt;部品名&gt;</code> で lang に書いた</li>
 <li><code>default_parts</code> を <code>values</code> の中ではなく、いちばん外側に書いた</li>
-<li><code>mods.toml</code>・<code>neoforge.mods.toml</code> の KurumaMod への <code>versionRange</code> が、使った機能の入った版から始まっている</li>
+<li><code>mods.toml</code>・<code>neoforge.mods.toml</code> の KurumaMod への <code>versionRange</code> が、使った機能の入ったバージョンから始まっている</li>
 <li>諸元の角度をラジアンで書いた（ゲーム内で書き出したなら問題ない）</li>
 <li><code>META-INF/</code> と <code>pack.mcmeta</code> が jar のいちばん上にある</li>
 <li>マルチプレイなら、サーバーにも入れた</li>
@@ -308,7 +308,7 @@ Rename-Item ..\mypack.zip mypack.jar</code></pre></li>
 <tr><td>起動時に <code>Invalid modId</code> で落ちる</td><td><code>modId</code> を <code>a-z 0-9 _</code> だけにする</td></tr>
 <tr><td>車が 1 台も増えない</td><td><code>data/&lt;パック&gt;/cars/*.json</code> を置く。ログの <code>車種を N 件読み込みました</code> を見る</td></tr>
 <tr><td>その 1 台だけ増えない</td><td>その JSON が壊れている。理由はログに</td></tr>
-<tr><td>表示名が <code>ae86</code> のように出る</td><td>lang のキーを <code>car.&lt;パック&gt;.&lt;車&gt;</code> にする</td></tr>
+<tr><td>表示名が <code>mycar</code> のように出る</td><td>lang のキーを <code>car.&lt;パック&gt;.&lt;車&gt;</code> にする</td></tr>
 <tr><td>走るのに姿が既定の車のまま</td><td><code>vehicles/</code> の JSON のファイル名とパス、名前空間（<code>mypack:</code>）を車種 id に揃える。ログに <code>車の見た目の定義が見つかりません</code> と出る</td></tr>
 <tr><td>直したのに何も変わらない</td><td>見た目は <kbd>F3</kbd>+<kbd>T</kbd>、<code>data/</code> は <code>/reload</code>。リソースパックで試しているなら、有効にしたか見る</td></tr>
 <tr><td>舵が切れすぎる／効かない</td><td>諸元の角度を度で書いている。<b>ラジアン</b>で書く</td></tr>
@@ -319,7 +319,7 @@ Rename-Item ..\mypack.zip mypack.jar</code></pre></li>
 <tr><td>Crashes at start-up with <code>Invalid modId</code></td><td>Use only <code>a-z 0-9 _</code> in <code>modId</code></td></tr>
 <tr><td>No cars added at all</td><td>Add <code>data/&lt;pack&gt;/cars/*.json</code>. Check the <code>車種を N 件読み込みました</code> line in the log</td></tr>
 <tr><td>Only that one car is missing</td><td>That JSON is broken. The reason is in the log</td></tr>
-<tr><td>The name shows as <code>ae86</code></td><td>Make the lang key <code>car.&lt;pack&gt;.&lt;car&gt;</code></td></tr>
+<tr><td>The name shows as <code>mycar</code></td><td>Make the lang key <code>car.&lt;pack&gt;.&lt;car&gt;</code></td></tr>
 <tr><td>It drives, but looks like the built-in car</td><td>Match the file name and path in <code>vehicles/</code> and the namespace (<code>mypack:</code>) to the car id. The log says <code>車の見た目の定義が見つかりません</code> ("looks definition not found")</td></tr>
 <tr><td>You fixed it but nothing changed</td><td>Looks: <kbd>F3</kbd>+<kbd>T</kbd>. <code>data/</code>: <code>/reload</code>. Testing with a resource pack? Check it is enabled</td></tr>
 <tr><td>Steering is wild, or does nothing</td><td>A spec angle is in degrees. Write it in <b>radians</b></td></tr>

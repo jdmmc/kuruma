@@ -1,4 +1,4 @@
-"""プレイヤーガイドの 5 章（ライト・カメラ・表示）と 6 章（コントローラとハンコン）の文。play_text.py が取り込む。
+"""プレイヤーガイドの 5 章（UI/HUD。ライト・カメラ・表示）と 6 章（コントローラとハンコン）の文。play_text.py が取り込む。
 
 書いてある挙動と数値は、コードと docs/ で確かめたもの（2026-11-18）。書き方の決まりは play_text.py の冒頭。
 """
@@ -434,7 +434,7 @@ CONTROLLER = [
         "facts": [
             (("The controller wins while touched", "触っている間はコントローラ"), ("While you move the controller it drives the car. Let go and the keyboard works again.", "コントローラを動かしている間はコントローラが効き、離すとキーボードに戻ります。")),
             (("Shifter and clutch always work", "シフターとクラッチはいつも効く"), ("An H shifter and a clutch pedal work in both cases.", "H シフターとクラッチペダルは、どちらのときも効きます。")),
-            (("Same file on every version", "どの版でも同じファイル"), ("Bindings are kept in config/kurumamod-controller.json.", "割り当ては config/kurumamod-controller.json に入ります。")),
+            (("Same file on every version", "どのバージョンでも同じファイル"), ("Bindings are kept in config/kurumamod-controller.json.", "割り当ては config/kurumamod-controller.json に入ります。")),
         ],
     },
 ]

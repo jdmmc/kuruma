@@ -45,7 +45,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="style.css?v=81fb5760">
-<link rel="stylesheet" href="pages.css?v=5d7983fb">
+<link rel="stylesheet" href="pages.css?v=42647865">
 <link rel="stylesheet" href="guide.css?v=197bc6c9">
 <link rel="stylesheet" href="play.css?v=5ea75af0">
 </head>
@@ -88,8 +88,8 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
   <div class="gdoc"><section class="gsec" id="s-car-min">
 <h2 class="ja">最小の車を作る</h2>
 <h2 class="en">Make a minimal car</h2>
-<p class="ja">新しい車を 1 台ゲームに出すのに、これだけは要るという流れです。各手順の詳しいことは、手順の最後にある章にあります。ここでは、パックの名前を <code>mypack</code>、車種の名前を <code>ae86</code> とします。</p>
-<p class="en">The bare minimum to get one new car into the game. Each step links to the chapter with the details. Here the pack is called <code>mypack</code> and the car <code>ae86</code>.</p>
+<p class="ja">新しい車を 1 台ゲームに出すのに、これだけは要るという流れです。各手順の詳しいことは、手順の最後にある章にあります。ここでは、パックの名前を <code>mypack</code>、車種の名前を <code>mycar</code> とします。</p>
+<p class="en">The bare minimum to get one new car into the game. Each step links to the chapter with the details. Here the pack is called <code>mypack</code> and the car <code>mycar</code>.</p>
 
 <h3 class="ja">手順</h3>
 <h3 class="en">Steps</h3>
@@ -195,7 +195,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <div class="more-body">
 <ul>
 <li><b>MOD 一覧に出ない</b> … フォルダごと jar に固めた（<code>META-INF/</code> が jar の直下にない）。または <code>modId</code> に <code>-</code> や <code>.</code> を使った</li>
-<li><b>タブに車が出ない</b> … <code>data/mypack/cars/ae86.json</code> の場所か、JSON の書き方が違う。理由はログに出る</li>
+<li><b>タブに車が出ない</b> … <code>data/mypack/cars/mycar.json</code> の場所か、JSON の書き方が違う。理由はログに出る</li>
 <li><b>出てくるが、既定の車の姿のまま</b> … 見た目の JSON のファイル名が諸元と違う。または <code>body.model</code> のパスか名前空間（<code>mypack:</code>）が違う</li>
 </ul>
 <p>ほかの症状は<a href="#s9">6 章</a>の「うまくいかないとき」と<a href="guide-ship.html#s11">配布の 3 章</a>にあります。</p>
@@ -206,7 +206,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <div class="more-body">
 <ul>
 <li><b>Not in the mod list</b> — you zipped the folder itself (<code>META-INF/</code> is not at the top of the jar), or <code>modId</code> contains <code>-</code> or <code>.</code></li>
-<li><b>No car in the tab</b> — <code>data/mypack/cars/ae86.json</code> is in the wrong place or not valid JSON. The reason is in the log</li>
+<li><b>No car in the tab</b> — <code>data/mypack/cars/mycar.json</code> is in the wrong place or not valid JSON. The reason is in the log</li>
 <li><b>It appears, but with the default car's body</b> — the look JSON's file name differs from the spec's, or the <code>body.model</code> path or namespace (<code>mypack:</code>) is wrong</li>
 </ul>
 <p>Other symptoms are in "When it doesn't work" in <a href="#s9">chapter 6</a> and in <a href="guide-ship.html#s11">chapter 3 of Shipping</a>.</p>
@@ -407,9 +407,9 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 </figure>
 
 <figure>
-<div class="anno"><img src="img/guide-2.jpg" loading="lazy" alt="The S15 body in Blender, with the gauge wheels sitting in the wheel arches"><svg class="anno-layer" viewBox="0 0 1418 869" preserveAspectRatio="none" role="img" aria-label="Annotations: gauge wheels, wheel arch, world origin"><g class="ja"><line class="an-line" x1="267" y1="640" x2="420" y2="572"/><circle class="an-dot" cx="420" cy="572" r="7"/><line class="an-line" x1="267" y1="640" x2="880" y2="448"/><circle class="an-dot" cx="880" cy="448" r="7"/><rect class="an-box" x="70" y="640" width="197" height="45" rx="7"/><text class="an-text" x="81" y="675">ゲージのタイヤ</text></g><g class="en"><line class="an-line" x1="260" y1="640" x2="420" y2="572"/><circle class="an-dot" cx="420" cy="572" r="7"/><line class="an-line" x1="260" y1="640" x2="880" y2="448"/><circle class="an-dot" cx="880" cy="448" r="7"/><rect class="an-box" x="70" y="640" width="190" height="45" rx="7"/><text class="an-text" x="81" y="675">Gauge wheels</text></g><g class="ja"><line class="an-line" x1="282" y1="308" x2="372" y2="452"/><circle class="an-dot" cx="372" cy="452" r="7"/><rect class="an-box" x="60" y="230" width="222" height="78" rx="7"/><text class="an-text" x="71" y="265">タイヤハウスを</text><text class="an-text" x="71" y="298">この輪に合わせる</text></g><g class="en"><line class="an-line" x1="306" y1="308" x2="372" y2="452"/><circle class="an-dot" cx="372" cy="452" r="7"/><rect class="an-box" x="60" y="230" width="246" height="78" rx="7"/><text class="an-text" x="71" y="265">Cut the arch</text><text class="an-text" x="71" y="298">to fit this ring</text></g><g class="ja"><line class="an-line" x1="600" y1="690" x2="583" y2="433"/><circle class="an-dot" cx="583" cy="433" r="7"/><rect class="an-box" x="600" y="690" width="447" height="78" rx="7"/><text class="an-text" x="611" y="725">ワールド原点</text><text class="an-text" x="611" y="758">（地面・前後輪の中間・左右の中央）</text></g><g class="en"><line class="an-line" x1="600" y1="690" x2="583" y2="433"/><circle class="an-dot" cx="583" cy="433" r="7"/><rect class="an-box" x="600" y="690" width="568" height="78" rx="7"/><text class="an-text" x="611" y="725">World origin</text><text class="an-text" x="611" y="758">(ground, between the axles, centreline)</text></g></svg></div>
-<figcaption class="ja">図 5. 見本の S15 の車体。ゲージのタイヤ（線で描かれた輪）が、ちょうどタイヤハウスに収まるように作ってあります</figcaption>
-<figcaption class="en">Fig. 5. The S15 body. The gauge wheels (the wire rings) sit right inside the wheel arches.</figcaption>
+<div class="anno"><img src="img/guide-2.jpg" loading="lazy" alt="The Sports Coupe body in Blender, with the gauge wheels sitting in the wheel arches"><svg class="anno-layer" viewBox="0 0 1418 869" preserveAspectRatio="none" role="img" aria-label="Annotations: gauge wheels, wheel arch, world origin"><g class="ja"><line class="an-line" x1="267" y1="640" x2="420" y2="572"/><circle class="an-dot" cx="420" cy="572" r="7"/><line class="an-line" x1="267" y1="640" x2="880" y2="448"/><circle class="an-dot" cx="880" cy="448" r="7"/><rect class="an-box" x="70" y="640" width="197" height="45" rx="7"/><text class="an-text" x="81" y="675">ゲージのタイヤ</text></g><g class="en"><line class="an-line" x1="260" y1="640" x2="420" y2="572"/><circle class="an-dot" cx="420" cy="572" r="7"/><line class="an-line" x1="260" y1="640" x2="880" y2="448"/><circle class="an-dot" cx="880" cy="448" r="7"/><rect class="an-box" x="70" y="640" width="190" height="45" rx="7"/><text class="an-text" x="81" y="675">Gauge wheels</text></g><g class="ja"><line class="an-line" x1="282" y1="308" x2="372" y2="452"/><circle class="an-dot" cx="372" cy="452" r="7"/><rect class="an-box" x="60" y="230" width="222" height="78" rx="7"/><text class="an-text" x="71" y="265">タイヤハウスを</text><text class="an-text" x="71" y="298">この輪に合わせる</text></g><g class="en"><line class="an-line" x1="306" y1="308" x2="372" y2="452"/><circle class="an-dot" cx="372" cy="452" r="7"/><rect class="an-box" x="60" y="230" width="246" height="78" rx="7"/><text class="an-text" x="71" y="265">Cut the arch</text><text class="an-text" x="71" y="298">to fit this ring</text></g><g class="ja"><line class="an-line" x1="600" y1="690" x2="583" y2="433"/><circle class="an-dot" cx="583" cy="433" r="7"/><rect class="an-box" x="600" y="690" width="447" height="78" rx="7"/><text class="an-text" x="611" y="725">ワールド原点</text><text class="an-text" x="611" y="758">（地面・前後輪の中間・左右の中央）</text></g><g class="en"><line class="an-line" x1="600" y1="690" x2="583" y2="433"/><circle class="an-dot" cx="583" cy="433" r="7"/><rect class="an-box" x="600" y="690" width="568" height="78" rx="7"/><text class="an-text" x="611" y="725">World origin</text><text class="an-text" x="611" y="758">(ground, between the axles, centreline)</text></g></svg></div>
+<figcaption class="ja">図 5. 見本のスポーツクーペの車体。ゲージのタイヤ（線で描かれた輪）が、ちょうどタイヤハウスに収まるように作ってあります</figcaption>
+<figcaption class="en">Fig. 5. The Sports Coupe body. The gauge wheels (the wire rings) sit right inside the wheel arches.</figcaption>
 </figure>
 
 <h3 class="ja">原点の 3 つの条件</h3>
@@ -461,14 +461,14 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <details class="more ja">
 <summary>ボンネットやバンパーを別のオブジェクトに分けたい</summary>
 <div class="more-body">
-<p>分けても分けなくても同じです。ゲームは名前の決まっていないオブジェクトを全部まとめて車体として描きます。同梱の S15 は、車体の大部分を <code>body</code> 1 つにまとめ、ドアミラーの筐体や車内などを作業のしやすさで別のオブジェクトにしています。</p>
+<p>分けても分けなくても同じです。ゲームは名前の決まっていないオブジェクトを全部まとめて車体として描きます。同梱のスポーツクーペは、車体の大部分を <code>body</code> 1 つにまとめ、ドアミラーの筐体や車内などを作業のしやすさで別のオブジェクトにしています。</p>
 <p>ライト・ガラス・ミラー・ハンドル・付け替える部品だけは名前で働きが決まるので、別のオブジェクト（または別のマテリアル）にします（<a href="#s5">3 章</a>）。</p>
 </div>
 </details>
 <details class="more en">
 <summary>Split the bonnet or bumpers into their own objects</summary>
 <div class="more-body">
-<p>Split or not, it makes no difference. The game draws every object without a special name as body. The bundled S15 keeps most of the body in one <code>body</code> object and splits off the mirror housings, the cabin and so on only for convenience while modelling.</p>
+<p>Split or not, it makes no difference. The game draws every object without a special name as body. The bundled Sports Coupe keeps most of the body in one <code>body</code> object and splits off the mirror housings, the cabin and so on only for convenience while modelling.</p>
 <p>Lights, glass, mirrors, the steering wheel and swappable parts are the exception: their names decide what they do, so they need their own objects (or materials) (<a href="#s5">chapter 3</a>).</p>
 </div>
 </details>
@@ -489,13 +489,13 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <details class="more ja">
 <summary>ポリゴン数の目安を知りたい</summary>
 <div class="more-body">
-<p>あまり気にしなくてかまいません。同梱の S15 の車体は約 3,200 面、ホイール（TE37）は約 1,200 面、タイヤは約 380 面です。面は四角形のまま作って構いません（三角形に割る必要はありません。<a href="#s8">5 章</a>）。</p>
+<p>あまり気にしなくてかまいません。同梱のスポーツクーペの車体は約 3,200 面、ホイール（6 本スポーク）は約 1,200 面、タイヤは約 380 面です。面は四角形のまま作って構いません（三角形に割る必要はありません。<a href="#s8">5 章</a>）。</p>
 </div>
 </details>
 <details class="more en">
 <summary>How many polygons?</summary>
 <div class="more-body">
-<p>Don't worry much about it. The bundled S15 body is about 3,200 faces, the wheel (TE37) about 1,200 and the tyre about 380. Model in quads as usual; there is no need to triangulate (<a href="#s8">chapter 5</a>).</p>
+<p>Don't worry much about it. The bundled Sports Coupe body is about 3,200 faces, the six-spoke wheel about 1,200 and the tyre about 380. Model in quads as usual; there is no need to triangulate (<a href="#s8">chapter 5</a>).</p>
 </div>
 </details>
 
@@ -568,9 +568,9 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 </figure>
 
 <figure>
-<div class="anno"><img src="img/blender-named-parts.png" alt="The S15 in Blender showing only its glass, light, mirror and steering wheel objects, selected in the outliner" loading="lazy"><svg class="anno-layer" viewBox="0 0 1418 733" preserveAspectRatio="none" role="img" aria-label="Annotations: glass, light, mirror and steering wheel objects"><g class="ja"><line class="an-line" x1="540" y1="155" x2="328" y2="244"/><circle class="an-dot" cx="328" cy="244" r="7"/><rect class="an-box" x="520" y="110" width="180" height="45" rx="7"/><text class="an-text" x="531" y="145">mirror_rear</text></g><g class="en"><line class="an-line" x1="540" y1="155" x2="328" y2="244"/><circle class="an-dot" cx="328" cy="244" r="7"/><rect class="an-box" x="520" y="110" width="180" height="45" rx="7"/><text class="an-text" x="531" y="145">mirror_rear</text></g><g class="ja"><line class="an-line" x1="140" y1="220" x2="145" y2="250"/><circle class="an-dot" cx="145" cy="250" r="7"/><line class="an-line" x1="240" y1="197" x2="264" y2="199"/><circle class="an-dot" cx="264" cy="199" r="7"/><rect class="an-box" x="70" y="175" width="166" height="45" rx="7"/><text class="an-text" x="81" y="210">light_head</text></g><g class="en"><line class="an-line" x1="140" y1="220" x2="145" y2="250"/><circle class="an-dot" cx="145" cy="250" r="7"/><line class="an-line" x1="240" y1="197" x2="264" y2="199"/><circle class="an-dot" cx="264" cy="199" r="7"/><rect class="an-box" x="70" y="175" width="166" height="45" rx="7"/><text class="an-text" x="81" y="210">light_head</text></g><g class="ja"><line class="an-line" x1="360" y1="170" x2="273" y2="245"/><circle class="an-dot" cx="273" cy="245" r="7"/><rect class="an-box" x="330" y="125" width="180" height="45" rx="7"/><text class="an-text" x="341" y="160">glass_front</text></g><g class="en"><line class="an-line" x1="360" y1="170" x2="273" y2="245"/><circle class="an-dot" cx="273" cy="245" r="7"/><rect class="an-box" x="330" y="125" width="180" height="45" rx="7"/><text class="an-text" x="341" y="160">glass_front</text></g><g class="ja"><line class="an-line" x1="580" y1="225" x2="358" y2="260"/><circle class="an-dot" cx="358" cy="260" r="7"/><rect class="an-box" x="560" y="180" width="223" height="45" rx="7"/><text class="an-text" x="571" y="215">steering_wheel</text></g><g class="en"><line class="an-line" x1="580" y1="225" x2="358" y2="260"/><circle class="an-dot" cx="358" cy="260" r="7"/><rect class="an-box" x="560" y="180" width="223" height="45" rx="7"/><text class="an-text" x="571" y="215">steering_wheel</text></g><g class="ja"><line class="an-line" x1="600" y1="330" x2="503" y2="368"/><circle class="an-dot" cx="503" cy="368" r="7"/><rect class="an-box" x="600" y="300" width="166" height="45" rx="7"/><text class="an-text" x="611" y="335">glass_rear</text></g><g class="en"><line class="an-line" x1="600" y1="330" x2="503" y2="368"/><circle class="an-dot" cx="503" cy="368" r="7"/><rect class="an-box" x="600" y="300" width="166" height="45" rx="7"/><text class="an-text" x="611" y="335">glass_rear</text></g><g class="ja"><line class="an-line" x1="180" y1="440" x2="276" y2="330"/><circle class="an-dot" cx="276" cy="330" r="7"/><rect class="an-box" x="20" y="440" width="194" height="45" rx="7"/><text class="an-text" x="31" y="475">glass_side_…</text></g><g class="en"><line class="an-line" x1="180" y1="440" x2="276" y2="330"/><circle class="an-dot" cx="276" cy="330" r="7"/><rect class="an-box" x="20" y="440" width="194" height="45" rx="7"/><text class="an-text" x="31" y="475">glass_side_…</text></g><g class="ja"><line class="an-line" x1="300" y1="620" x2="195" y2="307"/><circle class="an-dot" cx="195" cy="307" r="7"/><rect class="an-box" x="20" y="620" width="393" height="45" rx="7"/><text class="an-text" x="31" y="655">mirror_left / mirror_right</text></g><g class="en"><line class="an-line" x1="300" y1="620" x2="195" y2="307"/><circle class="an-dot" cx="195" cy="307" r="7"/><rect class="an-box" x="20" y="620" width="393" height="45" rx="7"/><text class="an-text" x="31" y="655">mirror_left / mirror_right</text></g><g class="ja"><line class="an-line" x1="520" y1="660" x2="595" y2="599"/><circle class="an-dot" cx="595" cy="599" r="7"/><line class="an-line" x1="700" y1="660" x2="718" y2="436"/><circle class="an-dot" cx="718" cy="436" r="7"/><rect class="an-box" x="420" y="660" width="393" height="45" rx="7"/><text class="an-text" x="431" y="695">light_tail / light_reverse</text></g><g class="en"><line class="an-line" x1="520" y1="660" x2="595" y2="599"/><circle class="an-dot" cx="595" cy="599" r="7"/><line class="an-line" x1="700" y1="660" x2="718" y2="436"/><circle class="an-dot" cx="718" cy="436" r="7"/><rect class="an-box" x="420" y="660" width="393" height="45" rx="7"/><text class="an-text" x="431" y="695">light_tail / light_reverse</text></g><g class="ja"><line class="an-line" x1="1300" y1="590" x2="1300" y2="520"/><circle class="an-dot" cx="1300" cy="520" r="7"/><rect class="an-box" x="1083" y="590" width="322" height="78" rx="7"/><text class="an-text" x="1094" y="625">選んだ行が、名前で</text><text class="an-text" x="1094" y="658">役目の決まるオブジェクト</text></g><g class="en"><line class="an-line" x1="1300" y1="590" x2="1300" y2="520"/><circle class="an-dot" cx="1300" cy="520" r="7"/><rect class="an-box" x="963" y="590" width="442" height="78" rx="7"/><text class="an-text" x="974" y="625">The selected rows are the</text><text class="an-text" x="974" y="658">objects whose names set a role</text></g></svg></div>
-<figcaption class="ja">図 7. 見本の S15 で、名前で役目が決まるオブジェクト（<code>glass_…</code>・<code>light_…</code>・<code>mirror_…</code>・<code>steering_wheel</code>）だけを表示したところ。<b>アウトライナーの名前が、そのままゲームの中の役目になります</b></figcaption>
-<figcaption class="en">Fig. 7. The S15 with only its role objects shown (<code>glass_…</code>, <code>light_…</code>, <code>mirror_…</code>, <code>steering_wheel</code>). <b>The names in the outliner are what the game reads.</b></figcaption>
+<div class="anno"><img src="img/blender-named-parts.png" alt="The Sports Coupe in Blender showing only its glass, light, mirror and steering wheel objects, selected in the outliner" loading="lazy"><svg class="anno-layer" viewBox="0 0 1418 733" preserveAspectRatio="none" role="img" aria-label="Annotations: glass, light, mirror and steering wheel objects"><g class="ja"><line class="an-line" x1="540" y1="155" x2="328" y2="244"/><circle class="an-dot" cx="328" cy="244" r="7"/><rect class="an-box" x="520" y="110" width="180" height="45" rx="7"/><text class="an-text" x="531" y="145">mirror_rear</text></g><g class="en"><line class="an-line" x1="540" y1="155" x2="328" y2="244"/><circle class="an-dot" cx="328" cy="244" r="7"/><rect class="an-box" x="520" y="110" width="180" height="45" rx="7"/><text class="an-text" x="531" y="145">mirror_rear</text></g><g class="ja"><line class="an-line" x1="140" y1="220" x2="145" y2="250"/><circle class="an-dot" cx="145" cy="250" r="7"/><line class="an-line" x1="240" y1="197" x2="264" y2="199"/><circle class="an-dot" cx="264" cy="199" r="7"/><rect class="an-box" x="70" y="175" width="166" height="45" rx="7"/><text class="an-text" x="81" y="210">light_head</text></g><g class="en"><line class="an-line" x1="140" y1="220" x2="145" y2="250"/><circle class="an-dot" cx="145" cy="250" r="7"/><line class="an-line" x1="240" y1="197" x2="264" y2="199"/><circle class="an-dot" cx="264" cy="199" r="7"/><rect class="an-box" x="70" y="175" width="166" height="45" rx="7"/><text class="an-text" x="81" y="210">light_head</text></g><g class="ja"><line class="an-line" x1="360" y1="170" x2="273" y2="245"/><circle class="an-dot" cx="273" cy="245" r="7"/><rect class="an-box" x="330" y="125" width="180" height="45" rx="7"/><text class="an-text" x="341" y="160">glass_front</text></g><g class="en"><line class="an-line" x1="360" y1="170" x2="273" y2="245"/><circle class="an-dot" cx="273" cy="245" r="7"/><rect class="an-box" x="330" y="125" width="180" height="45" rx="7"/><text class="an-text" x="341" y="160">glass_front</text></g><g class="ja"><line class="an-line" x1="580" y1="225" x2="358" y2="260"/><circle class="an-dot" cx="358" cy="260" r="7"/><rect class="an-box" x="560" y="180" width="223" height="45" rx="7"/><text class="an-text" x="571" y="215">steering_wheel</text></g><g class="en"><line class="an-line" x1="580" y1="225" x2="358" y2="260"/><circle class="an-dot" cx="358" cy="260" r="7"/><rect class="an-box" x="560" y="180" width="223" height="45" rx="7"/><text class="an-text" x="571" y="215">steering_wheel</text></g><g class="ja"><line class="an-line" x1="600" y1="330" x2="503" y2="368"/><circle class="an-dot" cx="503" cy="368" r="7"/><rect class="an-box" x="600" y="300" width="166" height="45" rx="7"/><text class="an-text" x="611" y="335">glass_rear</text></g><g class="en"><line class="an-line" x1="600" y1="330" x2="503" y2="368"/><circle class="an-dot" cx="503" cy="368" r="7"/><rect class="an-box" x="600" y="300" width="166" height="45" rx="7"/><text class="an-text" x="611" y="335">glass_rear</text></g><g class="ja"><line class="an-line" x1="180" y1="440" x2="276" y2="330"/><circle class="an-dot" cx="276" cy="330" r="7"/><rect class="an-box" x="20" y="440" width="194" height="45" rx="7"/><text class="an-text" x="31" y="475">glass_side_…</text></g><g class="en"><line class="an-line" x1="180" y1="440" x2="276" y2="330"/><circle class="an-dot" cx="276" cy="330" r="7"/><rect class="an-box" x="20" y="440" width="194" height="45" rx="7"/><text class="an-text" x="31" y="475">glass_side_…</text></g><g class="ja"><line class="an-line" x1="300" y1="620" x2="195" y2="307"/><circle class="an-dot" cx="195" cy="307" r="7"/><rect class="an-box" x="20" y="620" width="393" height="45" rx="7"/><text class="an-text" x="31" y="655">mirror_left / mirror_right</text></g><g class="en"><line class="an-line" x1="300" y1="620" x2="195" y2="307"/><circle class="an-dot" cx="195" cy="307" r="7"/><rect class="an-box" x="20" y="620" width="393" height="45" rx="7"/><text class="an-text" x="31" y="655">mirror_left / mirror_right</text></g><g class="ja"><line class="an-line" x1="520" y1="660" x2="595" y2="599"/><circle class="an-dot" cx="595" cy="599" r="7"/><line class="an-line" x1="700" y1="660" x2="718" y2="436"/><circle class="an-dot" cx="718" cy="436" r="7"/><rect class="an-box" x="420" y="660" width="393" height="45" rx="7"/><text class="an-text" x="431" y="695">light_tail / light_reverse</text></g><g class="en"><line class="an-line" x1="520" y1="660" x2="595" y2="599"/><circle class="an-dot" cx="595" cy="599" r="7"/><line class="an-line" x1="700" y1="660" x2="718" y2="436"/><circle class="an-dot" cx="718" cy="436" r="7"/><rect class="an-box" x="420" y="660" width="393" height="45" rx="7"/><text class="an-text" x="431" y="695">light_tail / light_reverse</text></g><g class="ja"><line class="an-line" x1="1300" y1="590" x2="1300" y2="520"/><circle class="an-dot" cx="1300" cy="520" r="7"/><rect class="an-box" x="1083" y="590" width="322" height="78" rx="7"/><text class="an-text" x="1094" y="625">選んだ行が、名前で</text><text class="an-text" x="1094" y="658">役目の決まるオブジェクト</text></g><g class="en"><line class="an-line" x1="1300" y1="590" x2="1300" y2="520"/><circle class="an-dot" cx="1300" cy="520" r="7"/><rect class="an-box" x="963" y="590" width="442" height="78" rx="7"/><text class="an-text" x="974" y="625">The selected rows are the</text><text class="an-text" x="974" y="658">objects whose names set a role</text></g></svg></div>
+<figcaption class="ja">図 7. 見本のスポーツクーペで、名前で役目が決まるオブジェクト（<code>glass_…</code>・<code>light_…</code>・<code>mirror_…</code>・<code>steering_wheel</code>）だけを表示したところ。<b>アウトライナーの名前が、そのままゲームの中の役目になります</b></figcaption>
+<figcaption class="en">Fig. 7. The Sports Coupe with only its role objects shown (<code>glass_…</code>, <code>light_…</code>, <code>mirror_…</code>, <code>steering_wheel</code>). <b>The names in the outliner are what the game reads.</b></figcaption>
 </figure>
 
 <h3 id="lights" class="ja">ライトを光らせる</h3>
@@ -603,9 +603,9 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="en"><kbd>L</kbd> now turns the headlights on, the tail lights glow dimly and brighten under braking, and the reverse lights come on in R.</p>
 
 <figure>
-<div class="anno"><img src="img/blender-light.png" alt="Blender: the light_tail object selected on the S15" loading="lazy"></div>
-<figcaption class="ja">図 8. テールランプのレンズを <code>light_tail</code> という名前のオブジェクトにしたところ（見本の S15）。<code>light_head</code>・<code>light_reverse</code> も同じく役目ごとに 1 つ。左右は 1 つのオブジェクトのままでよい</figcaption>
-<figcaption class="en">Fig. 8. The tail-light lenses as one object named <code>light_tail</code> (the S15 example). <code>light_head</code> and <code>light_reverse</code> are one object per role in the same way; both sides can stay in one object.</figcaption>
+<div class="anno"><img src="img/blender-light.png" alt="Blender: the light_tail object selected on the Sports Coupe" loading="lazy"></div>
+<figcaption class="ja">図 8. テールランプのレンズを <code>light_tail</code> という名前のオブジェクトにしたところ（見本のスポーツクーペ）。<code>light_head</code>・<code>light_reverse</code> も同じく役目ごとに 1 つ。左右は 1 つのオブジェクトのままでよい</figcaption>
+<figcaption class="en">Fig. 8. The tail-light lenses as one object named <code>light_tail</code> (the Sports Coupe example). <code>light_head</code> and <code>light_reverse</code> are one object per role in the same way; both sides can stay in one object.</figcaption>
 </figure>
 
 <div class="box warn ja">
@@ -641,7 +641,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="en">The windows are now see-through (opacity 0.35).</p>
 
 <figure>
-<div class="anno"><img src="img/blender-glass.png" alt="Blender: the glass objects selected on the S15" loading="lazy"></div>
+<div class="anno"><img src="img/blender-glass.png" alt="Blender: the glass objects selected on the Sports Coupe" loading="lazy"></div>
 <figcaption class="ja">図 9. 窓を <code>glass_front</code>・<code>glass_rear</code>・<code>glass_side_front</code>・<code>glass_side_rear</code> に分けたところ。名前が <code>glass</code> で始まっていればよく、1 つにまとめてもよい</figcaption>
 <figcaption class="en">Fig. 9. The windows split into <code>glass_front</code>, <code>glass_rear</code>, <code>glass_side_front</code> and <code>glass_side_rear</code>. Any name starting with <code>glass</code> works, and one object for all of them is fine too.</figcaption>
 </figure>
@@ -705,7 +705,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="en">The wheel now turns with the steering, and the driver's hands hold it (in first and third person). The centre and axis it turns about are worked out from its shape, so you don't need to place the origin or write anything in the JSON.</p>
 
 <figure>
-<div class="anno"><img src="img/blender-steer-wheel.png" alt="Blender: the steering_wheel object selected in the S15 cabin" loading="lazy"></div>
+<div class="anno"><img src="img/blender-steer-wheel.png" alt="Blender: the steering_wheel object selected in the Sports Coupe cabin" loading="lazy"></div>
 <figcaption class="ja">図 11. 回る部分（リムとスポーク）だけを <code>steering_wheel</code> にしたところ。コラムやダッシュボードは車体のまま</figcaption>
 <figcaption class="en">Fig. 11. Only the part that turns (rim and spokes) is <code>steering_wheel</code>. The column and dashboard stay as body.</figcaption>
 </figure>
@@ -721,7 +721,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="ja"><b>形から軸が決まらないハンドル</b>（コラムまで入っている、ボタンや画面で厚みがある）は、コラムの角度を設定すると回ります。乗ったまま <kbd>Ctrl</kbd>+<kbd>G</kbd> の「ハンドル」の「コラム」で合わせ、「JSON をコピー」で <code>vehicles/&lt;車&gt;.json</code> に貼ります。貼られるのはこの形です:</p>
 <pre class="ja"><code>"steering": { "column": 10.0 }</code></pre>
 <ul class="ja">
-<li><code>column</code> はコラム（ハンドルの付け根の筒）の角度 [度]。<b>水平から、運転者へ向かって上がる向きが正</b>。0 でハンドルの面が垂直（F1）、90 で面が水平（バス）。普通の乗用車は 20〜30 くらい（S15 は 25）</li>
+<li><code>column</code> はコラム（ハンドルの付け根の筒）の角度 [度]。<b>水平から、運転者へ向かって上がる向きが正</b>。0 でハンドルの面が垂直（F1）、90 で面が水平（バス）。普通の乗用車は 20〜30 くらい（スポーツクーペは 25）</li>
 <li>角度は座席の調整画面（<kbd>Ctrl</kbd>+<kbd>G</kbd>）の「ハンドル」の「コラム」の行で、乗ったまま合わせられます。ハンドルを切りながら動かし、<b>首を振らずに回るところ</b>が正しい角度です。「JSON をコピー」で <code>column</code> も一緒に書き出されます</li>
 <li>書いたときも、回す中心は形から決まります（外形の幅の真ん中）。形から測れたハンドルでは、コラムの行に「（形から）」と付いて測った角度が出ます</li>
 </ul>
@@ -729,7 +729,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="en"><b>A wheel whose axis can't be found from its shape</b> (the column is included, or buttons and a screen make it thick) turns once you set the column angle. Set it from the driver's seat with "Column" under "Steering" in <kbd>Ctrl</kbd>+<kbd>G</kbd>, then paste it into <code>vehicles/&lt;car&gt;.json</code> with "Copy JSON". It looks like this:</p>
 <pre class="en"><code>"steering": { "column": 10.0 }</code></pre>
 <ul class="en">
-<li><code>column</code> is the angle of the column (the shroud the wheel sits on) in degrees, <b>measured from horizontal, positive as it rises towards the driver</b>. 0 makes the wheel face vertical (F1), 90 makes it flat (a bus). Ordinary cars are around 20 to 30 (the S15 is 25)</li>
+<li><code>column</code> is the angle of the column (the shroud the wheel sits on) in degrees, <b>measured from horizontal, positive as it rises towards the driver</b>. 0 makes the wheel face vertical (F1), 90 makes it flat (a bus). Ordinary cars are around 20 to 30 (the Sports Coupe is 25)</li>
 <li>You can set the angle from the driver's seat with the "Column" row under "Steering" in the seat screen (<kbd>Ctrl</kbd>+<kbd>G</kbd>). Move it while steering: the right angle is where the wheel <b>turns without wobbling</b>. "Copy JSON" writes <code>column</code> as well</li>
 <li>The centre it turns about is still worked out from the shape (the middle of its outline). For a wheel whose shape can be measured, the Column row shows the measured angle marked "(from shape)"</li>
 </ul>
@@ -1137,7 +1137,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p>これまでの形式の Wavefront（<code>.obj</code> と <code>.mtl</code>）も、今までどおり読めます。作ってあるパックを書き出し直す必要はありません。見た目と重さはどちらも同じです。違いは 2 つだけです。</p>
 <ul>
 <li><b>アニメーションを付けられるのは glTF だけ</b>（<a href="#s-anim">13 章</a>）</li>
-<li><b>glTF を読めるのは KurumaMod 2.2.0 以降。</b>それより前の版でも動かしたいパックは Wavefront にします</li>
+<li><b>glTF を読めるのは KurumaMod 2.2.0 以降。</b>それより前のバージョンでも動かしたいパックは Wavefront にします</li>
 </ul>
 <p>Wavefront での書き出し方は、下の「Wavefront（.obj）で書き出したい」にあります。</p>
 </div>
@@ -1220,10 +1220,10 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 </ol>
 <table>
 <tr><th>項目</th><th>どうする</th></tr>
-<tr><td>Selected Only<br><span class="sub">（古い版では Selection Only）</span></td><td><b>入れる</b>（ゲージを書き出さないため）</td></tr>
+<tr><td>Selected Only<br><span class="sub">（古いバージョンでは Selection Only）</span></td><td><b>入れる</b>（ゲージを書き出さないため）</td></tr>
 <tr><td>Forward Axis / Up Axis</td><td><b>触らない</b>（−Z / Y のまま）</td></tr>
 <tr><td>Apply Modifiers</td><td>触らない（入ったまま）。ミラーモディファイアがこれで適用される</td></tr>
-<tr><td>Triangulated Mesh<br><span class="sub">（古い版では Triangulate Faces）</span></td><td>触らない（入れない）</td></tr>
+<tr><td>Triangulated Mesh<br><span class="sub">（古いバージョンでは Triangulate Faces）</span></td><td>触らない（入れない）</td></tr>
 <tr><td>マテリアルの「書き出し」</td><td>触らない（入ったまま）。マテリアルの名前と色が <code>.mtl</code> に入る</td></tr>
 </table>
 <ul>
@@ -1307,40 +1307,40 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 
 <h3 class="ja">最小のカーパックを作る</h3>
 <h3 class="en">Make a minimal car pack</h3>
-<p class="ja">ここでは、パックの名前を <code>mypack</code>、車種の名前を <code>ae86</code> とします。</p>
-<p class="en">Here the pack is called <code>mypack</code> and the car <code>ae86</code>.</p>
+<p class="ja">ここでは、パックの名前を <code>mypack</code>、車種の名前を <code>mycar</code> とします。</p>
+<p class="en">Here the pack is called <code>mypack</code> and the car <code>mycar</code>.</p>
 <ol class="steps ja">
 <li><span class="where where-file">ファイル</span><b>自分のカーパックフォルダを用意する。</b> → <a href="guide-prep.html#s-pack">準備の 1 章</a></li>
-<li><span class="where where-file">ファイル</span><b>モデルとテクスチャを置く。</b><code>assets/mypack/models/entity/ae86.glb</code> と <code>assets/mypack/textures/entity/ae86.png</code></li>
-<li><span class="where where-file">ファイル</span><b>見た目の JSON を書く。</b><code>assets/mypack/vehicles/sample.json</code> を <code>ae86.json</code> に改名して、中身をこうする:
+<li><span class="where where-file">ファイル</span><b>モデルとテクスチャを置く。</b><code>assets/mypack/models/entity/mycar.glb</code> と <code>assets/mypack/textures/entity/mycar.png</code></li>
+<li><span class="where where-file">ファイル</span><b>見た目の JSON を書く。</b><code>assets/mypack/vehicles/sample.json</code> を <code>mycar.json</code> に改名して、中身をこうする:
 <pre><code>{
-  "body":  { "model": "mypack:models/entity/ae86.glb",
-             "texture": "mypack:textures/entity/ae86.png" }
+  "body":  { "model": "mypack:models/entity/mycar.glb",
+             "texture": "mypack:textures/entity/mycar.png" }
 }</code></pre></li>
-<li><span class="where where-file">ファイル</span><b>諸元の JSON を書く。</b><code>data/mypack/cars/sample.json</code> を <code>ae86.json</code> に改名して、中身をこうする（走りは<a href="#s-spec">12 章</a>で詰める）:
+<li><span class="where where-file">ファイル</span><b>諸元の JSON を書く。</b><code>data/mypack/cars/sample.json</code> を <code>mycar.json</code> に改名して、中身をこうする（走りは<a href="#s-spec">12 章</a>で詰める）:
 <pre><code>{
   "values": { "mass": 1200.0 }
 }</code></pre></li>
-<li><span class="where where-lang">lang</span><b>表示名を lang に書く。</b><code>assets/mypack/lang/ja_jp.json</code> と <code>en_us.json</code> に <code>"car.mypack.ae86": "AE86"</code></li>
+<li><span class="where where-lang">lang</span><b>表示名を lang に書く。</b><code>assets/mypack/lang/ja_jp.json</code> と <code>en_us.json</code> に <code>"car.mypack.mycar": "MyCar"</code></li>
 <li><span class="where where-file">ファイル</span><b>jar に固めて <code>mods/</code> に入れる。</b>固め方は<a href="guide-ship.html#s-jar">配布の 1 章</a></li>
 </ol>
-<p class="ja">これで、クリエイティブタブに「AE86」が並び、自分の車体で走ります。</p>
+<p class="ja">これで、クリエイティブタブに「MyCar」が並び、自分の車体で走ります。</p>
 <ol class="steps en">
 <li><span class="where where-file">File</span><b>Set up your own car pack folder.</b> → <a href="guide-prep.html#s-pack">chapter 1 of Setup</a></li>
-<li><span class="where where-file">File</span><b>Add the model and texture:</b> <code>assets/mypack/models/entity/ae86.glb</code> and <code>assets/mypack/textures/entity/ae86.png</code></li>
-<li><span class="where where-file">File</span><b>Write the looks JSON.</b> Rename <code>assets/mypack/vehicles/sample.json</code> to <code>ae86.json</code> and make it:
+<li><span class="where where-file">File</span><b>Add the model and texture:</b> <code>assets/mypack/models/entity/mycar.glb</code> and <code>assets/mypack/textures/entity/mycar.png</code></li>
+<li><span class="where where-file">File</span><b>Write the looks JSON.</b> Rename <code>assets/mypack/vehicles/sample.json</code> to <code>mycar.json</code> and make it:
 <pre><code>{
-  "body":  { "model": "mypack:models/entity/ae86.glb",
-             "texture": "mypack:textures/entity/ae86.png" }
+  "body":  { "model": "mypack:models/entity/mycar.glb",
+             "texture": "mypack:textures/entity/mycar.png" }
 }</code></pre></li>
-<li><span class="where where-file">File</span><b>Write the spec JSON.</b> Rename <code>data/mypack/cars/sample.json</code> to <code>ae86.json</code> and make it (tune the handling in <a href="#s-spec">chapter 12</a>):
+<li><span class="where where-file">File</span><b>Write the spec JSON.</b> Rename <code>data/mypack/cars/sample.json</code> to <code>mycar.json</code> and make it (tune the handling in <a href="#s-spec">chapter 12</a>):
 <pre><code>{
   "values": { "mass": 1200.0 }
 }</code></pre></li>
-<li><span class="where where-lang">lang</span><b>Add the display name to lang:</b> <code>"car.mypack.ae86": "AE86"</code> in <code>assets/mypack/lang/en_us.json</code> and <code>ja_jp.json</code></li>
+<li><span class="where where-lang">lang</span><b>Add the display name to lang:</b> <code>"car.mypack.mycar": "MyCar"</code> in <code>assets/mypack/lang/en_us.json</code> and <code>ja_jp.json</code></li>
 <li><span class="where where-file">File</span><b>Pack it into a jar and put it in <code>mods/</code>.</b> See <a href="guide-ship.html#s-jar">chapter 1 of the Shipping guide</a></li>
 </ol>
-<p class="en">"AE86" now appears in the creative tab and drives with your body.</p>
+<p class="en">"MyCar" now appears in the creative tab and drives with your body.</p>
 
 <p class="ja">できあがりの形:</p>
 <p class="en">What you end up with:</p>
@@ -1357,16 +1357,16 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 │       │   └── ja_jp.json
 │       ├── models/
 │       │   └── entity/
-│       │       └── ae86.glb
+│       │       └── mycar.glb
 │       ├── textures/
 │       │   └── entity/
-│       │       └── ae86.png
+│       │       └── mycar.png
 │       └── vehicles/
-│           └── ae86.json
+│           └── mycar.json
 └── data/                         ← 走り
     └── mypack/
         └── cars/
-            └── ae86.json</code></pre>
+            └── mycar.json</code></pre>
 <pre class="en"><code>mypack.jar
 ├── META-INF/
 │   ├── mods.toml                 &lt;- for Forge
@@ -1380,30 +1380,30 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 │       │   └── ja_jp.json
 │       ├── models/
 │       │   └── entity/
-│       │       └── ae86.glb
+│       │       └── mycar.glb
 │       ├── textures/
 │       │   └── entity/
-│       │       └── ae86.png
+│       │       └── mycar.png
 │       └── vehicles/
-│           └── ae86.json
+│           └── mycar.json
 └── data/                         &lt;- handling
     └── mypack/
         └── cars/
-            └── ae86.json</code></pre>
+            └── mycar.json</code></pre>
 
-<p class="ja"><b>名前がずれてもエラーは出ません。</b>車種 id <code>mypack:ae86</code> から、次の 3 つが決まります。1 つでもずれると、黙って既定の姿や名前になります。</p>
-<p class="en"><b>A mismatched name gives no error.</b> The car id <code>mypack:ae86</code> fixes these three names; if one is off, the car quietly gets the default body or name.</p>
+<p class="ja"><b>名前がずれてもエラーは出ません。</b>車種 id <code>mypack:mycar</code> から、次の 3 つが決まります。1 つでもずれると、黙って既定の姿や名前になります。</p>
+<p class="en"><b>A mismatched name gives no error.</b> The car id <code>mypack:mycar</code> fixes these three names; if one is off, the car quietly gets the default body or name.</p>
 <table class="ja">
 <tr><th></th><th>名前</th></tr>
-<tr><td>諸元</td><td><code>data/mypack/cars/ae86.json</code></td></tr>
-<tr><td>見た目</td><td><code>assets/mypack/vehicles/ae86.json</code></td></tr>
-<tr><td>表示名の翻訳キー</td><td><code>car.mypack.ae86</code></td></tr>
+<tr><td>諸元</td><td><code>data/mypack/cars/mycar.json</code></td></tr>
+<tr><td>見た目</td><td><code>assets/mypack/vehicles/mycar.json</code></td></tr>
+<tr><td>表示名の翻訳キー</td><td><code>car.mypack.mycar</code></td></tr>
 </table>
 <table class="en">
 <tr><th></th><th>Name</th></tr>
-<tr><td>Spec</td><td><code>data/mypack/cars/ae86.json</code></td></tr>
-<tr><td>Looks</td><td><code>assets/mypack/vehicles/ae86.json</code></td></tr>
-<tr><td>Display-name translation key</td><td><code>car.mypack.ae86</code></td></tr>
+<tr><td>Spec</td><td><code>data/mypack/cars/mycar.json</code></td></tr>
+<tr><td>Looks</td><td><code>assets/mypack/vehicles/mycar.json</code></td></tr>
+<tr><td>Display-name translation key</td><td><code>car.mypack.mycar</code></td></tr>
 </table>
 
 <h3 class="ja">必要なときだけ</h3>
@@ -1459,10 +1459,10 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <details class="more ja">
 <summary>車体の大きさ・位置を合わせたい</summary>
 <div class="more-body">
-<p>ゲージ（<a href="#s3">1 章</a>）にぴったり合わせて作ったなら、何も書かなくて済みます。合わせられなかったときは、見た目の JSON（<code>assets/mypack/vehicles/ae86.json</code>）のいちばん外側に、<b>メッシュを実際に作った寸法</b>を書きます。</p>
+<p>ゲージ（<a href="#s3">1 章</a>）にぴったり合わせて作ったなら、何も書かなくて済みます。合わせられなかったときは、見た目の JSON（<code>assets/mypack/vehicles/mycar.json</code>）のいちばん外側に、<b>メッシュを実際に作った寸法</b>を書きます。</p>
 <pre><code>{
-  "body":  { "model": "mypack:models/entity/ae86.glb",
-             "texture": "mypack:textures/entity/ae86.png" },
+  "body":  { "model": "mypack:models/entity/mycar.glb",
+             "texture": "mypack:textures/entity/mycar.png" },
 
   "designWheelBase": 3.12,
   "designRideHeight": 0.632
@@ -1486,10 +1486,10 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <details class="more en">
 <summary>Make the body the right size and position</summary>
 <div class="more-body">
-<p>If you built exactly to the gauge (<a href="#s3">chapter 1</a>), there is nothing to write. If not, write <b>the sizes you actually built the mesh at</b> at the top level of the looks JSON (<code>assets/mypack/vehicles/ae86.json</code>):</p>
+<p>If you built exactly to the gauge (<a href="#s3">chapter 1</a>), there is nothing to write. If not, write <b>the sizes you actually built the mesh at</b> at the top level of the looks JSON (<code>assets/mypack/vehicles/mycar.json</code>):</p>
 <pre><code>{
-  "body":  { "model": "mypack:models/entity/ae86.glb",
-             "texture": "mypack:textures/entity/ae86.png" },
+  "body":  { "model": "mypack:models/entity/mycar.glb",
+             "texture": "mypack:textures/entity/mycar.png" },
 
   "designWheelBase": 3.12,
   "designRideHeight": 0.632
@@ -1550,7 +1550,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <tr><td><code>body.texture</code></td><td>既定の車</td><td>車体のテクスチャ</td></tr>
 <tr><td><code>body.offset</code></td><td><code>[0,0,0]</code></td><td>車体をずらす [m]（+X 右・+Y 上・−Z 前）</td></tr>
 <tr><td><code>body.scale</code></td><td><code>1.0</code></td><td>車体の大きさの微調整。数字 1 つか <code>[x,y,z]</code>。上へ伸びる</td></tr>
-<tr><td><code>wheel</code>（<code>model</code>・<code>texture</code>・<code>offset</code>・<code>scale</code>・<code>rimRadius</code>）、<code>designWheelRadius</code></td><td>—</td><td>以前の書き方（読める）。いまはホイールの JSON に書き、諸元の <code>default_parts.wheel</code> で指す（書かなければ TE37）。タイヤの位置は諸元のトレッド・ホイールベース</td></tr>
+<tr><td><code>wheel</code>（<code>model</code>・<code>texture</code>・<code>offset</code>・<code>scale</code>・<code>rimRadius</code>）、<code>designWheelRadius</code></td><td>—</td><td>以前の書き方（読める）。いまはホイールの JSON に書き、諸元の <code>default_parts.wheel</code> で指す（書かなければ 6 本スポーク）。タイヤの位置は諸元のトレッド・ホイールベース</td></tr>
 <tr><td><code>designWheelBase</code></td><td><code>3.12</code></td><td>メッシュのホイールアーチが何 m 離れているか</td></tr>
 <tr><td><code>designRideHeight</code></td><td><code>0.632</code></td><td>車体をシャシー基準面から下げる量 [m]</td></tr>
 <tr><td><code>seat</code></td><td><code>[0.5, -0.55, 0.2]</code></td><td>運転席の位置 [m]。右ハンドル。助手席は左右反転（<a href="#s-seat">9 章</a>）</td></tr>
@@ -1576,7 +1576,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <tr><td><code>body.texture</code></td><td>built-in car</td><td>Body texture</td></tr>
 <tr><td><code>body.offset</code></td><td><code>[0,0,0]</code></td><td>Shift the body [m] (+X right, +Y up, −Z forward)</td></tr>
 <tr><td><code>body.scale</code></td><td><code>1.0</code></td><td>Fine size adjustment; one number or <code>[x,y,z]</code>. Grows upward</td></tr>
-<tr><td><code>wheel</code> (<code>model</code>, <code>texture</code>, <code>offset</code>, <code>scale</code>, <code>rimRadius</code>), <code>designWheelRadius</code></td><td>—</td><td>The older way (still read). Now write them in the wheel's JSON and point to it with <code>default_parts.wheel</code> in the spec (left out, the TE37). Wheel position comes from the spec's track and wheelbase</td></tr>
+<tr><td><code>wheel</code> (<code>model</code>, <code>texture</code>, <code>offset</code>, <code>scale</code>, <code>rimRadius</code>), <code>designWheelRadius</code></td><td>—</td><td>The older way (still read). Now write them in the wheel's JSON and point to it with <code>default_parts.wheel</code> in the spec (left out, the six-spoke wheel). Wheel position comes from the spec's track and wheelbase</td></tr>
 <tr><td><code>designWheelBase</code></td><td><code>3.12</code></td><td>How far apart the arches are in your mesh</td></tr>
 <tr><td><code>designRideHeight</code></td><td><code>0.632</code></td><td>How far to drop the body below the chassis plane [m]</td></tr>
 <tr><td><code>seat</code></td><td><code>[0.5, -0.55, 0.2]</code></td><td>Driver's seat [m]. Right-hand drive; the passenger seat is mirrored (<a href="#s-seat">chapter 9</a>)</td></tr>
@@ -1613,8 +1613,8 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <li>大文字と空白は使えない。名前空間（<code>mypack</code>）は <code>a-z 0-9 _ . -</code>、車種名はこれに <code>/</code> を加えたもの</li>
 <li><code>modId</code> は名前空間より狭く、<code>-</code> も <code>.</code> も使えない（<code>^[a-z][a-z0-9_]{1,63}$</code>）。外れると読み込みが <code>Invalid modId</code> で落ちる。区切りは <code>_</code> だけにする</li>
 <li>名前空間は <code>modId</code> と同じにする。違っても動くが、ほかのパックとぶつかったときにどちらが読まれるか分からなくなる</li>
-<li>サブフォルダは使わない。<code>cars/toyota/ae86.json</code> は id が <code>mypack:toyota/ae86</code>、翻訳キーが <code>car.mypack.toyota/ae86</code> になる</li>
-<li>lang を書かなければ、表示名は <code>ae86</code> とそのまま出る</li>
+<li>サブフォルダは使わない。<code>cars/coupe/mycar.json</code> は id が <code>mypack:coupe/mycar</code>、翻訳キーが <code>car.mypack.coupe/mycar</code> になる</li>
+<li>lang を書かなければ、表示名は <code>mycar</code> とそのまま出る</li>
 <li>MOD 一覧に出る画像は <code>mods.toml</code> の <code>logoFile</code> で指す。<code>neoforge.mods.toml</code> は <code>bannerFile</code> にする（<code>logoFile</code> だと NeoForge 26.3 が起動のたびに警告の画面を出す。代わりに NeoForge 1.21.1 の MOD 一覧には画像が出ない）</li>
 </ul>
 </div>
@@ -1626,8 +1626,8 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <li>No uppercase, no spaces. Namespaces (<code>mypack</code>) allow <code>a-z 0-9 _ . -</code>; car names allow those plus <code>/</code></li>
 <li><code>modId</code> is stricter: no <code>-</code>, no <code>.</code> (<code>^[a-z][a-z0-9_]{1,63}$</code>). Breaking that fails the load with <code>Invalid modId</code>. Use <code>_</code> as the only separator</li>
 <li>Make the namespace the same as <code>modId</code>. It works either way, but if two packs collide you cannot tell which one won</li>
-<li>No subfolders. <code>cars/toyota/ae86.json</code> becomes the id <code>mypack:toyota/ae86</code> and the key <code>car.mypack.toyota/ae86</code></li>
-<li>Without a lang entry, the display name is simply <code>ae86</code></li>
+<li>No subfolders. <code>cars/coupe/mycar.json</code> becomes the id <code>mypack:coupe/mycar</code> and the key <code>car.mypack.coupe/mycar</code></li>
+<li>Without a lang entry, the display name is simply <code>mycar</code></li>
 <li>The image in the mod list is <code>logoFile</code> in <code>mods.toml</code>. Use <code>bannerFile</code> in <code>neoforge.mods.toml</code> (with <code>logoFile</code>, NeoForge 26.3 shows a warning screen at every launch; in exchange, the NeoForge 1.21.1 mod list shows no image)</li>
 </ul>
 </div>
@@ -1678,9 +1678,9 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <div class="more-body">
 <ul>
 <li><b>MOD 一覧に出ない</b> … <code>modId</code> に <code>-</code> や <code>.</code> を使っていないか。<code>META-INF/</code> が jar の直下にあるか（<a href="guide-ship.html#s-jar">配布の 1 章</a>）</li>
-<li><b>車種が増えない</b> … <code>data/mypack/cars/ae86.json</code> の場所と、JSON の書き間違い。ログに理由が出る</li>
+<li><b>車種が増えない</b> … <code>data/mypack/cars/mycar.json</code> の場所と、JSON の書き間違い。ログに理由が出る</li>
 <li><b>走るのに姿が既定の車のまま</b> … <code>vehicles/</code> の JSON のファイル名が車種名と同じか。<code>model</code> の名前空間（<code>mypack:</code>）が合っているか</li>
-<li><b>表示名が <code>ae86</code> のまま</b> … lang のキーが <code>car.mypack.ae86</code> になっているか</li>
+<li><b>表示名が <code>mycar</code> のまま</b> … lang のキーが <code>car.mypack.mycar</code> になっているか</li>
 <li><b>車体だけ大きい・小さい</b> … <code>designWheelBase</code> がメッシュの実寸か</li>
 <li><b>車体が埋まる・浮く</b> … <code>designRideHeight</code>。メッシュの原点が地面の高さにあるか</li>
 <li><b>タイヤが大きすぎる・小さすぎる</b> … ゲージと違う大きさのホイールなら、<code>wheel</code> の中の <code>designRadius</code> がメッシュの実寸か</li>
@@ -1695,9 +1695,9 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <div class="more-body">
 <ul>
 <li><b>Not in the mod list</b> — does <code>modId</code> contain <code>-</code> or <code>.</code>? Is <code>META-INF/</code> at the top of the jar (<a href="guide-ship.html#s-jar">chapter 1 of the Shipping guide</a>)?</li>
-<li><b>No new car</b> — check where <code>data/mypack/cars/ae86.json</code> is, and the JSON for typos. The reason is in the log</li>
+<li><b>No new car</b> — check where <code>data/mypack/cars/mycar.json</code> is, and the JSON for typos. The reason is in the log</li>
 <li><b>It drives but wears the default body</b> — is the <code>vehicles/</code> JSON named the same as the car? Does the namespace in <code>model</code> (<code>mypack:</code>) match?</li>
-<li><b>The display name is just <code>ae86</code></b> — is the lang key <code>car.mypack.ae86</code>?</li>
+<li><b>The display name is just <code>mycar</code></b> — is the lang key <code>car.mypack.mycar</code>?</li>
 <li><b>Only the body is too big or small</b> — is <code>designWheelBase</code> the real size of your mesh?</li>
 <li><b>The body sinks or floats</b> — <code>designRideHeight</code>. Is the mesh origin at ground level?</li>
 <li><b>Wheels too big or small</b> — for a wheel not built to the gauge, is <code>designRadius</code> inside <code>wheel</code> the real size of your mesh?</li>
@@ -1714,9 +1714,9 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="en">A car built to the gauge gets its wheels in the arches without writing any sizes. But <b>the gauge tyres are larger than real-car proportions</b>. Build the body to real proportions and, as in Fig. 13, the tyres fill the arches or poke out of the fenders. Then fit the spec's tyre radius and track to the body.</p>
 
 <figure>
-<div class="anno"><img src="img/car-no-adjust.jpg" alt="A blue S15 built to real-car proportions, with gauge-sized tyres that fill the wheel arches" loading="lazy"></div>
-<figcaption class="ja">図 13. 調整する前の S15。車体は実車の比率で作ってあり、ホイールベースはゲージどおりなので前後の位置はほぼ合っています。一方でタイヤが大きすぎ、タイヤハウスいっぱいになっています</figcaption>
-<figcaption class="en">Fig. 13. The S15 before fitting. The body is built to real proportions and the wheelbase matches the gauge, so front-to-back is nearly right. The tyres, though, are too big and fill the arches.</figcaption>
+<div class="anno"><img src="img/car-no-adjust.jpg" alt="A blue Sports Coupe built to real-car proportions, with gauge-sized tyres that fill the wheel arches" loading="lazy"></div>
+<figcaption class="ja">図 13. 調整する前のスポーツクーペ。車体は実車の比率で作ってあり、ホイールベースはゲージどおりなので前後の位置はほぼ合っています。一方でタイヤが大きすぎ、タイヤハウスいっぱいになっています</figcaption>
+<figcaption class="en">Fig. 13. The Sports Coupe before fitting. The body is built to real proportions and the wheelbase matches the gauge, so front-to-back is nearly right. The tyres, though, are too big and fill the arches.</figcaption>
 </figure>
 
 <ol class="steps ja">
@@ -1761,20 +1761,20 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 </ol>
 
 <figure>
-<div class="anno"><img src="img/car-yes-adjust.jpg" alt="The same S15 after fitting, with smaller tyres sitting inside the wheel arches" loading="lazy"></div>
-<figcaption class="ja">図 14. 調整した後の S15（<code>wheel_base</code> 3.15・<code>track_width</code> 1.9・<code>wheel_radius</code> 0.4）。タイヤがタイヤハウスに収まり、上に余裕ができました</figcaption>
-<figcaption class="en">Fig. 14. The S15 after fitting (<code>wheel_base</code> 3.15, <code>track_width</code> 1.9, <code>wheel_radius</code> 0.4). The tyres sit inside the arches with room above them.</figcaption>
+<div class="anno"><img src="img/car-yes-adjust.jpg" alt="The same Sports Coupe after fitting, with smaller tyres sitting inside the wheel arches" loading="lazy"></div>
+<figcaption class="ja">図 14. 調整した後のスポーツクーペ（<code>wheel_base</code> 3.15・<code>track_width</code> 1.9・<code>wheel_radius</code> 0.4）。タイヤがタイヤハウスに収まり、上に余裕ができました</figcaption>
+<figcaption class="en">Fig. 14. The Sports Coupe after fitting (<code>wheel_base</code> 3.15, <code>track_width</code> 1.9, <code>wheel_radius</code> 0.4). The tyres sit inside the arches with room above them.</figcaption>
 </figure>
 
 <ul class="ja">
-<li>上の値は、既定の車（S15）が実際に書いている値です。S15 はこの 3 つだけを書いていて、ほかは既定のままです</li>
-<li><b>ホイールベースは、ゲージどおりに作っていればほぼ合っています。</b>タイヤハウスの中で前後にずれて見えるときだけ、「車体」の「ホイールベース」を少し動かす（S15 は 3.12 → 3.15）</li>
+<li>上の値は、既定の車（スポーツクーペ）が実際に書いている値です。スポーツクーペはこの 3 つだけを書いていて、ほかは既定のままです</li>
+<li><b>ホイールベースは、ゲージどおりに作っていればほぼ合っています。</b>タイヤハウスの中で前後にずれて見えるときだけ、「車体」の「ホイールベース」を少し動かす（スポーツクーペは 3.12 → 3.15）</li>
 <li>タイヤハウスの上には余裕を残す。段差でサスが縮むと、タイヤは車体に対して上がります</li>
 <li>タイヤ半径を変えても、加速と最高速はほとんど変わりません（ファイナルが半径に合わせて決まるため）。変わるのは車高です</li>
 </ul>
 <ul class="en">
-<li>Those are the values the default car (the S15) actually writes. It writes only these three and leaves everything else at the default</li>
-<li><b>If you built to the gauge, the wheelbase is already nearly right.</b> Only if the tyres look off front to back in the arches, nudge "Wheelbase" under "Chassis" (the S15 goes from 3.12 to 3.15)</li>
+<li>Those are the values the default car (the Sports Coupe) actually writes. It writes only these three and leaves everything else at the default</li>
+<li><b>If you built to the gauge, the wheelbase is already nearly right.</b> Only if the tyres look off front to back in the arches, nudge "Wheelbase" under "Chassis" (the Sports Coupe goes from 3.12 to 3.15)</li>
 <li>Leave room above the tyre in the arch. When the suspension compresses over bumps, the tyre rises relative to the body</li>
 <li>Changing the tyre radius barely changes acceleration or top speed (the final drive follows the radius). What changes is the ride height</li>
 </ul>
@@ -1804,7 +1804,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="en">Changes made on the screen apply only on your screen and only until you quit; nothing is saved to the JSON until you paste it. "Reset all" goes back to the JSON (or to the automatic positions if you wrote none).</p>
 
 <figure>
-<div class="anno"><img src="img/plateedit.jpg" alt="The Plate front tab of the in-game look adjustment screen, with X, Y, Z, pitch, yaw and scale sliders above a blue S15 wearing a Japanese plate" loading="lazy"></div>
+<div class="anno"><img src="img/plateedit.jpg" alt="The Plate front tab of the in-game look adjustment screen, with X, Y, Z, pitch, yaw and scale sliders above a blue Sports Coupe wearing a Japanese plate" loading="lazy"></div>
 <figcaption class="ja">図 15. <kbd>Ctrl</kbd>+<kbd>G</kbd> の「ナンバー前」。上から X・Y・Z・ピッチ・ヨー・大きさ、その下で候補と揃える端を選びます。動かしている候補の JSON がその下に出て、「JSON をコピー」で前後の <code>plates</code> がまとめてコピーされます。ゲームは止まらないので、車を見ながら合わせられます</figcaption>
 <figcaption class="en">Fig. 15. "Plate front" on <kbd>Ctrl</kbd>+<kbd>G</kbd>. X, Y, Z, pitch, yaw and scale from the top, then the candidate ("Mount") and the edge to line up ("Align"). The JSON of the candidate you are moving is shown below them, and "Copy JSON" copies <code>plates</code> for both front and rear. The game keeps running, so you can watch the car as you adjust.</figcaption>
 </figure>
@@ -1929,7 +1929,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="en">Changes made on the screen apply only on your screen and only until you quit; nothing is saved to the JSON until you paste it. After moving the seat, set the steering wheel to match (<a href="#s-steer">chapter 10</a>).</p>
 
 <figure>
-<div class="anno"><img src="img/seatedit.jpg" alt="The Seat tab of the in-game look adjustment screen, with X, Y and Z sliders above a blue S15 seen from the front with the driver sitting inside" loading="lazy"></div>
+<div class="anno"><img src="img/seatedit.jpg" alt="The Seat tab of the in-game look adjustment screen, with X, Y and Z sliders above a blue Sports Coupe seen from the front with the driver sitting inside" loading="lazy"></div>
 <figcaption class="ja">図 16. <kbd>Ctrl</kbd>+<kbd>G</kbd> の「座席」。X（右）・Y（上）・Z（後ろ）の下に、コピーされる <code>seat</code> の行が出ます。いちばん上の「目線の高さ（車の原点から）」で、一人称の視線の高さも分かります</figcaption>
 <figcaption class="en">Fig. 16. "Seat" on <kbd>Ctrl</kbd>+<kbd>G</kbd>. Below X (right), Y (up) and Z (back) is the <code>seat</code> line that gets copied. "Eye height above the car origin" at the very top tells you where the first-person view sits.</figcaption>
 </figure>
@@ -2006,7 +2006,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="en">Changes made on the screen apply only on your screen and only until you quit; nothing is saved to the JSON until you paste it.</p>
 
 <figure>
-<div class="anno"><img src="img/steeredit.jpg" alt="The Steering tab of the in-game look adjustment screen in first person, with X, Y, Z, tilt, column and centre sliders above the S15's dashboard and steering wheel" loading="lazy"></div>
+<div class="anno"><img src="img/steeredit.jpg" alt="The Steering tab of the in-game look adjustment screen in first person, with X, Y, Z, tilt, column and centre sliders above the Sports Coupe's dashboard and steering wheel" loading="lazy"></div>
 <figcaption class="ja">図 17. <kbd>Ctrl</kbd>+<kbd>G</kbd> の「ハンドル」。上から X・Y・Z・角度・コラム・中心 上下。角度の横の括弧が足したあとのコラムの角度、コラムの「（形から）」はメッシュから測った値です。一人称で、ハンドルを切りながら合わせます</figcaption>
 <figcaption class="en">Fig. 17. "Steering" on <kbd>Ctrl</kbd>+<kbd>G</kbd>. X, Y, Z, tilt, column and centre from the top. The bracket next to tilt is the resulting column angle, and "(from shape)" on the column means it was measured from the mesh. Line it up in first person while steering.</figcaption>
 </figure>
@@ -2073,8 +2073,8 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 </section><section class="gsec" id="s-sound">
 <h2 class="ja"><span class="num">11</span>音を作る<span class="opt">オプション</span></h2>
 <h2 class="en"><span class="num">11</span>Make sounds<span class="opt">Optional</span></h2>
-<p class="ja">エンジン音は車ごとに変えられます。この章はオプションです。何も設定しなければ、S15 と同じ音が鳴ります。</p>
-<p class="en">Each car can have its own engine sound. This chapter is optional: set nothing and the car sounds the same as the S15.</p>
+<p class="ja">エンジン音は車ごとに変えられます。この章はオプションです。何も設定しなければ、スポーツクーペと同じ音が鳴ります。</p>
+<p class="en">Each car can have its own engine sound. This chapter is optional: set nothing and the car sounds the same as the Sports Coupe.</p>
 <p class="ja">やり方は 2 通りあります。<b>まずは A を試し、足りないときだけ B へ進んでください。</b></p>
 <table class="ja">
 <tr><th></th><th>やり方</th><th>要るもの</th></tr>
@@ -2094,7 +2094,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <li><span class="where where-game">ゲーム</span><b>自分の車に乗り、<kbd>Ctrl</kbd>+<kbd>H</kbd> を押す。</b>「車の音のデバッグ」が開き、その車種の音が並ぶ</li>
 <li><span class="where where-game">ゲーム</span><b>エンジンの「種類」「高さ」「踏んだときの荒さ」、ターボ・変速音などの「高さ」を動かす。</b>ゲームは止まらないので、走りながらその場で聞き比べられる</li>
 <li><span class="where where-game">ゲーム</span><b>決まったら「JSON をコピー」を押す。</b></li>
-<li><span class="where where-file">ファイル</span><b><code>vehicles/ae86.json</code> のいちばん外側に貼る。</b>前から <code>sounds</code> があれば置き換える。貼られるのはこの形:
+<li><span class="where where-file">ファイル</span><b><code>vehicles/mycar.json</code> のいちばん外側に貼る。</b>前から <code>sounds</code> があれば置き換える。貼られるのはこの形:
 <pre><code>"sounds": {
   "engine": { "type": "i4", "pitch": 1.05, "load": 0.9 },
   "turbo":  { "pitch": 1.2 },
@@ -2106,7 +2106,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <li><span class="where where-game">Game</span><b>Get in your car and press <kbd>Ctrl</kbd>+<kbd>H</kbd>.</b> "Car sound debug" opens with that model's sounds</li>
 <li><span class="where where-game">Game</span><b>Move the engine's "Type", "Pitch" and "Roughness on throttle", and the "Pitch" of the turbo, shifts and so on.</b> The game keeps running, so you can compare them while driving</li>
 <li><span class="where where-game">Game</span><b>When it sounds right, press "Copy JSON".</b></li>
-<li><span class="where where-file">File</span><b>Paste it at the top level of <code>vehicles/ae86.json</code>,</b> replacing any <code>sounds</code> already there. It looks like this:
+<li><span class="where where-file">File</span><b>Paste it at the top level of <code>vehicles/mycar.json</code>,</b> replacing any <code>sounds</code> already there. It looks like this:
 <pre><code>"sounds": {
   "engine": { "type": "i4", "pitch": 1.05, "load": 0.9 },
   "turbo":  { "pitch": 1.2 },
@@ -2127,7 +2127,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <tr><td><code>i4_turbo</code></td><td>直 4 ターボ（既定）</td><td>SR20DET が手本。乾いて低く、タービンで丸い</td></tr>
 <tr><td><code>i4</code></td><td>直 4 NA</td><td>タービンが無いぶん鋭く、高回転で澄む</td></tr>
 <tr><td><code>i6</code></td><td>直 6 ターボ</td><td>RB・JZ のような滑らかなストレート 6</td></tr>
-<tr><td><code>flat6</code></td><td>水平対向 6 NA</td><td>左右のバンクが交互に吹く 911 の唸り</td></tr>
+<tr><td><code>flat6</code></td><td>水平対向 6 NA</td><td>左右のバンクが交互に吹く唸り</td></tr>
 <tr><td><code>v8</code></td><td>クロスプレーン V8</td><td>低く「ドロドロ」した不等間隔の拍</td></tr>
 <tr><td><code>diesel4</code></td><td>ディーゼルターボ</td><td>バスやトラックのような低い「ゴロゴロ」に、燃焼の「ガラガラ」が乗る</td></tr>
 </table>
@@ -2136,7 +2136,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <tr><td><code>i4_turbo</code></td><td>Turbo inline-4 (default)</td><td>Modelled on the SR20DET. Dry and low, rounded off by the turbine</td></tr>
 <tr><td><code>i4</code></td><td>Naturally aspirated inline-4</td><td>Sharper without a turbine; clears up at high rpm</td></tr>
 <tr><td><code>i6</code></td><td>Turbo inline-6</td><td>A smooth straight six in the RB/JZ mould</td></tr>
-<tr><td><code>flat6</code></td><td>Naturally aspirated flat-6</td><td>The 911 howl of two banks firing in turn</td></tr>
+<tr><td><code>flat6</code></td><td>Naturally aspirated flat-6</td><td>The howl of two banks firing in turn</td></tr>
 <tr><td><code>v8</code></td><td>Cross-plane V8</td><td>Low, uneven "burble"</td></tr>
 <tr><td><code>diesel4</code></td><td>Turbo diesel</td><td>A low bus-or-truck rumble with a combustion clatter on top</td></tr>
 </table>
@@ -2170,55 +2170,55 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <h3 id="sound-file" class="ja">B. 最小のエンジン音を付ける</h3>
 <h3 id="sound-file-en" class="en">B. Add a minimal engine sound</h3>
 <ol class="steps ja">
-<li><span class="where where-file">ファイル</span><b>音源を置く。</b><code>assets/mypack/sounds/ae86_exhaust.ogg</code>。OGG・モノラルで、継ぎ目なくループするもの</li>
+<li><span class="where where-file">ファイル</span><b>音源を置く。</b><code>assets/mypack/sounds/mycar_exhaust.ogg</code>。OGG・モノラルで、継ぎ目なくループするもの</li>
 <li><span class="where where-file">ファイル</span><b>高回転用の音源を作って、同じ場所に置く。</b>同梱の道具を使う（Python が要る）:
 <pre><code>pip install numpy soundfile
-python sound_tools/make_octave_up.py ae86_exhaust.ogg
-# → ae86_exhaust_high.ogg</code></pre></li>
+python sound_tools/make_octave_up.py mycar_exhaust.ogg
+# → mycar_exhaust_high.ogg</code></pre></li>
 <li><span class="where where-file">ファイル</span><b>音に名前を付ける。</b><code>assets/mypack/sounds.json</code>:
 <pre><code>{
-  "ae86_exhaust": {
+  "mycar_exhaust": {
     "category": "neutral",
     "subtitle": "subtitles.kurumamod.car_exhaust",
-    "sounds": [{ "name": "mypack:ae86_exhaust", "attenuation_distance": 64 }]
+    "sounds": [{ "name": "mypack:mycar_exhaust", "attenuation_distance": 64 }]
   },
-  "ae86_exhaust_high": {
+  "mycar_exhaust_high": {
     "category": "neutral",
     "subtitle": "subtitles.kurumamod.car_exhaust",
-    "sounds": [{ "name": "mypack:ae86_exhaust_high", "attenuation_distance": 64 }]
+    "sounds": [{ "name": "mypack:mycar_exhaust_high", "attenuation_distance": 64 }]
   }
 }</code></pre></li>
-<li><span class="where where-file">ファイル</span><b>車の見た目の JSON から指す。</b><code>assets/mypack/vehicles/ae86.json</code>（<a href="#s9">6 章</a>）のいちばん外側に、手順 3 で付けた名前を書く:
+<li><span class="where where-file">ファイル</span><b>車の見た目の JSON から指す。</b><code>assets/mypack/vehicles/mycar.json</code>（<a href="#s9">6 章</a>）のいちばん外側に、手順 3 で付けた名前を書く:
 <pre><code>"sounds": {
-  "exhaust": "mypack:ae86_exhaust",
-  "exhaust_high": "mypack:ae86_exhaust_high"
+  "exhaust": "mypack:mycar_exhaust",
+  "exhaust_high": "mypack:mycar_exhaust_high"
 }</code></pre></li>
 <li><span class="where where-game">ゲーム</span><b><kbd>F3</kbd>+<kbd>T</kbd> を押す。</b></li>
 </ol>
 <p class="ja">これで、乗っている車のエンジン音がその場で入れ替わります。</p>
 <ol class="steps en">
-<li><span class="where where-file">File</span><b>Add the sound</b> <code>assets/mypack/sounds/ae86_exhaust.ogg</code>: Ogg Vorbis, mono, a seamless loop</li>
+<li><span class="where where-file">File</span><b>Add the sound</b> <code>assets/mypack/sounds/mycar_exhaust.ogg</code>: Ogg Vorbis, mono, a seamless loop</li>
 <li><span class="where where-file">File</span><b>Make the high-rpm copy and put it next to it,</b> with the bundled tool (needs Python):
 <pre><code>pip install numpy soundfile
-python sound_tools/make_octave_up.py ae86_exhaust.ogg
-# → ae86_exhaust_high.ogg</code></pre></li>
+python sound_tools/make_octave_up.py mycar_exhaust.ogg
+# → mycar_exhaust_high.ogg</code></pre></li>
 <li><span class="where where-file">File</span><b>Name the sounds</b> in <code>assets/mypack/sounds.json</code>:
 <pre><code>{
-  "ae86_exhaust": {
+  "mycar_exhaust": {
     "category": "neutral",
     "subtitle": "subtitles.kurumamod.car_exhaust",
-    "sounds": [{ "name": "mypack:ae86_exhaust", "attenuation_distance": 64 }]
+    "sounds": [{ "name": "mypack:mycar_exhaust", "attenuation_distance": 64 }]
   },
-  "ae86_exhaust_high": {
+  "mycar_exhaust_high": {
     "category": "neutral",
     "subtitle": "subtitles.kurumamod.car_exhaust",
-    "sounds": [{ "name": "mypack:ae86_exhaust_high", "attenuation_distance": 64 }]
+    "sounds": [{ "name": "mypack:mycar_exhaust_high", "attenuation_distance": 64 }]
   }
 }</code></pre></li>
-<li><span class="where where-file">File</span><b>Point the car's looks JSON at them.</b> At the top level of <code>assets/mypack/vehicles/ae86.json</code> (<a href="#s9">chapter 6</a>), write the names from step 3:
+<li><span class="where where-file">File</span><b>Point the car's looks JSON at them.</b> At the top level of <code>assets/mypack/vehicles/mycar.json</code> (<a href="#s9">chapter 6</a>), write the names from step 3:
 <pre><code>"sounds": {
-  "exhaust": "mypack:ae86_exhaust",
-  "exhaust_high": "mypack:ae86_exhaust_high"
+  "exhaust": "mypack:mycar_exhaust",
+  "exhaust_high": "mypack:mycar_exhaust_high"
 }</code></pre></li>
 <li><span class="where where-game">Game</span><b>Press <kbd>F3</kbd>+<kbd>T</kbd>.</b></li>
 </ol>
@@ -2366,7 +2366,7 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 <li><span class="where where-game">ゲーム</span><b>車に乗り、<kbd>G</kbd> で調整画面を開いて、走りを詰める。</b></li>
 <li><span class="where where-game">ゲーム</span><b>「プリセット」から名前を付けて保存する。</b></li>
 <li><span class="where where-file">ファイル</span><b><code>config/kurumamod-setups.json</code> を開き、付けた名前の <code>{ … }</code> の中身をコピーする。</b>中に <code>"parts": { … }</code> があれば、そこは除く</li>
-<li><span class="where where-file">ファイル</span><b><code>data/mypack/cars/ae86.json</code> の <code>values</code> に貼る。</b>
+<li><span class="where where-file">ファイル</span><b><code>data/mypack/cars/mycar.json</code> の <code>values</code> に貼る。</b>
 <pre><code>{
   "order": 10,
   "values": {
@@ -2383,7 +2383,7 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 <li><span class="where where-game">Game</span><b>Get in a car, press <kbd>G</kbd> to open the tuning screen, and dial in the handling.</b></li>
 <li><span class="where where-game">Game</span><b>Save it under a name from "Preset".</b></li>
 <li><span class="where where-file">File</span><b>Open <code>config/kurumamod-setups.json</code> and copy what is inside the <code>{ … }</code> under your name.</b> If there is a <code>"parts": { … }</code> inside, leave that out</li>
-<li><span class="where where-file">File</span><b>Paste it into <code>values</code> in <code>data/mypack/cars/ae86.json</code>.</b>
+<li><span class="where where-file">File</span><b>Paste it into <code>values</code> in <code>data/mypack/cars/mycar.json</code>.</b>
 <pre><code>{
   "order": 10,
   "values": {
@@ -2588,12 +2588,12 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 <p class="ja"><code>vehicles/&lt;車&gt;.json</code> の <code>body.model</code> は <code>.glb</code> を指します。</p>
 <p class="en"><code>body.model</code> in <code>vehicles/&lt;car&gt;.json</code> points at the <code>.glb</code>.</p>
 <pre class="ja"><code>"body": {
-  "model": "mypack:models/entity/ae86.glb",
-  "texture": "mypack:textures/entity/ae86.png"
+  "model": "mypack:models/entity/mycar.glb",
+  "texture": "mypack:textures/entity/mycar.png"
 }</code></pre>
 <pre class="en"><code>"body": {
-  "model": "mypack:models/entity/ae86.glb",
-  "texture": "mypack:textures/entity/ae86.png"
+  "model": "mypack:models/entity/mycar.glb",
+  "texture": "mypack:textures/entity/mycar.png"
 }</code></pre>
 <div class="box warn ja">
 <span class="lbl">テクスチャは今も JSON から</span>
@@ -2766,7 +2766,7 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 <li>アニメーションで動く部品の上のミラーは、映す向きが動きません</li>
 <li>スイッチ（好きなキーでアニメーションを動かす）はまだありません</li>
 <li>書き間違い（glTF に無いクリップ、知らない <code>input</code>、0〜1 の外の値）はログに 1 行ずつ出ます。直したら <kbd>F3</kbd>+<kbd>T</kbd></li>
-<li><b>glTF の車は、glTF を読める版（2.2.0 以降）の KurumaMod でしか出ません。</b>配るときは依存する版を上げてください（<a href="guide-ship.html#s-jar">配布の 1 章</a>）</li>
+<li><b>glTF の車は、glTF を読めるバージョン（2.2.0 以降）の KurumaMod でしか出ません。</b>配るときは依存するバージョンを上げてください（<a href="guide-ship.html#s-jar">配布の 1 章</a>）</li>
 </ul>
 <ul class="en">
 <li><b>Don't animate the steering wheel.</b> Objects that start with <code>steering</code> are turned by the mod from their shape (<a href="#steering-en">Make the steering wheel turn</a>)</li>
@@ -2866,9 +2866,9 @@ python sound_tools/make_octave_up.py ae86_exhaust.ogg
 <h2 class="ja">付録 A. 諸元の全項目（<code>data/&lt;pack&gt;/cars/&lt;car&gt;.json</code>）</h2>
 <h2 class="en">Appendix A. Every spec key (<code>data/&lt;pack&gt;/cars/&lt;car&gt;.json</code>)</h2>
 <p class="ja">これで全部（66 項目と、前後のトレッドをまとめて書く <code>track_width</code>）。書き方は <a href="#s-spec">12 章</a>。<b>範囲は調整画面のスライダーの範囲と同じです。</b>外れた値は、上に外れれば上限、下に外れれば下限へ丸めて読み込み、ログに <code>範囲（… 〜 …）の外なので … に丸めました</code> と残します。</p>
-<p class="ja"><b>既定は、何も書かなかったときの値です。</b>寸法（<code>wheel_base</code>・<code>track_width</code>・<code>wheel_radius</code>）の既定はゲージの寸法と同じです。KurumaMod の既定の車（S15）は、車体を実車の比率で作ってあり、ゲージのタイヤでは大きすぎるので <code>wheel_base</code> 3.15・<code>track_width</code> 1.9・<code>wheel_radius</code> 0.4 だけ書いています。そのほかは既定のままです。</p>
+<p class="ja"><b>既定は、何も書かなかったときの値です。</b>寸法（<code>wheel_base</code>・<code>track_width</code>・<code>wheel_radius</code>）の既定はゲージの寸法と同じです。KurumaMod の既定の車（スポーツクーペ）は、車体を実車の比率で作ってあり、ゲージのタイヤでは大きすぎるので <code>wheel_base</code> 3.15・<code>track_width</code> 1.9・<code>wheel_radius</code> 0.4 だけ書いています。そのほかは既定のままです。</p>
 <p class="en">That is all of them (66 keys, plus <code>track_width</code>, which sets both track widths at once). How to write them is in <a href="#s-spec">chapter 12</a>. <b>The ranges are the same as the tuning screen's sliders.</b> A value above the range is loaded as the maximum and one below as the minimum, and the log records <code>範囲（… 〜 …）の外なので … に丸めました</code> ("outside the range, clamped to …").</p>
-<p class="en"><b>A default is the value used when you leave the key out.</b> The size defaults (<code>wheel_base</code>, <code>track_width</code>, <code>wheel_radius</code>) match the gauge. KurumaMod's default car (the S15) is built to real-car proportions, where the gauge tyres are too big, so it writes only <code>wheel_base</code> 3.15, <code>track_width</code> 1.9 and <code>wheel_radius</code> 0.4; everything else is at the default.</p>
+<p class="en"><b>A default is the value used when you leave the key out.</b> The size defaults (<code>wheel_base</code>, <code>track_width</code>, <code>wheel_radius</code>) match the gauge. KurumaMod's default car (the Sports Coupe) is built to real-car proportions, where the gauge tyres are too big, so it writes only <code>wheel_base</code> 3.15, <code>track_width</code> 1.9 and <code>wheel_radius</code> 0.4; everything else is at the default.</p>
 <h4 class="ja">サスペンション</h4>
 <table class="ja">
 <tr><th>名前</th><th>調整画面での名前</th><th>単位</th><th>既定</th><th>範囲</th></tr>

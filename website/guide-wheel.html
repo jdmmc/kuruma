@@ -45,7 +45,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="style.css?v=81fb5760">
-<link rel="stylesheet" href="pages.css?v=5d7983fb">
+<link rel="stylesheet" href="pages.css?v=42647865">
 <link rel="stylesheet" href="guide.css?v=197bc6c9">
 <link rel="stylesheet" href="play.css?v=5ea75af0">
 </head>
@@ -90,11 +90,11 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <h2 class="en"><span class="num">1</span>Model the wheel</h2>
 <div class="box tip ja">
 <span class="lbl">ホイールを作るのは必須ではありません</span>
-<p>カーパックでホイールを用意しなければ、KurumaMod 標準のホイール（TE37）が自動で付きます。このガイドは、<b>自分でホイールをデザインしたい人</b>のためのものです。</p>
+<p>カーパックでホイールを用意しなければ、KurumaMod 標準のホイール（6 本スポーク）が自動で付きます。このガイドは、<b>自分でホイールをデザインしたい人</b>のためのものです。</p>
 </div>
 <div class="box tip en">
 <span class="lbl">Making a wheel is optional</span>
-<p>If your car pack has no wheel of its own, KurumaMod's standard wheel (the TE37) is fitted automatically. This guide is for <b>those who want to design their own wheel</b>.</p>
+<p>If your car pack has no wheel of its own, KurumaMod's standard six-spoke wheel is fitted automatically. This guide is for <b>those who want to design their own wheel</b>.</p>
 </div>
 <p class="ja">ホイールを Blender で作り、glTF（<code>.glb</code>）で書き出すまでです。ホイールは車体とは別のファイルで作ります。</p>
 <p class="en">This chapter takes a wheel from Blender to an exported glTF file (<code>.glb</code>). Wheels are built in a separate file from the body.</p>
@@ -102,7 +102,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <h3 class="ja">最小のホイールを作る</h3>
 <h3 class="en">Make a minimal wheel</h3>
 <ol class="steps ja">
-<li><span class="where where-blender">Blender</span><b>新しいファイルで、ゲージを置く。</b><code>Scripting</code> タブで <code>modeling_tools/blender_wheel_gauge.py</code> を実行する。寸法は同梱の TE37 に合わせてあり、リムの外形（半径 0.352m・幅 0.32m）・デザイン面の限界・嵌まるタイヤの断面（外側の半径 0.45m）・車軸の線・地面・表を示す矢印が置かれる。<b>リムは外形の円柱の中へ収める</b></li>
+<li><span class="where where-blender">Blender</span><b>新しいファイルで、ゲージを置く。</b><code>Scripting</code> タブで <code>modeling_tools/blender_wheel_gauge.py</code> を実行する。寸法は同梱の 6 本スポークに合わせてあり、リムの外形（半径 0.352m・幅 0.32m）・デザイン面の限界・嵌まるタイヤの断面（外側の半径 0.45m）・車軸の線・地面・表を示す矢印が置かれる。<b>リムは外形の円柱の中へ収める</b></li>
 <li><span class="where where-blender">Blender</span><b>円柱に収まるように、リムだけを作る。</b>両端のフランジを円柱の端の面に合わせる。幅はどのホイールも同じ 0.32m（規格）なので、細い・太いを作り分けない（太さは換装画面のスライダーで変える）。原点は車軸の中心、つまりリムの幅の真ん中に置く。円柱から作るなら、先に <kbd>R</kbd> <kbd>Y</kbd> <kbd>9</kbd> <kbd>0</kbd> で回して軸を左右（X）へ向ける</li>
 <li><span class="where where-blender">Blender</span><b>ホイールの表（デザイン面）を +X へ向ける。</b>ゲージの矢印の側。作るのは左側用の 1 つだけ</li>
 <li><span class="where where-blender">Blender</span><b>タイヤは作らない。</b>タイヤは描くときに自動で嵌まる（換装画面で選んだタイヤ、選んでいなければ KurumaMod 標準のタイヤ）</li>
@@ -111,7 +111,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 </ol>
 <p class="ja">これで、ホイールのモデルができました。換装画面で選べるようにするのは <a href="#s-parts">2 章</a>、自分の車に最初から履かせるのは下の「自分の車に最初から履かせたい」です。</p>
 <ol class="steps en">
-<li><span class="where where-blender">Blender</span><b>In a new file, place the gauge.</b> Run <code>modeling_tools/blender_wheel_gauge.py</code> from the <code>Scripting</code> tab. Sized after the bundled TE37, it places the rim envelope (0.352 m radius, 0.32 m wide), the limit for the design face, the section of the tyre that fits on it (0.45 m outer radius), the axle line, the ground and an arrow marking the outer face. <b>Keep the rim inside the envelope</b></li>
+<li><span class="where where-blender">Blender</span><b>In a new file, place the gauge.</b> Run <code>modeling_tools/blender_wheel_gauge.py</code> from the <code>Scripting</code> tab. Sized after the bundled six-spoke wheel, it places the rim envelope (0.352 m radius, 0.32 m wide), the limit for the design face, the section of the tyre that fits on it (0.45 m outer radius), the axle line, the ground and an arrow marking the outer face. <b>Keep the rim inside the envelope</b></li>
 <li><span class="where where-blender">Blender</span><b>Model only the rim, inside the cylinder,</b> with both flanges on the cylinder's end faces. Every wheel has the same 0.32 m width (a fixed standard), so do not build narrow or wide rims; width is set with the slider in the parts screen. Put the origin at the axle centre, which is the middle of the rim's width. If you start from a cylinder, first rotate it with <kbd>R</kbd> <kbd>Y</kbd> <kbd>9</kbd> <kbd>0</kbd> so its axis runs left–right (X)</li>
 <li><span class="where where-blender">Blender</span><b>Point the face of the wheel (the design side) towards +X</b>, the side the gauge arrow points to. Build the left-hand wheel only</li>
 <li><span class="where where-blender">Blender</span><b>Do not model a tyre.</b> One is fitted automatically when drawn: the tyre picked in the parts screen, or KurumaMod's standard tyre if none is picked</li>
@@ -173,7 +173,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
   "default_parts": { "wheel": "mypack:my_wheel" }
 }</code></pre>
 <ul>
-<li>書かなければ、KurumaMod の TE37 が純正になる</li>
+<li>書かなければ、KurumaMod の 6 本スポークが純正になる</li>
 <li>ほかの車には履かせたくないなら、部品の <code>data/mypack/car_parts/my_wheel.json</code> に <code>"cars": ["mypack:&lt;車&gt;"]</code> を書く</li>
 <li>車の見た目の JSON（<code>vehicles/</code>）にはホイールのモデルを書かない。ホイールの項目は何も書かない（タイヤの位置は諸元のトレッド・ホイールベースが決める）</li>
 </ul>
@@ -188,7 +188,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
   "default_parts": { "wheel": "mypack:my_wheel" }
 }</code></pre>
 <ul>
-<li>Left out, KurumaMod's TE37 is the stock wheel</li>
+<li>Left out, KurumaMod's six-spoke wheel is the stock wheel</li>
 <li>To keep it off other cars, add <code>"cars": ["mypack:&lt;car&gt;"]</code> to the part file <code>data/mypack/car_parts/my_wheel.json</code></li>
 <li>Do not name the wheel model in the car's looks JSON (<code>vehicles/</code>). No wheel entries go there at all (the spec's track and wheelbase decide where the wheels sit)</li>
 </ul>
@@ -221,13 +221,13 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <details class="more ja">
 <summary>ホイールごと KurumaMod のものを使いたい</summary>
 <div class="more-body">
-<p>何も書かなければ、KurumaMod の TE37（部品の id は <code>kurumamod:te37</code>）が純正になります。</p>
+<p>何も書かなければ、KurumaMod の 6 本スポーク（部品の id は <code>kurumamod:te37</code>）が純正になります。</p>
 </div>
 </details>
 <details class="more en">
 <summary>Use KurumaMod's whole wheel</summary>
 <div class="more-body">
-<p>Write nothing: KurumaMod's TE37 (part id <code>kurumamod:te37</code>) is the stock wheel.</p>
+<p>Write nothing: KurumaMod's six-spoke wheel (part id <code>kurumamod:te37</code>) is the stock wheel.</p>
 </div>
 </details>
 
@@ -385,9 +385,9 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="en">The example pack's <code>sample_wheel</code> is exactly this setup.</p>
 
 <figure>
-<div class="anno"><img src="img/blender-wheel.png" alt="Blender: the TE37 rim inside the wheel gauge, seen from the top, front, right and in perspective" loading="lazy"></div>
-<figcaption class="ja">図 19. 同梱の TE37 をゲージ（<code>blender_wheel_gauge.py</code>）に重ねたところ。<b>リムが円柱の中に収まり、両端のフランジが円柱の端の面に来ています</b>。原点は車軸の中心（リムの幅の真ん中）、表は +X。センターキャップ（<code>WeelCap</code>）は別オブジェクトでかまいません。タイヤは作らず、ゲームが嵌めます</figcaption>
-<figcaption class="en">Fig. 19. The bundled TE37 laid over the gauge (<code>blender_wheel_gauge.py</code>). <b>The rim sits inside the cylinder, with its flanges on the cylinder's end faces.</b> The origin is the axle centre (the middle of the rim's width) and the face points to +X. The centre cap (<code>WeelCap</code>) may be a separate object. No tyre is modelled; the game fits one.</figcaption>
+<div class="anno"><img src="img/blender-wheel.png" alt="Blender: the six-spoke rim inside the wheel gauge, seen from the top, front, right and in perspective" loading="lazy"></div>
+<figcaption class="ja">図 19. 同梱の 6 本スポークをゲージ（<code>blender_wheel_gauge.py</code>）に重ねたところ。<b>リムが円柱の中に収まり、両端のフランジが円柱の端の面に来ています</b>。原点は車軸の中心（リムの幅の真ん中）、表は +X。センターキャップ（<code>WeelCap</code>）は別オブジェクトでかまいません。タイヤは作らず、ゲームが嵌めます</figcaption>
+<figcaption class="en">Fig. 19. The bundled six-spoke wheel laid over the gauge (<code>blender_wheel_gauge.py</code>). <b>The rim sits inside the cylinder, with its flanges on the cylinder's end faces.</b> The origin is the axle centre (the middle of the rim's width) and the face points to +X. The centre cap (<code>WeelCap</code>) may be a separate object. No tyre is modelled; the game fits one.</figcaption>
 </figure>
 
 <h3 class="ja" id="s-wheel-debug">ゲームの中で調整する</h3>
@@ -573,13 +573,13 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <details class="more ja">
 <summary>ホイールのパックを外したら、履いていた車はどうなる？</summary>
 <div class="more-body">
-<p>その車の初期装備（<code>default_parts</code>）に戻ります。初期装備が無ければ純正（ホイールは TE37、タイヤはノーマル）です。タイヤなら性能も戻ります。付けていた部品の id は残っているので、パックを入れ直せば元の部品に戻ります。</p>
+<p>その車の初期装備（<code>default_parts</code>）に戻ります。初期装備が無ければ純正（ホイールは 6 本スポーク、タイヤはノーマル）です。タイヤなら性能も戻ります。付けていた部品の id は残っているので、パックを入れ直せば元の部品に戻ります。</p>
 </div>
 </details>
 <details class="more en">
 <summary>What happens to cars on these wheels if the pack is removed?</summary>
 <div class="more-body">
-<p>They go back to the car's default part (<code>default_parts</code>), or to stock if there is none (the TE37 wheel, the normal tyre). For tyres the grip goes back too. The fitted part's id is kept, so putting the pack back restores it.</p>
+<p>They go back to the car's default part (<code>default_parts</code>), or to stock if there is none (the six-spoke wheel, the normal tyre). For tyres the grip goes back too. The fitted part's id is kept, so putting the pack back restores it.</p>
 </div>
 </details>
 <details class="more ja">

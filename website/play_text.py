@@ -381,7 +381,7 @@ PARTS = [
                 (("Gravel", "ダート"), ("0.84", "0.84"), ("0.84", "0.84"), ("0.77", "0.77"), ("0.54", "0.54"), ("0.46", "0.46")),
                 (("Mud terrain", "オフロード"), ("0.77", "0.77"), ("0.81", "0.81"), ("0.68", "0.68"), ("0.68", "0.68"), ("0.53", "0.53")),
             ],
-            "note": ("Peak cornering force, measured on the stock S15. Higher is better.", "初期の S15 で測った、曲がるときの最大の横 G です。大きいほどよく曲がります。"),
+            "note": ("Peak cornering force, measured on the stock Sports Coupe. Higher is better.", "初期のスポーツクーペで測った、曲がるときの最大の横 G です。大きいほどよく曲がります。"),
         }],
         "facts": [
             (("Normal", "ノーマル"), ("Best on tarmac.", "舗装でいちばん強いタイヤです。")),
@@ -397,7 +397,7 @@ PARTS = [
                  "ターボを付けるとパワーが上がります。大きいほど上がりますが、効くのは高い回転からです。"),
         "open": [("key", "G"), ("where", ("Parts", "パーツ")), ("where", ("the Turbo tag", "「ターボ」の札"))],
         "tables": [{
-            "title": ("ON THE STOCK S15", "初期の S15 に付けたとき"),
+            "title": ("ON THE STOCK SPORTS COUPE", "初期のスポーツクーペに付けたとき"),
             "head": [("Turbo", "ターボ"), ("Peak torque", "最大トルク"), ("Peak power", "最高出力"), ("Boost builds from", "効き始める回転"), ("0-100 km/h", "0-100km/h")],
             "rows": [
                 (("None", "なし"), ("350 N·m", "350 N·m"), ("281 PS", "281 PS"), ("—", "—"), ("5.25 s", "5.25 秒")),
@@ -492,7 +492,7 @@ PARTS = [
             {"text": ("Open the Parts screen and click the Paint tag near the roof.", "パーツの画面を開き、屋根のあたりにある「塗装」の札を押します。"),
              "shot": ("play-paint-tag", ("The Paint tag selected (yellow)", "「塗装」の札を選んだところ（黄色）"))},
             {"text": ("Click a colour tile at the bottom. The car changes at once.", "下に並んだ色のタイルを押します。車の色がその場で変わります。"),
-             "sub": ("The S15 comes in blue, red, black, white, silver and yellow.", "S15 の色は、ブルー・レッド・ブラック・ホワイト・シルバー・イエローの 6 つです。"),
+             "sub": ("The Sports Coupe comes in blue, red, black, white, silver and yellow.", "スポーツクーペの色は、ブルー・レッド・ブラック・ホワイト・シルバー・イエローの 6 つです。"),
              "shot": ("play-paint-tiles", ("The colour tiles", "色のタイル"))},
         ],
         "facts": [
@@ -561,7 +561,7 @@ CHAPTERS = [
     {"file": "play-parts.html", "tab": ("Parts &amp; looks", "パーツと見た目"), "title": ("Parts and looks", "パーツと見た目"),
      "sub": ("Swap tyres, turbos and wings, and make the car yours with wheels, paint and plates. All of it happens on one screen, while you sit in the car.",
              "タイヤやターボ、ウイングを付け替え、ホイール・塗装・ナンバーで自分の車に仕上げます。どれも、車に乗ったまま 1 つの画面でできます。"), "units": PARTS},
-    {"file": "play-view.html", "tab": ("Lights &amp; camera", "ライト・カメラ"), "title": ("Lights, camera and display", "ライト・カメラ・表示"),
+    {"file": "play-view.html", "tab": ("UI/HUD", "UI/HUD"), "title": ("UI/HUD", "UI/HUD"),
      "sub": ("Headlights, camera modes, mirrors, gauges, the minimap, smoke and sound.", "ヘッドライト、カメラ、ミラー、メーター、ミニマップ、煙、音。"), "units": VIEW},
     {"file": "play-controller.html", "tab": ("Controllers", "コントローラ"), "title": ("Controllers and wheels", "コントローラとハンコン"),
      "sub": ("Binding a gamepad or a steering wheel, force feedback and the clutch pedal.", "パッドやハンコンの割り当て、フォースフィードバック、クラッチペダル。"), "units": CONTROLLER},

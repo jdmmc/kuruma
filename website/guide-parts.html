@@ -45,7 +45,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="style.css?v=81fb5760">
-<link rel="stylesheet" href="pages.css?v=5d7983fb">
+<link rel="stylesheet" href="pages.css?v=42647865">
 <link rel="stylesheet" href="guide.css?v=197bc6c9">
 <link rel="stylesheet" href="play.css?v=5ea75af0">
 </head>
@@ -111,9 +111,9 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p class="en">The slot's tab and the part now appear under <kbd>G</kbd> → "Parts" in game.</p>
 
 <figure>
-<img src="img/guide-3.jpg" loading="lazy" alt="Four rear wing part objects overlapping inside the S15 model in Blender, all visible in the outliner">
-<figcaption class="ja">図 22. S15 の .blend。ウイングの部品 4 つ（<code>part_rear_wing-…</code>）が<b>車体と同じモデルの中に重なって入っています</b>。アウトライナーで全部を表示（目のアイコンが開いた状態）にしたまま書き出します。ゲームでは付けている 1 つだけが描かれます</figcaption>
-<figcaption class="en">Fig. 22. The S15 .blend. Four wing part objects (<code>part_rear_wing-…</code>) <b>overlap inside the same model as the body</b>. Export with all of them visible in the outliner (eye icon open); in game only the fitted one is drawn.</figcaption>
+<img src="img/guide-3.jpg" loading="lazy" alt="Four rear wing part objects overlapping inside the Sports Coupe model in Blender, all visible in the outliner">
+<figcaption class="ja">図 22. Sports Coupe の .blend。ウイングの部品 4 つ（<code>part_rear_wing-…</code>）が<b>車体と同じモデルの中に重なって入っています</b>。アウトライナーで全部を表示（目のアイコンが開いた状態）にしたまま書き出します。ゲームでは付けている 1 つだけが描かれます</figcaption>
+<figcaption class="en">Fig. 22. The Sports Coupe .blend. Four wing part objects (<code>part_rear_wing-…</code>) <b>overlap inside the same model as the body</b>. Export with all of them visible in the outliner (eye icon open); in game only the fitted one is drawn.</figcaption>
 </figure>
 
 <h3 class="ja">付ける場所（<code>slot</code>）</h3>
@@ -226,7 +226,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <pre><code>{
   "values": { "mass": 1250 },
   "default_parts": {
-    "rear_wing": "mypack:s15_spoiler",
+    "rear_wing": "mypack:mycar_spoiler",
     "exhaust": { "part": "mypack:stock_muffler", "removable": false }
   }
 }</code></pre>
@@ -245,7 +245,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <pre><code>{
   "values": { "mass": 1250 },
   "default_parts": {
-    "rear_wing": "mypack:s15_spoiler",
+    "rear_wing": "mypack:mycar_spoiler",
     "exhaust": { "part": "mypack:stock_muffler", "removable": false }
   }
 }</code></pre>
@@ -565,7 +565,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p><code>cars</code> に車種の id を並べます（ディーゼル車専用のタービン、など）。書かなければ、どの車種にも付けられます。</p>
 <pre><code>{
   "slot": "turbo",
-  "cars": ["mypack:prado"],
+  "cars": ["mypack:mytruck"],
   "turbo": { "boost": 0.4 }
 }</code></pre>
 </div>
@@ -576,7 +576,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <p>List car ids in <code>cars</code> (a turbo only for a diesel, say). Leave it out and every car can fit it.</p>
 <pre><code>{
   "slot": "turbo",
-  "cars": ["mypack:prado"],
+  "cars": ["mypack:mytruck"],
   "turbo": { "boost": 0.4 }
 }</code></pre>
 </div>

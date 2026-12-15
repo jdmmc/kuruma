@@ -361,15 +361,15 @@ def dl_buttons(m, light=False):
 # 性能は KurumaMod の物理コアで測った値（平坦な舗装路・初期セッティング・パーツ無し・全開）
 MODELS = {
     "s15": dict(
-        file="s15.html", name="Silvia S15", maker=("Nissan Silvia S15", "日産 シルビア S15"), pack="core",
+        file="s15.html", name="Sports Coupe", maker=("Sports Coupe", "スポーツクーペ"), pack="core",
         kind=("Sports coupe · AWD", "スポーツクーペ・4WD"), filters="sport awd",
         source=("Included with KurumaMod", "KurumaMod に標準搭載"),
-        img="car-s15.jpg", alt=("Blue Silvia S15 parked on a track", "コースに止まる青いシルビア S15"),
-        hero="car-s15.jpg", hero_alt=("Blue Silvia S15 parked on a track", "コースに止まる青いシルビア S15"),
-        photo="drift.jpg", photo_alt=("Silvia S15 drifting", "ドリフトするシルビア S15"),
+        img="car-coupe.jpg", alt=("Blue Sports Coupe parked on a track", "コースに止まる青いスポーツクーペ"),
+        hero="car-coupe.jpg", hero_alt=("Blue Sports Coupe parked on a track", "コースに止まる青いスポーツクーペ"),
+        photo="drift.jpg", photo_alt=("Sports Coupe drifting", "ドリフトするスポーツクーペ"),
         catch=("The car you start with. And the most honest one.", "最初の 1 台は、いちばん素直な 1 台。"),
-        intro=("Install KurumaMod and it's there, on TE37s. A 56% front weight bias and an even all-wheel-drive split make it turn in cleanly right up to the limit, and tell you clearly when you go past it. Cruise in automatic, or shift for yourself in manual.",
-               "KurumaMod を入れたその日から乗れる標準車。TE37 を履いています。前 56% の荷重配分と前後等分の 4WD で、限界まで素直に曲がり、限界を越えればそれがはっきり伝わります。AT でのんびり流しても、MT で自分で回しても。"),
+        intro=("Install KurumaMod and it's there, on six-spoke wheels. A 56% front weight bias and an even all-wheel-drive split make it turn in cleanly right up to the limit, and tell you clearly when you go past it. Cruise in automatic, or shift for yourself in manual.",
+               "KurumaMod を入れたその日から乗れる標準車。6 本スポークのホイールを履いています。前 56% の荷重配分と前後等分の 4WD で、限界まで素直に曲がり、限界を越えればそれがはっきり伝わります。AT でのんびり流しても、MT で自分で回しても。"),
         figs=[("281", "PS", ("Max power", "最高出力")), ("5.0", "s", ("0-100 km/h", "0-100 km/h")), ("255", "km/h", ("Top speed", "最高速度")), ("1,200", "kg", ("Weight", "車両重量"))],
         perf=[("5.01", "s", ("0-100 km/h", "0-100 km/h")), ("13.15", "s", ("0-400 m", "0-400 m")), ("255", "km/h", ("Top speed", "最高速度")), ("4.27", "kg/PS", ("Power-to-weight", "パワーウエイトレシオ"))],
         tq=350, rt=4200, rp=6676, red=7000,
@@ -380,7 +380,7 @@ MODELS = {
                  "重心は少し前寄り。だからセッティングが素直に効きます。前のスタビを固めればアンダー、後ろを固めればオーバーへ。"),
         facts=[(("Wheelbase", "ホイールベース"), "3.15 m"), (("Track", "トレッド"), "1.90 m"), (("Suspension travel", "サスペンションストローク"), "30 cm"),
                (("Tyre diameter", "タイヤ外径"), "80 cm"), (("Anti-roll bars F / R", "スタビライザー 前／後"), "2,500 / 1,500 N/m"), (("Max steering angle", "最大切れ角"), "35°")],
-        chassis_img="hud.jpg", chassis_alt=("Silvia S15 with gauges on screen", "回転計と速度計を表示して走る S15"),
+        chassis_img="hud.jpg", chassis_alt=("Sports Coupe with gauges on screen", "回転計と速度計を表示して走るスポーツクーペ"),
         parts=[
             (("Aero", "エアロ"), ("GT wing / duck tail", "GT ウイング／ダックテール"), ("The wing makes real downforce, and you set its angle on the parts screen.", "ウイングは本当にダウンフォースを生みます。角度は換装画面で調整。"), ("Also shifts the aero balance", "前後バランスも変わる"), ""),
             (("Exhaust", "マフラー"), ("Stock / twin", "純正／2 本出し"), ("Changes the exhaust note, with a slider for how deep it sounds. Everyone nearby hears the same note.", "排気音が変わります。音の太さはスライダーで。周りの人にも同じ音で聞こえます。"), ("Effect on performance", "性能への影響"), "0"),
@@ -397,11 +397,11 @@ MODELS = {
         ],
     ),
     "911": dict(
-        file="911.html", name="911", maker=("Porsche 911", "ポルシェ 911"), pack="basic",
+        file="911.html", name="Rear-Engine Sports Car", maker=("Rear-Engine Sports Car", "リアエンジン スポーツ"), pack="basic",
         kind=("Rear-engined · RWD", "リアエンジン・後輪駆動"), filters="sport",
-        source=("Basic Car Pack", "Basic Car Pack"), new=True,
-        img="car-porche911.jpg", alt=("Yellow 911 on a track with skid marks", "タイヤ痕の残るコースに止まる黄色い 911"),
-        hero="car-porche911.jpg", hero_alt=("Yellow 911 on a track with skid marks", "タイヤ痕の残るコースに止まる黄色い 911"),
+        source=("Basic Car Pack", "Basic Car Pack"),
+        img="car-rr.jpg", alt=("Yellow rear-engine sports car on a track with skid marks", "タイヤ痕の残るコースに止まる黄色いリアエンジン スポーツ"),
+        hero="car-rr.jpg", hero_alt=("Yellow rear-engine sports car on a track with skid marks", "タイヤ痕の残るコースに止まる黄色いリアエンジン スポーツ"),
         catch=("The weight is at the back. You drive it with your right foot.", "重さは後ろに。操るのは右足で。"),
         intro=("The engine sits behind the rear axle, so 60% of the weight is on the rear tyres. Get on the throttle and it digs in and launches hard; lift and the tail starts to come round. A stiffer front anti-roll bar keeps it calmer at the limit.",
                "エンジンを後軸より後ろに積んだ RR。荷重の 60% が後輪に掛かるので、踏めば強く蹴り出し、抜けば尻が回り込みます。前のスタビを厚くして、限界での巻き込みは和らげてあります。"),
@@ -431,20 +431,20 @@ MODELS = {
         ],
     ),
     "prado": dict(
-        file="prado.html", name="Land Cruiser Prado", maker=("Toyota Land Cruiser Prado", "トヨタ ランドクルーザー プラド"), pack="basic",
+        file="prado.html", name="4WD Off-Roader", maker=("4WD Off-Roader", "クロカン 4WD"), pack="basic",
         kind=("Off-road 4x4", "クロスカントリー 4WD"), filters="awd",
         source=("Basic Car Pack", "Basic Car Pack"),
-        img="car-prado.jpg", alt=("Silver Land Cruiser Prado on a track", "コースに止まる銀色のランドクルーザー プラド"),
-        hero="car-prado.jpg", hero_alt=("Silver Land Cruiser Prado on a track", "コースに止まる銀色のランドクルーザー プラド"),
-        photo="offroad.jpg", photo_alt=("Land Cruiser Prado climbing a rocky trail", "山道の段差を登るランドクルーザー プラド"),
+        img="car-4wd.jpg", alt=("Silver 4WD Off-Roader on a track", "コースに止まる銀色のクロカン 4WD"),
+        hero="car-4wd.jpg", hero_alt=("Silver 4WD Off-Roader on a track", "コースに止まる銀色のクロカン 4WD"),
+        photo="offroad.jpg", photo_alt=("4WD Off-Roader climbing a rocky trail", "山道の段差を登るクロカン 4WD"),
         catch=("Where the road ends, it keeps going.", "道が終わっても、走りは終わらない。"),
-        intro=("A heavy, tall, proper 4x4. Low-rev torque shoves 2,100 kg forward. It won't keep up with the S15, but it climbs gravel and ledges without a second thought, and nothing else here can do that.",
-               "重くて背が高い本格 4WD。2,100kg の車体を、低い回転から太いトルクで押し出します。速さでは S15 に敵いませんが、砂利も段差も気にせず登っていく頼もしさは、この 1 台だけのものです。"),
+        intro=("A heavy, tall, proper 4x4. Low-rev torque shoves 2,100 kg forward. It won't keep up with the Sports Coupe, but it climbs gravel and ledges without a second thought, and nothing else here can do that.",
+               "重くて背が高い本格 4WD。2,100kg の車体を、低い回転から太いトルクで押し出します。速さではスポーツクーペに敵いませんが、砂利も段差も気にせず登っていく頼もしさは、この 1 台だけのものです。"),
         figs=[("453", "N·m", ("Max torque", "最大トルク")), ("9.9", "s", ("0-100 km/h", "0-100 km/h")), ("2,100", "kg", ("Weight", "車両重量")), ("64", "cm", ("Ride height", "車高"))],
         perf=[("9.89", "s", ("0-100 km/h", "0-100 km/h")), ("17.07", "s", ("0-400 m", "0-400 m")), ("147", "km/h", ("Top speed", "最高速度")), ("10.5", "kg/PS", ("Power-to-weight", "パワーウエイトレシオ"))],
         tq=452.58, rt=2400, rp=3632.5, red=4600,
-        engine=("Like a diesel: thick torque low down, and done by 4,600 rpm. Its 453 N·m at 2,400 rpm beats the S15. The boxy body has 3.5 times the drag, so top speed settles at 147 km/h.",
-                "ディーゼルのように低回転で太く、4,600rpm で頭打ちになるエンジン。最大トルクは 2,400rpm で S15 を上回る 453N·m。箱形の車体は空気抵抗が S15 の 3.5 倍あり、最高速は 147km/h で釣り合います。"),
+        engine=("Like a diesel: thick torque low down, and done by 4,600 rpm. Its 453 N·m at 2,400 rpm beats the Sports Coupe. The boxy body has 3.5 times the drag, so top speed settles at 147 km/h.",
+                "ディーゼルのように低回転で太く、4,600rpm で頭打ちになるエンジン。最大トルクは 2,400rpm でスポーツクーペを上回る 453N·m。箱形の車体は空気抵抗がスポーツクーペの 3.5 倍あり、最高速は 147km/h で釣り合います。"),
         front=54, layout=("AWD (50 : 50)", "4WD（前後 50 : 50）"),
         chassis=("60 cm of soft suspension travel and a solid rear axle. When one wheel climbs a ledge the whole rear axle tilts, so the diagonal wheel stays on the ground. The tall body rolls and shifts its weight more, so the front anti-roll bar is stiffer and it trades eagerness for stability. Steering lock is 32°, less than a road car.",
                  "60cm のストロークを持つ柔らかい足と、後ろのリジッドアクスル。片輪が段に乗ると後ろの車軸ごと傾くので、対角の輪が地面から離れにくい。背が高いぶんロールも荷重移動も大きく出るので、前のスタビを厚くして、曲がりやすさより安定を取っています。切れ角は乗用車より浅い 32°。"),
@@ -452,7 +452,7 @@ MODELS = {
                (("Tyre diameter", "タイヤ外径"), "92 cm"), (("Anti-roll bars F / R", "スタビライザー 前／後"), "5,500 / 2,600 N/m"), (("Max steering angle", "最大切れ角"), "32°")],
         chassis_img="gravel.jpg", chassis_alt=("A car leaving a smoke trail on loose ground", "未舗装路に煙の跡を残して走る車"),
         parts=[
-            (("Tyres", "タイヤ"), ("Off-road", "オフロード"), ("Best on sand and snow. This is where the Prado comes alive.", "砂と雪でいちばん強いタイヤ。この車の本領が出ます。"), ("Grip on sand", "砂でのグリップ"), "×1.35"),
+            (("Tyres", "タイヤ"), ("Off-road", "オフロード"), ("Best on sand and snow. This is where the off-roader comes alive.", "砂と雪でいちばん強いタイヤ。この車の本領が出ます。"), ("Grip on sand", "砂でのグリップ"), "×1.35"),
             (("Tyres", "タイヤ"), ("Dirt", "ダート"), ("Grips on dirt and gravel, for when you want to go fast on forest tracks.", "土と砂利で強いタイヤ。林道を速く走りたいときに。"), ("Grip on dirt", "土でのグリップ"), "×1.20"),
             (("Turbo", "タービン"), ("Stock turbo", "純正タービン"), ("Boost arrives early, for more pull on hills.", "低回転から過給が立ち上がり、坂道でも余裕が出ます。"), ("Torque gain", "トルクの上乗せ"), "×1.35"),
             (("Intake", "吸気"), ("Blow-off valve", "ブローオフバルブ"), ("With a turbo fitted, it vents when you lift off.", "タービン装着時に。アクセルを抜いた瞬間に鳴ります。"), ("Effect on performance", "性能への影響"), "0"),
@@ -461,7 +461,7 @@ MODELS = {
             (("Dimensions and weight", "寸法・重量"), [(("Wheelbase", "ホイールベース"), "3.00 m"), (("Track", "トレッド"), "1.90 m"), (("Weight", "車両重量"), "2,100 kg"), (("Weight distribution F : R", "前後重量配分"), "54 : 46"), (("Drag area (CdA)", "空気抵抗（CdA）"), "2.74 m²")]),
             (("Engine", "エンジン"), [(("Max power", "最高出力"), "200 PS / 3,630 rpm"), (("Max torque", "最大トルク"), "453 N·m / 2,400 rpm"), (("Idle", "アイドル回転数"), "800 rpm"), (("Rev limit", "レブリミット"), "4,600 rpm"), (("Forced induction", "過給"), T("None (turbo available)", "なし（タービン装着可）"))]),
             (("Drivetrain", "駆動系"), [(("Layout", "駆動方式"), T("AWD (50 : 50)", "4WD（前後 50 : 50）")), (("Gearbox", "変速機"), T("5-speed, auto or manual", "5 速 AT／MT 切替")), (("1st / 5th", "1 速／5 速"), "4.20 / 0.85"), (("Final drive", "最終減速比"), "5.03"), (("Differential", "デフ"), T("Open", "オープン"))]),
-            (("Chassis", "足まわり"), [(("Suspension F / R", "サス形式 前／後"), T("Independent / solid axle", "独立／リジッドアクスル")), (("Suspension travel", "サスペンションストローク"), "60 cm"), (("Anti-roll bars F / R", "スタビライザー 前／後"), "5,500 / 2,600 N/m"), (("Tyre diameter", "タイヤ外径"), "92 cm"), (("Max steering angle", "最大切れ角"), "32°"), (("Rolling resistance", "転がり抵抗"), T("1.3× the S15", "S15 の 1.3 倍"))]),
+            (("Chassis", "足まわり"), [(("Suspension F / R", "サス形式 前／後"), T("Independent / solid axle", "独立／リジッドアクスル")), (("Suspension travel", "サスペンションストローク"), "60 cm"), (("Anti-roll bars F / R", "スタビライザー 前／後"), "5,500 / 2,600 N/m"), (("Tyre diameter", "タイヤ外径"), "92 cm"), (("Max steering angle", "最大切れ角"), "32°"), (("Rolling resistance", "転がり抵抗"), T("1.3× the Sports Coupe", "スポーツクーペの 1.3 倍"))]),
             (("Performance", "性能"), [(("0-100 km/h", "0-100 km/h"), "9.89 s"), (("0-400 m", "0-400 m"), "17.07 s"), (("Top speed", "最高速度"), "147 km/h"), (("Power-to-weight", "パワーウエイトレシオ"), "10.5 kg/PS")]),
         ],
     ),
@@ -495,24 +495,32 @@ def tile(cls, anchor, img, alt, small, h, p):
 
 NEWS = [
     (("Gamepad rumble", "パッドの振動"), ("The pad rumbles on collisions, kerbs, tyre slip and bumps in the road, with a strength for each.", "衝突・縁石・タイヤの滑り・路面の段差でパッドが震えます。強さは種類ごとに決められます。")),
-    (("Force feedback on every version", "すべての版でフォースフィードバック"), ("Steering wheels get force feedback on 1.20.1 and 1.21.1 too, not only on 26.3.", "26.3 だけでなく、1.20.1 と 1.21.1 でもハンコンにフォースフィードバックが掛かります。")),
+    (("Force feedback on every version", "すべてのバージョンでフォースフィードバック"), ("Steering wheels get force feedback on 1.20.1 and 1.21.1 too, not only on 26.3.", "26.3 だけでなく、1.20.1 と 1.21.1 でもハンコンにフォースフィードバックが掛かります。")),
     (("New FFB effects", "FFB のエフェクト"), ("Minimum force, kerb, slip, impact and road effects, and a self-centering slider.", "最小加重、縁石・スリップ・衝突・ロードのエフェクト、戻す力のスライダー。")),
     (("Gamepad and wheel side by side", "パッドとハンコンを並べて"), ("Each keeps its own bindings, and whichever you touch drives the car.", "それぞれが自分の割り当てを持ち、触った方で車が動きます。")),
     (("glTF cars with animations", "glTF の車とアニメーション"), ("Car packs can animate pop-up headlights, gear levers, pedals and gauges.", "カーパックでリトラクタブルライト・シフトレバー・ペダル・メーターを動かせます。")),
     (("Anti-spin assist", "スピン防止の補助"), ("A slider in the setup screen. Turn it down to hold a shallow drift.", "セッティング画面のスライダーに。下げると浅いドリフトを続けられます。")),
 ]
+def pack_card(href, img, alt, small, h, p, go):
+    """画像付きのカーパックのカード（トップの「車を追加する」）。h と go は T() 済みか、そのままの文字列。"""
+    return f"""<a class="pack pic" href="{href}">
+        <div class="shot"><img src="img/{img}" {ALT(*alt)} loading="lazy"></div>
+        <div class="txt"><small>{T(*small)}</small><h3>{h}</h3><p>{T(*p)}</p><span class="go">{go}</span></div>
+      </a>"""
+
+
 news = "".join(f"<div><dt>{T(*h)}</dt><dd>{T(*d)}</dd></div>" for h, d in NEWS)
 cards = "".join(model_card(m) for m in MODELS.values())
 key_l = '<span class="key">L</span>'
 
 page("index.html", "KurumaMod", "KurumaMod", f"""
 <section class="hero" style="padding:0">
-  <img src="img/eyecatch.jpg" {ALT("Silvia S15 on track by day and night", "昼と夜のサーキットを走るシルビア S15")}>
+  <img src="img/eyecatch.jpg" {ALT("Sports Coupe on track by day and night", "昼と夜のサーキットを走るスポーツクーペ")}>
   <div class="copy">
     <div class="wrap">
       <div class="kicker">{T("A driving mod for Minecraft · 1.20.1 / 1.21.1 / 26.3", "Minecraft のドライブ MOD · 1.20.1 / 1.21.1 / 26.3")}</div>
       <h1 class="brand" aria-label="KurumaMod">KURUMA</h1>
-      <p>{T("Real car physics, in Minecraft.", "Minecraft で、本格物理のドライブを。")}</p>
+      <p>{T("Real driving, even in Minecraft.", "Minecraftでも、本格的なドライビングを。")}</p>
       <div class="cta">
         <a class="btn light arrow" href="download.html">{T("Download", "ダウンロード")}</a>
       </div>
@@ -522,7 +530,7 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
 
 <div class="badges">
   <div class="wrap">
-    <div><b>{T("Shader ready", "シェーダー対応")}</b><span>{T("Works with Iris and Oculus", "Iris・Oculus で走れる")}</span></div>
+    <div><b>{T("Shader ready", "シェーダー対応")}</b><span>{T("Compatible with Iris and Oculus", "Iris・Oculus 互換")}</span></div>
     <div><b>{T("Multiplayer", "マルチプレイ")}</b><span>{T("Race your friends", "友だちとレース")}</span></div>
     <div><b>{T("Wheel and gamepad", "ハンコン・パッド")}</b><span>{T("Fully analog input", "フルアナログ入力")}</span></div>
     <div><b>{T("Free and open source", "無料・オープンソース")}</b><span>GPL-3.0</span></div>
@@ -532,7 +540,7 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
 <section id="video">
   <div class="wrap">
     <div class="eyebrow">{T("Video", "動画")}</div>
-    <h2 class="title">{T("See it drive.", "走りを見る。")}</h2>
+    <h2 class="title">{T("Watch it drive.", "走りをみてみよう。")}</h2>
     <div class="video">{youtube(YOUTUBE_ID)}</div>
   </div>
 </section>
@@ -541,28 +549,28 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
   <div class="wrap">
     <div class="split">
       <div>
-        <div class="eyebrow">{T("Why KurumaMod", "なぜ KurumaMod なのか")}</div>
-        <h2 class="title">{T("Built around the driving itself.", "作り込んだのは、運転そのもの。")}</h2>
-        <p>{T("Suspension, weight transfer, tyre grip, engine and gearbox, differential. Grip fades gradually instead of vanishing, so you feel the limit coming before you reach it. Pull the handbrake and the clutch drops for you, the rear locks, and you can hold it in a drift.",
-              "サスペンション、荷重移動、タイヤのグリップ、エンジンとギア、デフ。グリップはいきなり消えずに少しずつ抜けるので、限界が近づいてくるのが分かります。サイドブレーキを引けばクラッチが自動で切れ、リアがロックして、そのままドリフトに持ち込めます。")}</p>
+        <div class="eyebrow">{T("What KurumaMod offers", "KurumaModが提供すること")}</div>
+        <h2 class="title">{T("A carefully crafted driving experience.", "運転体験を作りこみました。")}</h2>
+        <p>{T("Suspension, weight transfer, tyre grip, engine and gearbox, and the differential are all carefully modelled. Turn in too hard and the tyres slip. Shift the weight and the rear steps out. Physics like a real car, for a driving experience like a real car.",
+              "サスペンション、荷重移動、タイヤのグリップ、エンジンとギア、デフをしっかり作りこんでいます。急ハンドルでスリップしたり、荷重移動でリアを滑らせたり。実車さながらの物理演算で、実車さながらのドライビング体験を提供します。")}</p>
         <div class="cta-row"><a class="btn light arrow" href="features.html">{T("See all features", "特徴をすべて見る")}</a></div>
       </div>
-      <div class="media"><img src="img/drift.jpg" {ALT("Silvia S15 drifting", "ドリフトするシルビア S15")}></div>
+      <div class="media"><img src="img/drift.jpg" {ALT("Sports Coupe drifting", "ドリフトするスポーツクーペ")}></div>
     </div>
-    {figs([("80", "Hz", ("Physics updates per second", "物理の計算回数（毎秒）")), ("40+", "", ("Setup options", "セッティング項目")), ("6", "", ("Road surfaces", "路面の種類")), ("3", "", ("Minecraft versions", "対応する Minecraft の版"))])}
+    {figs([("80", "Hz", ("Physics updates per second", "物理の計算回数（毎秒）")), ("40+", "", ("Setup options", "セッティング項目")), ("6", "", ("Road surfaces", "路面の種類")), ("3", "", ("Minecraft versions", "対応する Minecraft のバージョン"))])}
   </div>
 </section>
 
 <section class="mist" id="features">
   <div class="wrap">
-    <h2 class="title">{T("More than just looks.", "見た目だけの車じゃない。")}</h2>
+    <h2 class="title">{T("Experience the car's physics.", "車の物理挙動を体験してください。")}</h2>
     <p class="lead">{T("Get in and feel how it moves for yourself.", "車の動きを、実際に乗って体感してください。")}</p>
     <div class="tiles">
-      {tile("wide", "physics", "hud.jpg", ("Silvia S15 with gauges on screen", "回転計と速度計を表示して走る S15"), ("Physics", "物理演算"), T("You feel the limit before you reach it.", "限界の手前が、手に伝わる。"), ("Steering follows the slide, so there's always enough opposite lock to catch it.", "ハンドルは滑りに合わせて切れるので、流れた分だけカウンターを当てられます。"))}
-      {tile("two", "lighting", "eyecatch.jpg", ("Headlights on a night track", "夜のサーキットをヘッドライトで照らして走る"), ("Lighting", "ライティング"), key_l + T("Headlights that really light the road", "路面を本当に照らすヘッドライト"), ("A proper low beam, shadows from trees and walls, beams in fog and rain. Works with shader packs.", "カットオフの付いたロービーム、木や壁の影、霧や雨の中の光の筋。シェーダーパックにも対応。"))}
-      {tile("third", "surface", "gravel.jpg", ("A car leaving a smoke trail on loose ground", "未舗装路に煙の跡を残して走る車"), ("Surfaces", "路面"), T("Six surfaces and rain", "6 種類の路面と雨"), ("Tarmac, dirt, gravel, sand, snow and ice each drive differently.", "舗装、土、砂利、砂、雪、氷で、走りがまったく変わります。"))}
-      {tile("third", "custom", "camber.jpg", ("Wheels with negative camber", "キャンバーを付けたホイール"), ("Customise", "カスタマイズ"), T("Aero, mufflers, wheels", "エアロ、マフラー、ホイール"), ("Camber, offset and width, plus wings that make real downforce.", "キャンバー、オフセット、幅。ウイングは本当にダウンフォースを生みます。"))}
-      {tile("two", "racing", "race-hud.jpg", ("A race in progress with the standings and lap clock", "順位表とタイムが出ているレース中の画面"), ("Racing", "レース"), T("Race your friends", "友だちとレースを"), ("Start lights, live standings and split times, in multiplayer.", "スタートシグナル、リアルタイムの順位、区間タイム。マルチプレイで。"))}
+      {tile("wide", "physics", "hud.jpg", ("Sports Coupe with gauges on screen", "回転計と速度計を表示して走るスポーツクーペ"), ("Physics", "物理演算"), T("You feel the tyres' limit in your hands.", "タイヤの限界が、手に伝わる。"), ("Turn in or accelerate too hard, and you can tell the tyres have let go.", "急ハンドル急加速で、タイヤが滑ったことが分かります。"))}
+      {tile("two", "lighting", "eyecatch.jpg", ("Headlights on a night track", "夜のサーキットをヘッドライトで照らして走る"), ("Lighting", "ライティング"), key_l + T("Headlights that light the road", "路面を照らすヘッドライト"), ("The headlights light up the trees and the road. Compatible with shader packs.", "ヘッドライトが木々や路面を照らします。シェーダーパック互換。"))}
+      {tile("third", "surface", "gravel.jpg", ("A car leaving a smoke trail on loose ground", "未舗装路に煙の跡を残して走る車"), ("Surfaces", "路面"), T("Surface grip", "路面のグリップ"), ("Every surface drives completely differently.", "路面ごとにまったく違う走り。"))}
+      {tile("third", "custom", "camber.jpg", ("Wheels with negative camber", "キャンバーを付けたホイール"), ("Customise", "カスタマイズ"), T("Custom parts", "カスタムパーツ"), ("Aero, wings, turbos and more. They change performance, not just looks.", "エアロ、ウイング、ターボなど。見た目だけでなく、性能にも影響します。"))}
+      {tile("two", "racing", "race-hud.jpg", ("A race in progress with the standings and lap clock", "順位表とタイムが出ているレース中の画面"), ("Racing", "レース"), T("Host real races", "本格レースを開催"), ("Race your friends for real in multiplayer, with time attack too.", "マルチプレイでフレンドと本格レース、タイムアタックにも対応。"))}
     </div>
   </div>
 </section>
@@ -570,7 +578,7 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
 <section id="cars">
   <div class="wrap">
     <h2 class="title">{T("Cars included", "収録車種")}</h2>
-    <p class="lead">{T("The S15 comes with KurumaMod; the 911 and the Prado come with the free Basic Car Pack. All three run on the same physics, so weight, balance and drivetrain are what make them drive differently.", "S15 は KurumaMod に、911 とプラドは無料の Basic Car Pack に入っています。3 台とも同じ物理で走るので、重さ、重心の位置、駆動方式の違いが、そのまま走りの違いになります。")}</p>
+    <p class="lead">{T("The Sports Coupe comes with KurumaMod. You can add more cars by installing car packs, which are provided as separate mods.", "スポーツクーペはKurumaModに同梱されています。別のMODとして提供されるカーパックを導入することで、車種を増やすことが出来ます。")}</p>
     <div class="models">{cards}</div>
     <p class="note">{T(*MEASURED)}</p>
   </div>
@@ -579,13 +587,12 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
 <section class="mist" id="start">
   <div class="wrap">
     <div class="eyebrow">{T("Get started", "はじめかた")}</div>
-    <h2 class="title">{T("Three steps to the driver's seat.", "3 ステップで、運転席へ。")}</h2>
+    <h2 class="title">{T("Start driving in three steps!", "3 ステップで走り始めよう！")}</h2>
     <ol class="steps three">
-      <li><h3>{T("Download", "ダウンロードする")}</h3><p>{T("From this site, CurseForge or Modrinth. Minecraft 1.20.1, 1.21.1 and 26.3. Fabric needs Fabric API.", "このサイト、CurseForge、Modrinth から。Minecraft 1.20.1・1.21.1・26.3 に対応。Fabric は Fabric API が必要です。")}</p></li>
-      <li><h3>{T("Put it in mods/", "mods に入れる")}</h3><p>{T("Add the Basic Car Pack too if you want the 911 and the Prado.", "911 とプラドに乗るなら、Basic Car Pack も一緒に。")}</p></li>
-      <li><h3>{T("Place a car and get in", "車を置いて、乗る")}</h3><p>{T("Take a car from the KurumaMod creative tab, right-click the ground to place it, then right-click the car.", "クリエイティブの KurumaMod タブから車を取り、地面を右クリックで置いて、車を右クリックで乗ります。")}</p></li>
+      <li><h3>{T("Download", "ダウンロードする")}</h3><p>{T("Download the mod from this site, CurseForge or Modrinth.", "当サイト / CurseForge / Modrinth からMODをダウンロード。")}</p><div class="cta-row"><a class="btn arrow" href="download.html">{T("Download", "ダウンロード")}</a></div></li>
+      <li><h3>{T("Put it in the mods folder", "modsフォルダに入れる")}</h3><p>{T("Add the Basic Car Pack too if you want the rear-engine sports car and the off-roader.", "リアエンジン スポーツとクロカン 4WD に乗るなら、Basic Car Pack も一緒に。")}</p></li>
+      <li><h3>{T("Place a car and start driving!", "車を置いて、走り始めよう！")}</h3><p>{T("Take a car from the KurumaMod creative tab, right-click the ground to place it, then right-click the car to get in.", "クリエイティブの KurumaMod タブから車を取り、地面を右クリックで置いて、車を右クリックで乗ることが出来ます。")}</p></li>
     </ol>
-    <div class="cta-row"><a class="btn arrow" href="download.html">{T("Download", "ダウンロード")}</a></div>
   </div>
 </section>
 
@@ -594,10 +601,10 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
     <h2 class="title">{T("Add more cars", "車を追加する")}</h2>
     <p class="lead">{T("A car pack is a single jar. Put it in mods/ and the cars are there.", "カーパックは jar ひとつ。mods に入れるだけで車が増えます。")}</p>
     <div class="packs four">
-      <a class="pack" href="{CF_BASIC}"><small>{T("Official", "公式")}</small><h3>Basic Car Pack</h3><p>{T("Adds the Porsche 911 and the Toyota Land Cruiser Prado.", "ポルシェ 911 とトヨタ ランドクルーザー プラドを追加します。")}</p><span class="go">CurseForge</span></a>
-      <a class="pack" href="download.html#carpacks"><small>{T("Community", "コミュニティ")}</small><h3>{T("Community car packs", "コミュニティのカーパック")}</h3><p>{T("Car packs made by players.", "プレイヤーが作ったカーパック。")}</p><span class="go">{T("See car packs", "カーパックを見る")}</span></a>
-      <a class="pack" href="{GUIDE}"><small>{T("Create", "作る")}</small><h3>{T("Car pack guide", "カーパック作成ガイド")}</h3><p>{T("Build your own car in Blender. No coding, and no Blender experience needed.", "Blender で自分の車を作る。コードは不要、Blender 未経験でも大丈夫。")}</p><span class="go">{T("Read the guide", "ガイドを読む")}</span></a>
-      <a class="pack" href="{CF_EXAMPLE}"><small>{T("Template", "ひな型")}</small><h3>Example Car Pack</h3><p>{T("A sample car and wheels to copy as your starting point. No credit required.", "土台にできるサンプルの車とホイール。クレジット表記も不要です。")}</p><span class="go">CurseForge</span></a>
+      {pack_card(CF_BASIC, "offroad.jpg", ("The off-roader from the Basic Car Pack climbing a steep road", "急な坂を登る Basic Car Pack のクロカン 4WD"), ("Official", "公式"), "Basic Car Pack", ("Adds a rear-engine sports car and a 4WD off-roader.", "リアエンジンのスポーツカーとクロカン 4WD を追加します。"), "CurseForge")}
+      {pack_card("download.html#carpacks", "play-tab.jpg", ("The KurumaMod creative tab with cars from several car packs", "カーパックの車が並んだ KurumaMod のクリエイティブタブ"), ("Community", "コミュニティ"), T("Community car packs", "コミュニティのカーパック"), ("Car packs made by players.", "プレイヤーが作ったカーパック。"), T("See car packs", "カーパックを見る"))}
+      {pack_card(GUIDE, "guide-2.jpg", ("A car model open in Blender", "Blender で開いた車のモデル"), ("Create", "作る"), T("Car pack guide", "カーパック作成ガイド"), ("Build your own car in Blender. No coding, and no Blender experience needed.", "Blender で自分の車を作る。コードは不要、Blender 未経験でも大丈夫。"), T("Read the guide", "ガイドを読む"))}
+      {pack_card(CF_EXAMPLE, "car-yes-adjust.jpg", ("The sample car from the Example Car Pack, seen from the side", "横から見た Example Car Pack のサンプルの車"), ("Template", "ひな型"), "Example Car Pack", ("A sample car and wheels to copy as your starting point. No credit required.", "土台にできるサンプルの車とホイール。クレジット表記も不要です。"), "CurseForge")}
     </div>
   </div>
 </section>
@@ -608,7 +615,7 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
       <div>
         <div class="eyebrow">{T("What's new", "新着")}</div>
         <h2 class="title">KurumaMod 2.2.0</h2>
-        <p>{T("Feel the road through your controller: gamepad rumble, force feedback on every version with new effects, and glTF cars with animations.", "コントローラーで路面を感じる。パッドの振動、すべての版でのフォースフィードバックと新しいエフェクト、glTF の車とアニメーション。")}</p>
+        <p>{T("Feel the road through your controller: gamepad rumble, force feedback on every version with new effects, and glTF cars with animations.", "コントローラーで路面を感じる。パッドの振動、すべてのバージョンでのフォースフィードバックと新しいエフェクト、glTF の車とアニメーション。")}</p>
         <div class="cta-row"><a class="btn arrow" href="download.html">{T("Download", "ダウンロード")}</a></div>
       </div>
       <dl class="news-list">{news}</dl>
@@ -681,12 +688,12 @@ key_g = '<span class="key" style="border-color:var(--black)">G</span>'
 
 page("features.html", "Features | KurumaMod", "特徴 | KurumaMod", f"""
 <section class="hero page" style="padding:0">
-  <img src="img/hud.jpg" {ALT("Silvia S15 on a race track with gauges", "回転計と速度計を表示してサーキットを走る S15")}>
+  <img src="img/hud.jpg" {ALT("Sports Coupe on a race track with gauges", "回転計と速度計を表示してサーキットを走るスポーツクーペ")}>
   <div class="copy">
     <div class="wrap">
       <div class="crumb"><a href="index.html">KurumaMod</a> / {T("Features", "特徴")}</div>
       <h1>Features</h1>
-      <p>{T("Suspension compresses, weight shifts, tyres slide. KurumaMod works all of it out 80 times a second.", "サスペンションが縮み、荷重が移り、タイヤが滑る。KurumaMod はそのすべてを毎秒 80 回計算しています。")}</p>
+      <p>{T("A tour of Kuruma's features.", "Kurumaの機能を紹介。")}</p>
     </div>
   </div>
 </section>
@@ -712,26 +719,26 @@ page("features.html", "Features | KurumaMod", "特徴 | KurumaMod", f"""
   <div class="wrap">
     <div class="eyebrow">{T("Physics", "物理演算")}</div>
     <h2 class="title">{T("Drives like the real thing.", "実車のような走り。")}</h2>
-    <p class="lead">{T("You can't throw it into a tight corner at full speed. Brake before the turn, scrub off the speed, and it goes round cleanly. Grip fades gradually, so you feel the front start to run wide.",
-                       "スピードを出したまま急なカーブに飛び込んでも曲がりきれません。手前でブレーキを踏んで速度を落とせば、きれいに曲がれます。グリップは少しずつ抜けるので、フロントが外へ逃げ始めればそれが分かります。")}</p>
-    {figs([("80", "Hz", ("Physics rate (4 steps per tick)", "物理の計算（1 ティックを 4 分割）")), ("2.2", "°/G", ("Body roll of the S15", "S15 のロール")), ("0.93", "G", ("Max lateral G on tarmac", "舗装での最大横 G")), ("6", "", ("Road surfaces", "路面の種類"))], light=True)}
+    <p class="lead">{T("In real life, a car can't turn at full speed. Kuruma is true to real life. Brake properly, scrub off the speed, and you'll sweep through the corner. Dive in too fast, and you and the wall are going to become good friends.",
+                       "現実ではスピードを出したまま車は曲がれません。Kurumaは現実に忠実です。しっかりブレーキをかけて速度を落とせば、コーナーを駆け抜けることができます。もし、速度超過でコーナーに突っ込めば、壁とお友達になることでしょう。")}</p>
+    {figs([("80", "Hz", ("Physics rate (4 steps per tick)", "物理の計算（1 ティックを 4 分割）")), ("2.2", "°/G", ("Body roll of the Sports Coupe", "スポーツクーペのロール")), ("0.93", "G", ("Max lateral G on tarmac", "舗装での最大横 G")), ("6", "", ("Road surfaces", "路面の種類"))], light=True)}
     <div class="split" style="margin-top:clamp(56px,8vw,112px)">
       <div>
-        <h3 class="title" style="font-size:clamp(24px,2.6vw,34px)">{T("Catch the slide.", "流れても、拾える。")}</h3>
-        <p>{T("The steering limit is measured from where the front wheels are actually going, so when the rear steps out you have the lock to catch it. Pull the handbrake and the clutch drops for you: the rear locks and the car swings round.",
-              "切れ角の上限は、前輪が実際に進んでいる向きから測ります。リアが出て車が横を向いても、そのぶんハンドルが切れるのでカウンターで拾えます。サイドブレーキを引けばクラッチが自動で切れ、後輪がロックして向きを変えます。")}</p>
+        <h3 class="title" style="font-size:clamp(24px,2.6vw,34px)">{T("Control the slide.", "滑りをコントロール。")}</h3>
+        <p>{T("Even when the rear slides, you can catch it with opposite lock. On keyboard and gamepad, the steering is corrected for you automatically. On a steering wheel, force feedback (FFB) brings the same self-aligning torque as a real car back through the rim.",
+              "リアが滑っても、カウンターを当てて立て直せます。キーボードとゲームパッドでは、自動補正がかかります。ハンコンなら、フォースフィードバック（FFB）で実車と同じセルフアライニングトルクがハンドルに返ってきます。")}</p>
       </div>
-      <div class="media"><img src="img/drift.jpg" {ALT("Silvia S15 drifting", "ドリフトするシルビア S15")}></div>
+      <div class="media"><img src="img/drift.jpg" {ALT("Sports Coupe drifting", "ドリフトするスポーツクーペ")}></div>
     </div>
   </div>
 </section>
 
 {feature("setup", "mist", True, "custom.jpg", ("The setup screen", "セッティング画面"), ("Setup", "セッティング"), key_g + T("Tune as you drive.", "走りながらセッティング。"),
-         ("Press G and the setup screen opens without pausing the game. Springs, anti-roll bars, tyres, torque curve, gear ratios, LSD, brakes, weight distribution and downforce: move a slider and the car changes from the next corner. Start from the Drift or Off-road preset, and save your own setups to share with friends.",
-          "G を押すと、ゲームを止めずにセッティング画面が開きます。バネ、スタビ、タイヤ、トルクカーブ、ギア比、LSD、ブレーキ、重量配分、ダウンフォース。スライダーを動かせば、次のコーナーから挙動が変わります。ドリフト／オフロードのプリセットから始めて、自分のセッティングを保存して友達と共有できます。"))}
-{feature("lighting", "dark", False, "eyecatch.jpg", ("Silvia S15 by day and night", "昼と夜のサーキットを走る S15"), ("Headlights", "ヘッドライト"), key_l + T("Night driving.", "夜のドライブ。"),
-         ("Switch the headlights on and they really light the road: a low beam with a proper cut-off, beams glowing in fog and rain, and shadows cast by trees and walls. Drift through your own tyre smoke and it lights up in the beam. Every car's lights work, and they work with shader packs (Iris / Oculus) too. Tune the aim, brightness and reach with Ctrl+L.",
-          "ヘッドライトを点けると、本当に路面が照らされます。カットオフの付いたロービーム、霧や雨の中に浮かぶ光の筋、木や塀が落とす影。ドリフトの煙も光を受けて浮かび上がります。全車のライトが路面を照らし、シェーダーパック（Iris / Oculus）とも一緒に使えます。光軸・明るさ・届く距離は Ctrl+L で調整できます。"))}
+         ("Press G to fine-tune the car's setup. Springs, anti-roll bars, tyres, torque curve, gear ratios, LSD, brakes, weight distribution and downforce: move a slider and the car's behaviour changes that instant. Start from the Drift or Off-road preset, then refine a setup of your own.",
+          "Gキーで車の細かなセッティングが可能です。バネ、スタビ、タイヤ、トルクカーブ、ギア比、LSD、ブレーキ、重量配分、ダウンフォース。スライダーを動かせば、その瞬間から挙動が変化します。ドリフト／オフロードのプリセットから始めて、自分のセッティングを突き詰めてみましょう。"))}
+{feature("lighting", "dark", False, "eyecatch.jpg", ("Sports Coupe by day and night", "昼と夜のサーキットを走るスポーツクーペ"), ("Headlights", "ヘッドライト"), key_l + T("Night driving.", "夜のドライブ。"),
+         ("Press L to switch on the headlights. On a night drive they light up the trees and the road. They are compatible with shader packs (Iris / Oculus) too.",
+          "Lキーでヘッドライトを点灯できます。夜のドライビングでは、木々や路面を照らすことが出来ます。シェーダーパック（Iris / Oculus）とも互換性があります。"))}
 
 <section id="surface">
   <div class="wrap">
@@ -739,8 +746,8 @@ page("features.html", "Features | KurumaMod", "特徴 | KurumaMod", f"""
       <div>
         <div class="eyebrow">{T("Surfaces and weather", "路面と天候")}</div>
         <h2 class="title">{T("Change the surface, change how it drives.", "路面が変われば、走りも変わる。")}</h2>
-        <p>{T("Tarmac, dirt, gravel, sand, snow, ice. Rain makes the road slippery, while tunnels and bridges stay dry. Roads from other mods work as they are.",
-              "舗装・土・砂利・砂・雪・氷。雨が降れば滑りやすくなり、トンネルや橋の下は乾いたまま。他 MOD の道路ブロックの上でも、そのまま走れます。")}</p>
+        <p>{T("Grip changes with the surface: tarmac, dirt, gravel, sand, snow and ice. When it rains, the road gets slippery.",
+              "舗装・土・砂利・砂・雪・氷といった路面の種類ごとに、グリップ力が変化します。雨が降れば、滑りやすくなります。")}</p>
       </div>
       <div class="media"><img src="img/gravel.jpg" {ALT("A car leaving a smoke trail on loose ground", "未舗装路に煙の跡を残して走る車")}></div>
     </div>
@@ -754,23 +761,23 @@ page("features.html", "Features | KurumaMod", "特徴 | KurumaMod", f"""
   </div>
 </section>
 
-{feature("custom", "mist", False, "camber.jpg", ("Wheels with negative camber", "キャンバーを付けたホイール"), ("Customise", "カスタマイズ"), T("Make it yours.", "見た目を自分好みに。"),
-         ("Set camber, offset and wheel width until it sits just right: flush, poke, or full oni-kyan. Bolt on bumpers, side skirts, fenders, a rear wing and a diffuser. Wings and diffusers make real downforce. Mufflers change the exhaust note, and everyone nearby hears it. Gauges come in 90s JDM factory or modern style.",
-          "キャンバー・オフセット・ホイールの太さで、好きな姿に。ツライチも、ハミタイも、鬼キャンも。バンパー、サイドスカート、フェンダー、リアウイング、ディフューザーも付けられ、ウイングとディフューザーは本当にダウンフォースを生みます。マフラーで排気音が変わり、周りの人にも同じ音で聞こえます。メーターは 90 年代の国産純正風とモダンの 2 種類。"))}
-{feature("racing", "", True, "race-hud.jpg", ("A race in progress with the standings and lap clock", "順位表とタイムが出ているレース中の画面"), ("Racing", "レース"), T("Race your friends.", "友だちとレースを。"),
-         ("Place a start line and checkpoints anywhere in your world and hold a proper race. Host and join with one key, set a regulation for power, weight and grip, and race with start lights, a live tower and your gap to your best lap at every checkpoint. Multiplayer, timed to the millisecond.",
-          "ワールドのどこにでもスタートラインとチェックポイントを置いて、本格的なレースを開けます。主催も参加もキー 1 つ。出力・車重・グリップなどのレギュレーションを決めて、スタートシグナル、リアルタイムの順位、チェックポイントごとのベストラップとの差。マルチプレイ対応、計測はミリ秒単位。"),
+{feature("custom", "mist", False, "camber.jpg", ("Wheels with negative camber", "キャンバーを付けたホイール"), ("Customise", "カスタマイズ"), T("Make it yours.", "自分らしくカスタムしよう。"),
+         ("You can fit custom parts: aero parts, a turbo, different wheels and more. Parts such as wings and turbos really do change how the car performs.",
+          "カスタムパーツが装着できます。エアロパーツ・ターボ・ホイール換装などができ、ウイングやターボなどは実際に性能に影響を与えます。"))}
+{feature("racing", "", True, "race-hud.jpg", ("A race in progress with the standings and lap clock", "順位表とタイムが出ているレース中の画面"), ("Racing", "レース"), T("Chase every last bit of speed.", "速さを突き詰めよう。"),
+         ("Set up a course in your world, then hold a proper race or chase the fastest lap in time attack! Set a regulation, and it comes down to driving skill alone.",
+          "ワールド上にコースを設定して、本格的なレースを開いたり、タイムアタックで最速タイムを目指そう！レギュレーションを設定すれば、ドライビングスキルだけで勝負できます。"),
          link=("race.html", ("More about racing", "レースについて詳しく")))}
-{feature("offroad", "mist", False, "offroad.jpg", ("Land Cruiser Prado climbing a rocky trail", "山道の段差を登るランドクルーザー プラド"), ("Off-road", "オフロード"), T("Head for the hills.", "土煙を上げて、山へ。"),
-         ("Load the Off-road preset for four-wheel drive, a locking diff, long suspension travel and big tyres. Climb one-block ledges, let the diff pull you out of a ditch with a wheel in the air, and head into the hills with dust trailing behind you.",
-          "オフロードプリセットを読み込めば、四駆・ロックするデフ・長いストローク・大径タイヤの仕様に。1 ブロックの段差をよじ登り、片輪が浮いた溝もデフの力で抜け出して、土煙を上げながら山へ。"))}
+{feature("offroad", "mist", False, "offroad.jpg", ("4WD Off-Roader climbing a rocky trail", "山道の段差を登るクロカン 4WD"), ("Off-road", "オフロード"), T("Go off-road in the mountains.", "山でオフロードを体験しよう。"),
+         ("The Off-road preset is a setup for getting across ground that isn't flat. Bumpy tracks are no trouble at all. Push on where there is no road, and a road is what you leave behind.",
+          "オフロードプリセットは、平らでない道を走破するためのセッティングです。ガタガタ道もおてのもの。道なき道を進めば、そこは道になる。"))}
 
 <section class="dark" id="controls">
   <div class="wrap">
     <div class="eyebrow">{T("Controls", "操作")}</div>
     <h2 class="title">{T("Keyboard, wheel or gamepad.", "キーボードでも、ハンコンでも。")}</h2>
-    <p class="lead">{T("Throttle, brake, steering and handbrake are all fully analog. Plug in a controller, press J, and move the axis you want to assign. Every key can be changed in Options → Controls.",
-                       "アクセル・ブレーキ・ステアリング・サイドブレーキはすべてアナログ対応。つないで J を押し、割り当てたい軸を動かすだけ。キーはすべて「設定 → 操作設定」で変更できます。")}</p>
+    <p class="lead">{T("Throttle, brake, steering and handbrake are all fully analog. Plug in a gamepad or a steering wheel, set it up with the J key, and drive in the style you like.",
+                       "アクセル・ブレーキ・ステアリング・サイドブレーキはすべてアナログ対応です。ゲームパッドやハンコンを接続して、Jキーで設定すれば、お好みのスタイルでドライビングを体験できます。")}</p>
     <div class="keys">{keys_html()}</div>
   </div>
 </section>
@@ -810,7 +817,7 @@ page("shaders.html", "Shader packs | KurumaMod", "シェーダーパック | Kur
   <div class="wrap">
     <div class="eyebrow">{T("Tested combinations", "確かめた組み合わせ")}</div>
     <h2 class="title">{T("What we have run.", "実際に動かした組み合わせ。")}</h2>
-    <p class="lead">{T("Only what we ran ourselves is listed. Other versions and packs may work, but we have not checked them.", "手元で動かしたものだけを載せています。ほかの版やパックでも動くかもしれませんが、確かめていません。")}</p>
+    <p class="lead">{T("Only what we ran ourselves is listed. Other versions and packs may work, but we have not checked them.", "手元で動かしたものだけを載せています。ほかのバージョンやパックでも動くかもしれませんが、確かめていません。")}</p>
     <div class="compare-wrap">
       <table class="compare fit">
         <thead><tr><th scope="col">{T("Minecraft / loader", "Minecraft / ローダー")}</th><th scope="col">{T("Shader mod", "シェーダー MOD")}</th><th scope="col">{T("With", "一緒に入れた MOD")}</th><th scope="col">{T("Packs tried", "試したパック")}</th></tr></thead>
@@ -1034,7 +1041,7 @@ page("thanks.html", "Thank you for downloading | KurumaMod", "ダウンロード
     <h2 class="title">{T("Three steps to the driver's seat.", "あと 3 ステップで、運転席へ。")}</h2>
     <ol class="steps three">
       <li><h3>{T("Put it in mods/", "mods に入れる")}</h3><p>{T("Drop the jar into the mods folder of your Minecraft instance. Fabric also needs Fabric API.", "落とした jar を、Minecraft の mods フォルダーに入れます。Fabric は Fabric API も必要です。")}</p></li>
-      <li><h3>{T("Add a car pack", "カーパックを足す")}</h3><p>{T("Add the Basic Car Pack too if you want the 911 and the Prado.", "911 とプラドに乗るなら、Basic Car Pack も一緒に。")}</p></li>
+      <li><h3>{T("Add a car pack", "カーパックを足す")}</h3><p>{T("Add the Basic Car Pack too if you want the rear-engine sports car and the off-roader.", "リアエンジン スポーツとクロカン 4WD に乗るなら、Basic Car Pack も一緒に。")}</p></li>
       <li><h3>{T("Place a car and get in", "車を置いて、乗る")}</h3><p>{T("Take a car from the KurumaMod creative tab, right-click the ground to place it, then right-click the car.", "クリエイティブの KurumaMod タブから車を取り、地面を右クリックで置いて、車を右クリックで乗ります。")}</p></li>
     </ol>
   </div>
@@ -1045,9 +1052,9 @@ page("thanks.html", "Thank you for downloading | KurumaMod", "ダウンロード
     <div class="eyebrow">{T("While it downloads", "待っているあいだに")}</div>
     <h2 class="title">{T("Get more out of it.", "もっと楽しむ。")}</h2>
     <div class="packs">
-      <a class="pack" href="download.html#carpacks"><small>{T("Car packs", "カーパック")}</small><h3>{T("Add more cars", "車を増やす")}</h3><p>{T("The Basic Car Pack adds the Porsche 911 and the Toyota Land Cruiser Prado. One jar works on every version.", "Basic Car Pack でポルシェ 911 とランドクルーザー プラドが増えます。1 つの jar でどの版でも動きます。")}</p><span class="go">{T("See car packs", "カーパックを見る")}</span></a>
+      <a class="pack" href="download.html#carpacks"><small>{T("Car packs", "カーパック")}</small><h3>{T("Add more cars", "車を増やす")}</h3><p>{T("The Basic Car Pack adds a rear-engine sports car and a 4WD off-roader. One jar works on every version.", "Basic Car Pack でリアエンジンのスポーツカーとクロカン 4WD が増えます。1 つの jar でどのバージョンでも動きます。")}</p><span class="go">{T("See car packs", "カーパックを見る")}</span></a>
       <a class="pack" href="play.html"><small>{T("How to play", "遊び方")}</small><h3>{T("Learn the controls", "操作を覚える")}</h3><p>{T("Driving, tuning, part swaps, races and time attack, explained page by page.", "運転、セッティング、パーツの換装、レースとタイムアタックを、ページごとに説明しています。")}</p><span class="go">{T("Open the guide", "遊び方を開く")}</span></a>
-      <a class="pack" href="{DISCORD}"><small>{T("Community", "コミュニティ")}</small><h3>Discord</h3><p>{T("Ask questions, share your cars and courses, and hear about new releases first.", "質問、作った車やコースの共有、新しい版のお知らせはこちらで。")}</p><span class="go">{T("Join the Discord", "Discord に参加する")}</span></a>
+      <a class="pack" href="{DISCORD}"><small>{T("Community", "コミュニティ")}</small><h3>Discord</h3><p>{T("Ask questions, share your cars and courses, and hear about new releases first.", "質問、作った車やコースの共有、新しいバージョンのお知らせはこちらで。")}</p><span class="go">{T("Join the Discord", "Discord に参加する")}</span></a>
     </div>
   </div>
 </section>
@@ -1060,11 +1067,11 @@ page("download.html", "Download | KurumaMod", "ダウンロード | KurumaMod", 
   <div class="wrap">
     <div class="crumb"><a href="index.html">KurumaMod</a> / {T("Download", "ダウンロード")}</div>
     <h1>{T("Download", "ダウンロード")}</h1>
-    <p class="lead">{T("Free, with no ads and no account. Pick your Minecraft version and mod loader, and you are driving in four steps.", "無料、広告なし、登録なし。Minecraft の版と MOD ローダーを選べば、4 ステップで走り出せます。")}</p>
+    <p class="lead">{T("Free, with no ads and no account. Pick your Minecraft version and mod loader, and you are driving in four steps.", "無料、広告なし、登録なし。Minecraft のバージョンと MOD ローダーを選べば、4 ステップで走り出せます。")}</p>
     <dl class="dl-facts">
       <div><dt>Minecraft</dt><dd>1.20.1 / 1.21.1 / 26.3</dd></div>
       <div><dt>{T("Mod loader", "MOD ローダー")}</dt><dd>Forge / NeoForge / Fabric</dd></div>
-      <div><dt>{T("Latest version", "最新版")}</dt><dd>{RELEASE}</dd></div>
+      <div><dt>{T("Latest version", "最新バージョン")}</dt><dd>{RELEASE}</dd></div>
       <div><dt>{T("License", "ライセンス")}</dt><dd>GPL-3.0</dd></div>
     </dl>
   </div>
@@ -1074,7 +1081,7 @@ page("download.html", "Download | KurumaMod", "ダウンロード | KurumaMod", 
   <div class="wrap">
     <div class="eyebrow">{T("Download", "ダウンロード")}</div>
     <h2 class="title">{T("Pick your loader.", "ローダーを選ぶ。")}</h2>
-    <p class="lead">{T(f"KurumaMod {RELEASE}. Pick your Minecraft version and loader, then download straight from this site, CurseForge or Modrinth. Forge and NeoForge need no other mods; Fabric needs Fabric API.", f"KurumaMod {RELEASE}。Minecraft の版とローダーを選んで、このサイトから直接、または CurseForge・Modrinth からダウンロードできます。Forge と NeoForge は前提 MOD がいりません。Fabric は Fabric API が必要です。")}</p>
+    <p class="lead">{T(f"KurumaMod {RELEASE}. Pick your Minecraft version and loader, then download straight from this site, CurseForge or Modrinth. Forge and NeoForge need no other mods; Fabric needs Fabric API.", f"KurumaMod {RELEASE}。Minecraft のバージョンとローダーを選んで、このサイトから直接、または CurseForge・Modrinth からダウンロードできます。Forge と NeoForge は前提 MOD がいりません。Fabric は Fabric API が必要です。")}</p>
     <div class="compare-wrap">
       <table class="compare icons">
         <thead><tr><th scope="col">Minecraft</th><th scope="col">Forge</th><th scope="col">NeoForge</th><th scope="col">Fabric</th></tr></thead>
@@ -1094,7 +1101,7 @@ page("download.html", "Download | KurumaMod", "ダウンロード | KurumaMod", 
   <div class="wrap">
     <div class="eyebrow">{T("Car packs", "カーパック")}</div>
     <h2 class="title">{T("Add car packs.", "カーパックを追加する。")}</h2>
-    <p class="lead">{T("One car pack jar works on every version and loader.", "カーパックは 1 つの jar で、どの版・どのローダーでも動きます。")}</p>
+    <p class="lead">{T("One car pack jar works on every version and loader.", "カーパックは 1 つの jar で、どのバージョン・どのローダーでも動きます。")}</p>
     <div class="compare-wrap">
       <table class="compare icons">
         <thead><tr><th scope="col">{T("Car pack", "カーパック")}</th><th scope="col">Forge</th><th scope="col">NeoForge</th><th scope="col">Fabric</th></tr></thead>
@@ -1109,9 +1116,9 @@ page("download.html", "Download | KurumaMod", "ダウンロード | KurumaMod", 
       <a class="btn outline" href="{CF_EXAMPLE}" target="_blank" rel="noopener">{ICON_CF}Example Car Pack</a>
     </div>
     <h3 class="sub-title" style="margin-top:56px;font-size:24px;font-weight:500">{T("Community car packs", "コミュニティのカーパック")}</h3>
-    <p class="lead">{T("Car packs made by players. Check each page for supported versions.", "プレイヤーが作ったカーパックです。対応する版は、それぞれのページで確かめてください。")}</p>
+    <p class="lead">{T("Car packs made by players. Check each page for supported versions.", "プレイヤーが作ったカーパックです。対応するバージョンは、それぞれのページで確かめてください。")}</p>
     <div class="packs" style="margin-top:24px">
-      <a class="pack" href="{CF_DREAM_DRIFT}" target="_blank" rel="noopener"><small>{T("By LexusIS300", "作者 LexusIS300")}</small><h3>Dream Drift Pack</h3><p>{T("Adds the Mitsubishi Lancer, with bumpers, spoilers and exhausts to swap.", "三菱 ランサーを追加。バンパー、スポイラー、マフラーを換装できます。")}</p><span class="go">CurseForge</span></a>
+      <a class="pack" href="{CF_DREAM_DRIFT}" target="_blank" rel="noopener"><small>{T("By LexusIS300", "作者 LexusIS300")}</small><h3>Dream Drift Pack</h3><p>{T("Adds a sports sedan, with bumpers, spoilers and exhausts to swap.", "スポーツセダンを追加。バンパー、スポイラー、マフラーを換装できます。")}</p><span class="go">CurseForge</span></a>
     </div>
   </div>
 </section>
@@ -1121,7 +1128,7 @@ page("download.html", "Download | KurumaMod", "ダウンロード | KurumaMod", 
     <div class="eyebrow">{T("Install", "インストール")}</div>
     <h2 class="title">{T("Four steps to the driver's seat.", "4 ステップで、運転席へ。")}</h2>
     <ol class="steps">
-      <li><h3>{T("Put KurumaMod in mods/", "KurumaMod を mods に入れる")}</h3><p>{T("Add the Basic Car Pack too if you want the 911 and the Prado.", "911 とプラドに乗るなら、Basic Car Pack も一緒に。")}</p></li>
+      <li><h3>{T("Put KurumaMod in mods/", "KurumaMod を mods に入れる")}</h3><p>{T("Add the Basic Car Pack too if you want the rear-engine sports car and the off-roader.", "リアエンジン スポーツとクロカン 4WD に乗るなら、Basic Car Pack も一緒に。")}</p></li>
       <li><h3>{T("Open the KurumaMod tab", "KurumaMod タブを開く")}</h3><p>{T("Each car has its own item in the creative inventory.", "クリエイティブインベントリに、車種ごとのアイテムが並びます。")}</p></li>
       <li><h3>{T("Place it and get in", "置いて、乗る")}</h3><p>{T("Right-click the ground to place it, then right-click the car to get in.", "地面を右クリックで置き、車を右クリックで乗ります。")}</p></li>
       <li><h3>{T("Drive!", "走る！")}</h3><p>{T("Seats two, and whoever gets in first drives. Shift + attack picks the car up with its setup.", "2 人乗りで、先に乗った方が運転。Shift ＋ 殴るで、セッティングごと回収できます。")}</p></li>
@@ -1163,7 +1170,7 @@ page("download.html", "Download | KurumaMod", "ダウンロード | KurumaMod", 
     <h2 class="title">{T("Go ahead and share it.", "どんどん使ってください。")}</h2>
     <dl class="news-list wide">
       <div><dt>{T("Videos and streams", "動画・配信")}</dt><dd>{T("Feel free. Just put a link to the mod page in the description. No need to ask.", "ご自由にどうぞ。概要欄に MOD のページへのリンクを貼ってもらえれば、許可は不要です。")}</dd></div>
-      <div><dt>{T("Modpacks", "モッドパック")}</dt><dd>{T("Welcome. Please add it as a CurseForge / Modrinth dependency instead of bundling the jar, so players always get the latest version.", "歓迎です。jar を同梱するより CurseForge／Modrinth の依存として追加してもらえると、いつも最新版が届きます。")}</dd></div>
+      <div><dt>{T("Modpacks", "モッドパック")}</dt><dd>{T("Welcome. Please add it as a CurseForge / Modrinth dependency instead of bundling the jar, so players always get the latest version.", "歓迎です。jar を同梱するより CurseForge／Modrinth の依存として追加してもらえると、いつも最新バージョンが届きます。")}</dd></div>
       <div><dt>{T("License", "ライセンス")}</dt><dd>{T("Free software under the GNU General Public License v3.0 only (GPL-3.0-only).", "GNU General Public License v3.0 only（GPL-3.0-only）のフリーソフトウェアです。")}</dd></div>
       <div><dt>{T("Make your own cars", "自分の車を作る")}</dt><dd>{T(guide_en, guide_ja)}</dd></div>
     </dl>

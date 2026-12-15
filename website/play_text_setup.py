@@ -1,7 +1,7 @@
 """プレイヤーガイドの 3 章（セッティング）の文。play_text.py が取り込む。
 
 書いてある挙動と数値は、コードと docs/ で確かめたもの（2026-11-18）。項目の名前は lang（ja_jp・en_us）のとおり、
-初期の値は本体の車（S15）のもの。書き方の決まりは play_text.py の冒頭。
+初期の値は本体の車（スポーツクーペ）のもの。書き方の決まりは play_text.py の冒頭。
 """
 
 
@@ -222,7 +222,7 @@ SETUP = [
             ]),
         }],
         "facts": [
-            (("The S15 here is 4WD", "この S15 は 4WD"), ("The stock car starts as 4WD. Set Drive layout to FR for a rear-drive car.", "初期の車は 4WD です。後輪駆動にするには、駆動方式を FR にします。")),
+            (("The Sports Coupe here is 4WD", "このスポーツクーペは 4WD"), ("The stock car starts as 4WD. Set Drive layout to FR for a rear-drive car.", "初期の車は 4WD です。後輪駆動にするには、駆動方式を FR にします。")),
         ],
     },
     {
