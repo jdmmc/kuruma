@@ -13,8 +13,8 @@ point, not something fixed.
 
 | Car | What it's like |
 |---|---|
-| **Land Cruiser Prado** | A proper off-roader. 2100 kg, a diesel-like torque curve that's strong low down and runs out early, and a taller ride height that leans more than the default car. It won't win a drag race, but point it at gravel, snow or a rough trail and that's exactly where it's happiest. |
-| **Porsche 911** | The engine hangs out behind the rear axle. 1450 kg with 60% of it on the rear, a free-revving flat six with 420 N·m that spins to 7400 rpm, and rear-wheel drive. The weight over the driven wheels gives it a hard launch, but lift mid-corner and the tail comes round — it rewards a smooth right foot. |
+| **4WD Off-Roader** | A proper off-roader. 2100 kg, a diesel-like torque curve that's strong low down and runs out early, and a taller ride height that leans more than the default car. It won't win a drag race, but point it at gravel, snow or a rough trail and that's exactly where it's happiest. |
+| **Rear-Engine Sports Car** | The engine hangs out behind the rear axle. 1450 kg with 60% of it on the rear, a free-revving flat six with 420 N·m that spins to 7400 rpm, and rear-wheel drive. The weight over the driven wheels gives it a hard launch, but lift mid-corner and the tail comes round — it rewards a smooth right foot. |
 
 ## 📦 How to install
 
@@ -29,11 +29,11 @@ The server decides which cars exist; each client renders them.
 
 ## 🎮 How to drive it
 
-The Prado and the 911 are in the **KurumaMod** creative tab, next to the standard car. Right-click the
+The off-roader and the rear-engine sports car are in the **KurumaMod** creative tab, next to the standard car. Right-click the
 ground to place one, right-click the car to get in.
 
-**Press G to change the setup.** Each car comes tuned the way it's meant to drive — the Prado
-with soft-ish springs and mild understeer for stability at height, the 911 with a stiffer front
+**Press G to change the setup.** Each car comes tuned the way it's meant to drive — the off-roader
+with soft-ish springs and mild understeer for stability at height, the rear-engine car with a stiffer front
 bar to calm the heavy tail — but nothing is locked. Springs, gears, diff and tires can all be
 moved. If you'd rather have it turn in sharper, change it.
 
@@ -72,8 +72,8 @@ Kuruma に最初から入っている軽いスポーツカーの隣に置きた�
 
 | 車 | どんな車か |
 |---|---|
-| **ランドクルーザー プラド** | 本格的なオフローダー。2100kg、低回転から太く早めに頭打ちになるディーゼル寄りのトルク特性、そして車高が高いぶん既定の車よりよく傾きます。加速勝負では分が悪いものの、砂利や雪、荒れた道に持ち込めばいちばん本領を発揮する 1 台です。 |
-| **ポルシェ 911** | エンジンを後軸より後ろに積んだ RR。1450kg のうち 6 割が後ろに乗り、420N·m の水平対向 6 気筒は 7400rpm まで回ります。駆動輪に重さが乗るぶん蹴り出しは強烈ですが、コーナーの途中でアクセルを抜くと尻が回り込みます。右足の丁寧さに応えてくれる 1 台です。 |
+| **クロカン 4WD** | 本格的なオフローダー。2100kg、低回転から太く早めに頭打ちになるディーゼル寄りのトルク特性、そして車高が高いぶん既定の車よりよく傾きます。加速勝負では分が悪いものの、砂利や雪、荒れた道に持ち込めばいちばん本領を発揮する 1 台です。 |
+| **リアエンジン スポーツ** | エンジンを後軸より後ろに積んだ RR。1450kg のうち 6 割が後ろに乗り、420N·m の水平対向 6 気筒は 7400rpm まで回ります。駆動輪に重さが乗るぶん蹴り出しは強烈ですが、コーナーの途中でアクセルを抜くと尻が回り込みます。右足の丁寧さに応えてくれる 1 台です。 |
 
 ## 📦 導入方法
 
@@ -88,11 +88,11 @@ Kuruma に最初から入っている軽いスポーツカーの隣に置きた�
 
 ## 🎮 乗りかた
 
-クリエイティブの **KurumaMod** タブに、プラドと 911 も並んでいます。地面を右クリックで車を出し、
+クリエイティブの **KurumaMod** タブに、クロカン 4WD とリアエンジン スポーツも並んでいます。地面を右クリックで車を出し、
 車を右クリックで乗車。
 
-**G キーでセッティングを変えられます。** どの車もそのままで走るように詰めてあります（プラドは
-やや柔らかめの足まわりと背の高さに合わせた弱アンダー、911 は重い後ろをなだめる太めのフロントスタビ）が、固定ではありません。バネもギアもデフもタイヤも
+**G キーでセッティングを変えられます。** どの車もそのままで走るように詰めてあります（クロカン 4WD は
+やや柔らかめの足まわりと背の高さに合わせた弱アンダー、リアエンジン スポーツは重い後ろをなだめる太めのフロントスタビ）が、固定ではありません。バネもギアもデフもタイヤも
 全部動かせるので、もっと切れ込む足にしたければ変えてください。
 
 ## ❓ うまくいかないとき
