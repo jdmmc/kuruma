@@ -17,7 +17,7 @@ Jump into a Kuruma (Japanese for "car") and try real driving for yourself.
 
 Brake hard and the nose dives. Turn in and the body leans. Lift off mid-corner and the rear steps out, so catch it with opposite lock.
 
-![The body leaning out in a corner](https://media.forgecdn.net/attachments/2240/748/img-02-jpg.jpg)
+![The body leaning out in a corner](https://media.forgecdn.net/attachments/2404/894/img-02-jpg-jpg.jpg)
 
 ## Tune the physics
 
@@ -99,7 +99,7 @@ Kurumaは、本格的な物理シミュレーションにより、実車のよ�
 
 強くブレーキを踏めばノーズが沈み、切り込めば車体が傾く。コーナーの途中でアクセルを戻せばリアが流れ出すので、カウンターで立て直します。
 
-![コーナーで外側へ傾く車体](https://media.forgecdn.net/attachments/2240/748/img-02-jpg.jpg)
+![コーナーで外側へ傾く車体](https://media.forgecdn.net/attachments/2404/894/img-02-jpg-jpg.jpg)
 
 ## 物理を変えるセッティング
 
