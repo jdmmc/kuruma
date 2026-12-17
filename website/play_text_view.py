@@ -345,6 +345,8 @@ CONTROLLER = [
                 (("Strength", "ゲイン（強さ）"), ("0–100%", "0〜100%"), ("30%", "30%")),
                 (("Self-centering", "戻す力"), ("0–200%", "0〜200%"), ("100%", "100%")),
                 (("Minimum force", "最小加重"), ("0–20%", "0〜20%"), ("0%", "0%")),
+                (("Damper", "ダンパー"), ("0–100%", "0〜100%"), ("30%", "30%")),
+                (("Limit build-up", "限界の重さ"), ("0–100%", "0〜100%"), ("0%", "0%")),
                 (("Kerb effect", "縁石エフェクト"), ("0–100%", "0〜100%"), ("30%", "30%")),
                 (("Slip effect", "スリップエフェクト"), ("0–100%", "0〜100%"), ("0%", "0%")),
                 (("Impact effect", "衝突エフェクト"), ("0–100%", "0〜100%"), ("60%", "60%")),
@@ -367,6 +369,7 @@ CONTROLLER = [
             ],
         }],
         "facts": [
+            (("1.20.1 and 1.21.1 need the add-on", "1.20.1・1.21.1 はアドオンが必要"), ("On Minecraft 1.20.1 and 1.21.1, force feedback needs the <a href=\"download.html#addon\">KurumaMod Controller Feedback Add-on</a> in mods/ next to KurumaMod. One jar works on Forge, NeoForge and Fabric. On 26.3 it is built in.", "Minecraft 1.20.1 と 1.21.1 では、フォースフィードバックに <a href=\"download.html#addon\">KurumaMod Controller Feedback Add-on</a> が必要です。KurumaMod と一緒に mods に入れてください。1 つの jar で Forge・NeoForge・Fabric のどれでも動きます。26.3 では最初から使えます。")),
             (("Start weak", "弱めから"), ("Begin with a low strength and raise it.", "最初は弱めにして、少しずつ上げてください。")),
             (("Hover for help", "説明はカーソルで"), ("Hover over a setting on the FFB page to see what it does.", "「FFB」のページの項目にカーソルを当てると、説明が出ます。")),
             (("The car's caster sets the base", "土台は車のキャスター"), ("How strongly the wheel centres comes from the car's caster angle on the [[G]] setup screen. Self-centering multiplies it, so it does nothing on a car with 0° caster.", "ハンドルが戻る力は、[[G]] のセッティング画面にある車のキャスター角で決まります。「戻す力」はそれに掛ける倍率なので、キャスター 0° の車では効きません。")),
@@ -391,6 +394,9 @@ CONTROLLER = [
             ],
             "note": ("Each kind can be switched off or set on its own.", "種類ごとに、切ることも強さを変えることもできます。"),
         }],
+        "facts": [
+            (("1.20.1 and 1.21.1 need the add-on", "1.20.1・1.21.1 はアドオンが必要"), ("On Minecraft 1.20.1 and 1.21.1, rumble needs the <a href=\"download.html#addon\">KurumaMod Controller Feedback Add-on</a> in mods/ next to KurumaMod. Without it the pad still drives the car, but it does not shake. On 26.3 rumble is built in.", "Minecraft 1.20.1 と 1.21.1 では、振動に <a href=\"download.html#addon\">KurumaMod Controller Feedback Add-on</a> が必要です。KurumaMod と一緒に mods に入れてください。入れなくてもパッドで運転できますが、震えません。26.3 では最初から使えます。")),
+        ],
     },
     {
         "id": "clutch",

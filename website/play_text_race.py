@@ -301,6 +301,7 @@ HELP = [
                 (("A row says “not connected”", "行に「未接続」と出る"), ("The device that row was bound to is missing. Reconnect it or bind the row again.", "その行に割り当てた機器がつながっていない。つなぎ直すか、割り当て直す")),
                 (("The pad worked before an update", "前は動いていたパッドが動かない"), ("Bindings saved by an older version may no longer match. Bind the controls again.", "古いバージョンで保存した割り当てが合わなくなることがある。割り当て直す")),
                 (("An Xbox pad vanished after installing vJoy", "vJoy を入れたら Xbox パッドが消えた"), ("In Device Manager, set the pad's driver back to “XINPUT compatible HID device”.", "デバイスマネージャーで、パッドのドライバーを「XINPUT 互換 HID デバイス」に戻す")),
+                (("No force feedback or rumble on 1.20.1 or 1.21.1", "1.20.1・1.21.1 でフォースフィードバックも振動も出ない"), ("Install the <a href=\"download.html#addon\">KurumaMod Controller Feedback Add-on</a>. From KurumaMod 2.3.0 these versions need it; 26.3 does not.", "<a href=\"download.html#addon\">KurumaMod Controller Feedback Add-on</a> を入れる。KurumaMod 2.3.0 から、これらのバージョンでは必要になった（26.3 は不要）")),
                 (("No force feedback", "フォースフィードバックが出ない"), ("The FFB page says why. Common causes: Steering wheel is not chosen at the top of the screen, the wheel is in Xbox mode, or another program is using it.", "「FFB」のページに理由が出る。多いのは、画面のいちばん上で「ハンコン」を選んでいない、ハンコンが Xbox モード、ほかのソフトが使っている")),
             ],
         }],
