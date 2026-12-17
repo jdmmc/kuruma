@@ -33,7 +33,7 @@ import java.util.function.Function;
 public final class KurumaNetwork {
 
     /** パケットの中身の形を変えたら上げる。揃っていない同士は接続の時点で弾かれる。 */
-    private static final int PROTOCOL_VERSION = 7;
+    private static final int PROTOCOL_VERSION = 8;
 
     private static Channel<CustomPacketPayload> channel;
 
