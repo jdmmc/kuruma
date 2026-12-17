@@ -526,6 +526,10 @@ MEASURED = ("Figures are calculated with KurumaMod's own physics.",
 
 
 # ---------- トップ ----------
+# ヒーローの下の帯に出すダウンロード数。各サイトの数字を切り捨てて書く（2026-12-18: CurseForge 4,889・Modrinth 6,096）
+DL_COUNT_CF = "4,800+"
+DL_COUNT_MR = "6,000+"
+DL_TOTAL = "10,000+"
 WORLD_TEASER_ALT = ("A hairpin on the Irohazaka world, with white guardrails, lane markings and retaining walls stepping up the forested slope", "いろは坂のワールドのヘアピン。白いガードレールと車線があり、森の斜面を擁壁が段々に登っていく")
 def model_card(m):
     tag = "<b>NEW</b>" if m.get("new") else ""
@@ -588,7 +592,7 @@ H3 = 'style="font-size:clamp(20px,2.2vw,26px);margin-top:clamp(40px,5vw,64px)"'
 
 page("index.html", "KurumaMod", "KurumaMod", f"""
 <section class="hero" style="padding:0">
-  <img src="img/eyecatch.jpg" {ALT("Sports Coupe on track by day and night", "昼と夜のサーキットを走るスポーツクーペ")}>
+  <video class="bg" muted loop playsinline preload="none" poster="img/hero-poster.jpg" data-src="img/hero.mp4" data-src-s="img/hero-s.mp4" {ALT("Sports Coupe drifting around a circuit", "サーキットをドリフトするスポーツクーペ").replace("alt=", "aria-label=")}></video>
   <div class="copy">
     <div class="wrap">
       <div class="kicker">{T("A driving simulator mod for Minecraft · 1.20.1 / 1.21.1 / 26.3", "Minecraft ドライビングシミュレーター MOD · 1.20.1 / 1.21.1 / 26.3")}</div>
@@ -596,6 +600,7 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
       <p>{T("Real driving, even in Minecraft.", "Minecraftでも、本格的なドライビングを。")}</p>
       <div class="cta">
         <a class="btn light arrow" href="download.html">{T("Download", "ダウンロード")}</a>
+        <span class="free">{T("Free and open source", "無料・オープンソース")}</span>
       </div>
     </div>
   </div>
@@ -603,10 +608,9 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
 
 <div class="badges">
   <div class="wrap">
-    <div><b>{T("Shader ready", "シェーダー対応")}</b><span>{T("Compatible with Iris and Oculus", "Iris・Oculus 互換")}</span></div>
-    <div><b>{T("Multiplayer", "マルチプレイ")}</b><span>{T("Race your friends", "友だちとレース")}</span></div>
-    <div><b>{T("Wheel and gamepad", "ハンコン・パッド")}</b><span>{T("Fully analog input", "フルアナログ入力")}</span></div>
-    <div><b>{T("Free and open source", "無料・オープンソース")}</b><span>GPL-3.0</span></div>
+    <div class="stat"><b>{DL_TOTAL}</b><span>{T("Total downloads", "累計ダウンロード")}</span></div>
+    <div class="stat"><b>{DL_COUNT_CF}</b><span>{ICON_CF}CurseForge</span></div>
+    <div class="stat"><b>{DL_COUNT_MR}</b><span>{ICON_MR}Modrinth</span></div>
   </div>
 </div>
 

@@ -202,3 +202,18 @@ if (thanksFile) {
     }
   }
 }
+
+// ヒーローの背景の動画。通信量を抑える設定・動きを減らす設定のときは読み込まず、静止画（poster）のままにする。
+// 狭い画面には小さいほうのファイルを渡す。
+(function () {
+  var v = document.querySelector('.hero video.bg[data-src]');
+  if (!v) return;
+  var c = navigator.connection;
+  if (c && c.saveData) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var small = window.matchMedia('(max-width: 760px)').matches;
+  v.src = (small && v.dataset.srcS) || v.dataset.src;
+  v.muted = true;
+  var p = v.play();
+  if (p && p.catch) p.catch(function () {});
+})();
