@@ -1070,6 +1070,8 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
   <rect x="306" y="112" width="16" height="11" rx="2" fill="#5d6b78" stroke="#2f3a44" stroke-width="1.5"/>
   <rect x="388" y="90" width="18" height="7" rx="2" fill="#5d6b78" stroke="#2f3a44" stroke-width="1.5"/>
   <ellipse cx="370" cy="114" rx="3.5" ry="10.5" transform="rotate(-25 370 114)" fill="none" stroke="#7a4fa0" stroke-width="2.6"/>
+  <path d="M403 133 L401.5 124" fill="none" stroke="#2e7d5b" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="401" cy="121.5" r="3.6" fill="#2e7d5b" stroke="#1d5a40" stroke-width="1.2"/>
   <g class="f-thin">
     <path d="M100 120 L116 144"/>
     <path d="M212 62 L308 112"/>
@@ -1077,7 +1079,8 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
     <path d="M640 120 L655 140"/>
     <path d="M684 250 L662 166"/>
     <path d="M516 60 L406 92"/>
-    <path d="M398 194 L374 125"/>
+    <path d="M352 194 L372 126"/>
+    <path d="M446 194 L405 127"/>
   </g>
   <path class="f-acc" d="M92 196 H50"/><path class="f-accf" d="M44 196 l10 -5 v10 z"/>
   <text class="f-ta ja" x="58" y="186">前</text>
@@ -1088,18 +1091,21 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
   <text class="f-ta" x="700" y="116" text-anchor="end" style="fill:#c0392b">light_tail</text>
   <text class="f-ta" x="712" y="266" text-anchor="end" style="fill:#6f6f6f">light_reverse</text>
   <text class="f-ta" x="520" y="58" style="fill:#4a5763">mirror_rear</text>
-  <text class="f-ta" x="400" y="208" text-anchor="middle" style="fill:#7a4fa0">steering_wheel</text>
+  <text class="f-ta" x="340" y="208" text-anchor="middle" style="fill:#7a4fa0">steering_wheel</text>
+  <text class="f-ta" x="452" y="208" text-anchor="middle" style="fill:#2e7d5b">shift_knob</text>
   <text class="f-td ja" x="360" y="276" text-anchor="middle">これら以外のオブジェクトは、名前が何であっても全部「車体」</text>
   <text class="f-td en" x="360" y="276" text-anchor="middle">every other object, whatever it is called, is body</text>
 </svg>
-<figcaption class="ja">図 6. 名前で機能が決まる部位。ルームミラー（<code>mirror_rear</code>）は室内のフロントガラス上端に、ハンドル（<code>steering_wheel</code>）は室内の運転席の前にあります</figcaption>
-<figcaption class="en">Fig. 6. Where the meaningful names sit. The rear-view mirror (<code>mirror_rear</code>) is inside the cabin at the top of the windscreen, and the steering wheel (<code>steering_wheel</code>) is inside the cabin in front of the driver's seat.</figcaption>
+<figcaption class="ja">図 6. 名前で機能が決まる部位。ルームミラー（<code>mirror_rear</code>）は室内のフロントガラス上端に、ハンドル（<code>steering_wheel</code>）は室内の運転席の前に、シフトレバー（<code>shift_knob</code>）は室内の運転席の横にあります</figcaption>
+<figcaption class="en">Fig. 6. Where the meaningful names sit. The rear-view mirror (<code>mirror_rear</code>) is inside the cabin at the top of the windscreen, the steering wheel (<code>steering_wheel</code>) is inside the cabin in front of the driver's seat, and the gear lever (<code>shift_knob</code>) is inside the cabin beside the driver's seat.</figcaption>
 </figure>
 
 <figure>
-<div class="anno"><img src="img/blender-named-parts.png" alt="The Sports Coupe in Blender showing only its glass, light, mirror and steering wheel objects, selected in the outliner" loading="lazy"><svg class="anno-layer" viewBox="0 0 1418 733" preserveAspectRatio="none" role="img" aria-label="Annotations: glass, light, mirror and steering wheel objects"><g class="ja"><line class="an-line" x1="540" y1="155" x2="328" y2="244"/><circle class="an-dot" cx="328" cy="244" r="7"/><rect class="an-box" x="520" y="110" width="180" height="45" rx="7"/><text class="an-text" x="531" y="145">mirror_rear</text></g><g class="en"><line class="an-line" x1="540" y1="155" x2="328" y2="244"/><circle class="an-dot" cx="328" cy="244" r="7"/><rect class="an-box" x="520" y="110" width="180" height="45" rx="7"/><text class="an-text" x="531" y="145">mirror_rear</text></g><g class="ja"><line class="an-line" x1="140" y1="220" x2="145" y2="250"/><circle class="an-dot" cx="145" cy="250" r="7"/><line class="an-line" x1="240" y1="197" x2="264" y2="199"/><circle class="an-dot" cx="264" cy="199" r="7"/><rect class="an-box" x="70" y="175" width="166" height="45" rx="7"/><text class="an-text" x="81" y="210">light_head</text></g><g class="en"><line class="an-line" x1="140" y1="220" x2="145" y2="250"/><circle class="an-dot" cx="145" cy="250" r="7"/><line class="an-line" x1="240" y1="197" x2="264" y2="199"/><circle class="an-dot" cx="264" cy="199" r="7"/><rect class="an-box" x="70" y="175" width="166" height="45" rx="7"/><text class="an-text" x="81" y="210">light_head</text></g><g class="ja"><line class="an-line" x1="360" y1="170" x2="273" y2="245"/><circle class="an-dot" cx="273" cy="245" r="7"/><rect class="an-box" x="330" y="125" width="180" height="45" rx="7"/><text class="an-text" x="341" y="160">glass_front</text></g><g class="en"><line class="an-line" x1="360" y1="170" x2="273" y2="245"/><circle class="an-dot" cx="273" cy="245" r="7"/><rect class="an-box" x="330" y="125" width="180" height="45" rx="7"/><text class="an-text" x="341" y="160">glass_front</text></g><g class="ja"><line class="an-line" x1="580" y1="225" x2="358" y2="260"/><circle class="an-dot" cx="358" cy="260" r="7"/><rect class="an-box" x="560" y="180" width="223" height="45" rx="7"/><text class="an-text" x="571" y="215">steering_wheel</text></g><g class="en"><line class="an-line" x1="580" y1="225" x2="358" y2="260"/><circle class="an-dot" cx="358" cy="260" r="7"/><rect class="an-box" x="560" y="180" width="223" height="45" rx="7"/><text class="an-text" x="571" y="215">steering_wheel</text></g><g class="ja"><line class="an-line" x1="600" y1="330" x2="503" y2="368"/><circle class="an-dot" cx="503" cy="368" r="7"/><rect class="an-box" x="600" y="300" width="166" height="45" rx="7"/><text class="an-text" x="611" y="335">glass_rear</text></g><g class="en"><line class="an-line" x1="600" y1="330" x2="503" y2="368"/><circle class="an-dot" cx="503" cy="368" r="7"/><rect class="an-box" x="600" y="300" width="166" height="45" rx="7"/><text class="an-text" x="611" y="335">glass_rear</text></g><g class="ja"><line class="an-line" x1="180" y1="440" x2="276" y2="330"/><circle class="an-dot" cx="276" cy="330" r="7"/><rect class="an-box" x="20" y="440" width="194" height="45" rx="7"/><text class="an-text" x="31" y="475">glass_side_…</text></g><g class="en"><line class="an-line" x1="180" y1="440" x2="276" y2="330"/><circle class="an-dot" cx="276" cy="330" r="7"/><rect class="an-box" x="20" y="440" width="194" height="45" rx="7"/><text class="an-text" x="31" y="475">glass_side_…</text></g><g class="ja"><line class="an-line" x1="300" y1="620" x2="195" y2="307"/><circle class="an-dot" cx="195" cy="307" r="7"/><rect class="an-box" x="20" y="620" width="393" height="45" rx="7"/><text class="an-text" x="31" y="655">mirror_left / mirror_right</text></g><g class="en"><line class="an-line" x1="300" y1="620" x2="195" y2="307"/><circle class="an-dot" cx="195" cy="307" r="7"/><rect class="an-box" x="20" y="620" width="393" height="45" rx="7"/><text class="an-text" x="31" y="655">mirror_left / mirror_right</text></g><g class="ja"><line class="an-line" x1="520" y1="660" x2="595" y2="599"/><circle class="an-dot" cx="595" cy="599" r="7"/><line class="an-line" x1="700" y1="660" x2="718" y2="436"/><circle class="an-dot" cx="718" cy="436" r="7"/><rect class="an-box" x="420" y="660" width="393" height="45" rx="7"/><text class="an-text" x="431" y="695">light_tail / light_reverse</text></g><g class="en"><line class="an-line" x1="520" y1="660" x2="595" y2="599"/><circle class="an-dot" cx="595" cy="599" r="7"/><line class="an-line" x1="700" y1="660" x2="718" y2="436"/><circle class="an-dot" cx="718" cy="436" r="7"/><rect class="an-box" x="420" y="660" width="393" height="45" rx="7"/><text class="an-text" x="431" y="695">light_tail / light_reverse</text></g><g class="ja"><line class="an-line" x1="1300" y1="590" x2="1300" y2="520"/><circle class="an-dot" cx="1300" cy="520" r="7"/><rect class="an-box" x="1083" y="590" width="322" height="78" rx="7"/><text class="an-text" x="1094" y="625">選んだ行が、名前で</text><text class="an-text" x="1094" y="658">役目の決まるオブジェクト</text></g><g class="en"><line class="an-line" x1="1300" y1="590" x2="1300" y2="520"/><circle class="an-dot" cx="1300" cy="520" r="7"/><rect class="an-box" x="963" y="590" width="442" height="78" rx="7"/><text class="an-text" x="974" y="625">The selected rows are the</text><text class="an-text" x="974" y="658">objects whose names set a role</text></g></svg></div>
-<figcaption class="ja">図 7. 見本のスポーツクーペで、名前で役目が決まるオブジェクト（<code>glass_…</code>・<code>light_…</code>・<code>mirror_…</code>・<code>steering_wheel</code>）だけを表示したところ。<b>アウトライナーの名前が、そのままゲームの中の役目になります</b></figcaption>
-<figcaption class="en">Fig. 7. The Sports Coupe with only its role objects shown (<code>glass_…</code>, <code>light_…</code>, <code>mirror_…</code>, <code>steering_wheel</code>). <b>The names in the outliner are what the game reads.</b></figcaption>
+<div class="anno"><img src="img/blender-named-parts.png" alt="The Sports Coupe in Blender showing only its glass, light, mirror and steering wheel objects, selected in the outliner" loading="lazy"><svg class="anno-layer" viewBox="0 0 1418 733" preserveAspectRatio="none" role="img" aria-label="Annotations: glass, light, mirror and steering wheel objects, and where a shift knob would go"><g class="ja"><line class="an-line" x1="540" y1="155" x2="328" y2="244"/><circle class="an-dot" cx="328" cy="244" r="7"/><rect class="an-box" x="520" y="110" width="180" height="45" rx="7"/><text class="an-text" x="531" y="145">mirror_rear</text></g><g class="en"><line class="an-line" x1="540" y1="155" x2="328" y2="244"/><circle class="an-dot" cx="328" cy="244" r="7"/><rect class="an-box" x="520" y="110" width="180" height="45" rx="7"/><text class="an-text" x="531" y="145">mirror_rear</text></g><g class="ja"><line class="an-line" x1="140" y1="220" x2="145" y2="250"/><circle class="an-dot" cx="145" cy="250" r="7"/><line class="an-line" x1="240" y1="197" x2="264" y2="199"/><circle class="an-dot" cx="264" cy="199" r="7"/><rect class="an-box" x="70" y="175" width="166" height="45" rx="7"/><text class="an-text" x="81" y="210">light_head</text></g><g class="en"><line class="an-line" x1="140" y1="220" x2="145" y2="250"/><circle class="an-dot" cx="145" cy="250" r="7"/><line class="an-line" x1="240" y1="197" x2="264" y2="199"/><circle class="an-dot" cx="264" cy="199" r="7"/><rect class="an-box" x="70" y="175" width="166" height="45" rx="7"/><text class="an-text" x="81" y="210">light_head</text></g><g class="ja"><line class="an-line" x1="360" y1="170" x2="273" y2="245"/><circle class="an-dot" cx="273" cy="245" r="7"/><rect class="an-box" x="330" y="125" width="180" height="45" rx="7"/><text class="an-text" x="341" y="160">glass_front</text></g><g class="en"><line class="an-line" x1="360" y1="170" x2="273" y2="245"/><circle class="an-dot" cx="273" cy="245" r="7"/><rect class="an-box" x="330" y="125" width="180" height="45" rx="7"/><text class="an-text" x="341" y="160">glass_front</text></g><g class="ja"><line class="an-line" x1="580" y1="225" x2="358" y2="260"/><circle class="an-dot" cx="358" cy="260" r="7"/><rect class="an-box" x="560" y="180" width="223" height="45" rx="7"/><text class="an-text" x="571" y="215">steering_wheel</text></g><g class="en"><line class="an-line" x1="580" y1="225" x2="358" y2="260"/><circle class="an-dot" cx="358" cy="260" r="7"/><rect class="an-box" x="560" y="180" width="223" height="45" rx="7"/><text class="an-text" x="571" y="215">steering_wheel</text></g><g class="ja"><line class="an-line" x1="600" y1="330" x2="503" y2="368"/><circle class="an-dot" cx="503" cy="368" r="7"/><rect class="an-box" x="600" y="300" width="166" height="45" rx="7"/><text class="an-text" x="611" y="335">glass_rear</text></g><g class="en"><line class="an-line" x1="600" y1="330" x2="503" y2="368"/><circle class="an-dot" cx="503" cy="368" r="7"/><rect class="an-box" x="600" y="300" width="166" height="45" rx="7"/><text class="an-text" x="611" y="335">glass_rear</text></g><g class="ja"><line class="an-line" x1="180" y1="440" x2="276" y2="330"/><circle class="an-dot" cx="276" cy="330" r="7"/><rect class="an-box" x="20" y="440" width="194" height="45" rx="7"/><text class="an-text" x="31" y="475">glass_side_…</text></g><g class="en"><line class="an-line" x1="180" y1="440" x2="276" y2="330"/><circle class="an-dot" cx="276" cy="330" r="7"/><rect class="an-box" x="20" y="440" width="194" height="45" rx="7"/><text class="an-text" x="31" y="475">glass_side_…</text></g><g class="ja"><line class="an-line" x1="300" y1="620" x2="195" y2="307"/><circle class="an-dot" cx="195" cy="307" r="7"/><rect class="an-box" x="20" y="620" width="393" height="45" rx="7"/><text class="an-text" x="31" y="655">mirror_left / mirror_right</text></g><g class="en"><line class="an-line" x1="300" y1="620" x2="195" y2="307"/><circle class="an-dot" cx="195" cy="307" r="7"/><rect class="an-box" x="20" y="620" width="393" height="45" rx="7"/><text class="an-text" x="31" y="655">mirror_left / mirror_right</text></g><g class="ja"><line class="an-line" x1="520" y1="660" x2="595" y2="599"/><circle class="an-dot" cx="595" cy="599" r="7"/><line class="an-line" x1="700" y1="660" x2="718" y2="436"/><circle class="an-dot" cx="718" cy="436" r="7"/><rect class="an-box" x="420" y="660" width="393" height="45" rx="7"/><text class="an-text" x="431" y="695">light_tail / light_reverse</text></g><g class="en"><line class="an-line" x1="520" y1="660" x2="595" y2="599"/><circle class="an-dot" cx="595" cy="599" r="7"/><line class="an-line" x1="700" y1="660" x2="718" y2="436"/><circle class="an-dot" cx="718" cy="436" r="7"/><rect class="an-box" x="420" y="660" width="393" height="45" rx="7"/><text class="an-text" x="431" y="695">light_tail / light_reverse</text></g><g class="ja"><line class="an-line" x1="1300" y1="590" x2="1300" y2="520"/><circle class="an-dot" cx="1300" cy="520" r="7"/><rect class="an-box" x="1083" y="590" width="322" height="78" rx="7"/><text class="an-text" x="1094" y="625">選んだ行が、名前で</text><text class="an-text" x="1094" y="658">役目の決まるオブジェクト</text></g><g class="en"><line class="an-line" x1="1300" y1="590" x2="1300" y2="520"/><circle class="an-dot" cx="1300" cy="520" r="7"/><rect class="an-box" x="963" y="590" width="442" height="78" rx="7"/><text class="an-text" x="974" y="625">The selected rows are the</text><text class="an-text" x="974" y="658">objects whose names set a role</text></g><g class="ja"><line class="an-line" x1="330" y1="500" x2="324" y2="309" stroke-dasharray="10 7"/><circle class="an-dot" cx="324" cy="300" r="9" style="fill:none;stroke:#ff8a1f;stroke-width:3.5" stroke-dasharray="6 4"/><rect class="an-box" x="300" y="500" width="200" height="78" rx="7" stroke-dasharray="10 7"/><text class="an-text" x="311" y="535">shift_knob</text><text class="an-text" x="311" y="568">作るならここ</text></g><g class="en"><line class="an-line" x1="330" y1="500" x2="324" y2="309" stroke-dasharray="10 7"/><circle class="an-dot" cx="324" cy="300" r="9" style="fill:none;stroke:#ff8a1f;stroke-width:3.5" stroke-dasharray="6 4"/><rect class="an-box" x="300" y="500" width="240" height="78" rx="7" stroke-dasharray="10 7"/><text class="an-text" x="311" y="535">shift_knob</text><text class="an-text" x="311" y="568">Add yours here</text></g></svg></div>
+<figcaption class="ja">図 7. 見本のスポーツクーペで、名前で役目が決まるオブジェクト（<code>glass_…</code>・<code>light_…</code>・<code>mirror_…</code>・<code>steering_wheel</code>）だけを表示したところ。<b>アウトライナーの名前が、そのままゲームの中の役目になります</b> 破線の <code>shift_knob</code> は、この車には無いオブジェクトです（ノブが内装と一体のため）。作るならこの位置で、<a href="#shifter">シフトノブに手を伸ばす</a>で説明します
+</figcaption>
+<figcaption class="en">Fig. 7. The Sports Coupe with only its role objects shown (<code>glass_…</code>, <code>light_…</code>, <code>mirror_…</code>, <code>steering_wheel</code>). <b>The names in the outliner are what the game reads.</b> The dashed <code>shift_knob</code> is an object this car does not have (its knob is part of the interior). If you make one, it goes here; see <a href="#shifter-en">Reach for the shift knob</a>.
+</figcaption>
 </figure>
 
 <h3 id="lights" class="ja">ライトを光らせる</h3>
@@ -1264,6 +1270,47 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 </ul>
 <p class="en">A <b>D-shaped wheel with a flat bottom</b>, or one with a screen only on top, has its outline's middle away from the real centre, so it <b>turns while circling</b>. Then move the centre with the "Centre up" row in the same screen until the circling stops (about -0.015 for a 37 cm wheel with 3 cm cut off the bottom). It is written out as <code>"center": -0.015</code>.</p>
 
+<h3 id="shifter" class="ja">シフトノブに手を伸ばす</h3>
+<h3 id="shifter-en" class="en">Reach for the shift knob</h3>
+<table class="ja">
+<tr><th>オブジェクト</th><th>名前</th><th>動き</th></tr>
+<tr><td>シフトレバー（ノブとレバー）</td><td><code>shift</code> で始まる（<code>shift_knob</code> など。大文字小文字は問わない）</td><td>マニュアルの車で変速するたびに、運転している人の手がノブへ動く</td></tr>
+</table>
+<table class="en">
+<tr><th>Object</th><th>Name</th><th>What it does</th></tr>
+<tr><td>The gear lever (knob and lever)</td><td>Starts with <code>shift</code> (<code>shift_knob</code> and so on; case doesn't matter)</td><td>In a manual car, the driver's hand moves to the knob on every shift</td></tr>
+</table>
+<ol class="steps ja">
+<li><span class="where where-blender">Blender</span><b>シフトレバーを別のオブジェクトにして、名前を <code>shift_knob</code> にする。</b>ノブとレバーを 1 つのオブジェクトにまとめてかまいません</li>
+</ol>
+<p class="ja">これで、マニュアルの車で変速するたびに、運転している人がノブに近い方の手（右ハンドルなら左手）をハンドルから離してノブへ伸ばします。手を置く場所は、オブジェクトのいちばん上のあたりから自動で決まります。レバーそのものは動かず、車体の一部として描かれます。JSON に書くことはありません。</p>
+<ul class="ja">
+<li>オートマの車と、シフトノブの位置が無い車では、両手がハンドルを握ったままです</li>
+<li>右ハンドルでも左ハンドルでも、ノブのある側の手が動きます。設定はいりません</li>
+</ul>
+<ol class="steps en">
+<li><span class="where where-blender">Blender</span><b>Make the gear lever its own object and name it <code>shift_knob</code>.</b> The knob and the lever can be one object</li>
+</ol>
+<p class="en">In a manual car, the driver now takes the hand nearest the knob (the left hand in a right-hand-drive car) off the wheel and reaches for the knob on every shift. Where the hand goes is worked out from the top of the object. The lever itself does not move and is drawn as part of the body. There is nothing to write in the JSON.</p>
+<ul class="en">
+<li>In an automatic, and in a car with no shift knob position, both hands stay on the wheel</li>
+<li>Right- and left-hand drive both work: the hand on the knob's side moves. There is nothing to set</li>
+</ul>
+<p class="ja"><b>オブジェクトを分けたくないとき</b>や、手の位置がずれるときは、位置を JSON に書きます。乗ったまま <kbd>Ctrl</kbd>+<kbd>G</kbd> の「シフトノブ」で合わせ（車の上の矢印をドラッグしても動かせます）、「JSON をコピー」で <code>vehicles/&lt;車&gt;.json</code> に貼ります。貼られるのはこの形です:</p>
+<pre class="ja"><code>"shifter": [0.0, 0.45, -0.1]</code></pre>
+<ul class="ja">
+<li><code>shifter</code> はノブの頭の位置 [m]。<b>車体のメッシュの原点から</b>、右が +X、上が +Y、<b>前が -Z</b> です</li>
+<li>教えるのは手を置く場所だけです。ノブの形は車体のメッシュに作っておきます</li>
+<li><code>shifter</code> を書くと、<code>shift_knob</code> のオブジェクトから読んだ位置より優先されます</li>
+</ul>
+<p class="en"><b>If you don't want a separate object</b>, or the hand lands in the wrong place, write the position in the JSON. Set it from the driver's seat with "Shift knob" in <kbd>Ctrl</kbd>+<kbd>G</kbd> (you can also drag the arrows on the car), then paste it into <code>vehicles/&lt;car&gt;.json</code> with "Copy JSON". It looks like this:</p>
+<pre class="en"><code>"shifter": [0.0, 0.45, -0.1]</code></pre>
+<ul class="en">
+<li><code>shifter</code> is the position of the top of the knob in metres, <b>from the origin of the body mesh</b>: +X is right, +Y is up and <b>-Z is forward</b></li>
+<li>It only says where the hand goes. Model the knob itself as part of the body mesh</li>
+<li>When <code>shifter</code> is written, it is used instead of the position read from the <code>shift_knob</code> object</li>
+</ul>
+
 <h3 class="ja">名前の一覧</h3>
 <h3 class="en">All the names</h3>
 <table class="ja">
@@ -1275,6 +1322,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <tr><td><code>mirror_rear</code></td><td>ルームミラー</td></tr>
 <tr><td><code>mirror_left</code> / <code>mirror_right</code></td><td>ドアミラー</td></tr>
 <tr><td><code>steering</code> で始まる</td><td>ハンドル。切れ角に合わせて回り、運転者の手が握る</td></tr>
+<tr><td><code>shift</code> で始まる</td><td>シフトレバー。車体として描かれ、マニュアルで変速するたびに運転者の手がノブへ動く</td></tr>
 <tr><td><code>part_</code> で始まる</td><td>付け替える部品。その部品を付けているときだけ描かれる（<a href="#s-body">パーツの 1 章</a>）</td></tr>
 <tr><td><code>gauge_</code> で始まる</td><td>捨てられる（ゲージが混ざっても描かれない）</td></tr>
 <tr><td><code>text_</code> で始まる</td><td>描かれない（ナンバーの字の枠のための名前）。<b>車体に付けると、そこが穴になる</b></td></tr>
@@ -1290,6 +1338,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
 <tr><td><code>mirror_rear</code></td><td>Rear-view mirror</td></tr>
 <tr><td><code>mirror_left</code> / <code>mirror_right</code></td><td>Door mirrors</td></tr>
 <tr><td>starts with <code>steering</code></td><td>Steering wheel. Turns with the steering; the driver's hands hold it</td></tr>
+<tr><td>starts with <code>shift</code></td><td>Gear lever. Drawn as body; in a manual car the driver's hand moves to the knob on every shift</td></tr>
 <tr><td>starts with <code>part_</code></td><td>A swappable part. Drawn only while that part is fitted (<a href="#s-body">chapter 1 of the Parts guide</a>)</td></tr>
 <tr><td>starts with <code>gauge_</code></td><td>Discarded, so a stray gauge is never drawn</td></tr>
 <tr><td>starts with <code>text_</code></td><td>Not drawn (reserved for licence plate text boxes). <b>On the body it leaves a hole</b></td></tr>

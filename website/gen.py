@@ -268,7 +268,7 @@ def figs(items, light=False):
 # 公式サイトで直接配る jar。リリースのたびに、公開した jar（CurseForge・Modrinth へ上げたものと同じファイル）を
 # website/dl/ に置き、RELEASE を上げて作り直す。jar は git に入れない（.gitignore）。大きさと SHA-256 は
 # dl/files.json に書き残すので、jar が手元に無いマシンでも同じページを作り直せる
-RELEASE = "2.2.0"
+RELEASE = "2.3.0"
 DL = HERE / "dl"
 ICON_DL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
 
@@ -337,6 +337,21 @@ def dl_modal():
   <a class="btn outline" href="{MR}" target="_blank" rel="noopener" data-via="modrinth">{ICON_MR}{T("Download on Modrinth", "Modrinth でダウンロード")}</a>
 </dialog>
 """
+
+
+# 別 MOD の KurumaMod Controller Feedback Add-on。いまはこのサイトでだけ配る（addons/feedback/gradle.properties の feedback_version）
+ADDON_RELEASE = "1.0.0"
+
+
+def dl_addon():
+    """ダウンロードのページの、アドオンの欄。1 つの jar が Forge 1.20.1・NeoForge 1.21.1・Fabric 1.21.1 で動く。"""
+    name = f"kurumamod-controller-feedback-addon-{ADDON_RELEASE}.jar"
+    if name not in DL_FILES:
+        sys.exit(f"{name} が website/dl/ にも dl/files.json にも無い。公開した jar を website/dl/ に置くこと")
+    return f"""<h3 class="sub-title" id="addon" style="margin-top:56px;font-size:24px;font-weight:500">{T("Rumble and force feedback on 1.20.1 and 1.21.1", "1.20.1・1.21.1 の振動とフォースフィードバック")}</h3>
+    <p class="lead">{T("Gamepad rumble and steering wheel force feedback on 1.20.1 and 1.21.1 need the <b>KurumaMod Controller Feedback Add-on</b>. Put it in mods/ next to KurumaMod. One jar works on Forge, NeoForge and Fabric. On 26.3 you do not need it: rumble and force feedback are built in.", "1.20.1 と 1.21.1 でパッドの振動とハンコンのフォースフィードバックを使うには、<b>KurumaMod Controller Feedback Add-on</b> が必要です。KurumaMod と一緒に mods に入れてください。1 つの jar で Forge・NeoForge・Fabric のどれでも動きます。26.3 では不要です（最初から使えます）。")}</p>
+    <div class="cta-row"><a class="btn" href="dl/{name}" download>{ICON_DL}{T(f"Download the add-on {ADDON_RELEASE}", f"アドオン {ADDON_RELEASE} をダウンロード")}</a></div>
+    <p class="lead"><small>{T("Bundles SDL3 (zlib license)", "SDL3 を同梱（zlib ライセンス）")} · {dl_size(name)} · SHA-256 <code style="word-break:break-all">{DL_FILES[name]['sha256']}</code></small></p>"""
 
 
 DL_MODAL = dl_modal()
@@ -494,12 +509,12 @@ def tile(cls, anchor, img, alt, small, h, p):
 
 
 NEWS = [
-    (("Gamepad rumble", "パッドの振動"), ("The pad rumbles on collisions, kerbs, tyre slip and bumps in the road, with a strength for each.", "衝突・縁石・タイヤの滑り・路面の段差でパッドが震えます。強さは種類ごとに決められます。")),
-    (("Force feedback on every version", "すべてのバージョンでフォースフィードバック"), ("Steering wheels get force feedback on 1.20.1 and 1.21.1 too, not only on 26.3.", "26.3 だけでなく、1.20.1 と 1.21.1 でもハンコンにフォースフィードバックが掛かります。")),
-    (("New FFB effects", "FFB のエフェクト"), ("Minimum force, kerb, slip, impact and road effects, and a self-centering slider.", "最小加重、縁石・スリップ・衝突・ロードのエフェクト、戻す力のスライダー。")),
-    (("Gamepad and wheel side by side", "パッドとハンコンを並べて"), ("Each keeps its own bindings, and whichever you touch drives the car.", "それぞれが自分の割り当てを持ち、触った方で車が動きます。")),
-    (("glTF cars with animations", "glTF の車とアニメーション"), ("Car packs can animate pop-up headlights, gear levers, pedals and gauges.", "カーパックでリトラクタブルライト・シフトレバー・ペダル・メーターを動かせます。")),
-    (("Anti-spin assist", "スピン防止の補助"), ("A slider in the setup screen. Turn it down to hold a shallow drift.", "セッティング画面のスライダーに。下げると浅いドリフトを続けられます。")),
+    (("Minimap", "ミニマップ"), ("A round map around your car that draws only the roads. Move and resize it from the H menu.", "車のまわりの道路だけを描く丸い地図。H のメニューから動かして、大きさも変えられます。")),
+    (("Sport preset", "スポーツのプリセット"), ("More grip and a sharper turn-in, with the driving aids left on.", "グリップが上がり、よく曲がります。運転の補助はそのままです。")),
+    (("Steadier force feedback", "落ち着いたフォースフィードバック"), ("The wheel answers your hands every frame, with new damper and limit build-up sliders.", "ハンドルが毎フレーム手の動きに応えます。ダンパーと限界の重さのスライダーも増えました。")),
+    (("Hand over hand", "ハンドルの持ち替え"), ("The driver steers hand over hand and reaches for the gear lever on every shift.", "運転者がハンドルを持ち替えて回し、変速のたびにシフトレバーへ手を伸ばします。")),
+    (("Car render distance", "車の描画距離"), ("Choose how far away cars are drawn, and turn off the simplified far models for recording.", "どこまで遠くの車を描くかを決められます。撮影のときは遠くの車の軽量化を切れます。")),
+    (("Java only", "Java だけの MOD に"), ("KurumaMod contains no native library. On 1.20.1 and 1.21.1, rumble and force feedback come from a separate add-on.", "KurumaMod はネイティブライブラリを含みません。1.20.1 と 1.21.1 の振動とフォースフィードバックは別のアドオンで使えます。")),
 ]
 def pack_card(href, img, alt, small, h, p, go):
     """画像付きのカーパックのカード（トップの「車を追加する」）。h と go は T() 済みか、そのままの文字列。"""
@@ -614,8 +629,8 @@ page("index.html", "KurumaMod", "KurumaMod", f"""
     <div class="split" style="align-items:start">
       <div>
         <div class="eyebrow">{T("What's new", "新着")}</div>
-        <h2 class="title">KurumaMod 2.2.0</h2>
-        <p>{T("Feel the road through your controller: gamepad rumble, force feedback on every version with new effects, and glTF cars with animations.", "コントローラーで路面を感じる。パッドの振動、すべてのバージョンでのフォースフィードバックと新しいエフェクト、glTF の車とアニメーション。")}</p>
+        <h2 class="title">KurumaMod 2.3.0</h2>
+        <p>{T("A minimap that shows only the roads, a Sport preset for more grip, and steadier force feedback.", "道路だけを映すミニマップ、グリップを上げるスポーツのプリセット、落ち着いたフォースフィードバック。")}</p>
         <div class="cta-row"><a class="btn arrow" href="download.html">{T("Download", "ダウンロード")}</a></div>
       </div>
       <dl class="news-list">{news}</dl>
@@ -1093,6 +1108,7 @@ page("download.html", "Download | KurumaMod", "ダウンロード | KurumaMod", 
       </table>
     </div>
     {dl_sums()}
+    {dl_addon()}
     <p class="lead">{T("Using shader packs? See the", "シェーダーパックを使う方は")} <a href="shaders.html">{T("shader pack page", "シェーダーのページ")}</a>{T(".", "へ。")}</p>
   </div>
 </section>

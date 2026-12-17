@@ -74,7 +74,7 @@ If you make one, tell us on **[Discord](https://discord.gg/q3YNqaveRd)** and we'
 Videos and streams are welcome, just link to this page.  
 License: `GPL-3.0-only`
 
-**Rumble and force feedback on 1.20.1 and 1.21.1** need the separate **KurumaMod Controller Feedback Add-on** installed next to KurumaMod. On 26.3 they are built in. KurumaMod itself contains no native libraries; the add-on bundles SDL3.
+**Rumble and force feedback on 1.20.1 and 1.21.1** need the separate **[KurumaMod Controller Feedback Add-on](https://kuruma.jdm-mc.com/download.html#addon)** installed next to KurumaMod. On 26.3 they are built in. KurumaMod itself contains no native libraries; the add-on bundles SDL3.
 
 [![Join the KurumaMod Discord](https://kuruma.jdm-mc.com/img/cta-discord-en.png)](https://discord.gg/q3YNqaveRd)
 
@@ -156,6 +156,6 @@ Kurumaは、本格的な物理シミュレーションにより、実車のよ�
 動画・配信は、このページへのリンクを載せていただければ歓迎です。  
 ライセンス: `GPL-3.0-only`
 
-**1.20.1・1.21.1 で振動とフォースフィードバックを使うには**、別 MOD の **KurumaMod Controller Feedback Add-on** を KurumaMod と一緒に入れてください。26.3 では最初から使えます。KurumaMod 本体はネイティブライブラリを含みません（SDL3 はアドオンに入っています）。
+**1.20.1・1.21.1 で振動とフォースフィードバックを使うには**、別 MOD の **[KurumaMod Controller Feedback Add-on](https://kuruma.jdm-mc.com/download.html#addon)** を KurumaMod と一緒に入れてください。26.3 では最初から使えます。KurumaMod 本体はネイティブライブラリを含みません（SDL3 はアドオンに入っています）。
 
 [![KurumaMod の Discord に参加する](https://kuruma.jdm-mc.com/img/cta-discord-ja.png)](https://discord.gg/q3YNqaveRd)

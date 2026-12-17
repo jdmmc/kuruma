@@ -1,26 +1,54 @@
 {
+	"kurumamod-controller-feedback-addon-1.0.0.jar": {
+		"sha256": "f1e7dd38244d6662a6e303a4523d6e1773752cd6967df9f9555dd546468a3697",
+		"size": 7804259
+	},
 	"kurumamod-fabric-1.21.1-2.2.0.jar": {
 		"sha256": "f9bfcf21cd7a3158ee46e623832113a0fc12383eaf7b8d4a86a47fc599d66712",
 		"size": 12317652
+	},
+	"kurumamod-fabric-1.21.1-2.3.0.jar": {
+		"sha256": "c54e201d680e123266eaf92affc6190392034042cc2b65c611b7f30ae79d4f23",
+		"size": 4709337
 	},
 	"kurumamod-fabric-26.3-2.2.0.jar": {
 		"sha256": "c3129585968c76715255ad1e652d867e0dcc0b2255b2b12365039b3f71d59c2d",
 		"size": 4726833
 	},
+	"kurumamod-fabric-26.3-2.3.0.jar": {
+		"sha256": "7b2168f172b0e9720d6307cc4720c2480c495e6468f62d9bc662312e8d695ed3",
+		"size": 4757173
+	},
 	"kurumamod-forge-1.20.1-2.2.0.jar": {
 		"sha256": "8d83ecd705a2a63332bde8c0c5a95ff15f553070e7da232831e225308b2883ad",
 		"size": 12276293
+	},
+	"kurumamod-forge-1.20.1-2.3.0.jar": {
+		"sha256": "ea0a0119141f5b46e52cb1ba5f36f05838b218c097b499c522f6fb5d3133931d",
+		"size": 4666938
 	},
 	"kurumamod-forge-26.3-2.2.0.jar": {
 		"sha256": "3150516fa026fc97395863100ef8939d23fcc0a077c8b658be8e398b88f35683",
 		"size": 4701218
 	},
+	"kurumamod-forge-26.3-2.3.0.jar": {
+		"sha256": "a33515855602dc64e95a72aea825025adff08e0496d4076e5927edca2ad703bf",
+		"size": 4731495
+	},
 	"kurumamod-neoforge-1.21.1-2.2.0.jar": {
 		"sha256": "122c5a8174ab8dd5d17672538cf4d1408644d0e7790ab27a085d14f526c8d930",
 		"size": 12275687
 	},
+	"kurumamod-neoforge-1.21.1-2.3.0.jar": {
+		"sha256": "8b50558f22af5eac46a0589a55bcfd3131527fa76d30646d69fd23776514501e",
+		"size": 4667218
+	},
 	"kurumamod-neoforge-26.3-2.2.0.jar": {
 		"sha256": "422d76d640d0d4947349402f527554402b66d52c59199d56d379b46bcd71afa2",
 		"size": 4698022
+	},
+	"kurumamod-neoforge-26.3-2.3.0.jar": {
+		"sha256": "a798aa028763153171c6df9f33785549a9940af764f73d410f953862f0160e76",
+		"size": 4728297
 	}
 }
