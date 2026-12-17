@@ -44,8 +44,8 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=81fb5760">
-<link rel="stylesheet" href="pages.css?v=42647865">
+<link rel="stylesheet" href="style.css?v=84702f25">
+<link rel="stylesheet" href="pages.css?v=46b8d2dd">
 <link rel="stylesheet" href="guide.css?v=197bc6c9">
 <link rel="stylesheet" href="play.css?v=5ea75af0">
 </head>
@@ -56,9 +56,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-links" aria-label="Menu / メニュー"><span></span></button>
       <div class="menu-links" id="menu-links">
         <a href="index.html"><span data-l="en">Home</span><span data-l="ja">トップ</span></a>
-        <a href="features.html"><span data-l="en">Features</span><span data-l="ja">特徴</span></a>
-        <a href="race.html"><span data-l="en">Racing</span><span data-l="ja">レース</span></a>
-        <a href="shaders.html"><span data-l="en">Shaders</span><span data-l="ja">シェーダー</span></a>
+        <a href="worlds.html"><span data-l="en">Worlds</span><span data-l="ja">ワールド</span></a>
         <a href="play.html"><span data-l="en">How to play</span><span data-l="ja">遊び方</span></a>
         <a href="guide.html"><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></a>
       </div>
@@ -78,7 +76,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
   <img src="img/eyecatch.jpg" alt="Sports Coupe on track by day and night" data-alt-ja="昼と夜のサーキットを走るスポーツクーペ">
   <div class="copy">
     <div class="wrap">
-      <div class="kicker"><span data-l="en">A driving mod for Minecraft · 1.20.1 / 1.21.1 / 26.3</span><span data-l="ja">Minecraft のドライブ MOD · 1.20.1 / 1.21.1 / 26.3</span></div>
+      <div class="kicker"><span data-l="en">A driving simulator mod for Minecraft · 1.20.1 / 1.21.1 / 26.3</span><span data-l="ja">Minecraft ドライビングシミュレーター MOD · 1.20.1 / 1.21.1 / 26.3</span></div>
       <h1 class="brand" aria-label="KurumaMod">KURUMA</h1>
       <p><span data-l="en">Real driving, even in Minecraft.</span><span data-l="ja">Minecraftでも、本格的なドライビングを。</span></p>
       <div class="cta">
@@ -105,46 +103,147 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
   </div>
 </section>
 
-<section class="dark">
+<section class="mist" id="features">
   <div class="wrap">
-    <div class="split">
-      <div>
-        <div class="eyebrow"><span data-l="en">What KurumaMod offers</span><span data-l="ja">KurumaModが提供すること</span></div>
-        <h2 class="title"><span data-l="en">A carefully crafted driving experience.</span><span data-l="ja">運転体験を作りこみました。</span></h2>
-        <p><span data-l="en">Suspension, weight transfer, tyre grip, engine and gearbox, and the differential are all carefully modelled. Turn in too hard and the tyres slip. Shift the weight and the rear steps out. Physics like a real car, for a driving experience like a real car.</span><span data-l="ja">サスペンション、荷重移動、タイヤのグリップ、エンジンとギア、デフをしっかり作りこんでいます。急ハンドルでスリップしたり、荷重移動でリアを滑らせたり。実車さながらの物理演算で、実車さながらのドライビング体験を提供します。</span></p>
-        <div class="cta-row"><a class="btn light arrow" href="features.html"><span data-l="en">See all features</span><span data-l="ja">特徴をすべて見る</span></a></div>
-      </div>
-      <div class="media"><img src="img/drift.jpg" alt="Sports Coupe drifting" data-alt-ja="ドリフトするスポーツクーペ"></div>
+    <div class="eyebrow"><span data-l="en">What you can do</span><span data-l="ja">KurumaMod でできること</span></div>
+    <h2 class="title"><span data-l="en">Serious driving</span><span data-l="ja">本格的なドライビング</span></h2>
+    <p class="lead"><span data-l="en">We put the physics first. Everything is modelled in detail, from suspension movement and weight transfer to tyre grip, the engine and the gearbox.</span><span data-l="ja">物理演算に拘りました。サスペンションの動きや荷重移動から、タイヤのグリップ、エンジンとギアまで作りこまれています。</span></p>
+    <div class="packs">
+      <a class="pack pic" href="#physics">
+        <div class="shot"><img src="img/play-effects.jpg" alt="Sports Coupe sliding through a corner with tyre smoke" data-alt-ja="タイヤから煙を上げてコーナーを滑るスポーツクーペ" loading="lazy"></div>
+        <div class="txt"><small><span data-l="en">Drive</span><span data-l="ja">走る</span></small><h3><span data-l="en">Drives like a real car</span><span data-l="ja">実車のような走り</span></h3><p><span data-l="en">Turn in too hard and the tyres let go. Brake and the nose dives.</span><span data-l="ja">急ハンドルでタイヤが滑り、ブレーキでフロントが沈みます。</span></p><span class="go"><span data-l="en">See how it drives</span><span data-l="ja">走りの特徴を見る</span></span></div>
+      </a>
+      <a class="pack pic" href="#setup">
+        <div class="shot"><img src="img/play-parts-open.jpg" alt="The setup screen open over a car" data-alt-ja="車の上に開いたセッティング画面" loading="lazy"></div>
+        <div class="txt"><small><span data-l="en">Tune</span><span data-l="ja">いじる</span></small><h3><span data-l="en">Make the car your own</span><span data-l="ja">自分の 1 台に仕上げる</span></h3><p><span data-l="en">Adjust more than 40 settings. Turbos and wings change performance too.</span><span data-l="ja">40 以上の項目をセッティング。ターボやウイングは性能も変えます。</span></p><span class="go"><span data-l="en">See setup and parts</span><span data-l="ja">セッティングとパーツを見る</span></span></div>
+      </a>
+      <a class="pack pic" href="#racing">
+        <div class="shot"><img src="img/race-ghost.jpg" alt="A time attack lap starting, with the lap clock on screen" data-alt-ja="タイムアタックの計測が始まった画面" loading="lazy"></div>
+        <div class="txt"><small><span data-l="en">Race</span><span data-l="ja">競う</span></small><h3><span data-l="en">Race for the win!</span><span data-l="ja">レースで勝利を目指せ！</span></h3><p><span data-l="en">Perfect your driving in multiplayer races and in time attack against your ghost.</span><span data-l="ja">マルチプレイのレースやゴースト相手のタイムアタックで走りを追及しよう。</span></p><span class="go"><span data-l="en">See racing</span><span data-l="ja">レースを見る</span></span></div>
+      </a>
     </div>
-    <div class="figures"><div><b>80<small>Hz</small></b><span><span data-l="en">Physics updates per second</span><span data-l="ja">物理の計算回数（毎秒）</span></span></div><div><b>40+</b><span><span data-l="en">Setup options</span><span data-l="ja">セッティング項目</span></span></div><div><b>6</b><span><span data-l="en">Road surfaces</span><span data-l="ja">路面の種類</span></span></div><div><b>3</b><span><span data-l="en">Minecraft versions</span><span data-l="ja">対応する Minecraft のバージョン</span></span></div></div>
+    <div class="figures light"><div><b>80<small>Hz</small></b><span><span data-l="en">Physics updates per second</span><span data-l="ja">物理の計算回数（毎秒）</span></span></div><div><b>40+</b><span><span data-l="en">Setup options</span><span data-l="ja">セッティング項目</span></span></div><div><b>6</b><span><span data-l="en">Road surfaces</span><span data-l="ja">路面の種類</span></span></div><div><b>3</b><span><span data-l="en">Minecraft versions</span><span data-l="ja">対応する Minecraft のバージョン</span></span></div></div>
+    <p class="more"><a href="download.html"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></a></p>
   </div>
 </section>
 
-<section class="mist" id="features">
+<section id="physics">
   <div class="wrap">
-    <h2 class="title"><span data-l="en">Experience the car's physics.</span><span data-l="ja">車の物理挙動を体験してください。</span></h2>
-    <p class="lead"><span data-l="en">Get in and feel how it moves for yourself.</span><span data-l="ja">車の動きを、実際に乗って体感してください。</span></p>
-    <div class="tiles">
-      <a class="tile wide" href="features.html#physics">
-        <img src="img/hud.jpg" alt="Sports Coupe with gauges on screen" data-alt-ja="回転計と速度計を表示して走るスポーツクーペ">
-        <div class="in"><small><span data-l="en">Physics</span><span data-l="ja">物理演算</span></small><h3><span data-l="en">You feel the tyres' limit in your hands.</span><span data-l="ja">タイヤの限界が、手に伝わる。</span></h3><p><span data-l="en">Turn in or accelerate too hard, and you can tell the tyres have let go.</span><span data-l="ja">急ハンドル急加速で、タイヤが滑ったことが分かります。</span></p></div>
-      </a>
-      <a class="tile two" href="features.html#lighting">
-        <img src="img/eyecatch.jpg" alt="Headlights on a night track" data-alt-ja="夜のサーキットをヘッドライトで照らして走る">
-        <div class="in"><small><span data-l="en">Lighting</span><span data-l="ja">ライティング</span></small><h3><span class="key">L</span><span data-l="en">Headlights that light the road</span><span data-l="ja">路面を照らすヘッドライト</span></h3><p><span data-l="en">The headlights light up the trees and the road. Compatible with shader packs.</span><span data-l="ja">ヘッドライトが木々や路面を照らします。シェーダーパック互換。</span></p></div>
-      </a>
-      <a class="tile third" href="features.html#surface">
-        <img src="img/gravel.jpg" alt="A car leaving a smoke trail on loose ground" data-alt-ja="未舗装路に煙の跡を残して走る車">
-        <div class="in"><small><span data-l="en">Surfaces</span><span data-l="ja">路面</span></small><h3><span data-l="en">Surface grip</span><span data-l="ja">路面のグリップ</span></h3><p><span data-l="en">Every surface drives completely differently.</span><span data-l="ja">路面ごとにまったく違う走り。</span></p></div>
-      </a>
-      <a class="tile third" href="features.html#custom">
-        <img src="img/camber.jpg" alt="Wheels with negative camber" data-alt-ja="キャンバーを付けたホイール">
-        <div class="in"><small><span data-l="en">Customise</span><span data-l="ja">カスタマイズ</span></small><h3><span data-l="en">Custom parts</span><span data-l="ja">カスタムパーツ</span></h3><p><span data-l="en">Aero, wings, turbos and more. They change performance, not just looks.</span><span data-l="ja">エアロ、ウイング、ターボなど。見た目だけでなく、性能にも影響します。</span></p></div>
-      </a>
-      <a class="tile two" href="features.html#racing">
-        <img src="img/race-hud.jpg" alt="A race in progress with the standings and lap clock" data-alt-ja="順位表とタイムが出ているレース中の画面">
-        <div class="in"><small><span data-l="en">Racing</span><span data-l="ja">レース</span></small><h3><span data-l="en">Host real races</span><span data-l="ja">本格レースを開催</span></h3><p><span data-l="en">Race your friends for real in multiplayer, with time attack too.</span><span data-l="ja">マルチプレイでフレンドと本格レース、タイムアタックにも対応。</span></p></div>
-      </a>
+    <div class="split">
+      <div>
+        <div class="eyebrow"><span data-l="en">Physics</span><span data-l="ja">物理演算</span></div>
+        <h2 class="title"><span data-l="en">Drives like the real thing.</span><span data-l="ja">実車のような走り。</span></h2>
+        <p><span data-l="en">In real life, a car can't turn at full speed. Brake properly, scrub off the speed, and you'll sweep through the corner. Dive in too fast, and you and the wall are going to become good friends.</span><span data-l="ja">現実ではスピードを出したまま車は曲がれません。しっかりブレーキをかけて速度を落とせば、コーナーを駆け抜けることができます。もし、速度超過でコーナーに突っ込めば、壁とお友達になることでしょう。</span></p>
+      </div>
+      <div class="media"><img src="img/drift.jpg" alt="Sports Coupe drifting" data-alt-ja="ドリフトするスポーツクーペ" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="mist" id="surface">
+  <div class="wrap">
+    <div class="split rev">
+      <div>
+        <div class="eyebrow"><span data-l="en">Surfaces and weather</span><span data-l="ja">路面と天候</span></div>
+        <h2 class="title"><span data-l="en">Change the surface, change how it drives.</span><span data-l="ja">路面が変われば、走りも変わる。</span></h2>
+        <p><span data-l="en">Grip changes with the surface: tarmac, dirt, gravel, sand, snow and ice. When it rains, the road gets slippery.</span><span data-l="ja">舗装・土・砂利・砂・雪・氷といった路面の種類ごとに、グリップ力が変化します。雨が降れば、滑りやすくなります。</span></p>
+        <div class="cta-row"><a class="btn arrow" href="play-drive.html#surface"><span data-l="en">Grip by surface</span><span data-l="ja">路面ごとのグリップを見る</span></a></div>
+      </div>
+      <div class="media"><img src="img/gravel.jpg" alt="A car leaving a smoke trail on loose ground" data-alt-ja="未舗装路に煙の跡を残して走る車" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="lighting">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <div class="eyebrow"><span data-l="en">Headlights</span><span data-l="ja">ヘッドライト</span></div>
+        <h2 class="title"><span data-l="en">Lights on for the night drive.</span><span data-l="ja">夜のドライブはライトをつけて。</span></h2>
+        <p><span data-l="en">Press L to switch on the headlights. On a night drive they light up the trees and the road. They are compatible with shader packs (Iris / Oculus) too.</span><span data-l="ja">Lキーでヘッドライトを点灯できます。夜のドライビングでは、木々や路面を照らすことが出来ます。シェーダーパック（Iris / Oculus）とも互換性があります。</span></p>
+        <div class="cta-row"><a class="btn light arrow" href="play-shaders.html"><span data-l="en">Using shader packs</span><span data-l="ja">シェーダーパックと一緒に使う</span></a></div>
+      </div>
+      <div class="media"><img src="img/play-lights.jpg" alt="A car lighting the road ahead at night" data-alt-ja="夜の道をヘッドライトで照らす車"></div>
+    </div>
+  </div>
+</section>
+
+<section class="mist" id="setup">
+  <div class="wrap">
+    <div class="split rev">
+      <div>
+        <div class="eyebrow"><span data-l="en">Setup</span><span data-l="ja">セッティング</span></div>
+        <h2 class="title"><span data-l="en">Tune as you drive.</span><span data-l="ja">走りながらセッティング。</span></h2>
+        <p><span data-l="en">Press G to fine-tune the car's setup. Springs, anti-roll bars, tyres, torque curve, gear ratios, LSD, brakes, weight distribution and downforce: move a slider and the car's behaviour changes that instant. Start from the Drift or Off-road preset, then refine a setup of your own.</span><span data-l="ja">Gキーで車の細かなセッティングが可能です。バネ、スタビ、タイヤ、トルクカーブ、ギア比、LSD、ブレーキ、重量配分、ダウンフォース。スライダーを動かせば、その瞬間から挙動が変化します。ドリフト／オフロードのプリセットから始めて、自分のセッティングを突き詰めてみましょう。</span></p>
+      </div>
+      <div class="media"><img src="img/custom.jpg" alt="The setup screen" data-alt-ja="セッティング画面"></div>
+    </div>
+  </div>
+</section>
+
+<section class="" id="custom">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <div class="eyebrow"><span data-l="en">Customise</span><span data-l="ja">カスタマイズ</span></div>
+        <h2 class="title"><span data-l="en">Make it yours.</span><span data-l="ja">自分らしくカスタムしよう。</span></h2>
+        <p><span data-l="en">You can fit custom parts: aero parts, a turbo, different wheels and more. Parts such as wings and turbos really do change how the car performs.</span><span data-l="ja">カスタムパーツが装着できます。エアロパーツ・ターボ・ホイール換装などができ、ウイングやターボなどは実際に性能に影響を与えます。</span></p>
+      </div>
+      <div class="media"><img src="img/camber.jpg" alt="Wheels with negative camber" data-alt-ja="キャンバーを付けたホイール"></div>
+    </div>
+  </div>
+</section>
+
+<section class="mist" id="racing">
+  <div class="wrap">
+    <div class="split rev">
+      <div>
+        <div class="eyebrow"><span data-l="en">Racing</span><span data-l="ja">レース</span></div>
+        <h2 class="title"><span data-l="en">Chase every last bit of speed.</span><span data-l="ja">速さを突き詰めよう。</span></h2>
+        <p><span data-l="en">Set up a course in your world, then hold a proper race or chase the fastest lap in time attack! Set a regulation, and it comes down to driving skill alone.</span><span data-l="ja">ワールド上にコースを設定して、本格的なレースを開いたり、タイムアタックで最速タイムを目指そう！レギュレーションを設定すれば、ドライビングスキルだけで勝負できます。</span></p>
+        <div class="cta-row"><a class="btn arrow" href="play-race.html"><span data-l="en">How racing works</span><span data-l="ja">レースの遊び方</span></a></div>
+      </div>
+      <div class="media"><img src="img/race-hud.jpg" alt="A race in progress with the standings and lap clock" data-alt-ja="順位表とタイムが出ているレース中の画面" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="" id="minimap">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <div class="eyebrow"><span data-l="en">Minimap</span><span data-l="ja">ミニマップ</span></div>
+        <h2 class="title"><span data-l="en">Dive into the next corner.</span><span data-l="ja">次のコーナーに飛び込もう。</span></h2>
+        <p><span data-l="en">While you are in a car, the roads show on the minimap. It treats the asphalt of the <a href='https://www.curseforge.com/minecraft/mc-mods/roads' target='_blank' rel='noopener'>Roads mod</a> as road.</span><span data-l="ja">車に乗っている間、道路がミニマップに表示されます。<a href='https://www.curseforge.com/minecraft/mc-mods/roads' target='_blank' rel='noopener'>Roads MOD</a> のアスファルトを道路として判定しています。</span></p>
+      </div>
+      <div class="media"><img src="img/play-minimap.jpg" alt="The round minimap in the corner of the screen, showing the road ahead" data-alt-ja="画面の隅に出た丸いミニマップ。先の道路の形が映っている"></div>
+    </div>
+  </div>
+</section>
+
+<section class="mist" id="offroad">
+  <div class="wrap">
+    <div class="split rev">
+      <div>
+        <div class="eyebrow"><span data-l="en">Off-road</span><span data-l="ja">オフロード</span></div>
+        <h2 class="title"><span data-l="en">Go off-road in the mountains.</span><span data-l="ja">山でオフロードを体験しよう。</span></h2>
+        <p><span data-l="en">The Off-road preset is a setup for getting across ground that isn't flat. Bumpy tracks are no trouble at all. Push on where there is no road, and a road is what you leave behind.</span><span data-l="ja">オフロードプリセットは、平らでない道を走破するためのセッティングです。ガタガタ道もおてのもの。道なき道を進めば、そこは道になる。</span></p>
+      </div>
+      <div class="media"><img src="img/offroad.jpg" alt="4WD Off-Roader climbing a rocky trail" data-alt-ja="山道の段差を登るクロカン 4WD"></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="controls">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <div class="eyebrow"><span data-l="en">Controls</span><span data-l="ja">操作</span></div>
+        <h2 class="title"><span data-l="en">Keyboard, wheel or gamepad.</span><span data-l="ja">キーボードでも、ハンコンでも。</span></h2>
+        <p><span data-l="en">On keyboard and gamepad, the steering is corrected for you automatically. On a steering wheel, force feedback (FFB) brings the same self-aligning torque as a real car back through the rim.</span><span data-l="ja">キーボードとゲームパッドでは、自動補正がかかります。ハンコンなら、フォースフィードバック（FFB）で実車と同じセルフアライニングトルクがハンドルに返ってきます。</span></p>
+        <div class="cta-row"><a class="btn light arrow" href="play-controller.html"><span data-l="en">Set up a controller or wheel</span><span data-l="ja">コントローラとハンコンの設定</span></a></div>
+      </div>
+      <div class="media"><img src="img/wheel-gear.jpg" alt="Boxes of a steering wheel, wheel base, pedals, shifter and handbrake in front of a monitor showing the KurumaMod site" data-alt-ja="KurumaMod のサイトを映したモニターの前に並ぶ、ハンコン・ホイールベース・ペダル・シフター・サイドブレーキの箱"></div>
     </div>
   </div>
 </section>
@@ -179,42 +278,20 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
         </div>
       </article></div>
     <p class="note"><span data-l="en">Figures are calculated with KurumaMod's own physics.</span><span data-l="ja">性能は KurumaMod の物理演算で計算しています。</span></p>
+    <div class="cta-row"><a class="btn outline arrow" href="download.html#carpacks"><span data-l="en">Add more cars with car packs</span><span data-l="ja">カーパックで車を増やす</span></a></div>
   </div>
 </section>
 
-<section class="mist" id="start">
+<section class="dark" id="worlds">
   <div class="wrap">
-    <div class="eyebrow"><span data-l="en">Get started</span><span data-l="ja">はじめかた</span></div>
-    <h2 class="title"><span data-l="en">Start driving in three steps!</span><span data-l="ja">3 ステップで走り始めよう！</span></h2>
-    <ol class="steps three">
-      <li><h3><span data-l="en">Download</span><span data-l="ja">ダウンロードする</span></h3><p><span data-l="en">Download the mod from this site, CurseForge or Modrinth.</span><span data-l="ja">当サイト / CurseForge / Modrinth からMODをダウンロード。</span></p><div class="cta-row"><a class="btn arrow" href="download.html"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></a></div></li>
-      <li><h3><span data-l="en">Put it in the mods folder</span><span data-l="ja">modsフォルダに入れる</span></h3><p><span data-l="en">Add the Basic Car Pack too if you want the rear-engine sports car and the off-roader.</span><span data-l="ja">リアエンジン スポーツとクロカン 4WD に乗るなら、Basic Car Pack も一緒に。</span></p></li>
-      <li><h3><span data-l="en">Place a car and start driving!</span><span data-l="ja">車を置いて、走り始めよう！</span></h3><p><span data-l="en">Take a car from the KurumaMod creative tab, right-click the ground to place it, then right-click the car to get in.</span><span data-l="ja">クリエイティブの KurumaMod タブから車を取り、地面を右クリックで置いて、車を右クリックで乗ることが出来ます。</span></p></li>
-    </ol>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2 class="title"><span data-l="en">Add more cars</span><span data-l="ja">車を追加する</span></h2>
-    <p class="lead"><span data-l="en">A car pack is a single jar. Put it in mods/ and the cars are there.</span><span data-l="ja">カーパックは jar ひとつ。mods に入れるだけで車が増えます。</span></p>
-    <div class="packs four">
-      <a class="pack pic" href="https://www.curseforge.com/minecraft/mc-mods/kurumabasiccarpack" target="_blank" rel="noopener">
-        <div class="shot"><img src="img/offroad.jpg" alt="The off-roader from the Basic Car Pack climbing a steep road" data-alt-ja="急な坂を登る Basic Car Pack のクロカン 4WD" loading="lazy"></div>
-        <div class="txt"><small><span data-l="en">Official</span><span data-l="ja">公式</span></small><h3>Basic Car Pack</h3><p><span data-l="en">Adds a rear-engine sports car and a 4WD off-roader.</span><span data-l="ja">リアエンジンのスポーツカーとクロカン 4WD を追加します。</span></p><span class="go">CurseForge</span></div>
-      </a>
-      <a class="pack pic" href="download.html#carpacks">
-        <div class="shot"><img src="img/play-tab.jpg" alt="The KurumaMod creative tab with cars from several car packs" data-alt-ja="カーパックの車が並んだ KurumaMod のクリエイティブタブ" loading="lazy"></div>
-        <div class="txt"><small><span data-l="en">Community</span><span data-l="ja">コミュニティ</span></small><h3><span data-l="en">Community car packs</span><span data-l="ja">コミュニティのカーパック</span></h3><p><span data-l="en">Car packs made by players.</span><span data-l="ja">プレイヤーが作ったカーパック。</span></p><span class="go"><span data-l="en">See car packs</span><span data-l="ja">カーパックを見る</span></span></div>
-      </a>
-      <a class="pack pic" href="guide.html">
-        <div class="shot"><img src="img/guide-2.jpg" alt="A car model open in Blender" data-alt-ja="Blender で開いた車のモデル" loading="lazy"></div>
-        <div class="txt"><small><span data-l="en">Create</span><span data-l="ja">作る</span></small><h3><span data-l="en">Car pack guide</span><span data-l="ja">カーパック作成ガイド</span></h3><p><span data-l="en">Build your own car in Blender. No coding, and no Blender experience needed.</span><span data-l="ja">Blender で自分の車を作る。コードは不要、Blender 未経験でも大丈夫。</span></p><span class="go"><span data-l="en">Read the guide</span><span data-l="ja">ガイドを読む</span></span></div>
-      </a>
-      <a class="pack pic" href="https://www.curseforge.com/minecraft/mc-mods/kurumaexamplecarpack" target="_blank" rel="noopener">
-        <div class="shot"><img src="img/car-yes-adjust.jpg" alt="The sample car from the Example Car Pack, seen from the side" data-alt-ja="横から見た Example Car Pack のサンプルの車" loading="lazy"></div>
-        <div class="txt"><small><span data-l="en">Template</span><span data-l="ja">ひな型</span></small><h3>Example Car Pack</h3><p><span data-l="en">A sample car and wheels to copy as your starting point. No credit required.</span><span data-l="ja">土台にできるサンプルの車とホイール。クレジット表記も不要です。</span></p><span class="go">CurseForge</span></div>
-      </a>
+    <div class="split rev">
+      <div>
+        <h2 class="title"><span data-l="en">We built roads to drive on, too!</span><span data-l="ja">車を走らせる道路も作りました！</span></h2>
+        <p><span data-l="en">We share worlds that recreate Japanese circuits and mountain passes (touge).</span><span data-l="ja">日本のサーキットや峠を再現したワールドを配布しています。</span></p>
+        <p><small><span data-l="en">Needs the Roads mod.</span><span data-l="ja">Roads MOD が必要です。</span></small></p>
+        <div class="cta-row"><a class="btn light arrow" href="worlds.html"><span data-l="en">See the worlds</span><span data-l="ja">配布ワールドをみる</span></a></div>
+      </div>
+      <div class="media"><img src="img/world-irohazaka.jpg" alt="A hairpin on the Irohazaka world, with white guardrails, lane markings and retaining walls stepping up the forested slope" data-alt-ja="いろは坂のワールドのヘアピン。白いガードレールと車線があり、森の斜面を擁壁が段々に登っていく" loading="lazy"></div>
     </div>
   </div>
 </section>
@@ -228,12 +305,12 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
         <p><span data-l="en">A minimap that shows only the roads, a Sport preset for more grip, and steadier force feedback.</span><span data-l="ja">道路だけを映すミニマップ、グリップを上げるスポーツのプリセット、落ち着いたフォースフィードバック。</span></p>
         <div class="cta-row"><a class="btn arrow" href="download.html"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></a></div>
       </div>
-      <dl class="news-list"><div><dt><span data-l="en">Minimap</span><span data-l="ja">ミニマップ</span></dt><dd><span data-l="en">A round map around your car that draws only the roads. Move and resize it from the H menu.</span><span data-l="ja">車のまわりの道路だけを描く丸い地図。H のメニューから動かして、大きさも変えられます。</span></dd></div><div><dt><span data-l="en">Sport preset</span><span data-l="ja">スポーツのプリセット</span></dt><dd><span data-l="en">More grip and a sharper turn-in, with the driving aids left on.</span><span data-l="ja">グリップが上がり、よく曲がります。運転の補助はそのままです。</span></dd></div><div><dt><span data-l="en">Steadier force feedback</span><span data-l="ja">落ち着いたフォースフィードバック</span></dt><dd><span data-l="en">The wheel answers your hands every frame, with new damper and limit build-up sliders.</span><span data-l="ja">ハンドルが毎フレーム手の動きに応えます。ダンパーと限界の重さのスライダーも増えました。</span></dd></div><div><dt><span data-l="en">Hand over hand</span><span data-l="ja">ハンドルの持ち替え</span></dt><dd><span data-l="en">The driver steers hand over hand and reaches for the gear lever on every shift.</span><span data-l="ja">運転者がハンドルを持ち替えて回し、変速のたびにシフトレバーへ手を伸ばします。</span></dd></div><div><dt><span data-l="en">Car render distance</span><span data-l="ja">車の描画距離</span></dt><dd><span data-l="en">Choose how far away cars are drawn, and turn off the simplified far models for recording.</span><span data-l="ja">どこまで遠くの車を描くかを決められます。撮影のときは遠くの車の軽量化を切れます。</span></dd></div><div><dt><span data-l="en">Java only</span><span data-l="ja">Java だけの MOD に</span></dt><dd><span data-l="en">KurumaMod contains no native library. On 1.20.1 and 1.21.1, rumble and force feedback come from a separate add-on.</span><span data-l="ja">KurumaMod はネイティブライブラリを含みません。1.20.1 と 1.21.1 の振動とフォースフィードバックは別のアドオンで使えます。</span></dd></div></dl>
+      <dl class="news-list"><div><dt><span data-l="en">Minimap</span><span data-l="ja">ミニマップ</span></dt><dd><span data-l="en">A round map around your car that draws only the roads. Move and resize it from the H menu.</span><span data-l="ja">車のまわりの道路だけを描く丸い地図。H のメニューから動かして、大きさも変えられます。</span></dd></div><div><dt><span data-l="en">Sport preset</span><span data-l="ja">スポーツのプリセット</span></dt><dd><span data-l="en">More grip and a sharper turn-in, with the driving aids left on.</span><span data-l="ja">グリップが上がり、よく曲がります。運転の補助はそのままです。</span></dd></div><div><dt><span data-l="en">Steadier force feedback</span><span data-l="ja">落ち着いたフォースフィードバック</span></dt><dd><span data-l="en">The wheel answers your hands every frame, with new damper and limit build-up sliders.</span><span data-l="ja">ハンドルが毎フレーム手の動きに応えます。ダンパーと限界の重さのスライダーも増えました。</span></dd></div></dl>
     </div>
   </div>
 </section>
 
-<section class="dark cta-band">
+<section class="cta-band">
   <div class="wrap">
     <div>
       <h2 class="title"><span data-l="en">Join the community</span><span data-l="ja">コミュニティに参加</span></h2>
@@ -244,6 +321,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 </section>
 <dialog class="dl-modal" id="dl-modal" aria-labelledby="dl-modal-title" data-builds="[{&quot;mc&quot;: &quot;1.20.1&quot;, &quot;loader&quot;: &quot;forge&quot;, &quot;label&quot;: &quot;Forge&quot;, &quot;file&quot;: &quot;kurumamod-forge-1.20.1-2.3.0.jar&quot;, &quot;size&quot;: &quot;4.5 MB&quot;, &quot;en&quot;: &quot;47.4.22 or later&quot;, &quot;ja&quot;: &quot;47.4.22 以上&quot;}, {&quot;mc&quot;: &quot;1.21.1&quot;, &quot;loader&quot;: &quot;neoforge&quot;, &quot;label&quot;: &quot;NeoForge&quot;, &quot;file&quot;: &quot;kurumamod-neoforge-1.21.1-2.3.0.jar&quot;, &quot;size&quot;: &quot;4.5 MB&quot;, &quot;en&quot;: &quot;21.1 or later&quot;, &quot;ja&quot;: &quot;21.1 以上&quot;}, {&quot;mc&quot;: &quot;1.21.1&quot;, &quot;loader&quot;: &quot;fabric&quot;, &quot;label&quot;: &quot;Fabric&quot;, &quot;file&quot;: &quot;kurumamod-fabric-1.21.1-2.3.0.jar&quot;, &quot;size&quot;: &quot;4.5 MB&quot;, &quot;en&quot;: &quot;Loader 0.16.14 or later + Fabric API&quot;, &quot;ja&quot;: &quot;Loader 0.16.14 以上 + Fabric API&quot;}, {&quot;mc&quot;: &quot;26.3&quot;, &quot;loader&quot;: &quot;forge&quot;, &quot;label&quot;: &quot;Forge&quot;, &quot;file&quot;: &quot;kurumamod-forge-26.3-2.3.0.jar&quot;, &quot;size&quot;: &quot;4.5 MB&quot;, &quot;en&quot;: &quot;66.1.5 or later&quot;, &quot;ja&quot;: &quot;66.1.5 以上&quot;}, {&quot;mc&quot;: &quot;26.3&quot;, &quot;loader&quot;: &quot;neoforge&quot;, &quot;label&quot;: &quot;NeoForge&quot;, &quot;file&quot;: &quot;kurumamod-neoforge-26.3-2.3.0.jar&quot;, &quot;size&quot;: &quot;4.5 MB&quot;, &quot;en&quot;: &quot;26.3.0.101 or later&quot;, &quot;ja&quot;: &quot;26.3.0.101 以上&quot;}, {&quot;mc&quot;: &quot;26.3&quot;, &quot;loader&quot;: &quot;fabric&quot;, &quot;label&quot;: &quot;Fabric&quot;, &quot;file&quot;: &quot;kurumamod-fabric-26.3-2.3.0.jar&quot;, &quot;size&quot;: &quot;4.5 MB&quot;, &quot;en&quot;: &quot;Loader 0.20.1 or later + Fabric API&quot;, &quot;ja&quot;: &quot;Loader 0.20.1 以上 + Fabric API&quot;}]">
   <form method="dialog"><button class="x" aria-label="Close / 閉じる"></button></form>
+  <div class="dl-ask">
   <div class="eyebrow">KurumaMod 2.3.0</div>
   <h2 id="dl-modal-title"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></h2>
   <label><span>Minecraft</span><select id="dl-mc" autofocus></select></label>
@@ -253,15 +331,27 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
   <div class="or"><span data-l="en">or</span><span data-l="ja">または</span></div>
   <a class="btn outline" href="https://www.curseforge.com/minecraft/mc-mods/kuruma" target="_blank" rel="noopener" data-via="curseforge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z"/></svg><span data-l="en">Download on CurseForge</span><span data-l="ja">CurseForge でダウンロード</span></a>
   <a class="btn outline" href="https://modrinth.com/mod/kuruma" target="_blank" rel="noopener" data-via="modrinth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.252.004a11.78 11.768 0 0 0-8.92 3.73 11 10.999 0 0 0-2.17 3.11 11.37 11.359 0 0 0-1.16 5.169c0 1.42.17 2.5.6 3.77.24.759.77 1.899 1.17 2.529a12.3 12.298 0 0 0 8.85 5.639c.44.05 2.54.07 2.76.02.2-.04.22.1-.26-1.7l-.36-1.37-1.01-.06a8.5 8.489 0 0 1-5.18-1.8 5.34 5.34 0 0 1-1.3-1.26c0-.05.34-.28.74-.5a37.572 37.545 0 0 1 2.88-1.629c.03 0 .5.45 1.06.98l1 .97 2.07-.43 2.06-.43 1.47-1.47c.8-.8 1.48-1.5 1.48-1.52 0-.09-.42-1.63-.46-1.7-.04-.06-.2-.03-1.02.18-.53.13-1.2.3-1.45.4l-.48.15-.53.53-.53.53-.93.1-.93.07-.52-.5a2.7 2.7 0 0 1-.96-1.7l-.13-.6.43-.57c.68-.9.68-.9 1.46-1.1.4-.1.65-.2.83-.33.13-.099.65-.579 1.14-1.069l.9-.9-.7-.7-.7-.7-1.95.54c-1.07.3-1.96.53-1.97.53-.03 0-2.23 2.48-2.63 2.97l-.29.35.28 1.03c.16.56.3 1.16.31 1.34l.03.3-.34.23c-.37.23-2.22 1.3-2.84 1.63-.36.2-.37.2-.44.1-.08-.1-.23-.6-.32-1.03-.18-.86-.17-2.75.02-3.73a8.84 8.839 0 0 1 7.9-6.93c.43-.03.77-.08.78-.1.06-.17.5-2.999.47-3.039-.01-.02-.1-.02-.2-.03Zm3.68.67c-.2 0-.3.1-.37.38-.06.23-.46 2.42-.46 2.52 0 .04.1.11.22.16a8.51 8.499 0 0 1 2.99 2 8.38 8.379 0 0 1 2.16 3.449 6.9 6.9 0 0 1 .4 2.8c0 1.07 0 1.27-.1 1.73a9.37 9.369 0 0 1-1.76 3.769c-.32.4-.98 1.06-1.37 1.38-.38.32-1.54 1.1-1.7 1.14-.1.03-.1.06-.07.26.03.18.64 2.56.7 2.78l.06.06a12.07 12.058 0 0 0 7.27-9.4c.13-.77.13-2.58 0-3.4a11.96 11.948 0 0 0-5.73-8.578c-.7-.42-2.05-1.06-2.25-1.06Z"/></svg><span data-l="en">Download on Modrinth</span><span data-l="ja">Modrinth でダウンロード</span></a>
+  </div>
+  <div class="dl-thanks world-thanks" hidden>
+    <div class="kofi-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg><span>Ko-fi</span></div>
+    <h2><span data-l="en">Thank you for downloading!</span><span data-l="ja">ダウンロードありがとう！</span></h2>
+    <p class="thanks-text" id="dl-thanks-file"><span data-l="en">Your download has started.</span><span data-l="ja">ダウンロードが始まりました。</span></p>
+    <p class="thanks-text" id="dl-thanks-via"><span data-l="en">The <b></b> page has opened in a new tab. Download KurumaMod there.</span><span data-l="ja"><b></b> のページを新しいタブで開きました。そちらでダウンロードしてください。</span></p>
+    <p class="thanks-text"><span data-l="en">KurumaMod is free, and it stays free. If you like it, would you support development with a small tip on Ko-fi? It is entirely optional.</span><span data-l="ja">KurumaMod は無料で、これからも無料です。気に入ってもらえたら、Ko-fi で開発を支援しませんか。支援は任意です。</span></p>
+    <a class="btn" href="https://ko-fi.com/jdmmc" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg><span data-l="en">Support on Ko-fi</span><span data-l="ja">Ko-fi で支援する</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    <a class="btn outline" href="https://discord.gg/q3YNqaveRd" target="_blank" rel="noopener"><span data-l="en">Join the Discord</span><span data-l="ja">Discord に参加する</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    <a class="btn outline" href="play.html"><span data-l="en">Open the player guide</span><span data-l="ja">遊び方を開く</span></a>
+    <p class="need" id="dl-thanks-retry-row"><span data-l="en">Download did not start?</span><span data-l="ja">ダウンロードが始まらないときは</span><br><a id="dl-thanks-retry" href="download.html#download" download data-table></a></p>
+  </div>
 </dialog>
 <footer>
   <div class="wrap">
     <a class="wordmark" href="index.html">KURUMA</a>
     <div class="cols">
-      <div><h4>KurumaMod</h4><ul><li><a href="index.html"><span data-l="en">Home</span><span data-l="ja">トップ</span></a></li><li><a href="download.html"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></a></li><li><a href="features.html"><span data-l="en">Features</span><span data-l="ja">特徴</span></a></li><li><a href="race.html"><span data-l="en">Racing</span><span data-l="ja">レース</span></a></li><li><a href="shaders.html"><span data-l="en">Shaders</span><span data-l="ja">シェーダー</span></a></li><li><a href="play.html"><span data-l="en">Player Guide</span><span data-l="ja">プレイヤーガイド</span></a></li></ul></div>
+      <div><h4>KurumaMod</h4><ul><li><a href="index.html"><span data-l="en">Home</span><span data-l="ja">トップ</span></a></li><li><a href="download.html"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></a></li><li><a href="play.html"><span data-l="en">Player Guide</span><span data-l="ja">プレイヤーガイド</span></a></li></ul></div>
       <div><h4><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></h4><ul><li><a href="guide.html"><span data-l="en">Overview</span><span data-l="ja">はじめに</span></a></li><li><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a></li><li><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a></li><li><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a></li><li><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a></li><li><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a></li><li><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></li></ul></div>
-      <div><h4><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></h4><ul><li><a href="download.html"><span data-l="en">KurumaMod jars</span><span data-l="ja">KurumaMod の jar</span></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kuruma" target="_blank" rel="noopener">CurseForge</a></li><li><a href="https://modrinth.com/mod/kuruma" target="_blank" rel="noopener">Modrinth</a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumabasiccarpack" target="_blank" rel="noopener">Basic Car Pack</a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumaexamplecarpack" target="_blank" rel="noopener">Example Car Pack</a></li></ul></div>
-      <div><h4><span data-l="en">Community</span><span data-l="ja">コミュニティ</span></h4><ul><li><a href="https://discord.gg/q3YNqaveRd" target="_blank" rel="noopener">Discord</a></li><li><a href="https://x.com/kurumamod" target="_blank" rel="noopener">X @kurumamod</a></li><li><a href="https://ko-fi.com/jdmmc" target="_blank" rel="noopener"><span data-l="en">Support on Ko-fi</span><span data-l="ja">Ko-fi で支援する</span></a></li></ul></div>
+      <div><h4><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></h4><ul><li><a href="download.html"><span data-l="en">KurumaMod jars</span><span data-l="ja">KurumaMod の jar</span></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kuruma" target="_blank" rel="noopener">CurseForge<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://modrinth.com/mod/kuruma" target="_blank" rel="noopener">Modrinth<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumabasiccarpack" target="_blank" rel="noopener">Basic Car Pack<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumaexamplecarpack" target="_blank" rel="noopener">Example Car Pack<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="worlds.html"><span data-l="en">Worlds</span><span data-l="ja">配布ワールド</span></a></li></ul></div>
+      <div><h4><span data-l="en">Community</span><span data-l="ja">コミュニティ</span></h4><ul><li><a href="https://discord.gg/q3YNqaveRd" target="_blank" rel="noopener">Discord<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://x.com/kurumamod" target="_blank" rel="noopener">X @kurumamod<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://ko-fi.com/jdmmc" target="_blank" rel="noopener"><span data-l="en">Support on Ko-fi</span><span data-l="ja">Ko-fi で支援する</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li></ul></div>
     </div>
     <div class="legal">
       <p><span data-l="en">KurumaMod is a free Minecraft mod licensed under GPL-3.0-only. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span><span data-l="ja">KurumaMod は GPL-3.0-only の無料の Minecraft MOD です。Minecraft 公式の製品ではなく、Mojang・Microsoft の承認を受けたものでも、関係するものでもありません。</span></p>
@@ -269,6 +359,6 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
     </div>
   </div>
 </footer>
-<script src="site.js?v=da749ce3"></script>
+<script src="site.js?v=182497fb"></script>
 </body>
 </html>

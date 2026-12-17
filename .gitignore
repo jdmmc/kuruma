@@ -44,3 +44,4 @@ docs/
 
 # 公式サイトで配る jar（website/gen.py の RELEASE。大きさとハッシュは website/dl/files.json に残る）
 website/dl/*.jar
+website/dl/*.zip

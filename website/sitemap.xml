@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://kuruma.jdm-mc.com/</loc></url>
-  <url><loc>https://kuruma.jdm-mc.com/features.html</loc></url>
-  <url><loc>https://kuruma.jdm-mc.com/shaders.html</loc></url>
-  <url><loc>https://kuruma.jdm-mc.com/race.html</loc></url>
+  <url><loc>https://kuruma.jdm-mc.com/worlds.html</loc></url>
   <url><loc>https://kuruma.jdm-mc.com/download.html</loc></url>
   <url><loc>https://kuruma.jdm-mc.com/guide.html</loc></url>
   <url><loc>https://kuruma.jdm-mc.com/guide-prep.html</loc></url>
@@ -19,6 +17,7 @@
   <url><loc>https://kuruma.jdm-mc.com/play-view.html</loc></url>
   <url><loc>https://kuruma.jdm-mc.com/play-controller.html</loc></url>
   <url><loc>https://kuruma.jdm-mc.com/play-race.html</loc></url>
+  <url><loc>https://kuruma.jdm-mc.com/play-shaders.html</loc></url>
   <url><loc>https://kuruma.jdm-mc.com/play-help.html</loc></url>
   <url><loc>https://kuruma.jdm-mc.com/play-server.html</loc></url>
   <url><loc>https://kuruma.jdm-mc.com/play.html</loc></url>

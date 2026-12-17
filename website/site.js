@@ -107,7 +107,8 @@ if (dlModal && dlModal.showModal) {
   const show = () => {
     const b = picked();
     need.textContent = `${b.label} ${ja() ? b.ja : b.en} · ${b.size}`;
-    go.href = 'thanks.html?file=' + encodeURIComponent(b.file);
+    go.href = 'dl/' + b.file;
+    go.setAttribute('download', '');
   };
   const fillLoaders = () => {
     const keep = loaderSel.value;
@@ -124,8 +125,21 @@ if (dlModal && dlModal.showModal) {
   fillLoaders();
   mcSel.addEventListener('change', fillLoaders);
   loaderSel.addEventListener('change', show);
-  go.addEventListener('click', () => { try { localStorage.setItem('kuruma-dl', JSON.stringify({ mc: mcSel.value, loader: loaderSel.value })); } catch (e) {} });
-  const open = e => { e.preventDefault(); if (bar) bar.classList.remove('open'); show(); dlModal.showModal(); };
+  // 落としたあと（直接でも、CurseForge・Modrinth を開いたあとでも）は、同じモーダルの中でお礼と Ko-fi の案内に替える
+  const ask = dlModal.querySelector('.dl-ask'), thanks = dlModal.querySelector('.dl-thanks');
+  const thanksFile = dlModal.querySelector('#dl-thanks-file'), thanksVia = dlModal.querySelector('#dl-thanks-via');
+  const retryRow = dlModal.querySelector('#dl-thanks-retry-row'), retry = dlModal.querySelector('#dl-thanks-retry');
+  const showThanks = via => {
+    thanksFile.hidden = !!via; retryRow.hidden = !!via; thanksVia.hidden = !via;
+    if (via) thanksVia.querySelectorAll('b').forEach(b => { b.textContent = via === 'curseforge' ? 'CurseForge' : 'Modrinth'; });
+    else { const b = picked(); retry.href = 'dl/' + b.file; retry.textContent = b.file; }
+    ask.hidden = true; thanks.hidden = false;
+  };
+  go.addEventListener('click', () => {
+    try { localStorage.setItem('kuruma-dl', JSON.stringify({ mc: mcSel.value, loader: loaderSel.value })); } catch (e) {}
+    setTimeout(() => showThanks(null), 0);
+  });
+  const open = e => { e.preventDefault(); if (bar) bar.classList.remove('open'); ask.hidden = false; thanks.hidden = true; show(); dlModal.showModal(); };
   document.querySelectorAll('a[href$="#download"]:not([data-table]):not(#dl-go)').forEach(a => a.addEventListener('click', open));
   // 表の jar のリンクは、その版とローダーを選んだ状態で開く
   document.querySelectorAll('a[data-dl-mc]').forEach(a => a.addEventListener('click', e => {
@@ -134,9 +148,9 @@ if (dlModal && dlModal.showModal) {
     loaderSel.value = a.dataset.dlLoader;
     open(e);
   }));
-  // CurseForge・Modrinth は新しいタブで開き（リンクそのものの動き）、こちらのタブはお礼のページへ移る
+  // CurseForge・Modrinth は新しいタブで開き（リンクそのものの動き）、こちらはお礼に替える
   dlModal.querySelectorAll('a[data-via]').forEach(a => a.addEventListener('click', () => {
-    setTimeout(() => { location.href = 'thanks.html?via=' + a.dataset.via; }, 0);
+    setTimeout(() => showThanks(a.dataset.via), 0);
   }));
   // 外の暗いところを押したら閉じる。余白も dialog 自身なので、押した場所が枠の外かで見分ける
   dlModal.addEventListener('mousedown', e => {
@@ -145,6 +159,20 @@ if (dlModal && dlModal.showModal) {
   });
   if (toggle) toggle.addEventListener('click', show);
 }
+
+// 配布ワールドとアドオンのモーダル。ダウンロードのボタンで開き、前提（Roads・対応する版）を見せてから落とさせる（スクリプトが無ければボタンがそのまま落とす）
+document.querySelectorAll('a[data-world-modal]').forEach(a => {
+  const modal = document.getElementById(a.dataset.worldModal);
+  if (!modal || !modal.showModal) return;
+  const ask = modal.querySelector('.world-ask'), thanks = modal.querySelector('.world-thanks');
+  a.addEventListener('click', e => { e.preventDefault(); ask.hidden = false; thanks.hidden = true; modal.showModal(); });
+  // ダウンロードを押したら（落とすのはリンクそのものの動き）、お礼と Ko-fi の案内に替える
+  modal.querySelector('a[data-world-go]').addEventListener('click', () => { setTimeout(() => { ask.hidden = true; thanks.hidden = false; }, 0); });
+  modal.addEventListener('mousedown', e => {
+    const r = modal.getBoundingClientRect();
+    if (e.target === modal && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) modal.close();
+  });
+});
 
 // お礼のページ。?file= なら渡された jar を落とす（一覧に無い名前は相手にしない）。?via= なら開いたサイトの案内に替える
 const thanksFile = document.getElementById('thanks-file');

@@ -237,24 +237,60 @@ RACE = [
     },
 ]
 
-HELP = [
+SHADERS = [
     {
         "id": "shaders",
-        "title": ("Using shader packs", "シェーダーパックと一緒に使う"),
-        "what": ("KurumaMod works with shader packs on the combinations below. Lights and smoke have their own settings for packs.",
-                 "下の組み合わせで、シェーダーパックと一緒に使えます。ライトと煙には、パック用の設定があります。"),
+        "title": ("Tested combinations", "確かめた組み合わせ"),
+        "what": ("KurumaMod is built so you can keep your shader pack on, even with a lot of cars on screen. These are the combinations we have run ourselves.",
+                 "KurumaMod は、車がたくさん並んでもシェーダーパックを切らずに走れるように作っています。手元で実際に動かした組み合わせは次のとおりです。"),
         "tables": [{
             "title": ("TESTED COMBINATIONS", "確かめた組み合わせ"),
-            "head": [("Minecraft and loader", "Minecraft とローダー"), ("Shader mod", "シェーダーの MOD"), ("Also needs", "一緒に入れる MOD")],
+            "head": [("Minecraft and loader", "Minecraft とローダー"), ("Shader mod", "シェーダーの MOD"), ("Also needs", "一緒に入れる MOD"), ("Pack tried", "試したパック")],
             "rows": [
-                (("1.20.1 Forge", "1.20.1 Forge"), ("Oculus", "Oculus"), ("Embeddium", "Embeddium")),
-                (("1.21.1 NeoForge", "1.21.1 NeoForge"), ("Iris", "Iris"), ("Sodium", "Sodium")),
-                (("1.21.1 Fabric", "1.21.1 Fabric"), ("Iris", "Iris"), ("Sodium", "Sodium")),
-                (("26.3 Fabric", "26.3 Fabric"), ("Iris", "Iris"), ("Sodium", "Sodium")),
-                (("26.3 NeoForge, Forge", "26.3 NeoForge・Forge"), ("Not available yet", "まだ使えない"), ("—", "—")),
+                (("1.20.1 Forge", "1.20.1 Forge"), ("Oculus 1.8.0", "Oculus 1.8.0"), ("Embeddium 0.3.31", "Embeddium 0.3.31"), ("Complementary Unbound r5.9.2", "Complementary Unbound r5.9.2")),
+                (("1.21.1 NeoForge", "1.21.1 NeoForge"), ("Iris 1.8.12", "Iris 1.8.12"), ("Sodium 0.6.13", "Sodium 0.6.13"), ("Complementary Unbound r5.9.3", "Complementary Unbound r5.9.3")),
+                (("1.21.1 Fabric", "1.21.1 Fabric"), ("Iris 1.8.8", "Iris 1.8.8"), ("Sodium 0.6.13", "Sodium 0.6.13"), ("Complementary Unbound r5.9.3", "Complementary Unbound r5.9.3")),
+                (("26.3 Fabric", "26.3 Fabric"), ("Iris 1.11.7", "Iris 1.11.7"), ("Sodium 0.9.2", "Sodium 0.9.2"), ("Complementary Unbound r5.9.3", "Complementary Unbound r5.9.3")),
+                (("26.3 NeoForge, Forge", "26.3 NeoForge・Forge"), ("Not available yet", "まだ使えない"), ("—", "—"), ("—", "—")),
             ],
             "note": ("On 26.3, set the graphics backend to OpenGL to use a shader pack.", "26.3 でシェーダーパックを使うときは、描画を OpenGL にします。"),
-        }, {
+        }],
+        "facts": [
+            (("Only what we ran", "動かしたものだけ"), ("Other versions and packs may work, but we have not checked them.", "ほかのバージョンやパックでも動くかもしれませんが、確かめていません。")),
+            (("26.3 NeoForge and Forge", "26.3 の NeoForge・Forge"), ("Shaders cannot be used yet because Iris and Sodium do not support them.", "今は Iris / Sodium が対応していないため、シェーダーを使用できません。")),
+            (("OptiFine", "OptiFine"), ("OptiFine has not been tested.", "OptiFine は確かめていません。")),
+        ],
+    },
+    {
+        "id": "shader-diff",
+        "title": ("What changes with a pack", "シェーダーで変わるところ"),
+        "what": ("Most features work the same with a shader pack on. Shadows get better, and mirrors turn off.",
+                 "ほとんどの機能は、シェーダーパックを使っていても同じように働きます。影はきれいになり、ミラーは映らなくなります。"),
+        "tables": [{
+            "title": ("FEATURE BY FEATURE", "機能ごとの違い"),
+            "head": [("Feature", "機能"), ("Without a pack", "シェーダーなし"), ("With a pack", "シェーダーあり")],
+            "rows": [
+                (("Car shadow", "車の影"), ("Soft shadow under the car", "車の下の丸い影"), ("Real shadows from the sun and moon", "太陽と月の光で落ちる影")),
+                (("Headlights", "ヘッドライト"), ("Yes", "対応"), ("Yes", "対応")),
+                (("Tyre smoke", "タイヤの煙"), ("Yes", "対応"), ("Yes", "対応")),
+                (("Skid marks", "タイヤ痕"), ("Yes", "対応"), ("Yes", "対応")),
+                (("Mirrors", "ミラー"), ("Live reflection", "景色が映る"), ("Not supported", "非対応")),
+                (("Lighter car rendering", "車の軽量描画"), ("Yes", "対応"), ("Yes (Oculus and Iris compatible)", "対応（Oculus互換・Iris互換）")),
+            ],
+        }],
+        "facts": [
+            (("Up to 7x lighter", "最大 約 7 倍軽く"), ("Optimised rendering keeps things comfortable even with a lot of cars on screen.", "最適化処理により、車がたくさん並んでも快適に走れます。")),
+            (("Shadows that look right", "自然な影"), ("The body and tyres cast clean shadows on the road, following the sun and moon.", "車体とタイヤの影が、太陽や月の向きに合わせて路面にきれいに落ちます。")),
+            (("Part of the scene", "景色に溶け込む"), ("Headlights, tyre smoke and skid marks sit naturally in the pack's light and colour.", "ヘッドライト、タイヤの煙、タイヤ痕が、パックの光や色合いに自然に馴染みます。")),
+            (("No mirrors with a pack", "ミラーは映らない"), ("Mirrors turn off while a shader pack is on.", "シェーダーパックを使っている間、ミラーは映りません。")),
+        ],
+    },
+    {
+        "id": "shader-settings",
+        "title": ("Settings for packs", "パック用の設定"),
+        "what": ("Lights and smoke have their own settings for shader packs. If a pack blends the headlights badly, adjust them with Ctrl+L.",
+                 "ライトと煙には、シェーダーパック用の設定があります。パックによってヘッドライトの合成が崩れるときは、Ctrl+L で調整します。"),
+        "tables": [{
             "title": ("SETTINGS FOR PACKS", "パック用の設定"),
             "head": [("Setting", "項目"), ("Where", "場所"), ("Use it when", "使う場面")],
             "rows": [
@@ -265,11 +301,11 @@ HELP = [
                 (("Smoke brightness with packs", "パック使用中の煙の明るさ"), ("[[H]] › Smoke &amp; marks", "[[H]] › 「煙・タイヤ痕」"), ("If the smoke glows too white or sinks too dark", "煙だけ白く浮く・暗く沈むとき")),
             ],
         }],
-        "facts": [
-            (("No mirrors with a pack", "ミラーは映らない"), ("Mirrors turn off while a shader pack is on.", "シェーダーパックを使っている間、ミラーは映りません。")),
-        ],
-        "related": [("shaders.html", ("Shader packs", "シェーダーパックのページ")), ("play-view.html#light-settings", ("Headlight settings", "ライトの調整"))],
+        "related": [("play-view.html#light-settings", ("Headlight settings", "ライトの調整")), ("play-help.html#slow", ("When the game runs slowly", "重いとき"))],
     },
+]
+
+HELP = [
     {
         "id": "slow",
         "title": ("When the game runs slowly", "重いとき"),

@@ -15,7 +15,7 @@ units が空の章は、入口に「準備中」として並ぶだけでペー�
   related 関連。(リンク先, (英, 日)) の並び
 """
 
-from play_text_race import HELP, RACE, RACE_INTRO, SERVER
+from play_text_race import HELP, RACE, RACE_INTRO, SERVER, SHADERS
 from play_text_setup import SETUP
 from play_text_view import CONTROLLER, VIEW
 
@@ -275,6 +275,18 @@ DRIVE = [
             ],
             "note": ("With the normal tyres. Blocks the mod does not know, such as blocks from other mods, count as tarmac.",
                      "ノーマルタイヤでの値です。MOD が知らないブロック（ほかの MOD のブロックなど）は舗装として扱います。"),
+        }, {
+            "title": ("ACCELERATION AND BRAKING BY SURFACE", "路面ごとの加速と制動"),
+            "head": [("Surface", "路面"), ("0-100 km/h", "0-100 km/h"), ("Braking from 72 km/h", "72km/h からの制動距離")],
+            "rows": [
+                (("Tarmac", "舗装"), ("5.34 s", "5.34 秒"), ("19.2 m", "19.2 m")),
+                (("Dirt, grass", "土・草"), ("5.89 s", "5.89 秒"), ("23.4 m", "23.4 m")),
+                (("Gravel", "砂利"), ("6.03 s", "6.03 秒"), ("27.1 m", "27.1 m")),
+                (("Sand", "砂"), ("7.24 s", "7.24 秒"), ("28.1 m", "28.1 m")),
+                (("Snow", "雪"), ("7.45 s", "7.45 秒"), ("36.0 m", "36.0 m")),
+                (("Ice", "氷"), ("21.11 s", "21.11 秒"), ("112.1 m", "112.1 m")),
+            ],
+            "note": ("Measured with the mod's reference car (AWD, 350 N·m).", "MOD の基準車（4WD・350N·m）で測った値です。"),
         }],
         "facts": [
             (("Rain wets only what it hits", "濡れるのは雨が当たる所だけ"), ("Tunnels and the road under a bridge stay dry.", "トンネルの中や橋の下は、乾いたままです。")),
@@ -567,8 +579,10 @@ CHAPTERS = [
      "sub": ("Binding a gamepad or a steering wheel, force feedback and the clutch pedal.", "パッドやハンコンの割り当て、フォースフィードバック、クラッチペダル。"), "units": CONTROLLER},
     {"file": "play-race.html", "tab": ("Racing", "レース"), "title": ("Time attack and races", "タイムアタックとレース"),
      "sub": ("Timing laps, ghosts, classes, and joining or hosting a race.", "計測、ゴースト、クラス、レースへの参加と主催。"), "units": RACE, "intro": RACE_INTRO},
+    {"file": "play-shaders.html", "tab": ("Shaders", "シェーダー"), "title": ("Shader packs", "シェーダーパック"),
+     "sub": ("Tested combinations, what changes with a pack, and the settings for packs.", "確かめた組み合わせ、シェーダーで変わるところ、パック用の設定。"), "units": SHADERS},
     {"file": "play-help.html", "tab": ("Help", "困ったとき"), "title": ("Troubleshooting", "困ったとき"),
-     "sub": ("Shader packs, performance, controllers and servers.", "シェーダーパック、重いとき、コントローラ、サーバー。"), "units": HELP},
+     "sub": ("Performance, controllers and servers.", "重いとき、コントローラ、サーバー。"), "units": HELP},
     {"file": "play-server.html", "tab": ("Servers", "サーバー"), "title": ("For server owners", "サーバーを開く人へ"),
      "sub": ("Building courses, collision rules, minimap roads and server settings.", "コースの作り方、当たり判定、ミニマップの道路、サーバーの設定。"), "units": SERVER},
 ]

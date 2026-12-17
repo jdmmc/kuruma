@@ -56,7 +56,7 @@ VIEW = [
             (("Changes apply at once", "すぐ効く"), ("The game keeps running, so you can tune while looking at the road.", "ゲームは止まらないので、路面を見ながら決められます。")),
             (("Shader packs", "シェーダーパック"), ("Extra settings for shader packs appear on the right of this screen.", "シェーダーパックを使っているときの項目は、この画面の右側に出ます。")),
         ],
-        "related": [("shaders.html", ("Shader packs", "シェーダーパック"))],
+        "related": [("play-shaders.html", ("Shader packs", "シェーダーパック"))],
     },
     {
         "id": "camera",

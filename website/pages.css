@@ -281,3 +281,32 @@ iframe.kofi-panel { flex: 0 1 440px; width: 440px; max-width: 100%; border: 0; b
 section.support .cta-row .btn svg { fill: currentColor; }
 @media (max-width: 940px) { iframe.kofi-panel { flex-basis: 100%; width: 100%; box-sizing: border-box; height: 668px; margin-top: 16px; } }
 .kofi-button { margin-top: 28px; }
+
+/* 配布ワールド: Roads が前提なことの注意書き（カードの中と、ダウンロードのモーダルの中） */
+.world-need { margin: 28px 0 0; padding: 14px 16px; border-left: 3px solid var(--black); background: var(--mist); font-size: 14px; color: var(--black); }
+.world-need a { text-decoration: underline; text-underline-offset: 3px; }
+dialog.dl-modal .world-need { margin: 0; }
+dialog.dl-modal .world-need b { font-size: 16px; }
+dialog.dl-modal .world-need p { margin: 6px 0 0; color: var(--grey); }
+dialog.dl-modal .world-need ul { margin: 10px 0 0; padding-left: 1.2em; }
+dialog.dl-modal.world-modal h2 { margin-bottom: 20px; }
+dialog.dl-modal.world-modal .need { text-align: center; }
+
+/* ボタンにしない、矢印つきの文字のリンク */
+.more { margin: 28px 0 0; }
+.more a { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.more a::after { content: ""; width: 7px; height: 7px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); }
+/* 節の本文の中のリンク */
+.split p a { text-decoration: underline; text-underline-offset: 3px; }
+/* 配布ワールドのモーダル: ダウンロードのあとのお礼と Ko-fi の案内 */
+dialog.dl-modal .world-thanks h2 { margin: 0 0 12px; }
+dialog.dl-modal .world-thanks .thanks-text { margin: 0; font-size: 15px; color: var(--grey); }
+dialog.dl-modal .world-thanks .kofi-logo { margin-bottom: 16px; font-size: 20px; }
+dialog.dl-modal .world-thanks .kofi-logo svg { width: 36px; height: 36px; }
+dialog.dl-modal .world-thanks .btn svg { fill: currentColor; }
+dialog.dl-modal .world-thanks form .btn { margin-top: 10px; cursor: pointer; font-family: inherit; }
+dialog.dl-modal .world-thanks .need { text-align: center; }
+dialog.dl-modal .world-thanks .need a { text-decoration: underline; text-underline-offset: 3px; }
+/* ボタンの中の、外のサイトへ出る印 */
+.btn svg.ext, dialog.dl-modal .world-thanks .btn svg.ext { width: 14px; height: 14px; fill: none; opacity: .8; }
+table.compare td a svg.ext { width: 13px; height: 13px; margin-left: 6px; vertical-align: -1px; opacity: .75; }

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worlds | KurumaMod</title>
+<!-- Google tag (gtag.js)。本番（kuruma.jdm-mc.com）でだけ読み込む -->
+<script>
+if (location.hostname === 'kuruma.jdm-mc.com') {
+  var ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-4NCQ47HCMC';
+  document.head.appendChild(ga);
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4NCQ47HCMC');
+}
+</script>
+<meta name="description" content="Ready-made course worlds for KurumaMod. Download the Irohazaka mountain pass and drive it in Minecraft.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="canonical" href="https://kuruma.jdm-mc.com/worlds.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KurumaMod">
+<meta property="og:title" content="Worlds | KurumaMod">
+<meta property="og:description" content="Ready-made course worlds for KurumaMod. Download the Irohazaka mountain pass and drive it in Minecraft.">
+<meta property="og:url" content="https://kuruma.jdm-mc.com/worlds.html">
+<meta property="og:image" content="https://kuruma.jdm-mc.com/img/world-irohazaka.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kurumamod">
+<script>
+// 描く前に言語を決める（英語が既定。?lang=ja か前回の選択で日本語）
+(function () {
+  var lang = 'en';
+  try { lang = localStorage.getItem('kuruma-lang') || lang; } catch (e) {}
+  var q = /[?&]lang=(en|ja)/.exec(location.search);
+  if (q) lang = q[1];
+  document.documentElement.setAttribute('data-lang', lang);
+  document.documentElement.lang = lang;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=84702f25">
+<link rel="stylesheet" href="pages.css?v=46b8d2dd">
+<link rel="stylesheet" href="guide.css?v=197bc6c9">
+<link rel="stylesheet" href="play.css?v=5ea75af0">
+</head>
+<body data-title-en="Worlds | KurumaMod" data-title-ja="配布ワールド | KurumaMod">
+<header class="bar">
+  <div class="wrap">
+    <nav class="menu" aria-label="Main">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-links" aria-label="Menu / メニュー"><span></span></button>
+      <div class="menu-links" id="menu-links">
+        <a href="index.html"><span data-l="en">Home</span><span data-l="ja">トップ</span></a>
+        <a href="worlds.html"><span data-l="en">Worlds</span><span data-l="ja">ワールド</span></a>
+        <a href="play.html"><span data-l="en">How to play</span><span data-l="ja">遊び方</span></a>
+        <a href="guide.html"><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></a>
+      </div>
+    </nav>
+    <a class="wordmark" href="index.html" aria-label="KurumaMod">KURUMA</a>
+    <div class="tools">
+      <button class="lang" type="button" id="lang-toggle" aria-label="Switch language / 言語を切り替え">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9s1.3-6.4 3.9-9z"/></svg>
+        <span class="lang-t" data-l="en">日本語</span><span class="lang-t" data-l="ja">English</span>
+      </button>
+      <a class="dl" href="download.html" aria-label="Download / ダウンロード"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="dl-t"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></span></a>
+    </div>
+  </div>
+</header>
+
+<section class="dark thanks dl-head">
+  <div class="wrap">
+    <div class="crumb"><a href="index.html">KurumaMod</a> / <span data-l="en">Worlds</span><span data-l="ja">配布ワールド</span></div>
+    <h1><span data-l="en">Worlds</span><span data-l="ja">配布ワールド</span></h1>
+    <p class="lead"><span data-l="en">Ready-made courses to drive on. Download a world, drop it into your saves folder, and go.</span><span data-l="ja">すぐに走れるコースのワールドです。ダウンロードして saves フォルダに入れれば、そのまま走り出せます。</span></p>
+  </div>
+</section>
+<section id="irohazaka_v1">
+  <div class="wrap">
+    <div class="split" style="align-items:start">
+      <div>
+        <div class="eyebrow">irohazaka_v1</div>
+        <h2 class="title"><span data-l="en">Irohazaka</span><span data-l="ja">いろは坂</span></h2>
+        <p class="lead"><span data-l="en">A mountain pass of hairpins, modelled on Irohazaka in Nikko, Japan. It recreates the road with its changes in height.</span><span data-l="ja">日光のいろは坂をもとにした、ヘアピンの続く峠道です。高低差のある道路を再現しました。</span></p>
+        <dl class="news-list" style="margin-top:36px">
+          <div><dt>Minecraft</dt><dd>1.20.1 <span data-l="en">or later</span><span data-l="ja">以上</span></dd></div>
+          <div><dt><span data-l="en">World name</span><span data-l="ja">ワールド名</span></dt><dd><code>irohazaka_v1</code></dd></div>
+          <div><dt><span data-l="en">File</span><span data-l="ja">ファイル</span></dt><dd><code>irohazaka_v1.zip</code> · 17.1 MB</dd></div>
+        </dl>
+        <p class="world-need"><span data-l="en"><b>This world needs the Roads mod.</b> Install <a href="https://www.curseforge.com/minecraft/mc-mods/roads" target="_blank" rel="noopener">Roads</a> 2.1.0 or later before you open it. Without Roads, the road, lines and guardrails are missing.</span><span data-l="ja"><b>このワールドには Roads MOD が必要です。</b>開く前に <a href="https://www.curseforge.com/minecraft/mc-mods/roads" target="_blank" rel="noopener">Roads</a> 2.1.0 以上を入れてください。Roads が無いと、道路・ライン・ガードレールが消えてしまいます。</span></p>
+        <div class="cta-row"><a class="btn" href="dl/irohazaka_v1.zip" download data-world-modal="world-modal-irohazaka_v1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-l="en">Download the world</span><span data-l="ja">ワールドをダウンロード</span></a></div>
+        <p><small>SHA-256 <code style="word-break:break-all">de3fbe31bdab033a642f591845ab3cf7a958e4e361c29146ae570e7f85f27d4b</code></small></p>
+      </div>
+      <div><img src="img/world-irohazaka.jpg" alt="A hairpin on the Irohazaka world, with white guardrails, lane markings and retaining walls stepping up the forested slope" data-alt-ja="いろは坂のワールドのヘアピン。白いガードレールと車線があり、森の斜面を擁壁が段々に登っていく" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px"></div>
+    </div>
+  </div>
+</section>
+<dialog class="dl-modal world-modal" id="world-modal-irohazaka_v1" aria-labelledby="world-modal-irohazaka_v1-title">
+  <form method="dialog"><button class="x" aria-label="Close / 閉じる"></button></form>
+  <div class="world-ask">
+  <div class="eyebrow">irohazaka_v1</div>
+  <h2 id="world-modal-irohazaka_v1-title"><span data-l="en">Irohazaka</span><span data-l="ja">いろは坂</span></h2>
+  <div class="world-need">
+    <b><span data-l="en">Roads is required</span><span data-l="ja">Roads MOD が必要です</span></b>
+    <p><span data-l="en">This world is built with the Roads mod. Without it, the road, lines and guardrails are missing.</span><span data-l="ja">このワールドの道路は Roads MOD のブロックでできています。Roads が無いと、道路・ライン・ガードレールが消えてしまいます。</span></p>
+    <ul>
+      <li>Roads 2.1.0 <span data-l="en">or later</span><span data-l="ja">以上</span></li>
+    </ul>
+  </div>
+  <a class="btn outline" href="https://www.curseforge.com/minecraft/mc-mods/roads" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z"/></svg><span data-l="en">Get Roads on CurseForge</span><span data-l="ja">CurseForge で Roads を入手</span></a>
+  <div class="or"><span data-l="en">then</span><span data-l="ja">入れたら</span></div>
+  <a class="btn" href="dl/irohazaka_v1.zip" download data-world-go><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-l="en">Download the world</span><span data-l="ja">ワールドをダウンロード</span></a>
+  <p class="need">irohazaka_v1.zip · 17.1 MB</p>
+  </div>
+  <div class="world-thanks" hidden>
+    <div class="kofi-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg><span>Ko-fi</span></div>
+    <h2><span data-l="en">Thank you for downloading!</span><span data-l="ja">ダウンロードありがとう！</span></h2>
+    <p class="thanks-text"><span data-l="en">The worlds are free, and so is KurumaMod. If you like them, would you support development with a small tip on Ko-fi? It is entirely optional.</span><span data-l="ja">ワールドも KurumaMod も無料です。気に入ってもらえたら、Ko-fi で開発を支援しませんか。支援は任意です。</span></p>
+    <a class="btn" href="https://ko-fi.com/jdmmc" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg><span data-l="en">Support on Ko-fi</span><span data-l="ja">Ko-fi で支援する</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    <a class="btn outline" href="https://discord.gg/q3YNqaveRd" target="_blank" rel="noopener"><span data-l="en">Join the Discord</span><span data-l="ja">Discord に参加する</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    <a class="btn outline" href="play.html"><span data-l="en">Open the player guide</span><span data-l="ja">遊び方を開く</span></a>
+    <p class="need"><span data-l="en">Download did not start?</span><span data-l="ja">ダウンロードが始まらないときは</span><br><a href="dl/irohazaka_v1.zip" download>irohazaka_v1.zip</a></p>
+  </div>
+</dialog>
+
+<section class="mist cta-band" id="roads">
+  <div class="wrap">
+    <div style="flex:1 1 380px">
+      <div class="eyebrow"><span data-l="en">Road-building mod</span><span data-l="ja">道路を作る MOD</span></div>
+      <h2 class="title"><span data-l="en">Built with Roads.</span><span data-l="ja">道路は Roads で。</span></h2>
+      <p class="lead"><span data-l="en">To open the worlds here you need Roads, a road-building mod from the same developer. It includes the tools for building roads: asphalt, white and yellow lane lines, road paint, guardrails and more. KurumaMod's minimap recognises Roads asphalt as road.</span><span data-l="ja">ここで配布しているワールドを開くには同じ作者の道路 MOD「Roads」が必要です。アスファルト、白と黄色の車線、路面のペイント、ガードレールなど、道路を構築するツールが含まれています。KurumaMod のミニマップは、Roads のアスファルトを道路と認識します。</span></p>
+      <p><small>Forge 1.20.1 / NeoForge &amp; Fabric 1.21.1 / Forge, NeoForge &amp; Fabric 26.3</small></p>
+      <div class="cta-row"><a class="btn arrow" href="https://www.curseforge.com/minecraft/mc-mods/roads" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z"/></svg><span data-l="en">Get Roads on CurseForge</span><span data-l="ja">CurseForge で Roads を入手</span></a></div>
+    </div>
+    <a href="https://www.curseforge.com/minecraft/mc-mods/roads" target="_blank" rel="noopener" style="display:block;flex:0 1 560px"><img src="img/roads-banner.jpg" alt="Stacked hairpins built with Roads asphalt, lane lines and guardrails, seen from the air" data-alt-ja="Roads のアスファルト・車線・ガードレールで作った、つづら折りの道路を空から見たところ" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px"></a>
+  </div>
+</section>
+<dialog class="dl-modal" id="dl-modal" aria-labelledby="dl-modal-title" data-builds="[{&quot;mc&quot;: &quot;1.20.1&quot;, &quot;loader&quot;: &quot;forge&quot;, &quot;label&quot;: &quot;Forge&quot;, &quot;file&quot;: &quot;kurumamod-forge-1.20.1-2.3.0.jar&quot;, &quot;size&quot;: &quot;4.5 MB&quot;, &quot;en&quot;: &quot;47.4.22 or later&quot;, &quot;ja&quot;: &quot;47.4.22 以上&quot;}, {&quot;mc&quot;: &quot;1.21.1&quot;, &quot;loader&quot;: &quot;neoforge&quot;, &quot;label&quot;: &quot;NeoForge&quot;, &quot;file&quot;: &quot;kurumamod-neoforge-1.21.1-2.3.0.jar&quot;, &quot;size&quot;: &quot;4.5 MB&quot;, &quot;en&quot;: &quot;21.1 or later&quot;, &quot;ja&quot;: &quot;21.1 以上&quot;}, {&quot;mc&quot;: &quot;1.21.1&quot;, &quot;loader&quot;: &quot;fabric&quot;, &quot;label&quot;: &quot;Fabric&quot;, &quot;file&quot;: &quot;kurumamod-fabric-1.21.1-2.3.0.jar&quot;, &quot;size&quot;: &quot;4.5 MB&quot;, &quot;en&quot;: &quot;Loader 0.16.14 or later + Fabric API&quot;, &quot;ja&quot;: &quot;Loader 0.16.14 以上 + Fabric API&quot;}, {&quot;mc&quot;: &quot;26.3&quot;, &quot;loader&quot;: &quot;forge&quot;, &quot;label&quot;: &quot;Forge&quot;, &quot;file&quot;: &quot;kurumamod-forge-26.3-2.3.0.jar&quot;, &quot;size&quot;: &quot;4.5 MB&quot;, &quot;en&quot;: &quot;66.1.5 or later&quot;, &quot;ja&quot;: &quot;66.1.5 以上&quot;}, {&quot;mc&quot;: &quot;26.3&quot;, &quot;loader&quot;: &quot;neoforge&quot;, &quot;label&quot;: &quot;NeoForge&quot;, &quot;file&quot;: &quot;kurumamod-neoforge-26.3-2.3.0.jar&quot;, &quot;size&quot;: &quot;4.5 MB&quot;, &quot;en&quot;: &quot;26.3.0.101 or later&quot;, &quot;ja&quot;: &quot;26.3.0.101 以上&quot;}, {&quot;mc&quot;: &quot;26.3&quot;, &quot;loader&quot;: &quot;fabric&quot;, &quot;label&quot;: &quot;Fabric&quot;, &quot;file&quot;: &quot;kurumamod-fabric-26.3-2.3.0.jar&quot;, &quot;size&quot;: &quot;4.5 MB&quot;, &quot;en&quot;: &quot;Loader 0.20.1 or later + Fabric API&quot;, &quot;ja&quot;: &quot;Loader 0.20.1 以上 + Fabric API&quot;}]">
+  <form method="dialog"><button class="x" aria-label="Close / 閉じる"></button></form>
+  <div class="dl-ask">
+  <div class="eyebrow">KurumaMod 2.3.0</div>
+  <h2 id="dl-modal-title"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></h2>
+  <label><span>Minecraft</span><select id="dl-mc" autofocus></select></label>
+  <label><span><span data-l="en">Mod loader</span><span data-l="ja">MOD ローダー</span></span><select id="dl-loader"></select></label>
+  <p class="need" id="dl-need"></p>
+  <a class="btn" id="dl-go" href="download.html#download"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-l="en">Direct download</span><span data-l="ja">直接ダウンロード</span></a>
+  <div class="or"><span data-l="en">or</span><span data-l="ja">または</span></div>
+  <a class="btn outline" href="https://www.curseforge.com/minecraft/mc-mods/kuruma" target="_blank" rel="noopener" data-via="curseforge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z"/></svg><span data-l="en">Download on CurseForge</span><span data-l="ja">CurseForge でダウンロード</span></a>
+  <a class="btn outline" href="https://modrinth.com/mod/kuruma" target="_blank" rel="noopener" data-via="modrinth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.252.004a11.78 11.768 0 0 0-8.92 3.73 11 10.999 0 0 0-2.17 3.11 11.37 11.359 0 0 0-1.16 5.169c0 1.42.17 2.5.6 3.77.24.759.77 1.899 1.17 2.529a12.3 12.298 0 0 0 8.85 5.639c.44.05 2.54.07 2.76.02.2-.04.22.1-.26-1.7l-.36-1.37-1.01-.06a8.5 8.489 0 0 1-5.18-1.8 5.34 5.34 0 0 1-1.3-1.26c0-.05.34-.28.74-.5a37.572 37.545 0 0 1 2.88-1.629c.03 0 .5.45 1.06.98l1 .97 2.07-.43 2.06-.43 1.47-1.47c.8-.8 1.48-1.5 1.48-1.52 0-.09-.42-1.63-.46-1.7-.04-.06-.2-.03-1.02.18-.53.13-1.2.3-1.45.4l-.48.15-.53.53-.53.53-.93.1-.93.07-.52-.5a2.7 2.7 0 0 1-.96-1.7l-.13-.6.43-.57c.68-.9.68-.9 1.46-1.1.4-.1.65-.2.83-.33.13-.099.65-.579 1.14-1.069l.9-.9-.7-.7-.7-.7-1.95.54c-1.07.3-1.96.53-1.97.53-.03 0-2.23 2.48-2.63 2.97l-.29.35.28 1.03c.16.56.3 1.16.31 1.34l.03.3-.34.23c-.37.23-2.22 1.3-2.84 1.63-.36.2-.37.2-.44.1-.08-.1-.23-.6-.32-1.03-.18-.86-.17-2.75.02-3.73a8.84 8.839 0 0 1 7.9-6.93c.43-.03.77-.08.78-.1.06-.17.5-2.999.47-3.039-.01-.02-.1-.02-.2-.03Zm3.68.67c-.2 0-.3.1-.37.38-.06.23-.46 2.42-.46 2.52 0 .04.1.11.22.16a8.51 8.499 0 0 1 2.99 2 8.38 8.379 0 0 1 2.16 3.449 6.9 6.9 0 0 1 .4 2.8c0 1.07 0 1.27-.1 1.73a9.37 9.369 0 0 1-1.76 3.769c-.32.4-.98 1.06-1.37 1.38-.38.32-1.54 1.1-1.7 1.14-.1.03-.1.06-.07.26.03.18.64 2.56.7 2.78l.06.06a12.07 12.058 0 0 0 7.27-9.4c.13-.77.13-2.58 0-3.4a11.96 11.948 0 0 0-5.73-8.578c-.7-.42-2.05-1.06-2.25-1.06Z"/></svg><span data-l="en">Download on Modrinth</span><span data-l="ja">Modrinth でダウンロード</span></a>
+  </div>
+  <div class="dl-thanks world-thanks" hidden>
+    <div class="kofi-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg><span>Ko-fi</span></div>
+    <h2><span data-l="en">Thank you for downloading!</span><span data-l="ja">ダウンロードありがとう！</span></h2>
+    <p class="thanks-text" id="dl-thanks-file"><span data-l="en">Your download has started.</span><span data-l="ja">ダウンロードが始まりました。</span></p>
+    <p class="thanks-text" id="dl-thanks-via"><span data-l="en">The <b></b> page has opened in a new tab. Download KurumaMod there.</span><span data-l="ja"><b></b> のページを新しいタブで開きました。そちらでダウンロードしてください。</span></p>
+    <p class="thanks-text"><span data-l="en">KurumaMod is free, and it stays free. If you like it, would you support development with a small tip on Ko-fi? It is entirely optional.</span><span data-l="ja">KurumaMod は無料で、これからも無料です。気に入ってもらえたら、Ko-fi で開発を支援しませんか。支援は任意です。</span></p>
+    <a class="btn" href="https://ko-fi.com/jdmmc" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg><span data-l="en">Support on Ko-fi</span><span data-l="ja">Ko-fi で支援する</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    <a class="btn outline" href="https://discord.gg/q3YNqaveRd" target="_blank" rel="noopener"><span data-l="en">Join the Discord</span><span data-l="ja">Discord に参加する</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    <a class="btn outline" href="play.html"><span data-l="en">Open the player guide</span><span data-l="ja">遊び方を開く</span></a>
+    <p class="need" id="dl-thanks-retry-row"><span data-l="en">Download did not start?</span><span data-l="ja">ダウンロードが始まらないときは</span><br><a id="dl-thanks-retry" href="download.html#download" download data-table></a></p>
+  </div>
+</dialog>
+<footer>
+  <div class="wrap">
+    <a class="wordmark" href="index.html">KURUMA</a>
+    <div class="cols">
+      <div><h4>KurumaMod</h4><ul><li><a href="index.html"><span data-l="en">Home</span><span data-l="ja">トップ</span></a></li><li><a href="download.html"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></a></li><li><a href="play.html"><span data-l="en">Player Guide</span><span data-l="ja">プレイヤーガイド</span></a></li></ul></div>
+      <div><h4><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></h4><ul><li><a href="guide.html"><span data-l="en">Overview</span><span data-l="ja">はじめに</span></a></li><li><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a></li><li><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a></li><li><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a></li><li><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a></li><li><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a></li><li><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></li></ul></div>
+      <div><h4><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></h4><ul><li><a href="download.html"><span data-l="en">KurumaMod jars</span><span data-l="ja">KurumaMod の jar</span></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kuruma" target="_blank" rel="noopener">CurseForge<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://modrinth.com/mod/kuruma" target="_blank" rel="noopener">Modrinth<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumabasiccarpack" target="_blank" rel="noopener">Basic Car Pack<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumaexamplecarpack" target="_blank" rel="noopener">Example Car Pack<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="worlds.html"><span data-l="en">Worlds</span><span data-l="ja">配布ワールド</span></a></li></ul></div>
+      <div><h4><span data-l="en">Community</span><span data-l="ja">コミュニティ</span></h4><ul><li><a href="https://discord.gg/q3YNqaveRd" target="_blank" rel="noopener">Discord<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://x.com/kurumamod" target="_blank" rel="noopener">X @kurumamod<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://ko-fi.com/jdmmc" target="_blank" rel="noopener"><span data-l="en">Support on Ko-fi</span><span data-l="ja">Ko-fi で支援する</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li></ul></div>
+    </div>
+    <div class="legal">
+      <p><span data-l="en">KurumaMod is a free Minecraft mod licensed under GPL-3.0-only. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span><span data-l="ja">KurumaMod は GPL-3.0-only の無料の Minecraft MOD です。Minecraft 公式の製品ではなく、Mojang・Microsoft の承認を受けたものでも、関係するものでもありません。</span></p>
+      <p><span data-l="en">Car names refer to the in-game models. This site is not affiliated with any car manufacturer.</span><span data-l="ja">車名はゲーム内の車種名です。このサイトは自動車メーカーとは関係ありません。</span></p>
+    </div>
+  </div>
+</footer>
+<script src="site.js?v=182497fb"></script>
+</body>
+</html>
