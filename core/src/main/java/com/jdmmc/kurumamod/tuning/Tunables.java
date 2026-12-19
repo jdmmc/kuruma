@@ -3,6 +3,7 @@ package com.jdmmc.kurumamod.tuning;
 import com.jdmmc.kurumamod.config.SpeedUnit;
 import org.jetbrains.annotations.Nullable;
 import com.jdmmc.kurumamod.physics.CarSpec;
+import com.jdmmc.kurumamod.physics.GearSpacing;
 import com.jdmmc.kurumamod.physics.Wheel;
 
 import java.util.ArrayList;
@@ -245,6 +246,10 @@ public final class Tunables {
                             .detail(Tunables::peakPower),
                     TunableParameter.linear("peak_torque_rpm", 1500, 8000, "%.0f",
                             CarSpec::peakTorqueRpm, CarSpec.Builder::peakTorqueRpm),
+                    // 最大トルクを保つ幅。0 なら台地なし（放物線 1 本）で、書いていないデータもそう読む
+                    TunableParameter.linear("torque_plateau", 0, 5000, "%.0f",
+                                    CarSpec::torquePlateau, CarSpec.Builder::torquePlateau)
+                            .detail(Tunables::plateauEnd),
                     // 形は 2 つの回転数で決める（諸元表と同じ書き方）。落ち方はその比から決まる
                     TunableParameter.linear("peak_power_rpm", 2500, 12000, "%.0f",
                                     CarSpec::peakPowerRpm, CarSpec.Builder::peakPowerRpm)
@@ -383,6 +388,14 @@ public final class Tunables {
                                     CarSpec::tractionControl, CarSpec.Builder::tractionControl)
                             .detail(spec -> spec.tractionControl() <= 0.0 ? "OFF" : "ON"))));
 
+    /**
+     * 調整画面に出さない項目。保存・同期・プリセット・カーパックは {@link #ALL} を通るので、ここに置けば全部に乗る。
+     *
+     * <p>あいだの段の割り付け（{@code gear_spacing_2} 〜 {@code gear_spacing_7}）。車種の {@code gear_ratios} から
+     * 作られ、手では書かない。</p>
+     */
+    public static final List<TunableParameter> HIDDEN = hidden();
+
     /** 全項目を並べたもの。パケットはこの順で送る。 */
     public static final List<TunableParameter> ALL = flatten();
 
@@ -418,7 +431,23 @@ public final class Tunables {
         for (Group group : GROUPS) {
             all.addAll(group.parameters());
         }
+        all.addAll(HIDDEN);
         return List.copyOf(all);
+    }
+
+    private static List<TunableParameter> hidden() {
+        List<TunableParameter> all = new ArrayList<>();
+        for (int g = GearSpacing.FIRST_GEAR; g <= GearSpacing.LAST_GEAR; g++) {
+            int gear = g;
+            all.add(TunableParameter.linear(gearSpacingName(gear), 0.0, 1.0, "%.3f",
+                    spec -> spec.gearSpacing().at(gear), (builder, value) -> builder.gearSpacing(gear, value)));
+        }
+        return List.copyOf(all);
+    }
+
+    /** あいだの段の割り付けの項目名。 */
+    public static String gearSpacingName(int gear) {
+        return "gear_spacing_" + gear;
     }
 
     /** 最高出力。トルクの数字だけでは速さが読めないので併記する。 */
@@ -436,6 +465,9 @@ public final class Tunables {
      * <b>曲線の形をどちらも書いていなければ換算しない</b>——一部の項目だけを書いたプリセット（{@code dirt.json}）は
      * 乗っている車の諸元へ重ねるので、ここで換算すると、その車の最高出力回転数を古い式で上書きしてしまう。</p>
      *
+     * <p>最大トルクを保つ幅（{@code torque_plateau}）は後から足した。書かれておらず、曲線の形
+     * （2 つの回転数か落ち方）が書かれていれば 0（台地なし）で読む。</p>
+     *
      * <p>駆動方式と 4WD の前後トルク配分は、かつて {@code drive_bias}（後輪配分）1 本で持っていた。
      * {@code drive_layout} が書かれていなければそこから読む。</p>
      *
@@ -452,6 +484,20 @@ public final class Tunables {
             Double falloff = stored.apply("torque_falloff");
             double shape = falloff != null ? falloff : CarSpec.LEGACY_TORQUE_FALLOFF;
             builder.peakPowerRpm(CarSpec.peakPowerRpmFor(spec.peakTorqueRpm(), shape));
+        }
+        // 台地（torque_plateau）を足す前のデータは、曲線の形を書いていれば台地なしで読む。
+        // プリセットは乗っている車へ重ねるので、そのままだと台地のある車の幅を拾って、保存したときと違う曲線になる。
+        // 形をどれも書いていないプリセットは、その車の曲線をそのまま使うので触らない
+        if (stored.apply("torque_plateau") == null
+                && (stored.apply("peak_torque_rpm") != null || stored.apply("peak_power_rpm") != null
+                || stored.apply("torque_falloff") != null)) {
+            builder.torquePlateau(0.0);
+        }
+        // あいだの段の割り付けを足す前のデータは、変速機を書いていれば等比で読む（台地と同じ理由）
+        if (stored.apply(gearSpacingName(GearSpacing.FIRST_GEAR)) == null
+                && (stored.apply("gear_count") != null || stored.apply("first_gear") != null
+                || stored.apply("top_gear") != null)) {
+            builder.gearSpacing(GearSpacing.NONE);
         }
         // 駆動方式と 4WD の配分は、かつて drive_bias 1 本（後輪配分）で持っていた。
         // 0 なら FF、1 なら FR、間なら 4WD＋その配分として読む（配分は今のスライダーの範囲へ丸める）
@@ -526,7 +572,15 @@ public final class Tunables {
         return detail("peak_power",
                 String.format("%.0f", peak[1] / 735.5),
                 String.format("%.0f", peak[0]),
-                String.format("%.2f", spec.torqueFalloff()));
+                String.format("%.2f", spec.highTorqueFalloff()));
+    }
+
+    /** 台地がどの回転数まで続くか。幅だけでは終わりが読めず、最高出力回転数と比べられない。 */
+    private static Object plateauEnd(CarSpec spec) {
+        if (spec.torquePlateau() <= 0.0) {
+            return detail("torque_plateau_none");
+        }
+        return detail("torque_plateau", String.format("%.0f", spec.torquePlateauEndRpm()));
     }
 
     /**

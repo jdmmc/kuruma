@@ -5681,6 +5681,7 @@ Changes apply to your client only, until you close the game.</p>
 <tr><th>名前</th><th>調整画面での名前</th><th>単位</th><th>既定</th><th>範囲</th></tr>
 <tr><td><code>peak_torque</code></td><td>最大トルク</td><td>N·m</td><td>350</td><td>60 – 700</td></tr>
 <tr><td><code>peak_torque_rpm</code></td><td>最大トルク回転数</td><td>rpm</td><td>4200</td><td>1500 – 8000</td></tr>
+<tr><td><code>torque_plateau</code></td><td>トルクを保つ幅</td><td>rpm</td><td>0（台地なし）</td><td>0 – 5000</td></tr>
 <tr><td><code>peak_power_rpm</code></td><td>最高出力回転数</td><td>rpm</td><td>最大トルク回転数の 1.59 倍（6676.4）</td><td>2500 – 12000</td></tr>
 <tr><td><code>idle_rpm</code></td><td>アイドル回転数</td><td>rpm</td><td>800</td><td>500 – 2000</td></tr>
 <tr><td><code>redline_rpm</code></td><td>レブリミット</td><td>rpm</td><td>7000</td><td>4000 – 12000</td></tr>
@@ -5698,6 +5699,9 @@ Changes apply to your client only, until you close the game.</p>
 <tr><td><code>manual_transmission</code></td><td>変速</td><td>0 = AT・1 = MT</td><td>0</td><td>0 – 1</td></tr>
 <tr><td><code>rev_match</code></td><td>回転合わせ</td><td>0 = 切・1 = 入（MT のシフトダウンで回転を合わせる。AT は常に入）</td><td>1</td><td>0 – 1</td></tr>
 </table>
+<p class="ja">段ごとのギア比を実車どおりにしたいときだけ、<code>gear_ratios</code> に 1 速から最高段までの比を並べて書きます（3〜8 段）。書かなければ、あいだの段は 1 速と最高段のあいだに等間隔（等比）で割り付けられます。書いたときは段数・1 速・最高段もここから決まるので、<code>gear_count</code>・<code>first_gear</code>・<code>top_gear</code> は書きません。</p>
+<pre class="ja"><code>"gear_ratios": [3.626, 2.200, 1.541, 1.213, 1.000, 0.767]</code></pre>
+<p class="ja">調整画面で 1 速か最高段のギア比を動かすと、あいだの段は並びの形を保ったまま一緒に動きます。段数を変えると等間隔に戻ります。</p>
 <h4 class="ja">駆動系・デフ</h4>
 <table class="ja">
 <tr><th>名前</th><th>調整画面での名前</th><th>単位</th><th>既定</th><th>範囲</th></tr>
@@ -5803,6 +5807,7 @@ Changes apply to your client only, until you close the game.</p>
 <tr><th>Name</th><th>On the tuning screen</th><th>Unit</th><th>Default</th><th>Range</th></tr>
 <tr><td><code>peak_torque</code></td><td>Peak torque</td><td>N·m</td><td>350</td><td>60 – 700</td></tr>
 <tr><td><code>peak_torque_rpm</code></td><td>Peak torque rpm</td><td>rpm</td><td>4200</td><td>1500 – 8000</td></tr>
+<tr><td><code>torque_plateau</code></td><td>Torque plateau</td><td>rpm</td><td>0 (no plateau)</td><td>0 – 5000</td></tr>
 <tr><td><code>peak_power_rpm</code></td><td>Peak power rpm</td><td>rpm</td><td>1.59 × peak torque rpm (6676.4)</td><td>2500 – 12000</td></tr>
 <tr><td><code>idle_rpm</code></td><td>Idle rpm</td><td>rpm</td><td>800</td><td>500 – 2000</td></tr>
 <tr><td><code>redline_rpm</code></td><td>Redline</td><td>rpm</td><td>7000</td><td>4000 – 12000</td></tr>
@@ -5820,6 +5825,9 @@ Changes apply to your client only, until you close the game.</p>
 <tr><td><code>manual_transmission</code></td><td>Transmission</td><td>0 = AT, 1 = MT</td><td>0</td><td>0 – 1</td></tr>
 <tr><td><code>rev_match</code></td><td>Rev matching</td><td>0 = off, 1 = on (matches revs on MT downshifts; always on for AT)</td><td>1</td><td>0 – 1</td></tr>
 </table>
+<p class="en">To copy a real car's gearbox, list every ratio from 1st to top gear in <code>gear_ratios</code> (3 to 8 gears). Without it, the gears between 1st and top are spaced evenly (a geometric progression). When you write it, the gear count, 1st and top gear come from the list, so leave out <code>gear_count</code>, <code>first_gear</code> and <code>top_gear</code>.</p>
+<pre class="en"><code>"gear_ratios": [3.626, 2.200, 1.541, 1.213, 1.000, 0.767]</code></pre>
+<p class="en">Moving the 1st or top gear ratio on the tuning screen moves the gears between them along with it and keeps their spacing. Changing the gear count goes back to even spacing.</p>
 <h4 class="en">Driveline & Differential</h4>
 <table class="en">
 <tr><th>Name</th><th>On the tuning screen</th><th>Unit</th><th>Default</th><th>Range</th></tr>

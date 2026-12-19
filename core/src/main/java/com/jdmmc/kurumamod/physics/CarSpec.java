@@ -83,6 +83,7 @@ package com.jdmmc.kurumamod.physics;
  * @param peakTorque           最大トルク [N*m]
  * @param peakTorqueRpm        最大トルクが出る回転数 [rpm]
  * @param peakPowerRpm         最高出力が出る回転数 [rpm]。最大トルク回転数との比でトルク曲線の形が決まる
+ * @param torquePlateau        最大トルクを保つ幅 [rpm]。最大トルク回転数からこの幅だけ平らに続く。0 で台地なし（放物線 1 本）
  * @param idleRpm              アイドル回転数 [rpm]。停止中でもここまでは回っている
  * @param redlineRpm           レブリミット [rpm]
  * @param engineBrakeTorque    アクセルを戻したときのエンジンブレーキ（レブリミット時） [N*m]
@@ -157,6 +158,7 @@ public record CarSpec(
         double peakTorque,
         double peakTorqueRpm,
         double peakPowerRpm,
+        double torquePlateau,
         double idleRpm,
         double redlineRpm,
         double engineBrakeTorque,
@@ -184,7 +186,9 @@ public record CarSpec(
         // タイヤ。ターボと同じく部品から来る。既定はノーマル（すべて 1 倍）
         Tire tire,
         // 空力部品が足すダウンフォース。ターボと同じく部品から来る。既定は無し
-        PartAero partAero) {
+        PartAero partAero,
+        // あいだの段の割り付け。既定は無し（等比）。車種の gear_ratios から来て、調整画面には出ない
+        GearSpacing gearSpacing) {
 
     /**
      * 基準の摩擦係数。<b>調整画面の「グリップ」1.00 がこの値</b>で、既定の車もここに置いてある。
@@ -279,6 +283,13 @@ public record CarSpec(
     private static final double MIN_TORQUE_FALLOFF = 0.1;
     private static final double MAX_TORQUE_FALLOFF = 0.9;
 
+    /**
+     * 台地がある車の、高回転側の落ち方の上限。{@link #MAX_TORQUE_FALLOFF} はアイドルのトルクを守るための
+     * 上限で、台地の先（高回転側）には要らない。そのまま掛けると、台地の終わりと最高出力回転数が近い車
+     * （ターボ車はたいていそう）で出力の山が設定より上へずれる。20 は比 1.024 にあたる。
+     */
+    private static final double MAX_PLATEAU_FALLOFF = 20.0;
+
     /** シフトダウン回転数は「シフトアップ後に落ちる回転数」の何割か。1 を超えるとハンチングする。 */
     private static final double DOWNSHIFT_FRACTION = 0.60;
 
@@ -366,7 +377,8 @@ public record CarSpec(
         if (gears == 1 || gear >= gears) {
             return gear >= gears ? topGearRatio : firstGearRatio;
         }
-        double step = (double) (gear - 1) / (gears - 1);
+        // 割り付けがあれば、その段の位置に置く。1 速と最高段を動かしても形を保って伸び縮みする
+        double step = gearSpacing.matches(gears) ? gearSpacing.at(gear) : (double) (gear - 1) / (gears - 1);
         return firstGearRatio * Math.pow(topGearRatio / firstGearRatio, step);
     }
 
@@ -380,10 +392,47 @@ public record CarSpec(
      *
      * <p>最大トルク回転数を頂点にした放物線。3 つの諸元だけで
      * 「低回転は細く、高回転で頭打ち」という形を作れる。</p>
+     *
+     * <p>{@link #torquePlateau} があれば、最大トルク回転数からその幅だけ最大トルクを保ち、台地の終わりを
+     * 頂点にした放物線で落とす（過給圧を一定に抑えたターボの形。放物線 1 本では「2 つの回転数が離れているのに
+     * 最高出力までトルクが落ちない」車を作れない）。<b>幅が 0 なら以前とまったく同じ曲線。</b></p>
      */
     public double engineTorque(double rpm) {
-        double offset = (rpm - peakTorqueRpm) / peakTorqueRpm;
-        return Math.max(0.0, peakTorque * (1.0 - torqueFalloff() * offset * offset));
+        double plateauEnd = torquePlateauEndRpm();
+        if (rpm <= peakTorqueRpm || plateauEnd <= peakTorqueRpm) {
+            double offset = (rpm - peakTorqueRpm) / peakTorqueRpm;
+            return Math.max(0.0, peakTorque * (1.0 - torqueFalloff() * offset * offset));
+        }
+        if (rpm <= plateauEnd) {
+            return peakTorque;
+        }
+        double offset = (rpm - plateauEnd) / plateauEnd;
+        return Math.max(0.0, peakTorque * (1.0 - highTorqueFalloff() * offset * offset));
+    }
+
+    /** 最大トルクを保つ区間の終わり [rpm]。台地が無ければ最大トルク回転数そのもの。 */
+    public double torquePlateauEndRpm() {
+        return peakTorqueRpm + Math.max(0.0, torquePlateau);
+    }
+
+    /**
+     * 台地の先（高回転側）の落ち方。<b>最高出力回転数と台地の終わりの比から決まる</b>
+     * （{@link #torqueFalloff()} と同じ式で、基準が最大トルク回転数から台地の終わりへ替わるだけ）。
+     *
+     * <p>台地が無ければ {@link #torqueFalloff()} と同じ値。最高出力回転数が台地の終わり以下なら上限で落とす
+     * （出力は台地の終わりで最大になる）。</p>
+     */
+    public double highTorqueFalloff() {
+        double plateauEnd = torquePlateauEndRpm();
+        if (plateauEnd <= peakTorqueRpm) {
+            return torqueFalloff();
+        }
+        double ratio = peakPowerRpm / plateauEnd;
+        if (ratio <= 1.0) {
+            return MAX_PLATEAU_FALLOFF;
+        }
+        double falloff = 1.0 / ((ratio - 1.0) * (3.0 * ratio - 1.0));
+        return Math.max(MIN_TORQUE_FALLOFF, Math.min(MAX_PLATEAU_FALLOFF, falloff));
     }
 
     /**
@@ -920,7 +969,19 @@ public record CarSpec(
         return FINAL_DRIVE_PER_RADIUS * wheelRadius;
     }
 
-    /** 隣り合う段の比。段を等比で割り付けているので、どの段でも同じ。 */
+    /**
+     * その段から 1 つ上の段への比。等比の車はどの段でも {@link #gearStep()} と同じ。
+     * 割り付けのある車（{@link #gearSpacing}）は段ごとに違う。
+     */
+    public double gearStep(int gear) {
+        int gears = forwardGears();
+        if (gear < 1 || gear >= gears || !gearSpacing.matches(gears)) {
+            return gearStep();
+        }
+        return gearRatio(gear + 1) / gearRatio(gear);
+    }
+
+    /** 隣り合う段の比。等比で割り付けたときの値で、割り付けのある車では段をならした値になる。 */
     public double gearStep() {
         int gears = forwardGears();
         if (gears <= 1) {
@@ -942,11 +1003,19 @@ public record CarSpec(
      * 見つからなければレブの手前（{@link #UPSHIFT_CEILING}）で上げる。</p>
      */
     public double upshiftRpm() {
+        return upshiftRpmFor(gearStep());
+    }
+
+    /** その段から上げる回転数 [rpm]。段の比が段ごとに違う車では、段ごとに上げどきが変わる。 */
+    public double upshiftRpm(int gear) {
+        return upshiftRpmFor(gearStep(gear));
+    }
+
+    private double upshiftRpmFor(double step) {
         double ceiling = redlineRpm * UPSHIFT_CEILING;
         if (forwardGears() <= 1) {
             return ceiling;
         }
-        double step = gearStep();
         double previousRpm = Math.min(peakTorqueRpm, ceiling);
         double previousMargin = upshiftMargin(previousRpm, step);
         for (double rpm = previousRpm + UPSHIFT_SEARCH_STEP; rpm <= ceiling; rpm += UPSHIFT_SEARCH_STEP) {
@@ -977,6 +1046,14 @@ public record CarSpec(
      */
     public double downshiftRpm() {
         return Math.max(idleRpm * 1.3, upshiftRpm() * gearStep() * DOWNSHIFT_FRACTION);
+    }
+
+    /** その段から下げる回転数 [rpm]。<b>1 つ下の段から上げた直後に落ちる回転数</b>より下に置く。 */
+    public double downshiftRpm(int gear) {
+        if (gear <= 1) {
+            return downshiftRpm();
+        }
+        return Math.max(idleRpm * 1.3, upshiftRpm(gear - 1) * gearStep(gear - 1) * DOWNSHIFT_FRACTION);
     }
 
     /**
@@ -1240,6 +1317,7 @@ public record CarSpec(
         private Turbo turbo = Turbo.NONE;
         private PartAero partAero = PartAero.NONE;
         private Tire tire = Tire.NORMAL;
+        private GearSpacing gearSpacing = GearSpacing.NONE;
 
         // 実車の 1.2 倍。Minecraft のプレイヤーはずんぐりしているので、実寸どおり
         // （ホイールベース 2.6m）だと車が小さく見える。tools/blender_gauge.py の
@@ -1343,6 +1421,8 @@ public record CarSpec(
         private double peakTorqueRpm = 4200.0;
         // 最大トルク回転数の 1.59 倍（落ち方 0.45 の放物線）。書かなかったデータもこの比で読む
         private double peakPowerRpm = peakPowerRpmFor(4200.0, LEGACY_TORQUE_FALLOFF);
+        // 台地なし。書かなかったデータは放物線 1 本のまま読む
+        private double torquePlateau = 0.0;
         private double idleRpm = 800.0;
         private double redlineRpm = 7000.0;
         private double engineBrakeTorque = 90.0;
@@ -1392,6 +1472,7 @@ public record CarSpec(
             turbo = spec.turbo;
             partAero = spec.partAero;
             tire = spec.tire;
+            gearSpacing = spec.gearSpacing;
             wheelBase = spec.wheelBase;
             frontTrackWidth = spec.frontTrackWidth;
             rearTrackWidth = spec.rearTrackWidth;
@@ -1441,6 +1522,7 @@ public record CarSpec(
             peakTorque = spec.peakTorque;
             peakTorqueRpm = spec.peakTorqueRpm;
             peakPowerRpm = spec.peakPowerRpm;
+            torquePlateau = spec.torquePlateau;
             idleRpm = spec.idleRpm;
             redlineRpm = spec.redlineRpm;
             engineBrakeTorque = spec.engineBrakeTorque;
@@ -1734,6 +1816,11 @@ public record CarSpec(
             return this;
         }
 
+        public Builder torquePlateau(double value) {
+            torquePlateau = value;
+            return this;
+        }
+
         public Builder idleRpm(double value) {
             idleRpm = value;
             return this;
@@ -1846,6 +1933,17 @@ public record CarSpec(
             return this;
         }
 
+        public Builder gearSpacing(GearSpacing value) {
+            gearSpacing = value == null ? GearSpacing.NONE : value;
+            return this;
+        }
+
+        /** あいだの段 1 つの位置を置く（調整項目として 1 つずつ読み書きするための口）。 */
+        public Builder gearSpacing(int gear, double position) {
+            gearSpacing = gearSpacing.with(gear, position);
+            return this;
+        }
+
         public Builder turbo(Turbo value) {
             turbo = value == null ? Turbo.NONE : value;
             return this;
@@ -1872,14 +1970,14 @@ public record CarSpec(
                     steerGripMargin, visualSlipLimit, rearUnwind,
                     maxSteerAngle, steerRateSeconds, steerReturnSeconds, selfAligning,
                     pedalPressSeconds, pedalReleaseSeconds, handbrakePressSeconds,
-                    peakTorque, peakTorqueRpm, peakPowerRpm, idleRpm, redlineRpm,
+                    peakTorque, peakTorqueRpm, peakPowerRpm, torquePlateau, idleRpm, redlineRpm,
                     engineBrakeTorque, engineInertia,
                     gearCount, firstGearRatio, topGearRatio, drivetrainEfficiency, shiftSeconds,
                     tractionControl, abs,
                     diffPreload, diffLockRatio, diffCoastRatio,
                     centerDiffLock,
                     manualTransmission, revMatch, rollingResistance, dragArea,
-                    frontDownforceArea, rearDownforceArea, turbo, tire, partAero);
+                    frontDownforceArea, rearDownforceArea, turbo, tire, partAero, gearSpacing);
         }
     }
 }

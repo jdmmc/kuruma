@@ -5,6 +5,7 @@ import com.jdmmc.kurumamod.util.GsonHelper;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.jdmmc.kurumamod.physics.CarSpec;
+import com.jdmmc.kurumamod.physics.GearSpacing;
 import com.jdmmc.kurumamod.tuning.CarSpecCodec;
 import com.jdmmc.kurumamod.tuning.TunableParameter;
 import com.jdmmc.kurumamod.tuning.Tunables;
@@ -58,6 +59,9 @@ public final class CarTypeJson {
     /** {@code data/<ns>/cars/} 以下を読む。 */
     public static final String DIRECTORY = "cars";
 
+    /** 段ごとのギア比を書くキー。 */
+    private static final String GEAR_RATIOS = "gear_ratios";
+
     private CarTypeJson() {
     }
 
@@ -94,6 +98,10 @@ public final class CarTypeJson {
             if (key.startsWith("_")) {
                 continue;
             }
+            // 段ごとのギア比は数の並びなので、下でまとめて読む
+            if (key.equals(GEAR_RATIOS)) {
+                continue;
+            }
             // order と default_parts を values と同じ階層に書ける形にしてあるので、値として拾わないよう避ける
             if (values == root && (key.equals("order") || key.equals("default_parts"))) {
                 continue;
@@ -103,8 +111,49 @@ public final class CarTypeJson {
                 parsed.put(key, value);
             }
         }
+        JsonElement ratios = values.has(GEAR_RATIOS) ? values.get(GEAR_RATIOS) : root.get(GEAR_RATIOS);
+        if (ratios != null) {
+            putGearRatios(id, ratios, parsed);
+        }
         CarSpec spec = CarSpecCodec.fromMap(parsed);
         return new CarType(id, spec, order, parseDefaultParts(id, root));
+    }
+
+    /**
+     * 段ごとのギア比（{@code "gear_ratios": [3.626, 2.200, ...]}。1 速から最高段まで）。
+     *
+     * <p><b>書かなければ、あいだの段は 1 速と最高段のあいだを等比で割り付ける</b>（{@code gear_count}・
+     * {@code first_gear}・{@code top_gear}）。実車の比を写したい車だけが書く。書いたら段数・1 速・最高段は
+     * ここから決まり、あいだの段は位置（{@link GearSpacing}）にして持つので、調整画面で 1 速か最高段を
+     * 動かすと形を保ったまま伸び縮みする。段数を変えた車は等比へ戻る。</p>
+     *
+     * <p>読めなければ無視して、ほかの書き方（等比）で読む。</p>
+     */
+    private static void putGearRatios(CarId id, JsonElement element, Map<String, Double> parsed) {
+        double[] ratios;
+        GearSpacing spacing;
+        try {
+            ratios = new double[element.getAsJsonArray().size()];
+            for (int i = 0; i < ratios.length; i++) {
+                ratios[i] = element.getAsJsonArray().get(i).getAsDouble();
+            }
+            spacing = GearSpacing.of(ratios);
+        } catch (RuntimeException e) {
+            LOGGER.warn("車種 {} の {} を読めません（無視して等比で割り付けます）。1 速から最高段まで、3〜8 個の比を大きい順に書いてください: {}",
+                    id, GEAR_RATIOS, e.getMessage());
+            return;
+        }
+        if (parsed.containsKey("gear_count") || parsed.containsKey("first_gear") || parsed.containsKey("top_gear")) {
+            LOGGER.warn("車種 {} は {} を書いているので、gear_count・first_gear・top_gear は使いません", id, GEAR_RATIOS);
+        }
+        Double first = inRange(id, "first_gear", ratios[0]);
+        Double top = inRange(id, "top_gear", ratios[ratios.length - 1]);
+        parsed.put("gear_count", (double) ratios.length);
+        parsed.put("first_gear", first);
+        parsed.put("top_gear", top);
+        for (int gear = GearSpacing.FIRST_GEAR; gear <= GearSpacing.LAST_GEAR; gear++) {
+            parsed.put(Tunables.gearSpacingName(gear), spacing.at(gear));
+        }
     }
 
     /**

@@ -1030,11 +1030,11 @@ public final class CarPhysics {
         }
 
         int gears = spec.forwardGears();
-        if (state.engineRpm > spec.upshiftRpm() && state.gear < gears) {
+        if (state.gear < gears && state.engineRpm > spec.upshiftRpm(state.gear)) {
             state.shiftTimer = spec.shiftSeconds();
             return state.gear + 1;
         }
-        if (state.engineRpm < spec.downshiftRpm() && state.gear > 1) {
+        if (state.gear > 1 && state.engineRpm < spec.downshiftRpm(state.gear)) {
             state.shiftTimer = spec.shiftSeconds();
             return state.gear - 1;
         }
