@@ -35,7 +35,35 @@ public final class CarClientDriver {
         if (event.phase != TickEvent.Phase.START) {
             return;
         }
+        keepFlight();
         CarDriver.tick();
+    }
+
+    private static boolean wasRiding;
+    private static boolean flyingOnBoard;
+
+    /**
+     * 車に乗っている間、飛行の切り替えを元へ戻す。
+     *
+     * <p>クリエイティブではジャンプの 2 度押しで飛行が切り替わり、視野が 1.1 倍になる。車ではジャンプのキーが
+     * サイドブレーキなので、続けて引くたびに画面が伸び縮みした。バニラの判定（{@code LocalPlayer#aiStep}）は
+     * 乗り物に乗っていても働く。切り替わるのはエンティティのティックの中、視野が決まるのは次のティックの頭より後
+     * なので、ティックの頭で戻せば画面には出ない。</p>
+     */
+    private static void keepFlight() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        boolean riding = player != null && player.getVehicle() instanceof CarEntity;
+        if (riding) {
+            var abilities = player.getAbilities();
+            if (!wasRiding || !abilities.mayfly) {
+                // 乗った時点の状態を覚える。飛べなくなった（ゲームモードが変わった）ならそれに従う
+                flyingOnBoard = abilities.flying;
+            } else if (abilities.flying != flyingOnBoard) {
+                abilities.flying = flyingOnBoard;
+                player.onUpdateAbilities();
+            }
+        }
+        wasRiding = riding;
     }
 
     /** いま運転している車。運転していなければ null。 */
