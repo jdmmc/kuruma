@@ -2453,8 +2453,14 @@ public final class CarPhysics {
         return Math.max(min, Math.min(max, angularVelocity));
     }
 
-    /** ピークの何倍まで滑ったところでグリップが落ちきるか。既定のタイヤ（μ1.0）なら横は約 19 度 */
-    private static final double FALLOFF_FULL_OVERSHOOT = 4.0;
+    /**
+     * ピークの何倍まで滑ったところでグリップが落ちきるか。既定のタイヤ（μ1.0）なら縦は滑り率 0.67、横は約 57 度。
+     *
+     * <p>以前は 4 倍（滑り率 0.22・19 度）で、軽く滑っただけで落ちきっていた。実タイヤは少し越えた程度では
+     * 数 % しか落ちず、落ちきるのは大きな空転かロック（滑り率 0.5〜1.0）。12 倍にすると、落ち幅 0.20 で
+     * 滑り率 0.2 が 97%・0.5 が 84%・ロックが 80%、スリップ角 15 度が 98%・30 度が 91% になる。</p>
+     */
+    private static final double FALLOFF_FULL_OVERSHOOT = 12.0;
     /** 接地面の滑り速度がこれに届くまでは落ち込みを弱める [m/s]。止まりかけで正則化された角度に騙されないため */
     private static final double FALLOFF_SLIDE_SPEED = 1.0;
 

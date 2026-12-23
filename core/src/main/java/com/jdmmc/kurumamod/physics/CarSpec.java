@@ -1382,7 +1382,11 @@ public record CarSpec(
         private double driveLayout = 2.0; // 駆動方式。0 で FF、1 で FR、2 で 4WD
         private double torqueSplit = 0.5; // 4WD の後輪配分。0.5 で前後等分
         private double tireFriction = REFERENCE_FRICTION;
-        private double tireFalloff = 0.0;
+        // 滑りきると限界の 9 割。乾いた舗装でロックさせたタイヤは限界の 75〜85% なので、現実よりは甘い。
+        // 0.20 にすると現実に近いが、サイドブレーキで振り出したあとの振り返しが大きくなり、落ち着かなかった
+        // （乗って確かめて 0.10 にした。0 だった頃はロックしても ABS と同じ距離で止まれた）。
+        // 落ち方は CarPhysics#slideGripFactor
+        private double tireFalloff = 0.10;
         private double tireLoadSensitivity = 0.15; // 0.30 では四駆の制動＋フルロックがスピンする
         // 前輪のスリップ角の上限（ピークの角度）に掛ける倍率。1.0 は「前輪がピークの横力を
         // 出すところまでしか切らせない」で、教科書どおりの位置。測るのは前軸の進行方向からなので、
