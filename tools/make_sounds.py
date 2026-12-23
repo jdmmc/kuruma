@@ -14,6 +14,7 @@
 - turbo.ogg       … ターボの過給音（ヒュイーン）。鋭い共鳴の笛の音
 - blowoff.ogg     … ブローオフバルブ（プシュッ）。sample/blowoff.mp3（生成 AI）から取り込む。
                     合成版（blowoff()）は候補として残してある
+- horn.ogg        … クラクション（プッ）。高低 2 つのホーンを合成して重ねる
 
 Minecraft の制約に合わせて **48kHz モノラルの OGG Vorbis** で書く
 （ステレオだと 3D 定位が掛からない）。
@@ -672,6 +673,55 @@ def blowoff(name="blowoff.ogg", seconds=0.9, seed=43, peak=0.85):
     return seconds
 
 
+#: クラクションの耳で感じる大きさ。<b>車の音の中でいちばん大きい</b>（スキール音が 0.2 前後）。
+#: 人に気づかせるための音なので、排気音やスキールに埋もれてはいけない
+HORN_LOUDNESS = 0.22
+
+
+def horn(name="horn.ogg", seconds=0.55, low=410.0, high=510.0, seed=47, peak=0.92):
+    """クラクション（プッ）。鳴らした瞬間に 1 回。
+
+    乗用車のホーンは<b>高低 2 つの渦巻きホーンを同時に鳴らす</b>（日本車は低 400Hz・高 500Hz 前後。
+    長 3 度ほど離してあり、1 つだけだと原付のような「ビー」になる）。電磁石で叩かれる振動板の音なので
+    正弦波からは遠く、倍音がびっしり並ぶ:
+
+    - 基音の整数倍を 12kHz まで並べ、<b>2〜3.5kHz を持ち上げる</b>（渦巻きの管の響き。耳のいちばん敏感な帯で、
+      ホーンが遠くまで通るのはここが強いから）。6kHz より上は落とす
+    - 振動板が接点に当たる歪みを tanh で作る。ホーンごとに掛けてから足す（別々の 2 つが鳴っているので）
+    - 鳴り始めの 10ms ほどは音程が 3% 低い（振動板が動き出すまで）。無いと電子ブザーの「ピ」になる
+    - 音程をごくわずかに揺らす（±0.2%・6Hz 前後。2 つで違う速さ）。揃いすぎるとオルガンになる
+    - 立ち上がり 8ms、終わりは 70ms かけて 0 へ（ボタンを離すと振動板はすぐ止まる）
+    """
+    rng = np.random.default_rng(seed)
+    n = int(SR * seconds)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for base, amp, wobble in ((low, 1.0, 5.3), (high, 0.9, 6.7)):
+        freq = base * (1 - 0.03 * np.exp(-t / 0.012))
+        freq *= 1 + 0.002 * np.sin(2 * np.pi * wobble * t + rng.uniform(0, 2 * np.pi))
+        phase = 2 * np.pi * np.cumsum(freq) / SR
+        voice = np.zeros(n)
+        for k in range(1, int(12000 / base) + 1):
+            f = k * base
+            # 管の響き（2.8kHz を中心に 0.7 オクターブ）と、上の落ち方
+            formant = 1 + 3.0 * np.exp(-(np.log2(f / 2800.0) ** 2) / (2 * 0.7 ** 2))
+            gain = k ** -0.7 * formant / (1 + (f / 6000.0) ** 2)
+            voice += gain * np.sin(k * phase + rng.uniform(0, 2 * np.pi))
+        voice = np.tanh(1.8 * voice / np.max(np.abs(voice)))
+        out += amp * voice
+    attack = np.minimum(t / 0.008, 1.0)
+    tail = int(SR * 0.07)
+    release = np.ones(n)
+    release[-tail:] = 0.5 * (1 + np.cos(np.linspace(0.0, np.pi, tail)))
+    out *= attack * release
+    out *= HORN_LOUDNESS / loudness(out)
+    ceiling = np.max(np.abs(out))
+    if ceiling > peak:
+        out *= peak / ceiling
+    write_ogg(name, out)
+    return seconds
+
+
 if __name__ == "__main__":
     # 外で作った素材を取り込むとき:
     #   python tools/make_sounds.py import sample/gravel_scrub.mp3 gravel_scrub.ogg
@@ -684,6 +734,11 @@ if __name__ == "__main__":
         # ブローオフは素材から（生成 AI で作ったもの）。合成版は blowoff() に残してある
         print("blowoff.ogg      from %.2fs to %.2fs (%.2fs)" % import_oneshot(SAMPLE + "blowoff.mp3", "blowoff.ogg"))
         sys.exit(0)
+    # クラクションだけ作る:
+    #   python tools/make_sounds.py horn
+    if len(sys.argv) > 1 and sys.argv[1] == "horn":
+        print("horn.ogg         %.2fs" % horn())
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "road":
         print("roadnoise.ogg    %.2fs" % roadnoise())
         print("wind.ogg         %.2fs" % wind())
@@ -694,6 +749,7 @@ if __name__ == "__main__":
         sys.exit(0)
 
     print("crash.ogg        %.2fs" % crash())
+    print("horn.ogg         %.2fs" % horn())
     print("roadnoise.ogg    %.2fs" % roadnoise())
     print("wind.ogg         %.2fs" % wind())
     print("exhaust_high.ogg %.2fs" % exhaust_high())

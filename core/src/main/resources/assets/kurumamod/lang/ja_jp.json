@@ -1192,5 +1192,15 @@
   "screen.kurumamod.menu.minimap.edit": "位置と大きさ",
   "screen.kurumamod.menu.minimap.edit_open": "動かす",
   "screen.kurumamod.minimap_edit.title": "ミニマップの位置と大きさ",
-  "screen.kurumamod.minimap_edit.hint": "つかんで移動  右下の角かホイールで大きさ"
+  "screen.kurumamod.minimap_edit.hint": "つかんで移動  右下の角かホイールで大きさ",
+  "key.kurumamod.clutch": "クラッチ（押している間だけ切る）",
+  "help.kurumamod.actions": "アクション（降りる・ライトなど）",
+  "action.kurumamod.horn": "クラクション",
+  "action.kurumamod.race": "レース",
+  "subtitles.kurumamod.car_horn": "クラクション",
+  "screen.kurumamod.actions.title": "アクション",
+  "screen.kurumamod.actions.hint_hold": "向けて離すと実行",
+  "screen.kurumamod.actions.hint_click": "クリックで実行",
+  "screen.kurumamod.actions.driver_only": "運転席でのみ使えます",
+  "screen.kurumamod.actions.page": "%s / %s（ホイールで送る）"
 }

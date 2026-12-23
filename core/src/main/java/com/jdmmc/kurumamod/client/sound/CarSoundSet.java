@@ -111,6 +111,8 @@ public record CarSoundSet(Map<String, CarId> overrides, Map<String, Tuning> tuni
     public static final String TURBO = "turbo";
     /** ブローオフバルブの音（1 回だけ鳴る）。 */
     public static final String BLOWOFF = "blowoff";
+    /** クラクション（1 回だけ鳴る）。 */
+    public static final String HORN = "horn";
 
     /**
      * 書ける名前の一覧。ループ音は {@link CarSound.Role} の名前の小文字、
@@ -118,7 +120,7 @@ public record CarSoundSet(Map<String, CarId> overrides, Map<String, Tuning> tuni
      */
     public static final Set<String> KEYS = Set.of(
             ENGINE, EXHAUST, EXHAUST_HIGH, "road", "wind", "slip", "slip_chatter", "gravel", "sand",
-            TURBO, SHIFT, CRASH, BLOWOFF);
+            TURBO, SHIFT, CRASH, BLOWOFF, HORN);
 
     /** 書かなかったときの高さを引き継ぐ相手。同じ音の 2 本なので揃える。 */
     private static final Map<String, String> TUNING_PARENT = Map.of(

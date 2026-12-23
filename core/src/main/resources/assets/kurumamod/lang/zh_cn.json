@@ -1179,5 +1179,15 @@
   "screen.kurumamod.seat.plate.auto": "根据车身形状自动放置。粘贴 JSON 即可固定。",
   "screen.kurumamod.seat.section.plate_front": "前车牌",
   "screen.kurumamod.seat.section.plate_rear": "后车牌",
-  "screen.kurumamod.seat.plate.mount": "位置"
+  "screen.kurumamod.seat.plate.mount": "位置",
+  "key.kurumamod.clutch": "离合器（按住分离）",
+  "help.kurumamod.actions": "动作（下车、车灯等）",
+  "action.kurumamod.horn": "喇叭",
+  "action.kurumamod.race": "比赛",
+  "subtitles.kurumamod.car_horn": "汽车鸣笛",
+  "screen.kurumamod.actions.title": "动作",
+  "screen.kurumamod.actions.hint_hold": "指向后松开执行",
+  "screen.kurumamod.actions.hint_click": "点击执行",
+  "screen.kurumamod.actions.driver_only": "仅驾驶员可用",
+  "screen.kurumamod.actions.page": "%s / %s（滚轮翻页）"
 }

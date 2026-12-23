@@ -125,6 +125,13 @@ public final class McUiGraphics extends UiGraphics {
     }
 
     @Override
+    public void blit(CarId texture, int x, int y, int width, int height, float u, float v,
+                     int uWidth, int vHeight, int textureWidth, int textureHeight, int color) {
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, McIds.mc(texture), x, y, u, v,
+                width, height, uWidth, vHeight, textureWidth, textureHeight, color);
+    }
+
+    @Override
     public void renderTooltip(UiFont font, List<RaceText> lines, int mouseX, int mouseY) {
         graphics.setTooltipForNextFrame(McUiFont.font(),
                 lines.stream().map(line -> RaceTexts.of(line).getVisualOrderText()).toList(), mouseX, mouseY);

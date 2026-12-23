@@ -79,6 +79,12 @@ public final class CarCore {
     public static final int LIGHT_HEAD = 1;
     /** ブレーキランプ点灯。 */
     public static final int LIGHT_BRAKE = 2;
+    /**
+     * クラクションを鳴らしている。<b>灯火ではないが、同じビットの詰め合わせに載せて配る</b>
+     * （運転者が決めて周りへ配る 1 ビットの状態、という点で灯火と同じ。専用のパケットを足さずに済む）。
+     * 受け取った側は、立った瞬間に手元で音を鳴らす（版の {@code CarHorn}）。
+     */
+    public static final int LIGHT_HORN = 4;
     /** これ以上踏んでいればブレーキランプを点ける。 */
     private static final double BRAKE_LIGHT_THRESHOLD = 0.05;
 
@@ -103,6 +109,8 @@ public final class CarCore {
      * <b>降りるとライトが消える</b>。保存もするので、点けたまま置いた車はリログしても点いている。</p>
      */
     private boolean headlightsOn;
+    /** クラクションを鳴らしているか（運転クライアントだけが立てる。保存しない）。 */
+    private boolean hornOn;
 
     /** 1 ティック = 50ms は粗いので、物理はこの回数に分割して解く */
     private static final int PHYSICS_SUBSTEPS = 4;
@@ -824,7 +832,20 @@ public final class CarCore {
         if (state.brake > BRAKE_LIGHT_THRESHOLD) {
             lights |= LIGHT_BRAKE;
         }
+        if (hornOn) {
+            lights |= LIGHT_HORN;
+        }
         return (byte) lights;
+    }
+
+    /** クラクションを鳴らしているか。運転クライアントから呼ぶ（{@code CarDriver#honk}）。 */
+    public void setHorn(boolean on) {
+        hornOn = on;
+    }
+
+    /** クラクションが鳴っているか（音を鳴らす側が、立った瞬間を拾う）。 */
+    public boolean isHornOn() {
+        return (getRenderLights() & LIGHT_HORN) != 0;
     }
 
     /**

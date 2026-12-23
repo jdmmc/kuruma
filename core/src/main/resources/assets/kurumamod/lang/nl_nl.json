@@ -1179,5 +1179,15 @@
   "screen.kurumamod.seat.plate.auto": "Automatisch geplaatst op basis van de carrosserie. Plak de JSON om het vast te leggen.",
   "screen.kurumamod.seat.section.plate_front": "Kenteken voor",
   "screen.kurumamod.seat.section.plate_rear": "Kenteken achter",
-  "screen.kurumamod.seat.plate.mount": "Positie"
+  "screen.kurumamod.seat.plate.mount": "Positie",
+  "key.kurumamod.clutch": "Koppeling (ingedrukt houden)",
+  "help.kurumamod.actions": "Acties (uitstappen, lichten…)",
+  "action.kurumamod.horn": "Claxon",
+  "action.kurumamod.race": "Race",
+  "subtitles.kurumamod.car_horn": "Auto toetert",
+  "screen.kurumamod.actions.title": "Acties",
+  "screen.kurumamod.actions.hint_hold": "Wijs en laat los",
+  "screen.kurumamod.actions.hint_click": "Klik om uit te voeren",
+  "screen.kurumamod.actions.driver_only": "Alleen voor de bestuurder",
+  "screen.kurumamod.actions.page": "%s / %s (scrollen)"
 }

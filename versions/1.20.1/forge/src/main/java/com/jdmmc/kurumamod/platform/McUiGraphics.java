@@ -104,6 +104,16 @@ public final class McUiGraphics extends UiGraphics {
     }
 
     @Override
+    public void blit(CarId texture, int x, int y, int width, int height, float u, float v,
+                     int uWidth, int vHeight, int textureWidth, int textureHeight, int color) {
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        graphics.setColor((color >> 16 & 0xFF) / 255.0F, (color >> 8 & 0xFF) / 255.0F, (color & 0xFF) / 255.0F,
+                (color >>> 24) / 255.0F);
+        graphics.blit(McIds.mc(texture), x, y, width, height, u, v, uWidth, vHeight, textureWidth, textureHeight);
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    @Override
     public void renderTooltip(UiFont font, List<RaceText> lines, int mouseX, int mouseY) {
         graphics.renderTooltip(McUiFont.font(),
                 lines.stream().map(line -> RaceTexts.of(line).getVisualOrderText()).toList(), mouseX, mouseY);

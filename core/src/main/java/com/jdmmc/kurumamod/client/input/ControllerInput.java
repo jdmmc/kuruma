@@ -1010,15 +1010,26 @@ public final class ControllerInput {
      * クラッチペダルの踏み込み量 0..1（1 で切れきる）。
      *
      * <p>割り当てていないか、割り当てた機器がつながっていなければ {@link CarInput#NO_CLUTCH}（クラッチは自動）。
+     * <b>ゲームパッドの組に割り当てたクラッチは、押している間だけ返す</b>（離していれば {@code NO_CLUTCH}）。
+     * ハンコンのペダルは踏んでいなくても 0 を返し、自動の切り（サイド・止まりかけ）を止めるが、パッドの人は
+     * 自動のまま、切りたいときだけボタンで切る。
      * H シフターの段と同じく、{@code DriverInput} がキーボードの入力にも載せる——ペダルから足を離しただけで
      * キーボードの入力へ切り替わり、クラッチが自動へ戻ってしまわないように。</p>
      */
     public static double clutchPedal() {
-        ControllerBinding clutch = sharedBinding(ControllerAction.CLUTCH);
-        if (!isEnabled() || padOf(clutch) == null) {
+        if (!isEnabled()) {
             return CarInput.NO_CLUTCH;
         }
-        return Math.min(1.0, Math.abs(read(clutch)));
+        ControllerBinding wheel = binding(Setup.WHEEL, ControllerAction.CLUTCH);
+        if (padOf(wheel) != null) {
+            return Math.min(1.0, Math.abs(read(wheel)));
+        }
+        ControllerBinding pad = binding(Setup.PAD, ControllerAction.CLUTCH);
+        if (padOf(pad) == null) {
+            return CarInput.NO_CLUTCH;
+        }
+        double pressed = Math.min(1.0, Math.abs(read(pad)));
+        return pressed > CarInput.AXIS_THRESHOLD ? pressed : CarInput.NO_CLUTCH;
     }
 
     /** 押した瞬間だけ true。変速に使う。 */

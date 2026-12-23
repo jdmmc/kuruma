@@ -830,5 +830,16 @@
         "attenuation_distance": 48
       }
     ]
+  },
+  "car_horn": {
+    "category": "neutral",
+    "subtitle": "subtitles.kurumamod.car_horn",
+    "sounds": [
+      {
+        "name": "kurumamod:horn",
+        "stream": false,
+        "attenuation_distance": 64
+      }
+    ]
   }
 }

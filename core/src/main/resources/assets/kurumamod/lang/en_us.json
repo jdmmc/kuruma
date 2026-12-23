@@ -1192,5 +1192,15 @@
   "screen.kurumamod.menu.minimap.edit": "Position and size",
   "screen.kurumamod.menu.minimap.edit_open": "Move",
   "screen.kurumamod.minimap_edit.title": "Minimap position and size",
-  "screen.kurumamod.minimap_edit.hint": "Drag to move  Drag the corner or scroll to resize"
+  "screen.kurumamod.minimap_edit.hint": "Drag to move  Drag the corner or scroll to resize",
+  "key.kurumamod.clutch": "Clutch (hold to disengage)",
+  "help.kurumamod.actions": "Actions (get out, lights…)",
+  "action.kurumamod.horn": "Horn",
+  "action.kurumamod.race": "Race",
+  "subtitles.kurumamod.car_horn": "Car horn honks",
+  "screen.kurumamod.actions.title": "Actions",
+  "screen.kurumamod.actions.hint_hold": "Point and release",
+  "screen.kurumamod.actions.hint_click": "Click to run",
+  "screen.kurumamod.actions.driver_only": "Driver only",
+  "screen.kurumamod.actions.page": "%s / %s (scroll)"
 }

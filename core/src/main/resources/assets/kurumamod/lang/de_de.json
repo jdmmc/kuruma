@@ -1179,5 +1179,15 @@
   "screen.kurumamod.seat.plate.auto": "Automatisch anhand der Karosserieform platziert. Füge das JSON ein, um es festzulegen.",
   "screen.kurumamod.seat.section.plate_front": "Kennz. vorn",
   "screen.kurumamod.seat.section.plate_rear": "Kennz. hinten",
-  "screen.kurumamod.seat.plate.mount": "Position"
+  "screen.kurumamod.seat.plate.mount": "Position",
+  "key.kurumamod.clutch": "Kupplung (halten zum Trennen)",
+  "help.kurumamod.actions": "Aktionen (Aussteigen, Licht…)",
+  "action.kurumamod.horn": "Hupe",
+  "action.kurumamod.race": "Rennen",
+  "subtitles.kurumamod.car_horn": "Auto hupt",
+  "screen.kurumamod.actions.title": "Aktionen",
+  "screen.kurumamod.actions.hint_hold": "Zeigen und loslassen",
+  "screen.kurumamod.actions.hint_click": "Zum Ausführen klicken",
+  "screen.kurumamod.actions.driver_only": "Nur für den Fahrer",
+  "screen.kurumamod.actions.page": "%s / %s (scrollen)"
 }

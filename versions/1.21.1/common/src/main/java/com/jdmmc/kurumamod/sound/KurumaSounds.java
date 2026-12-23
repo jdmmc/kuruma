@@ -100,6 +100,8 @@ public final class KurumaSounds {
     public static final Supplier<SoundEvent> CAR_BLOWOFF = register("car_blowoff");
     /** 衝突音。ぶつかった速度差で音量とピッチが変わる。 */
     public static final Supplier<SoundEvent> CAR_CRASH = register("car_crash");
+    /** クラクション。鳴らした瞬間に 1 回（合成。{@code tools/make_sounds.py horn}）。 */
+    public static final Supplier<SoundEvent> CAR_HORN = register("car_horn");
 
     /**
      * スタート信号が 1 つ点く音。

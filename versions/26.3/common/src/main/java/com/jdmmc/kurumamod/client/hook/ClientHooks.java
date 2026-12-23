@@ -28,6 +28,7 @@ import com.jdmmc.kurumamod.render.PlateTextures;
 import com.jdmmc.kurumamod.render.CarSkidMarks;
 import com.jdmmc.kurumamod.client.CarSmoke;
 import com.jdmmc.kurumamod.client.CarSounds;
+import com.jdmmc.kurumamod.client.CarHorn;
 import com.jdmmc.kurumamod.client.CarTurbo;
 import com.jdmmc.kurumamod.render.CourseRenderer;
 import com.jdmmc.kurumamod.render.EffectRenderTypes;
@@ -96,6 +97,7 @@ public final class ClientHooks {
         CarSmoke.onClientTick();
         CarSounds.onClientTick();
         CarTurbo.onClientTick();
+        CarHorn.onClientTick();
         RaceHud.onClientTick();
         RaceLobby.onClientTick();
         TireSmokeVolume.onClientTick();

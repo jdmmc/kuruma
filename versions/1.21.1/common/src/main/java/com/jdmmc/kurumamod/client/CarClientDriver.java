@@ -107,6 +107,7 @@ public final class CarClientDriver {
             case CAMERA_FARTHER -> KurumaKeys.CAMERA_FARTHER;
             case SHIFT_UP -> KurumaKeys.SHIFT_UP;
             case SHIFT_DOWN -> KurumaKeys.SHIFT_DOWN;
+            case OPEN_ACTIONS -> Minecraft.getInstance().options.keyShift;
         };
     }
 
@@ -120,6 +121,7 @@ public final class CarClientDriver {
             case JUMP -> options.keyJump;
             case SHIFT_UP -> KurumaKeys.SHIFT_UP;
             case SHIFT_DOWN -> KurumaKeys.SHIFT_DOWN;
+            case CLUTCH -> KurumaKeys.CLUTCH;
         };
     }
 
@@ -169,6 +171,25 @@ public final class CarClientDriver {
         @Override
         public void stepCameraDistance(int steps) {
             CarChaseCamera.stepDistance(steps);
+        }
+
+        @Override
+        public boolean actionsHeld() {
+            Minecraft minecraft = Minecraft.getInstance();
+            return isKeyDown(minecraft, minecraft.options.keyShift);
+        }
+
+        @Override
+        public void sneak(boolean down) {
+            KeyMapping key = Minecraft.getInstance().options.keyShift;
+            if (key.isDown() == down) {
+                return;
+            }
+            key.setDown(down);
+            // 「スニーク: 切り替え」にしていると、離す指示は無視され、押す指示のたびに入れ替わる
+            if (key.isDown() != down) {
+                key.setDown(true);
+            }
         }
     }
 }

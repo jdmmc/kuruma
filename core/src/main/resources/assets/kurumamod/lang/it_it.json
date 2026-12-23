@@ -1179,5 +1179,15 @@
   "race.kurumamod.notice_disqualified_sub": "La tua auto è uscita dal regolamento durante la gara (ad esempio cambiando auto)",
   "race.kurumamod.notice_kicked": "La tua iscrizione è stata ritirata",
   "race.kurumamod.notice_kicked_sub": "%s ti ha rimosso",
-  "race.kurumamod.countdown_aborted": "La partenza è stata annullata perché nessuno è iscritto"
+  "race.kurumamod.countdown_aborted": "La partenza è stata annullata perché nessuno è iscritto",
+  "key.kurumamod.clutch": "Frizione (tieni premuto per staccare)",
+  "help.kurumamod.actions": "Azioni (scendi, fari…)",
+  "action.kurumamod.horn": "Clacson",
+  "action.kurumamod.race": "Gara",
+  "subtitles.kurumamod.car_horn": "Clacson dell'auto",
+  "screen.kurumamod.actions.title": "Azioni",
+  "screen.kurumamod.actions.hint_hold": "Punta e rilascia",
+  "screen.kurumamod.actions.hint_click": "Clicca per eseguire",
+  "screen.kurumamod.actions.driver_only": "Solo per chi guida",
+  "screen.kurumamod.actions.page": "%s / %s (scorri)"
 }

@@ -148,6 +148,17 @@ public final class KurumaKeys {
             "key.categories.kurumamod");
 
     /**
+     * クラッチ。<b>既定は未割り当て</b>（割り当てた人だけが使う）。押している間だけ切れ、離すと繋がる。
+     * 自動の切り（サイド・止まりかけ）はそのまま残る。
+     */
+    public static final KeyMapping CLUTCH = new KeyMapping(
+            "key.kurumamod.clutch",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            InputConstants.UNKNOWN.getValue(),
+            "key.categories.kurumamod");
+
+    /**
      * レース（参加・主催の入口）。既定は K。
      *
      * <p>誘いが出ていれば参加、参加していればそのレースの画面、主催していれば主催者画面、
@@ -178,5 +189,6 @@ public final class KurumaKeys {
         event.register(OPEN_CONTROLLER);
         event.register(OPEN_SOUND_DEBUG);
         event.register(OPEN_RACE);
+        event.register(CLUTCH);
     }
 }

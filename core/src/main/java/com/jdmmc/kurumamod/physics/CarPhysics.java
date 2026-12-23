@@ -1462,6 +1462,7 @@ public final class CarPhysics {
             // ゆっくり繋ぐのはプレイヤーの足の仕事で、蹴り出しもできるように）
             double step = dt / CLUTCH_RELEASE_SECONDS;
             state.clutch = Math.max(state.clutch - step, Math.min(state.clutch + step, pedal));
+            state.clutchByPlayer = true;
             return;
         }
         // 少しでも引いていれば切る（引き量でクラッチを半分にはしない）
@@ -1473,9 +1474,14 @@ public final class CarPhysics {
         boolean braking = spec.isManual() && state.brake > 0.0 && state.converterSlipping;
         double target = handbrake || braking ? 0.0 : 1.0;
         if (target > state.clutch) {
-            state.clutch = Math.min(target, state.clutch + dt / CLUTCH_ENGAGE_SECONDS);
+            // キーやボタンで切っていたクラッチを離した直後は、蹴り出せるよう切るのと同じ速さで繋ぐ
+            // （キーは離すと入力が「クラッチ無し」へ戻るので、ここへ来る）。自動で切れたぶんはゆっくり繋ぐ
+            double seconds = state.clutchByPlayer ? CLUTCH_RELEASE_SECONDS : CLUTCH_ENGAGE_SECONDS;
+            state.clutch = Math.min(target, state.clutch + dt / seconds);
         } else {
             state.clutch = Math.max(target, state.clutch - dt / CLUTCH_RELEASE_SECONDS);
+            // 繋がりきったか、自動の切りが引き継いだ
+            state.clutchByPlayer = false;
         }
     }
 

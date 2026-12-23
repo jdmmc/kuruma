@@ -252,11 +252,8 @@ public class ControllerScreen extends UiScreen {
         } else {
             y = actionRow(ControllerAction.THROTTLE, y);
             y = actionRow(ControllerAction.BRAKE, y);
-            // パッドでクラッチを使う人はまずいないので出さない。ただ割り当てが残っていると効く（自動で切れなくなる）ので、
-            // 付いているときだけ出して外せるようにする
-            if (ControllerInput.binding(setup, ControllerAction.CLUTCH).isBound()) {
-                y = actionRow(ControllerAction.CLUTCH, y);
-            }
+            // パッドのクラッチは、押している間だけ切れる（離せば自動のまま。ControllerInput#clutchPedal）。既定は未割り当て
+            y = actionRow(ControllerAction.CLUTCH, y);
             y = actionRow(ControllerAction.HANDBRAKE, y);
             // パッドには変速のページが無いので、シフトアップ／ダウンはここ
             y = actionRow(ControllerAction.SHIFT_UP, y);

@@ -1179,5 +1179,15 @@
   "screen.kurumamod.seat.plate.auto": "Размещено автоматически по форме кузова. Вставьте JSON, чтобы закрепить.",
   "screen.kurumamod.seat.section.plate_front": "Номер спереди",
   "screen.kurumamod.seat.section.plate_rear": "Номер сзади",
-  "screen.kurumamod.seat.plate.mount": "Место"
+  "screen.kurumamod.seat.plate.mount": "Место",
+  "key.kurumamod.clutch": "Сцепление (удерживать для выжима)",
+  "help.kurumamod.actions": "Действия (выйти, фары…)",
+  "action.kurumamod.horn": "Гудок",
+  "action.kurumamod.race": "Гонка",
+  "subtitles.kurumamod.car_horn": "Гудок автомобиля",
+  "screen.kurumamod.actions.title": "Действия",
+  "screen.kurumamod.actions.hint_hold": "Наведите и отпустите",
+  "screen.kurumamod.actions.hint_click": "Нажмите для выполнения",
+  "screen.kurumamod.actions.driver_only": "Только для водителя",
+  "screen.kurumamod.actions.page": "%s / %s (прокрутка)"
 }

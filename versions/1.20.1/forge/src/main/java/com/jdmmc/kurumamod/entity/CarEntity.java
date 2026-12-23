@@ -1065,6 +1065,17 @@ public class CarEntity extends Entity implements IEntityAdditionalSpawnData, Car
         carCore.setHeadlights(on);
     }
 
+    /** {@link CarCore#setHorn}。 */
+    @Override
+    public void setHorn(boolean on) {
+        carCore.setHorn(on);
+    }
+
+    /** {@link CarCore#isHornOn}。 */
+    public boolean isHornOn() {
+        return carCore.isHornOn();
+    }
+
 
     /** {@link CarCore#isHeadlightOnSynced}。 */
     public boolean isHeadlightOnSynced() {

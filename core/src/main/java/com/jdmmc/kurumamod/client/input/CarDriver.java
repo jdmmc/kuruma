@@ -6,6 +6,7 @@ import com.jdmmc.kurumamod.client.CarTuning;
 import com.jdmmc.kurumamod.client.hud.RaceHud;
 import com.jdmmc.kurumamod.client.race.RaceClient;
 import com.jdmmc.kurumamod.client.race.RaceLobby;
+import com.jdmmc.kurumamod.client.screen.ActionWheelScreen;
 import com.jdmmc.kurumamod.client.screen.CarPartScreen;
 import com.jdmmc.kurumamod.client.screen.CarPresetScreen;
 import com.jdmmc.kurumamod.client.screen.CarTuningScreen;
@@ -39,12 +40,19 @@ public final class CarDriver {
     /** 押した回数を数えるキー（溜まったクリックを吸い出す）。 */
     public enum Press {
         OPEN_MENU, OPEN_RACE, OPEN_HEADLIGHT_SETTINGS, OPEN_SEAT_DEBUG, OPEN_SOUND_DEBUG, OPEN_TUNING,
-        OPEN_CONTROLLER, TOGGLE_CAMERA, TOGGLE_HEADLIGHTS, CAMERA_CLOSER, CAMERA_FARTHER, SHIFT_UP, SHIFT_DOWN
+        OPEN_CONTROLLER, TOGGLE_CAMERA, TOGGLE_HEADLIGHTS, CAMERA_CLOSER, CAMERA_FARTHER, SHIFT_UP, SHIFT_DOWN,
+        /**
+         * アクションの輪（{@link ActionWheelScreen}）を開く。<b>バニラのスニーク（既定は Shift）。</b>
+         * 乗っている間、スニークは降りるキーではなく輪を開くキーになる（降りるのは輪の「降りる」）。
+         */
+        OPEN_ACTIONS
     }
 
     /** 画面を開いたままでも物理的な状態を読むキー（割り当ては尊重する）。 */
     public enum Held {
-        UP, DOWN, LEFT, RIGHT, JUMP, SHIFT_UP, SHIFT_DOWN
+        UP, DOWN, LEFT, RIGHT, JUMP, SHIFT_UP, SHIFT_DOWN,
+        /** クラッチ（既定は未割り当て）。押している間だけ切れる。 */
+        CLUTCH
     }
 
     /** プレイヤーの移動入力（バニラの {@code Input}）。サイドブレーキはジャンプを借りる。 */
@@ -64,6 +72,9 @@ public final class CarDriver {
         boolean isHeadlightOnSynced();
 
         void setHeadlights(boolean on);
+
+        /** クラクションを鳴らしているか（{@code CarCore#setHorn}。灯火と一緒に周りへ配られる）。 */
+        void setHorn(boolean on);
 
         void setDriverInput(CarInput input);
 
@@ -92,6 +103,18 @@ public final class CarDriver {
         void cycleCamera();
 
         void stepCameraDistance(int steps);
+
+        /** アクションの輪を開くキー（スニーク）がいま物理的に押されているか（輪は押している間だけ出す）。 */
+        boolean actionsHeld();
+
+        /**
+         * 降りるキー（バニラのスニーク）を押した・離したことにする。
+         *
+         * <p>降車はバニラの流れ（スニークの入力がサーバーへ届いて降ろされる）にそのまま乗せる。
+         * 乗っている間は毎ティック「離した」が呼ばれ（スニークで降りないように）、降りるときだけ 1 ティック「押した」が呼ばれる。
+         * 自前のパケットを作ると、降りたあとの位置決めなどバニラがやっていることを写すことになる。</p>
+         */
+        void sneak(boolean down);
     }
 
     private static Host host;
@@ -109,6 +132,18 @@ public final class CarDriver {
      * 点いたまま残り、別の車へ乗り換えるとその車の状態になる。</p>
      */
     private static boolean headlightsOn;
+    /** クラクションを鳴らし続ける残りのティック数。0 なら鳴らしていない。 */
+    private static int hornTicks;
+    /** 降りる要求が出ているか。画面が閉じた次のティックでスニークを押したことにする。 */
+    private static boolean dismountPending;
+    /** 降りるためにスニークを押したことにしている最中か（次のティックで離す）。 */
+    private static boolean sneaking;
+
+    /**
+     * クラクション 1 回ぶんの長さ [ティック]。<b>音の長さではなく、周りへ配る旗を立てておく長さ。</b>
+     * 状態のパケットは間引いて送るので、1 ティックだけ立てると届かないことがある。
+     */
+    private static final int HORN_TICKS = 6;
 
     private CarDriver() {
     }
@@ -129,24 +164,39 @@ public final class CarDriver {
             return;
         }
 
-        openTuningScreenIfRequested(h, client);
-        if (h.clicks(Press.OPEN_CONTROLLER) > 0 && !client.screenOpen()) {
-            client.setScreen(new ControllerScreen());
+        tickDismount(h, client);
+        if (h.clicks(Press.OPEN_TUNING) > 0) {
+            openTuning();
+        }
+        if (h.clicks(Press.OPEN_CONTROLLER) > 0) {
+            openController();
         }
         // 画面を開いていても読む。割り当て画面が今の入力を出せるように
         ControllerInput.poll();
         for (int i = h.clicks(Press.OPEN_MENU); i > 0; i--) {
-            client.setScreen(new KurumaMenuScreen(null));
+            openMenu();
         }
         // レース。車に乗っていなくても開ける（歩いて集まってから参加・主催することもある）
         for (int i = h.clicks(Press.OPEN_RACE); i > 0; i--) {
-            RaceLobby.onKey();
+            openRace();
         }
         for (int i = h.clicks(Press.OPEN_HEADLIGHT_SETTINGS); i > 0; i--) {
-            if (!client.screenOpen()) {
-                client.setScreen(new HeadlightScreen());
+            openHeadlightSettings();
+        }
+        // スニークのクリックはバニラが吸い出さないので溜まる。乗っていない間のぶんも毎ティックここで捨てる
+        boolean ridingNow = h.riding() != null;
+        for (int i = h.clicks(Press.OPEN_ACTIONS); i > 0; i--) {
+            if (ridingNow && !client.screenOpen()) {
+                client.setScreen(new ActionWheelScreen());
             }
         }
+        // 乗っている間、スニークは降りるキーにしない（輪を開くキー）。押されていても、プレイヤーの入力が読む前に離したことにする。
+        // 輪を開けばバニラが全部のキーを離すが、輪を閉じた瞬間にまだ押していると押された扱いに戻るので、毎ティック見る
+        if (ridingNow && !sneaking) {
+            h.sneak(false);
+        }
+        // 画面を開いていても読む（開いたまま運転できる画面がある）
+        DriverInput.setClutchKey(ridingNow && h.held(Held.CLUTCH));
         for (int i = h.clicks(Press.OPEN_SEAT_DEBUG); i > 0; i--) {
             // 座席は車種ごとの値なので、乗っている車の車種を合わせる
             Car riding = h.riding();
@@ -165,13 +215,10 @@ public final class CarDriver {
             }
         }
         for (int i = h.clicks(Press.TOGGLE_CAMERA); i > 0; i--) {
-            h.cycleCamera();
+            cycleCamera();
         }
         for (int i = h.clicks(Press.TOGGLE_HEADLIGHTS); i > 0; i--) {
-            // ライトは車の状態なので、運転していなければ切り替えない
-            if (requireDriver(h, client)) {
-                headlightsOn = !headlightsOn;
-            }
+            toggleHeadlights();
         }
         for (int i = h.clicks(Press.CAMERA_CLOSER); i > 0; i--) {
             h.stepCameraDistance(-1);
@@ -192,7 +239,9 @@ public final class CarDriver {
         if (driving != car) {
             if (driving != null) {
                 driving.setDriverInput(CarInput.NONE);
+                driving.setHorn(false);
             }
+            hornTicks = 0;
             driving = car;
             if (car != null) {
                 // 乗り換えたら、その車の値を調整画面へ<b>取り込む</b>。逆に押し込むと、
@@ -224,6 +273,10 @@ public final class CarDriver {
 
         // 灯火は操作ではなく状態なので、画面を開いていても消えないよう先に渡す
         car.setHeadlights(headlightsOn);
+        car.setHorn(hornTicks > 0);
+        if (hornTicks > 0) {
+            hornTicks--;
+        }
 
         // カウントダウン中は動かせない。スタート信号を意味のあるものにするため
         if (RaceHud.isFrozen()) {
@@ -283,7 +336,137 @@ public final class CarDriver {
         }
         return screen instanceof CarTuningScreen || screen instanceof CarPartScreen
                 || screen instanceof KurumaMenuScreen || screen instanceof SeatScreen
-                || screen instanceof com.jdmmc.kurumamod.client.screen.MinimapEditScreen;
+                || screen instanceof com.jdmmc.kurumamod.client.screen.MinimapEditScreen
+                // 輪は走りながら出す（ライトもクラクションも、止まってから選ぶものではない）
+                || screen instanceof ActionWheelScreen;
+    }
+
+    // ------------------------------------------------------------------
+    // アクション。キーからも、アクションの輪（CarActions）からも同じものを呼ぶ
+    // ------------------------------------------------------------------
+
+    /** セッティング（G）を開く。乗っていなければ知らせるだけ。 */
+    public static void openTuning() {
+        Host h = host;
+        RaceClient client = client();
+        // セッティングは乗っている車の諸元を変える画面なので、乗っていなければ開かない。
+        // 助手席なら開けるが見るだけ（人の車なので触れない。CarTuningScreen#editable）
+        if (h == null || client == null || client.screenOpen()) {
+            return;
+        }
+        Car car = h.riding();
+        if (car == null) {
+            needCar(client);
+            return;
+        }
+        if (!h.drives(car)) {
+            viewPassengerCar(car);
+        }
+        client.setScreen(new CarTuningScreen());
+    }
+
+    /** メニュー（H）を開く。 */
+    public static void openMenu() {
+        RaceClient client = client();
+        if (client != null) {
+            client.setScreen(new KurumaMenuScreen(null));
+        }
+    }
+
+    /** レースの画面（K）。 */
+    public static void openRace() {
+        RaceLobby.onKey();
+    }
+
+    /** コントローラの割り当て（J）を開く。 */
+    public static void openController() {
+        RaceClient client = client();
+        if (client != null && !client.screenOpen()) {
+            client.setScreen(new ControllerScreen());
+        }
+    }
+
+    /** ライトの調整（Ctrl+L）を開く。 */
+    public static void openHeadlightSettings() {
+        RaceClient client = client();
+        if (client != null && !client.screenOpen()) {
+            client.setScreen(new HeadlightScreen());
+        }
+    }
+
+    /** カメラを切り替える（V）。 */
+    public static void cycleCamera() {
+        Host h = host;
+        if (h != null) {
+            h.cycleCamera();
+        }
+    }
+
+    /** ヘッドライトを切り替える（L）。ライトは車の状態なので、運転していなければ切り替えない。 */
+    public static void toggleHeadlights() {
+        Host h = host;
+        RaceClient client = client();
+        if (h != null && client != null && requireDriver(h, client)) {
+            headlightsOn = !headlightsOn;
+        }
+    }
+
+    /** 運転している車のヘッドライトを点けているか（輪のランプ）。 */
+    public static boolean headlightsOn() {
+        return driving != null && headlightsOn;
+    }
+
+    /**
+     * クラクションを 1 回鳴らす。運転していなければ鳴らさない。
+     *
+     * <p>音は鳴らさず、車に旗を立てるだけ。旗は灯火と一緒に周りへ配られ、どのクライアントも
+     * （自分も）旗が立った瞬間に手元で鳴らす（版の {@code CarHorn}）。</p>
+     */
+    public static void honk() {
+        Host h = host;
+        RaceClient client = client();
+        if (h != null && client != null && requireDriver(h, client)) {
+            hornTicks = HORN_TICKS;
+        }
+    }
+
+    /** 車から降りる。乗っていなければ何もしない。 */
+    public static void dismount() {
+        Host h = host;
+        if (h != null && h.riding() != null) {
+            dismountPending = true;
+        }
+    }
+
+    /** 乗っているか（運転席でも助手席でも）。 */
+    public static boolean isRiding() {
+        Host h = host;
+        return h != null && h.riding() != null;
+    }
+
+    /** アクションの輪を開くキーがいま押されているか。 */
+    public static boolean actionsHeld() {
+        Host h = host;
+        return h != null && h.actionsHeld();
+    }
+
+    /**
+     * 降りる要求を、スニークを 1 ティックだけ押したことにして果たす。
+     *
+     * <p><b>画面が閉じてから押す。</b>バニラのキーは画面が開いている間は押されていない扱いになる
+     * （輪から選んだ直後はまだ輪が開いている）。</p>
+     */
+    private static void tickDismount(Host h, RaceClient client) {
+        if (sneaking) {
+            h.sneak(false);
+            sneaking = false;
+        } else if (dismountPending && !client.screenOpen()) {
+            dismountPending = false;
+            if (h.riding() != null) {
+                h.sneak(true);
+                sneaking = true;
+            }
+        }
     }
 
     /** いま運転している車。運転していなければ null。 */
@@ -372,23 +555,6 @@ public final class CarDriver {
         Host h = host;
         Car car = h == null ? null : h.riding();
         return car != null && h.drives(car);
-    }
-
-    private static void openTuningScreenIfRequested(Host h, RaceClient client) {
-        // セッティングは乗っている車の諸元を変える画面なので、乗っていなければ開かない。
-        // 助手席なら開けるが見るだけ（人の車なので触れない。CarTuningScreen#editable）
-        if (h.clicks(Press.OPEN_TUNING) == 0 || client.screenOpen()) {
-            return;
-        }
-        Car car = h.riding();
-        if (car == null) {
-            needCar(client);
-            return;
-        }
-        if (!h.drives(car)) {
-            viewPassengerCar(car);
-        }
-        client.setScreen(new CarTuningScreen());
     }
 
     /**

@@ -18,8 +18,23 @@ public final class DriverInput {
     /** 変速のキーが前のティックに押されていたか。画面越しの変速で、押した瞬間を取るのに使う。 */
     private static boolean shiftUpHeld;
     private static boolean shiftDownHeld;
+    /** キーボードのクラッチのキーを押しているか（{@link #setClutchKey}）。 */
+    private static boolean clutchKey;
 
     private DriverInput() {
+    }
+
+    /**
+     * キーボードのクラッチのキーの状態を置く。版が毎ティック読んで {@code CarDriver} が渡す。
+     * 押している間だけクラッチが切れきり、離すと自動へ戻る（自動の切りはそのまま残る）。
+     */
+    public static void setClutchKey(boolean held) {
+        clutchKey = held;
+    }
+
+    /** クラッチの踏み込み量。キーを押していれば切れきり、そうでなければコントローラの値。 */
+    private static double clutch() {
+        return clutchKey ? 1.0 : ControllerInput.clutchPedal();
     }
 
     /** 触っているコントローラの入力。触っていなければ（つながっていなければ）null。 */
@@ -38,7 +53,7 @@ public final class DriverInput {
     public static CarInput choose(CarInput keyboard) {
         CarInput pad = activePad();
         return (pad != null ? pad : keyboard).withGearSelect(ControllerInput.selectedGear())
-                .withClutch(ControllerInput.clutchPedal());
+                .withClutch(clutch());
     }
 
     /**
@@ -53,7 +68,7 @@ public final class DriverInput {
         // H シフターの段は渡す（グリッドで 1 速に入れて待てるように）
         int gear = ControllerInput.selectedGear();
         // クラッチも渡す（クラッチを踏んで 1 速に入れ、繋いで飛び出す準備ができるように）
-        double clutch = ControllerInput.clutchPedal();
+        double clutch = clutch();
         if (pad != null) {
             return CarInput.analog(0.0, forward ? 1.0 : 0.0, pad.steerAxis(), false, false, 1.0)
                     .withGearSelect(gear).withDirectSteer(pad.directSteer()).withClutch(clutch);

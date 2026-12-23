@@ -54,6 +54,11 @@ public final class CarSoundEvents {
         return resolve(sounds, CarSoundSet.BLOWOFF, KurumaSounds.CAR_BLOWOFF);
     }
 
+    /** クラクション。 */
+    public static SoundEvent horn(CarSoundSet sounds) {
+        return resolve(sounds, CarSoundSet.HORN, KurumaSounds.CAR_HORN);
+    }
+
     /** F3+T で音響エンジンが読み直されたら、見つからなかった名前も数え直す。 */
     public static void clearReports() {
         REPORTED_MISSING.clear();
