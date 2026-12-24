@@ -134,7 +134,7 @@ FOOTER = f"""<footer>
     <a class="wordmark" href="index.html">KURUMA</a>
     <div class="cols">
       <div><h4>KurumaMod</h4><ul><li><a href="index.html">{T("Home", "トップ")}</a></li><li><a href="download.html">{T("Download", "ダウンロード")}</a></li><li><a href="play.html">{T("Player Guide", "プレイヤーガイド")}</a></li></ul></div>
-      <div><h4>{T("Car Pack Guide", "作成ガイド")}</h4><ul><li><a href="guide.html">{T("Overview", "はじめに")}</a></li><li><a href="guide-prep.html">{T("Setup", "準備")}</a></li><li><a href="guide-car.html">{T("Car", "車")}</a></li><li><a href="guide-parts.html">{T("Parts", "パーツ")}</a></li><li><a href="guide-wheel.html">{T("Wheel", "ホイール")}</a></li><li><a href="guide-tire.html">{T("Tyre", "タイヤ")}</a></li><li><a href="guide-ship.html">{T("Shipping", "配布")}</a></li></ul></div>
+      <div><h4>{T("Car Pack Guide", "作成ガイド")}</h4><ul><li><a href="guide.html">{T("Overview", "はじめに")}</a></li><li><a href="guide-prep.html">{T("Setup", "準備")}</a></li><li><a href="guide-car.html">{T("Car", "車")}</a></li><li><a href="guide-anim.html">{T("Animation", "アニメーション")}</a></li><li><a href="guide-parts.html">{T("Parts", "パーツ")}</a></li><li><a href="guide-wheel.html">{T("Wheel", "ホイール")}</a></li><li><a href="guide-tire.html">{T("Tyre", "タイヤ")}</a></li><li><a href="guide-ship.html">{T("Shipping", "配布")}</a></li></ul></div>
       <div><h4>{T("Download", "ダウンロード")}</h4><ul><li><a href="download.html">{T("KurumaMod jars", "KurumaMod の jar")}</a></li><li><a href="{CF}">CurseForge{ICON_EXT}</a></li><li><a href="{MR}">Modrinth{ICON_EXT}</a></li><li><a href="{CF_BASIC}">Basic Car Pack{ICON_EXT}</a></li><li><a href="{CF_EXAMPLE}">Example Car Pack{ICON_EXT}</a></li><li><a href="worlds.html">{T("Worlds", "配布ワールド")}</a></li></ul></div>
       <div><h4>{T("Community", "コミュニティ")}</h4><ul><li><a href="{DISCORD}">Discord{ICON_EXT}</a></li><li><a href="{X}">X @kurumamod{ICON_EXT}</a></li><li><a href="{KOFI}">{T("Support on Ko-fi", "Ko-fi で支援する")}{ICON_EXT}</a></li></ul></div>
     </div>
@@ -793,7 +793,7 @@ page("thanks.html", "Thank you for downloading | KurumaMod", "ダウンロード
     <h2 class="title">{T("Three steps to the driver's seat.", "あと 3 ステップで、運転席へ。")}</h2>
     <ol class="steps three">
       <li><h3>{T("Put it in mods/", "mods に入れる")}</h3><p>{T("Drop the jar into the mods folder of your Minecraft instance. Fabric also needs Fabric API.", "落とした jar を、Minecraft の mods フォルダーに入れます。Fabric は Fabric API も必要です。")}</p></li>
-      <li><h3>{T("Add a car pack", "カーパックを足す")}</h3><p>{T("Add the Basic Car Pack too if you want the rear-engine sports car and the off-roader.", "リアエンジン スポーツとクロカン 4WD に乗るなら、Basic Car Pack も一緒に。")}</p></li>
+      <li><h3>{T("Add a car pack", "カーパックを追加する")}</h3><p>{T("Add the Basic Car Pack too if you want the rear-engine sports car and the off-roader.", "リアエンジン スポーツとクロカン 4WD に乗るなら、Basic Car Pack も一緒に。")}</p></li>
       <li><h3>{T("Place a car and get in", "車を置いて、乗る")}</h3><p>{T("Take a car from the KurumaMod creative tab, right-click the ground to place it, then right-click the car.", "クリエイティブの KurumaMod タブから車を取り、地面を右クリックで置いて、車を右クリックで乗ります。")}</p></li>
     </ol>
   </div>
@@ -1004,6 +1004,7 @@ GPAGES = [
     ("home", "guide.html", ("Home", "入口")),
     ("prep", "guide-prep.html", ("Setup", "準備")),
     ("car", "guide-car.html", ("Car", "車")),
+    ("anim", "guide-anim.html", ("Animation", "アニメーション")),
     ("parts", "guide-parts.html", ("Parts", "パーツ")),
     ("wheel", "guide-wheel.html", ("Wheel", "ホイール")),
     ("tire", "guide-tire.html", ("Tyre", "タイヤ")),
@@ -1014,6 +1015,7 @@ GTITLE = {
     "home": (("Car Pack Guide", "カーパック作成ガイド"), ("From a mesh in Blender to a car you can drive in Minecraft. No Java, and no Blender experience needed.", "Blender で作った車を、Minecraft の中で走らせるまで。Java も Blender の経験も要りません。")),
     "prep": (("Get set up", "制作の準備"), ("Copy the example pack and set up your own car pack folder.", "見本のパックをコピーして、自分のカーパックフォルダを用意する。")),
     "car": (("Make a car", "車を作る"), ("Body model, lights, glass and mirrors, file layout and JSON, sounds, and the spec.", "車体のモデル、灯火・ガラス・ミラー、置き場所と JSON、音、諸元（走り）。")),
+    "anim": (("Add animations", "アニメーションを付ける"), ("How to move parts with the animations in a glTF model.", "glTF のモデルに入れたアニメーションで動かす方法")),
     "wheel": (("Make a wheel", "ホイールを作る"), ("The wheel model, and turning it into a part players can pick.", "ホイールのモデルと、換装画面で選べる部品にする方法。")),
     "tire": (("Make a tyre", "タイヤを作る"), ("The tyre model, and tyres that change grip on each surface.", "タイヤのモデルと、路面ごとのグリップが変わるタイヤの部品。")),
     "parts": (("Make parts", "パーツを作る"), ("Body parts such as aero and fenders, exhausts, and turbos and blow-off valves.", "エアロやフェンダーなどの外装パーツ、マフラー、ターボとブローオフバルブ。")),

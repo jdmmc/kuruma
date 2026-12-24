@@ -44,9 +44,9 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=84702f25">
+<link rel="stylesheet" href="style.css?v=25a7d512">
 <link rel="stylesheet" href="pages.css?v=f160900f">
-<link rel="stylesheet" href="guide.css?v=197bc6c9">
+<link rel="stylesheet" href="guide.css?v=76d938d0">
 <link rel="stylesheet" href="play.css?v=5ea75af0">
 </head>
 <body data-title-en="Get set up | Car Pack Guide | KurumaMod" data-title-ja="制作の準備 | カーパック作成ガイド | KurumaMod">
@@ -79,14 +79,14 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
     <p><span data-l="en">Copy the example pack and set up your own car pack folder.</span><span data-l="ja">見本のパックをコピーして、自分のカーパックフォルダを用意する。</span></p>
   </div>
 </section>
-<div class="gtabs-bar"><div class="wrap"><nav class="gtabs" aria-label="Guide pages"><a href="guide.html"><span data-l="en">Home</span><span data-l="ja">入口</span></a><a href="guide-prep.html" aria-current="page"><span data-l="en">Setup</span><span data-l="ja">準備</span></a><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></nav></div></div>
+<div class="gtabs-bar"><div class="wrap"><nav class="gtabs" aria-label="Guide pages"><a href="guide.html"><span data-l="en">Home</span><span data-l="ja">入口</span></a><a href="guide-prep.html" aria-current="page"><span data-l="en">Setup</span><span data-l="ja">準備</span></a><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a><a href="guide-anim.html"><span data-l="en">Animation</span><span data-l="ja">アニメーション</span></a><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></nav></div></div>
 
 <div class="wrap glayout">
   <nav class="gtoc" aria-label="Contents"><div class="tt"><span data-l="en">Contents</span><span data-l="ja">目次</span></div><a href="#s-pack"><span data-l="en">1. Get the example</span><span data-l="ja">1. 見本を手に入れる</span></a><a href="#s-pack-name"><span data-l="en">2. Replace the name</span><span data-l="ja">2. 名前を置き換える</span></a><a href="#s-pack-tree"><span data-l="en">3. What you end up with</span><span data-l="ja">3. できあがりの形</span></a><a href="#s-pack-next"><span data-l="en">4. Next steps</span><span data-l="ja">4. 次のステップ</span></a></nav>
   <div class="gdoc"><section class="gsec" id="s-pack">
 <h2 class="ja"><span class="num">1</span>見本を手に入れる</h2>
 <h2 class="en"><span class="num">1</span>Get the example</h2>
-<p class="ja">自分のカーパックは、見本の ExampleCarPack を土台にして作ります。中身をコピーして、名前を自分のパックのものに置き換えます。車もホイールもパーツも、このフォルダの中に足していきます。</p>
+<p class="ja">自分のカーパックは、見本の ExampleCarPack を土台にして作ります。中身をコピーして、名前を自分のパックのものに置き換えます。車もホイールもパーツも、このフォルダの中に追加していきます。</p>
 <p class="en">Your own car pack starts from the ExampleCarPack. Copy its contents and swap its name for your pack's. Cars, wheels and parts all go into this folder.</p>
 <p class="ja">ここでは、パックの名前を <code>mypack</code> とします。</p>
 <p class="en">Here the pack is called <code>mypack</code>.</p>
@@ -271,6 +271,11 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
     <span class="card-d ja">車体のモデル、灯火・ガラス・ミラー、置き場所と JSON、音、諸元（走り）</span>
     <span class="card-d en">Body model, lights, glass and mirrors, file layout and JSON, sounds, the spec (how it drives)</span>
   </a>
+  <a class="card" href="guide-anim.html">
+    <span class="card-t ja">アニメーションを付ける</span><span class="card-t en">Add animations</span>
+    <span class="card-d ja">リトラ・ドア・レバーなどを、glTF のアニメーションで動かす（オプション）</span>
+    <span class="card-d en">Move pop-ups, doors, levers and the like with glTF animations (optional)</span>
+  </a>
   <a class="card" href="guide-parts.html">
     <span class="card-t ja">パーツを作る</span><span class="card-t en">Make parts</span>
     <span class="card-d ja">外装パーツ（エアロ・フェンダーなど）とマフラー（部品のオブジェクトを車体のモデルに入れる）、ターボとブローオフバルブ（モデルは要りません）、ナンバープレート</span>
@@ -329,7 +334,7 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
     <a class="wordmark" href="index.html">KURUMA</a>
     <div class="cols">
       <div><h4>KurumaMod</h4><ul><li><a href="index.html"><span data-l="en">Home</span><span data-l="ja">トップ</span></a></li><li><a href="download.html"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></a></li><li><a href="play.html"><span data-l="en">Player Guide</span><span data-l="ja">プレイヤーガイド</span></a></li></ul></div>
-      <div><h4><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></h4><ul><li><a href="guide.html"><span data-l="en">Overview</span><span data-l="ja">はじめに</span></a></li><li><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a></li><li><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a></li><li><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a></li><li><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a></li><li><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a></li><li><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></li></ul></div>
+      <div><h4><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></h4><ul><li><a href="guide.html"><span data-l="en">Overview</span><span data-l="ja">はじめに</span></a></li><li><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a></li><li><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a></li><li><a href="guide-anim.html"><span data-l="en">Animation</span><span data-l="ja">アニメーション</span></a></li><li><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a></li><li><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a></li><li><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a></li><li><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></li></ul></div>
       <div><h4><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></h4><ul><li><a href="download.html"><span data-l="en">KurumaMod jars</span><span data-l="ja">KurumaMod の jar</span></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kuruma" target="_blank" rel="noopener">CurseForge<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://modrinth.com/mod/kuruma" target="_blank" rel="noopener">Modrinth<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumabasiccarpack" target="_blank" rel="noopener">Basic Car Pack<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumaexamplecarpack" target="_blank" rel="noopener">Example Car Pack<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="worlds.html"><span data-l="en">Worlds</span><span data-l="ja">配布ワールド</span></a></li></ul></div>
       <div><h4><span data-l="en">Community</span><span data-l="ja">コミュニティ</span></h4><ul><li><a href="https://discord.gg/q3YNqaveRd" target="_blank" rel="noopener">Discord<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://x.com/kurumamod" target="_blank" rel="noopener">X @kurumamod<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://ko-fi.com/jdmmc" target="_blank" rel="noopener"><span data-l="en">Support on Ko-fi</span><span data-l="ja">Ko-fi で支援する</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li></ul></div>
     </div>
@@ -339,6 +344,6 @@ Set the <code>versionRange</code> of the KurumaMod dependency to the version tha
     </div>
   </div>
 </footer>
-<script src="site.js?v=f5ddf8bd"></script>
+<script src="site.js?v=423cc6bb"></script>
 </body>
 </html>

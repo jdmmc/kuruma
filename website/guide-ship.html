@@ -44,9 +44,9 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=84702f25">
+<link rel="stylesheet" href="style.css?v=25a7d512">
 <link rel="stylesheet" href="pages.css?v=f160900f">
-<link rel="stylesheet" href="guide.css?v=197bc6c9">
+<link rel="stylesheet" href="guide.css?v=76d938d0">
 <link rel="stylesheet" href="play.css?v=5ea75af0">
 </head>
 <body data-title-en="Ship it | Car Pack Guide | KurumaMod" data-title-ja="配布する | カーパック作成ガイド | KurumaMod">
@@ -79,7 +79,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
     <p><span data-l="en">Pack your car pack folder into a jar and share it, and fix what does not work.</span><span data-l="ja">カーパックフォルダを jar に固めて配る。うまく動かないときの直しかた。</span></p>
   </div>
 </section>
-<div class="gtabs-bar"><div class="wrap"><nav class="gtabs" aria-label="Guide pages"><a href="guide.html"><span data-l="en">Home</span><span data-l="ja">入口</span></a><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a><a href="guide-ship.html" aria-current="page"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></nav></div></div>
+<div class="gtabs-bar"><div class="wrap"><nav class="gtabs" aria-label="Guide pages"><a href="guide.html"><span data-l="en">Home</span><span data-l="ja">入口</span></a><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a><a href="guide-anim.html"><span data-l="en">Animation</span><span data-l="ja">アニメーション</span></a><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a><a href="guide-ship.html" aria-current="page"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></nav></div></div>
 
 <div class="wrap glayout">
   <nav class="gtoc" aria-label="Contents"><div class="tt"><span data-l="en">Contents</span><span data-l="ja">目次</span></div><a href="#s-jar"><span data-l="en">1. Pack it into a jar and ship it</span><span data-l="ja">1. jar に固めて配る</span></a><a href="#s-chk-ship"><span data-l="en">2. Checklist</span><span data-l="ja">2. チェックリスト</span></a><a href="#s11"><span data-l="en">3. Troubleshooting</span><span data-l="ja">3. 症状別の直しかた</span></a></nav>
@@ -244,7 +244,7 @@ Rename-Item ..\mypack.zip mypack.jar</code></pre></li>
 <details class="more ja">
 <summary>Forge・NeoForge・Fabric のどれでも使いたい</summary>
 <div class="more-body">
-<p>Example Car Pack 1.6.0 以降をコピーしていれば、もうそうなっています。それより前の見本から作ったパックは、下のバージョンの範囲と <code>pack.mcmeta</code> を書き足し、<code>fabric.mod.json</code> は 1.6.0 の見本からコピーしてください。Forge は <code>META-INF/mods.toml</code> だけを、NeoForge は <code>META-INF/neoforge.mods.toml</code> だけを、Fabric は <code>fabric.mod.json</code> だけを読むので、3 つとも入れておけば同じ jar がどれでも動きます（Minecraft 1.20.1・1.21.1・26.3）。</p>
+<p>Example Car Pack 1.6.0 以降をコピーしていれば、もうそうなっています。それより前の見本から作ったパックは、下のバージョンの範囲と <code>pack.mcmeta</code> を追加し、<code>fabric.mod.json</code> は 1.6.0 の見本からコピーしてください。Forge は <code>META-INF/mods.toml</code> だけを、NeoForge は <code>META-INF/neoforge.mods.toml</code> だけを、Fabric は <code>fabric.mod.json</code> だけを読むので、3 つとも入れておけば同じ jar がどれでも動きます（Minecraft 1.20.1・1.21.1・26.3）。</p>
 <ul>
 <li><code>mods.toml</code> と <code>neoforge.mods.toml</code> の中身はほぼ同じ。違うのはローダーのバージョン（<code>loaderVersion</code>）、Minecraft のバージョン、依存の書き方（<code>mandatory = true</code> が <code>type = "required"</code>）だけ</li>
 <li>Minecraft のバージョンの範囲は、使うバージョンを全部含める。Forge は <code>"[1.20.1,1.21),[26.3,26.4)"</code>、NeoForge は <code>"[1.21.1,1.22),[26.3,26.4)"</code>、Fabric は <code>[">=1.21.1 &lt;1.22", "~26.3"]</code>。外れたバージョンでは読み込まれない</li>
@@ -363,7 +363,7 @@ Changes apply to your client only, until you close the game.</p>
 <tr><td>窓が透けない</td><td>オブジェクト名かマテリアル名を <code>glass</code> で始める（Wavefront なら <code>.mtl</code> も一緒に置く）</td></tr>
 <tr><td>マテリアルで割り当てたのに光らない／透けない</td><td>書き出しの「マテリアル」→「書き出し」を入れる。名前を <code>light_</code>・<code>glass</code>・<code>mirror_</code> で始める</td></tr>
 <tr><td>ライトなのに透ける（役目が思ったのと違う）</td><td>オブジェクト名よりマテリアル名が優先される。マテリアル名を直す。ログに <code>…を優先します</code> と出る</td></tr>
-<tr><td>ライトを足したところが穴になる</td><td><code>light_</code> で始まる名前は <code>light_head</code>・<code>light_tail</code>・<code>light_reverse</code> の 3 つだけ。オブジェクト名もマテリアル名も</td></tr>
+<tr><td>ライトを追加したところが穴になる</td><td><code>light_</code> で始まる名前は <code>light_head</code>・<code>light_tail</code>・<code>light_reverse</code> の 3 つだけ。オブジェクト名もマテリアル名も</td></tr>
 <tr><td>ミラーが映らない</td><td><kbd>H</kbd> で入れる。描画設定が「最高（Fabulous）」のときと、シェーダーパックを使っているときは映らない</td></tr>
 <tr><td>部品の中のミラーが映らない</td><td>部品の中の鏡は映らない（ふつうの面になる）。鏡は車体側に作る</td></tr>
 <tr><td>左右のミラーに同じ景色が映る</td><td>ミラーモディファイアで 1 つにしている。左右を別のオブジェクトに</td></tr>
@@ -480,7 +480,7 @@ Changes apply to your client only, until you close the game.</p>
     <a class="wordmark" href="index.html">KURUMA</a>
     <div class="cols">
       <div><h4>KurumaMod</h4><ul><li><a href="index.html"><span data-l="en">Home</span><span data-l="ja">トップ</span></a></li><li><a href="download.html"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></a></li><li><a href="play.html"><span data-l="en">Player Guide</span><span data-l="ja">プレイヤーガイド</span></a></li></ul></div>
-      <div><h4><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></h4><ul><li><a href="guide.html"><span data-l="en">Overview</span><span data-l="ja">はじめに</span></a></li><li><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a></li><li><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a></li><li><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a></li><li><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a></li><li><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a></li><li><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></li></ul></div>
+      <div><h4><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></h4><ul><li><a href="guide.html"><span data-l="en">Overview</span><span data-l="ja">はじめに</span></a></li><li><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a></li><li><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a></li><li><a href="guide-anim.html"><span data-l="en">Animation</span><span data-l="ja">アニメーション</span></a></li><li><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a></li><li><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a></li><li><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a></li><li><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></li></ul></div>
       <div><h4><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></h4><ul><li><a href="download.html"><span data-l="en">KurumaMod jars</span><span data-l="ja">KurumaMod の jar</span></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kuruma" target="_blank" rel="noopener">CurseForge<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://modrinth.com/mod/kuruma" target="_blank" rel="noopener">Modrinth<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumabasiccarpack" target="_blank" rel="noopener">Basic Car Pack<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumaexamplecarpack" target="_blank" rel="noopener">Example Car Pack<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="worlds.html"><span data-l="en">Worlds</span><span data-l="ja">配布ワールド</span></a></li></ul></div>
       <div><h4><span data-l="en">Community</span><span data-l="ja">コミュニティ</span></h4><ul><li><a href="https://discord.gg/q3YNqaveRd" target="_blank" rel="noopener">Discord<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://x.com/kurumamod" target="_blank" rel="noopener">X @kurumamod<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://ko-fi.com/jdmmc" target="_blank" rel="noopener"><span data-l="en">Support on Ko-fi</span><span data-l="ja">Ko-fi で支援する</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li></ul></div>
     </div>
@@ -490,6 +490,6 @@ Changes apply to your client only, until you close the game.</p>
     </div>
   </div>
 </footer>
-<script src="site.js?v=f5ddf8bd"></script>
+<script src="site.js?v=423cc6bb"></script>
 </body>
 </html>

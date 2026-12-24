@@ -3,6 +3,18 @@
 		"sha256": "de3fbe31bdab033a642f591845ab3cf7a958e4e361c29146ae570e7f85f27d4b",
 		"size": 17956336
 	},
+	"irohazaka_v1_1.20.1.zip": {
+		"sha256": "11a8649df372a417a4747b201d624ce4312d9e36f8c5a23bd630ba0ab9d8d1b7",
+		"size": 3435082
+	},
+	"irohazaka_v1_1.21.1.zip": {
+		"sha256": "0500cb90bff18bf1edbee13f2c26a2771489355325c025dd80486339fd14e46b",
+		"size": 3438649
+	},
+	"irohazaka_v1_26.3.zip": {
+		"sha256": "eea3b48ad05fe9df3cfd1d16dec7a7066d35a3104619f57a1aadd7582a0e8b5c",
+		"size": 3447547
+	},
 	"kurumamod-controller-feedback-addon-1.0.0.jar": {
 		"sha256": "f1e7dd38244d6662a6e303a4523d6e1773752cd6967df9f9555dd546468a3697",
 		"size": 7804259

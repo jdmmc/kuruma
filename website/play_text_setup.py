@@ -249,7 +249,7 @@ SETUP = [
         }],
         "facts": [
             (("Brake strength follows grip", "ブレーキの強さはグリップから"), ("There is no brake force setting. Raise Grip on the Tire tab to stop shorter.", "ブレーキの強さを決める項目はありません。短く止まりたいときは、「タイヤ」のグリップを上げます。")),
-            (("Downforce costs speed", "ダウンフォースは最高速を削る"), ("Downforce adds drag. Wings on the Parts screen add to these values.", "ダウンフォースを足すと、抵抗も増えます。パーツの画面のウイングは、この値に足されます。")),
+            (("Downforce costs speed", "ダウンフォースは最高速を削る"), ("Downforce adds drag. Wings on the Parts screen add to these values.", "ダウンフォースを増やすと、抵抗も増えます。パーツの画面のウイングは、この値に足されます。")),
         ],
         "related": [("play-parts.html#aero", ("Aero parts", "空力パーツ"))],
     },
@@ -290,7 +290,7 @@ SETUP = [
             "head": [("The car…", "症状"), ("Try", "試すこと")],
             "rows": [
                 (("Will not turn (understeer)", "曲がらない（アンダー）"), ("Weaken the front anti-roll bar or strengthen the rear. Lower the front roll centre. Move weight rearwards.", "フロントのスタビを弱める、リアのスタビを強める。フロントのロールセンターを下げる。荷重配分を後ろへ寄せる")),
-                (("Rear steps out (oversteer)", "リアが出て滑る（オーバー）"), ("Strengthen the front anti-roll bar or weaken the rear. Add rear toe-in. Add rear downforce. Lower the diff lock ratio.", "フロントのスタビを強める、リアのスタビを弱める。リアをトーインにする。後ろのダウンフォースを足す。デフの差動制限率を下げる")),
+                (("Rear steps out (oversteer)", "リアが出て滑る（オーバー）"), ("Strengthen the front anti-roll bar or weaken the rear. Add rear toe-in. Add rear downforce. Lower the diff lock ratio.", "フロントのスタビを強める、リアのスタビを弱める。リアをトーインにする。後ろのダウンフォースを増やす。デフの差動制限率を下げる")),
                 (("Spins and cannot be caught", "スピンして立て直せない"), ("Keep the anti-spin assist on. Raise Self-aligning torque. Keep Grip loss when sliding low. Turn rev matching on.", "スピン防止アシストを入れておく。舵の自己復元を上げる。滑ったときのグリップ低下を小さくする。回転合わせを入れる")),
                 (("Bounces or bottoms out", "跳ねる・底付きする"), ("Lengthen Travel. Raise rebound damping to settle the bounce. Raise Body clearance if the belly scrapes.", "ストロークを長くする。揺り返しには伸び側の減衰を強める。腹を擦るなら、ボディの地上高を上げる")),
                 (("Lifts a wheel on rough ground", "荒れた道で輪が浮く"), ("Set the axles to solid. Raise Spring sag. Raise Tyre radius for higher steps.", "サス形式をリジッドにする。沈み込み率を上げる。高い段差にはタイヤ半径を上げる")),

@@ -5,6 +5,36 @@
 
 VIEW = [
     {
+        "id": "action-wheel",
+        "title": ("The action wheel", "アクションのラジアルメニュー"),
+        "what": ("Hold [[Shift]] in the car to bring up a wheel of actions. Point the mouse at one and let go to run it.",
+                 "車に乗っている間 [[Shift]] を押すと、アクションのラジアルメニューが出ます。マウスを向けて離すと実行します。"),
+        "shot": ("play-action-wheel", ("The action wheel open over a car on the road", "走っている車の上に出たアクションのラジアルメニュー")),
+        "tables": [{
+            "title": ("WHAT IS ON THE WHEEL", "ラジアルメニューに並ぶもの"),
+            "head": [("Entry", "項目"), ("What it does", "すること"), ("Key", "キー")],
+            "rows": [
+                (("Horn", "クラクション"), ("Sounds the horn. Other players hear it.", "クラクションを鳴らす。ほかの人にも聞こえる"), ("—", "—")),
+                (("Headlights", "ヘッドライト"), ("Switches the headlights. The lamp on the rim shows whether they are on.", "ヘッドライトを点け消しする。点いていれば外周のランプが光る"), ("[[L]]", "[[L]]")),
+                (("Camera", "カメラ"), ("Changes the camera mode", "カメラモードを切り替える"), ("[[V]]", "[[V]]")),
+                (("Setup", "セッティング"), ("Opens the setup screen", "セッティングの画面を開く"), ("[[G]]", "[[G]]")),
+                (("Get out", "降りる"), ("Gets you out of the car", "車から降りる"), ("—", "—")),
+                (("Mod menu", "MOD メニュー"), ("Opens the mod menu", "MOD メニューを開く"), ("[[H]]", "[[H]]")),
+                (("Race", "レース"), ("Opens time attack and races", "タイムアタックとレースの画面を開く"), ("[[K]]", "[[K]]")),
+            ],
+            "note": ("They are laid out clockwise from the top, so the direction is always the same.", "真上から時計回りに並びます。向きはいつも同じです。"),
+        }],
+        "facts": [
+            (("Shift alone does not get you out", "Shift だけでは降りない"), ("In a car, [[Shift]] opens the wheel. Get out with the entry at the bottom.", "乗っている間の [[Shift]] はラジアルメニューを開くキーです。降りるときは、ラジアルメニューの下の「降りる」を選びます。")),
+            (("Direction is enough", "向きだけで選べる"), ("You don't have to stop on an entry. Pushing the mouse past the wheel still picks that direction. Return to the middle to cancel.", "枠の上で止める必要はありません。ラジアルメニューの外まで動かしても、その向きの項目が選ばれます。真ん中へ戻すと取り消しです。")),
+            (("Tap to keep it open", "ちょんと押すと出たまま"), ("Tap [[Shift]] and the wheel stays up. Click an entry, or press [[Shift]] or [[Esc]] to close it.", "[[Shift]] を短く押すと、ラジアルメニューは出たままになります。クリックで選び、もう一度 [[Shift]] か [[Esc]] で閉じます。")),
+            (("You keep driving", "走りながら使える"), ("The game does not pause, and the driving keys work while the wheel is up.", "ゲームは止まらず、ラジアルメニューを出したまま運転のキーも効きます。")),
+            (("More pages", "ページ"), ("Car packs can add entries for their own cars. Past eight, the rest go on another wheel shown at the side. Scroll the mouse wheel, or move onto that wheel and let go.", "カーパックは、その車だけの項目を追加できます。8 つを超えたぶんは、横に見える別のラジアルメニューに並びます。マウスホイールを回すか、そのラジアルメニューへマウスを持っていって離すと移れます。")),
+            (("Greyed-out entries", "灰色の項目"), ("Entries you can't use right now stay in place, greyed out. From the passenger seat, the ones that change the car are the driver's.", "いま使えない項目は、灰色のまま同じ場所に残ります。助手席では、車の状態を変える項目は使えません。")),
+        ],
+        "related": [("#lights", ("Headlights and lamps", "ライトを点ける")), ("#camera", ("Switch the camera", "カメラを切り替える"))],
+    },
+    {
         "id": "lights",
         "title": ("Headlights and lamps", "ライトを点ける"),
         "what": ("Press [[L]] for the headlights. The brake and reverse lamps work by themselves.",
@@ -196,7 +226,7 @@ VIEW = [
             (("Roads appear as you drive", "走ると道が出てくる"), ("Only the area your game has loaded can be drawn. Roads farther away appear as you get closer.", "描けるのは、ゲームが読み込んでいる範囲だけです。遠くの道は、近づくと出てきます。")),
             (("Tunnels count", "トンネルも出る"), ("Roads at any height are drawn, so tunnels, bridges and roads under trees all show.", "高さに関係なく拾うので、トンネル・橋・木の下の道も出ます。")),
             (("New roads take a moment", "作った道は数秒で出る"), ("A road you have just built shows up within a few seconds.", "作ったばかりの道は、数秒たつと地図に出ます。")),
-            (("Which blocks are roads", "どのブロックが道路か"), ("The server decides. By default it is the asphalt of the Roads mod, and a server owner can add blocks from any mod.", "サーバーが決めます。初期は Roads のアスファルトで、サーバーを開く人はどの MOD のブロックでも足せます。")),
+            (("Which blocks are roads", "どのブロックが道路か"), ("The server decides. By default it is the asphalt of the Roads mod, and a server owner can add blocks from any mod.", "サーバーが決めます。初期は Roads のアスファルトで、サーバーを開く人はどの MOD のブロックでも追加できます。")),
             (("Your screen only", "自分の画面だけ"), ("Position, size and range are your own settings.", "位置・大きさ・距離は、自分だけの設定です。")),
         ],
         "related": [("play-server.html#minimap-roads", ("Choose the road blocks (server)", "道路にするブロックを決める（サーバー）"))],

@@ -44,9 +44,9 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=84702f25">
+<link rel="stylesheet" href="style.css?v=25a7d512">
 <link rel="stylesheet" href="pages.css?v=f160900f">
-<link rel="stylesheet" href="guide.css?v=197bc6c9">
+<link rel="stylesheet" href="guide.css?v=76d938d0">
 <link rel="stylesheet" href="play.css?v=5ea75af0">
 </head>
 <body data-title-en="Make a wheel | Car Pack Guide | KurumaMod" data-title-ja="ホイールを作る | カーパック作成ガイド | KurumaMod">
@@ -79,7 +79,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
     <p><span data-l="en">The wheel model, and turning it into a part players can pick.</span><span data-l="ja">ホイールのモデルと、換装画面で選べる部品にする方法。</span></p>
   </div>
 </section>
-<div class="gtabs-bar"><div class="wrap"><nav class="gtabs" aria-label="Guide pages"><a href="guide.html"><span data-l="en">Home</span><span data-l="ja">入口</span></a><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a><a href="guide-wheel.html" aria-current="page"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></nav></div></div>
+<div class="gtabs-bar"><div class="wrap"><nav class="gtabs" aria-label="Guide pages"><a href="guide.html"><span data-l="en">Home</span><span data-l="ja">入口</span></a><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a><a href="guide-anim.html"><span data-l="en">Animation</span><span data-l="ja">アニメーション</span></a><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a><a href="guide-wheel.html" aria-current="page"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></nav></div></div>
 
 <div class="wrap glayout">
   <nav class="gtoc" aria-label="Contents"><div class="tt"><span data-l="en">Contents</span><span data-l="ja">目次</span></div><a href="#s6"><span data-l="en">1. Model the wheel</span><span data-l="ja">1. ホイールのモデルを作る</span></a><a href="#s-parts"><span data-l="en">2. Make a wheel a part</span><span data-l="ja">2. ホイールを部品にする</span></a><a href="#s-chk-wheel"><span data-l="en">3. Checklist</span><span data-l="ja">3. チェックリスト</span></a><a href="#se-wheel"><span data-l="en">Appendix A. Wheel keys</span><span data-l="ja">付録 A. ホイールの全項目</span></a></nav>
@@ -384,8 +384,8 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 
 <figure>
 <div class="anno"><img src="img/blender-wheel.png" alt="Blender: the six-spoke rim inside the wheel gauge, seen from the top, front, right and in perspective" loading="lazy"></div>
-<figcaption class="ja">図 19. 同梱の 6 本スポークをゲージ（<code>blender_wheel_gauge.py</code>）に重ねたところ。<b>リムが円柱の中に収まり、両端のフランジが円柱の端の面に来ています</b>。原点は車軸の中心（リムの幅の真ん中）、表は +X。センターキャップ（<code>WeelCap</code>）は別オブジェクトでかまいません。タイヤは作らず、ゲームが嵌めます</figcaption>
-<figcaption class="en">Fig. 19. The bundled six-spoke wheel laid over the gauge (<code>blender_wheel_gauge.py</code>). <b>The rim sits inside the cylinder, with its flanges on the cylinder's end faces.</b> The origin is the axle centre (the middle of the rim's width) and the face points to +X. The centre cap (<code>WeelCap</code>) may be a separate object. No tyre is modelled; the game fits one.</figcaption>
+<figcaption class="ja">図 21. 同梱の 6 本スポークをゲージ（<code>blender_wheel_gauge.py</code>）に重ねたところ。<b>リムが円柱の中に収まり、両端のフランジが円柱の端の面に来ています</b>。原点は車軸の中心（リムの幅の真ん中）、表は +X。センターキャップ（<code>WeelCap</code>）は別オブジェクトでかまいません。タイヤは作らず、ゲームが嵌めます</figcaption>
+<figcaption class="en">Fig. 21. The bundled six-spoke wheel laid over the gauge (<code>blender_wheel_gauge.py</code>). <b>The rim sits inside the cylinder, with its flanges on the cylinder's end faces.</b> The origin is the axle centre (the middle of the rim's width) and the face points to +X. The centre cap (<code>WeelCap</code>) may be a separate object. No tyre is modelled; the game fits one.</figcaption>
 </figure>
 
 <h3 class="ja" id="s-wheel-debug">ゲームの中で調整する</h3>
@@ -427,8 +427,8 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 
 <figure>
 <div class="anno"><img src="img/adjust-wheel-debug.jpg" alt="The Wheel JSON tab of the in-game look adjustment screen, with width, scale and bead radius sliders over the car" loading="lazy"></div>
-<figcaption class="ja">図 20. <kbd>Ctrl</kbd>+<kbd>G</kbd> の「ホイールの JSON」のタブ。上が太さ・スケール・ビード半径、その下がコピーされる JSON、いちばん下に貼り先のファイル名が出ます。ゲームは止まらないので、車を見ながら動かせます</figcaption>
-<figcaption class="en">Fig. 20. The "Wheel JSON" tab of <kbd>Ctrl</kbd>+<kbd>G</kbd>. Width, scale and bead radius at the top, the JSON that gets copied below them, and the file to paste into at the bottom. The game keeps running, so you can watch the car as you move them.</figcaption>
+<figcaption class="ja">図 22. <kbd>Ctrl</kbd>+<kbd>G</kbd> の「ホイールの JSON」のタブ。上が太さ・スケール・ビード半径、その下がコピーされる JSON、いちばん下に貼り先のファイル名が出ます。ゲームは止まらないので、車を見ながら動かせます</figcaption>
+<figcaption class="en">Fig. 22. The "Wheel JSON" tab of <kbd>Ctrl</kbd>+<kbd>G</kbd>. Width, scale and bead radius at the top, the JSON that gets copied below them, and the file to paste into at the bottom. The game keeps running, so you can watch the car as you move them.</figcaption>
 </figure>
 
 <ul class="ja">
@@ -705,7 +705,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
     <a class="wordmark" href="index.html">KURUMA</a>
     <div class="cols">
       <div><h4>KurumaMod</h4><ul><li><a href="index.html"><span data-l="en">Home</span><span data-l="ja">トップ</span></a></li><li><a href="download.html"><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></a></li><li><a href="play.html"><span data-l="en">Player Guide</span><span data-l="ja">プレイヤーガイド</span></a></li></ul></div>
-      <div><h4><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></h4><ul><li><a href="guide.html"><span data-l="en">Overview</span><span data-l="ja">はじめに</span></a></li><li><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a></li><li><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a></li><li><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a></li><li><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a></li><li><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a></li><li><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></li></ul></div>
+      <div><h4><span data-l="en">Car Pack Guide</span><span data-l="ja">作成ガイド</span></h4><ul><li><a href="guide.html"><span data-l="en">Overview</span><span data-l="ja">はじめに</span></a></li><li><a href="guide-prep.html"><span data-l="en">Setup</span><span data-l="ja">準備</span></a></li><li><a href="guide-car.html"><span data-l="en">Car</span><span data-l="ja">車</span></a></li><li><a href="guide-anim.html"><span data-l="en">Animation</span><span data-l="ja">アニメーション</span></a></li><li><a href="guide-parts.html"><span data-l="en">Parts</span><span data-l="ja">パーツ</span></a></li><li><a href="guide-wheel.html"><span data-l="en">Wheel</span><span data-l="ja">ホイール</span></a></li><li><a href="guide-tire.html"><span data-l="en">Tyre</span><span data-l="ja">タイヤ</span></a></li><li><a href="guide-ship.html"><span data-l="en">Shipping</span><span data-l="ja">配布</span></a></li></ul></div>
       <div><h4><span data-l="en">Download</span><span data-l="ja">ダウンロード</span></h4><ul><li><a href="download.html"><span data-l="en">KurumaMod jars</span><span data-l="ja">KurumaMod の jar</span></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kuruma" target="_blank" rel="noopener">CurseForge<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://modrinth.com/mod/kuruma" target="_blank" rel="noopener">Modrinth<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumabasiccarpack" target="_blank" rel="noopener">Basic Car Pack<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://www.curseforge.com/minecraft/mc-mods/kurumaexamplecarpack" target="_blank" rel="noopener">Example Car Pack<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="worlds.html"><span data-l="en">Worlds</span><span data-l="ja">配布ワールド</span></a></li></ul></div>
       <div><h4><span data-l="en">Community</span><span data-l="ja">コミュニティ</span></h4><ul><li><a href="https://discord.gg/q3YNqaveRd" target="_blank" rel="noopener">Discord<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://x.com/kurumamod" target="_blank" rel="noopener">X @kurumamod<svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li><li><a href="https://ko-fi.com/jdmmc" target="_blank" rel="noopener"><span data-l="en">Support on Ko-fi</span><span data-l="ja">Ko-fi で支援する</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li></ul></div>
     </div>
@@ -715,6 +715,6 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
     </div>
   </div>
 </footer>
-<script src="site.js?v=f5ddf8bd"></script>
+<script src="site.js?v=423cc6bb"></script>
 </body>
 </html>

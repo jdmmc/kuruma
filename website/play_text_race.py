@@ -453,7 +453,7 @@ SERVER = [
             "rows": [
                 (("<code>/kuruma-admin point</code>", "<code>/kuruma-admin point</code>"), ("Marks one end of a line where you stand", "立っている場所を、線の端として印を付ける")),
                 (("<code>course create &lt;name&gt;</code>", "<code>course create &lt;名前&gt;</code>"), ("Creates the course with its start line. On an existing name it redraws the line and removes all checkpoints.", "スタートラインと一緒にコースを作る。すでにある名前なら線を引き直し、チェックポイントは全部消える")),
-                (("<code>course checkpoint &lt;name&gt;</code>", "<code>course checkpoint &lt;名前&gt;</code>"), ("Adds a checkpoint at the end", "チェックポイントを末尾に足す")),
+                (("<code>course checkpoint &lt;name&gt;</code>", "<code>course checkpoint &lt;名前&gt;</code>"), ("Adds a checkpoint at the end", "チェックポイントを末尾に追加する")),
                 (("<code>course direction &lt;name&gt;</code>", "<code>course direction &lt;名前&gt;</code>"), ("Sets the start line's direction to where you are looking", "スタートラインを通る向きを、いま向いている方向に直す")),
                 (("<code>course laps &lt;name&gt; &lt;1-99&gt;</code>", "<code>course laps &lt;名前&gt; &lt;1〜99&gt;</code>"), ("Sets the default number of laps for races. It starts at 3.", "レースの初期の周回数を決める。最初は 3")),
                 (("<code>course remove &lt;name&gt;</code>", "<code>course remove &lt;名前&gt;</code>"), ("Deletes the course", "コースを消す")),
