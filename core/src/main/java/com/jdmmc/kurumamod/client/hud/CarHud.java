@@ -125,7 +125,7 @@ public final class CarHud {
         RaceText surfaceText = wetness > WET_SHOWN
                 ? RaceText.translatable("hud.kurumamod.surface_wet",
                         RaceText.translatable(worst.translationKey()),
-                        String.format("%.2f", worst.gripScale(wetness)))
+                        String.format("%.2f", worst.gripScale(wetness, speed)))
                 : RaceText.translatable("hud.kurumamod.surface",
                         RaceText.translatable(worst.translationKey()),
                         String.format("%.2f", worst.gripScale()));

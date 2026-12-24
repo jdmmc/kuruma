@@ -110,6 +110,36 @@ public enum RoadSurface {
         return gripScale * (1.0 + (wetGripScale - 1.0) * clamped);
     }
 
+    /** 濡れた舗装のグリップ倍率が、車速 1 m/s ごとに落ちる量。 */
+    private static final double WET_PAVED_LOSS_PER_SPEED = 0.0016 * 3.6;
+    /** 濡れた舗装の倍率が {@link #wetGripScale} そのものになる車速 [m/s]（80 km/h）。 */
+    private static final double WET_PAVED_REFERENCE_SPEED = 80.0 / 3.6;
+    /** 濡れた舗装の倍率の上限（低速。約 30 km/h 以下）と下限（高速。約 175 km/h 以上）。 */
+    private static final double WET_PAVED_MAX = 0.78;
+    private static final double WET_PAVED_MIN = 0.55;
+
+    /**
+     * 濡れ具合と車速を織り込んだグリップ倍率。
+     *
+     * <p><b>濡れた舗装は、速いほど滑る。</b>タイヤが路面の水を押しのける時間が足りなくなり、水の膜に乗るため。
+     * 80 km/h で {@link #wetGripScale}（0.70）、30 km/h 以下で 0.78、175 km/h 以上で 0.55 の直線にしてある。
+     * 舗装以外（土・砂利・砂・雪・氷）は水の膜より路面そのものの変化が効くので、車速では変えない。</p>
+     *
+     * <p>車速は連続に変わるので、倍率が飛ぶことはない（濡れ具合と同じく、瞬時に切り替えてはいけない）。</p>
+     *
+     * @param wetness 0 で乾いている、1 で濡れきっている
+     * @param speed   地面に対する車速 [m/s]
+     */
+    public double gripScale(double wetness, double speed) {
+        if (this != PAVED) {
+            return gripScale(wetness);
+        }
+        double clamped = Math.max(0.0, Math.min(1.0, wetness));
+        double wet = wetGripScale - WET_PAVED_LOSS_PER_SPEED * (Math.abs(speed) - WET_PAVED_REFERENCE_SPEED);
+        wet = Math.max(WET_PAVED_MIN, Math.min(WET_PAVED_MAX, wet));
+        return gripScale * (1.0 + (wet - 1.0) * clamped);
+    }
+
     /** 表示用の翻訳キー。 */
     public String translationKey() {
         return "surface.kurumamod." + name;

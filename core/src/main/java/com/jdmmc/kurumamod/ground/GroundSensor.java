@@ -820,7 +820,9 @@ public final class GroundSensor {
      * ノーマルタイヤはどの路面でも 1 なので、路面の値がそのまま渡る。</p>
      */
     private double tireGrip(RoadSurface surface) {
-        return surface.gripScale(wetness) * gripSpec.tire().gripOn(surface.surfaceName());
+        // 濡れた舗装は車速でも変わる（速いほど滑る）
+        return surface.gripScale(wetness, Math.hypot(state.forwardSpeed, state.lateralSpeed))
+                * gripSpec.tire().gripOn(surface.surfaceName());
     }
 
     /** その路面で物理へ渡す転がり抵抗の倍率。路面に、タイヤのその路面での倍率を掛ける。 */
