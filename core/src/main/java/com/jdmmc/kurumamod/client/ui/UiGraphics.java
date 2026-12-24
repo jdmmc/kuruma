@@ -93,7 +93,7 @@ public abstract class UiGraphics {
                               int uWidth, int vHeight, int textureWidth, int textureHeight);
 
     /**
-     * テクスチャに色を掛けて貼る（ARGB）。<b>白い絵を、文字と同じ色で出す</b>のに使う（アクションの輪のアイコン）。
+     * テクスチャに色を掛けて貼る（ARGB）。<b>白い絵を、文字と同じ色で出す</b>のに使う（アクションのラジアルメニューのアイコン）。
      * 引数の並びは色のほかは {@link #blit(CarId, int, int, int, int, float, float, int, int, int, int)} と同じ。
      */
     public abstract void blit(CarId texture, int x, int y, int width, int height, float u, float v,

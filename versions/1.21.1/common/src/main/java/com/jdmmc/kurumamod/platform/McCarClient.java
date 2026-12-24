@@ -56,7 +56,7 @@ final class McCarClient implements CarClient {
         lines.add(new HelpLine(key(Minecraft.getInstance().options.keyJump), "help.kurumamod.handbrake"));
         lines.add(new HelpLine(key(KurumaKeys.SHIFT_UP) + "/" + key(KurumaKeys.SHIFT_DOWN),
                 "help.kurumamod.shift"));
-        // 乗っている間のスニークは、降りるキーではなくアクションの輪（降りるのは輪の中）
+        // 乗っている間のスニークは、降りるキーではなくアクションのラジアルメニュー（降りるのは輪の中）
         lines.add(new HelpLine(key(Minecraft.getInstance().options.keyShift), "help.kurumamod.actions"));
         lines.add(new HelpLine(key(KurumaKeys.OPEN_TUNING), "help.kurumamod.tuning"));
         lines.add(new HelpLine(key(KurumaKeys.OPEN_MENU), "help.kurumamod.menu"));

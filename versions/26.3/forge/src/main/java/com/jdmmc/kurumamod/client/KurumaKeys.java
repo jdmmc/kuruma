@@ -169,14 +169,14 @@ public final class KurumaKeys {
             0);
 
     /**
-     * クラッチ。<b>既定は未割り当て</b>（割り当てた人だけが使う）。押している間だけ切れ、離すと繋がる。
+     * クラッチ。既定は左 Ctrl。押している間だけ切れ、離すと繋がる。
      * 自動の切り（サイド・止まりかけ）はそのまま残る。
      */
     public static final KeyMapping CLUTCH = new KeyMapping(
             "key.kurumamod.clutch",
             KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYBOARD,
-            InputConstants.UNKNOWN.getValue(),
+            InputConstants.KEY_LCONTROL,
             CATEGORY,
             0);
 

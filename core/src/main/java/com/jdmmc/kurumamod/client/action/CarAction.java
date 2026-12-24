@@ -5,7 +5,7 @@ import com.jdmmc.kurumamod.race.RaceText;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 車に対して実行できること 1 つ（降りる・ライト・クラクションなど）。アクションの輪
+ * 車に対して実行できること 1 つ（降りる・ライト・クラクションなど）。アクションのラジアルメニュー
  * （{@code ActionWheelScreen}）に並ぶ単位で、一覧は {@link CarActions} が持つ。
  *
  * <p><b>キーに縛られない。</b>キーを持つアクションはキーからも同じ処理を呼ぶが（{@code CarDriver}）、

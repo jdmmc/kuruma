@@ -42,8 +42,8 @@ public final class KurumaKeys {
     public static final KeyMapping OPEN_CONTROLLER = plain("key.kurumamod.controller", InputConstants.KEY_J);
     /** レース（参加・主催の入口）。NeoForge 版と同じ。 */
     public static final KeyMapping OPEN_RACE = plain("key.kurumamod.race", InputConstants.KEY_K);
-    /** クラッチ。既定は未割り当て。押している間だけ切れる。NeoForge 版と同じ。 */
-    public static final KeyMapping CLUTCH = plain("key.kurumamod.clutch", InputConstants.UNKNOWN.getValue());
+    /** クラッチ。既定は左 Ctrl。押している間だけ切れる。NeoForge 版と同じ。 */
+    public static final KeyMapping CLUTCH = plain("key.kurumamod.clutch", InputConstants.KEY_LCONTROL);
 
     private KurumaKeys() {
     }
