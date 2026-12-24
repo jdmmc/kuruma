@@ -417,6 +417,10 @@ public class CarObjRenderer extends EntityRenderer<CarEntity> {
         if (steering) {
             drawSteeringWheel(car, model, spec, body, pose, consumer, packedLight, ObjModel.Pass.TRANSLUCENT);
         }
+        // 雨粒（検証用）。<b>ガラスを積み終えてから</b>——別の RenderType を取ると、ガラスの束がそこで流される
+        if (ghostPass == null && !icon) {
+            GlassRainRenderer.render(car, body, pose.last(), buffer, packedLight);
+        }
         pose.popPose();
     }
 

@@ -196,6 +196,9 @@ public class KurumaMenuScreen extends UiScreen {
                         quality -> RaceText.translatable(quality.translationKey()));
                 slider("smoke_opacity", 0.25, 2.0, ClientOptions.get().number("SMOKE_OPACITY"));
                 slider("smoke_lifetime", 0.5, 2.5, ClientOptions.get().number("SMOKE_LIFETIME"));
+                header("screen.kurumamod.menu.group.rain");
+                toggle("glass_rain", ClientOptions.get().bool("GLASS_RAIN"));
+                toggle("body_rain", ClientOptions.get().bool("BODY_RAIN"));
                 header("screen.kurumamod.menu.group.smoke_packs");
                 toggle("smoke_with_shader_packs", ClientOptions.get().bool("SMOKE_WITH_SHADER_PACKS"));
                 slider("smoke_pack_brightness", 0.25, 3.0, ClientOptions.get().number("SMOKE_PACK_BRIGHTNESS"));

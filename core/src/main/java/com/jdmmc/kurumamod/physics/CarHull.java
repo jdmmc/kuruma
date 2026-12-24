@@ -181,6 +181,19 @@ public final class CarHull {
         return center[2];
     }
 
+    /**
+     * 真上から見て、点（x, z）がこの箱に掛かっているか。雨を屋根で止めるのに使う
+     * （傾きは見ない。横転していなければ十分）。
+     *
+     * @param margin 外側へ広げる量 [m]
+     */
+    public boolean coversColumn(double x, double z, double margin) {
+        double dx = x - center[0];
+        double dz = z - center[2];
+        return Math.abs(dx * axes[0][0] + dz * axes[0][2]) <= half[0] + margin
+                && Math.abs(dx * axes[2][0] + dz * axes[2][2]) <= half[2] + margin;
+    }
+
     /** 箱を包むワールド軸の箱。{minX, minY, minZ, maxX, maxY, maxZ}。 */
     public double[] bounds() {
         double[] box = new double[6];

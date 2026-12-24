@@ -6,6 +6,7 @@
   "refmap": "kurumamod.refmap.json",
   "client": [
     "IrisPipelineMixin",
+    "LevelRendererRainMixin",
     "MainRenderTargetMixin",
     "PlayerModelMixin"
   ],

@@ -158,6 +158,15 @@ public final class ClientConfig {
                     "PARTICLES は以前の粒。軽い。体積の煙が使えないとき（シェーダーを読めない・パック使用中に切ってある）も粒になる")
             .defineEnum("smokeStyle", SmokeStyle.VOLUMETRIC);
 
+    public static final ConfigSpec.BooleanValue GLASS_RAIN = BUILDER
+            .comment("雨の日に、車のガラスへ雨粒を描くか（検証用。いまは 1.20.1 だけ）。",
+                    "速度を出すと粒が風で流れていく")
+            .define("glassRain", true);
+
+    public static final ConfigSpec.BooleanValue BODY_RAIN = BUILDER
+            .comment("雨粒を車体（外板）にも描くか。glassRain が切なら描かない")
+            .define("bodyRain", true);
+
     public static final ConfigSpec.EnumValue<SmokeQuality> SMOKE_QUALITY = BUILDER
             .comment("体積の煙の品質。LOW は 1/3 の解像度で 4 歩、MEDIUM は 1/2 で 6 歩、HIGH は 1/2 で 9 歩、ULTRA は等倍で 12 歩。",
                     "同時に残せる塊の数も上がる。重さはほぼ解像度で決まる")
@@ -404,6 +413,10 @@ public final class ClientConfig {
     public static SmokeStyle smokeStyle = SmokeStyle.VOLUMETRIC;
     /** 体積の煙の品質。 */
     public static SmokeQuality smokeQuality = SmokeQuality.MEDIUM;
+    /** ガラスに雨粒を描くか（{@code GlassRainRenderer}）。 */
+    public static boolean glassRain = true;
+    /** 雨粒を車体（外板）にも描くか。 */
+    public static boolean bodyRain = true;
     /** 体積の煙の濃さの倍率。 */
     public static double smokeOpacity = 1.0;
     /** 体積の煙が残る長さの倍率。 */
@@ -519,6 +532,8 @@ public final class ClientConfig {
         skidMarkSeconds = SKID_MARK_SECONDS.get();
         smokeStyle = SMOKE_STYLE.get();
         smokeQuality = SMOKE_QUALITY.get();
+        glassRain = GLASS_RAIN.get();
+        bodyRain = BODY_RAIN.get();
         smokeOpacity = SMOKE_OPACITY.get();
         smokeLifetime = SMOKE_LIFETIME.get();
         smokeWithShaderPacks = SMOKE_WITH_SHADER_PACKS.get();

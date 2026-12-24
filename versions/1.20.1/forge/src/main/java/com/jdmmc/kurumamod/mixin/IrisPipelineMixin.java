@@ -36,5 +36,7 @@ public abstract class IrisPipelineMixin {
         TireSmokeVolume.renderBeforePackComposite();
         // ゲートは光の後。路面の照り返しで色が変わらないように
         CourseRenderer.renderBeforePackComposite();
+        // ガラスの雨粒（検証用）はいちばん最後。光も煙も粒の向こうの景色として曲げて写す
+        com.jdmmc.kurumamod.render.GlassRainRenderer.renderBeforePackComposite();
     }
 }
