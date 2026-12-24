@@ -617,6 +617,8 @@
   "config.kurumamod.simplify_far_cars_distance.tooltip": "Le auto più lontane di questo numero di blocchi dalla telecamera vengono disegnate con meno vertici. Il valore predefinito è 32. Le auto oltre il doppio di questa distanza hanno una forma ancora più grossolana. Valori più alti mantengono nitide le auto vicine ma costano prestazioni.",
   "config.kurumamod.show_dust": "Fumo degli pneumatici e polvere",
   "config.kurumamod.show_dust.tooltip": "Fumo dagli pneumatici che strisciano sull'asfalto e polvere sollevata dalle ruote su sterrato, sabbia, ghiaia e neve. Entrambi rimangono dove vengono proiettati, quindi l'auto lascia una scia dietro di sé. La pioggia ferma la polvere, sebbene sotto un tunnel o un ponte continui a sollevarsi.",
+  "config.kurumamod.handbrake_clutch": "Il freno a mano stacca la frizione",
+  "config.kurumamod.handbrake_clutch.tooltip": "Stacca automaticamente la frizione mentre il freno a mano è tirato. Se disattivato, il motore resta collegato alle ruote posteriori anche con il freno a mano, e la frizione la stacchi tu con il tasto della frizione. Riguarda solo le auto con trazione alle ruote posteriori.",
   "config.kurumamod.virtual_walls": "Pareti a gradini lisce",
   "config.kurumamod.virtual_walls.tooltip": "Tratta le pareti a gradini lungo le strade diagonali e i pilastri sporgenti come una parete liscia che unisce i loro angoli, in modo che l'auto scivoli lungo di essi invece di impigliarsi su ogni gradino. Contano solo le pareti alte almeno 2 blocchi. Disattiva per collidere con i blocchi così come sono. Influisce solo sull'auto che stai guidando. Mostrato in giallo con F3+B",
   "config.kurumamod.time_attack_ghost": "Fantasma del time attack",

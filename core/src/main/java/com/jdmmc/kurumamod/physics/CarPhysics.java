@@ -1465,8 +1465,8 @@ public final class CarPhysics {
             state.clutchByPlayer = true;
             return;
         }
-        // 少しでも引いていれば切る（引き量でクラッチを半分にはしない）
-        boolean handbrake = state.handbrake > 0.0 && spec.driveBias() > 0.0;
+        // 少しでも引いていれば切る（引き量でクラッチを半分にはしない）。運転者が切らない設定にしていれば繋いだまま
+        boolean handbrake = input.handbrakeClutch() && state.handbrake > 0.0 && spec.driveBias() > 0.0;
         // MT は発進の滑りの域（止まりかけ）でブレーキを踏んだら切る。繋いだままだと
         // ブレーキを踏んで全開にしたときストール回転のトルクがブレーキに勝ち、車が這い出す
         // （既定の車で 1.5 秒に 4m）。切っておけば踏んだまま回転を上げ、離して繋ぐ発進になる。

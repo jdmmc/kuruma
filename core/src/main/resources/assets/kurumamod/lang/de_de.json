@@ -862,6 +862,8 @@
   "config.kurumamod.simplify_far_cars_distance.tooltip": "Autos, die weiter als so viele Blöcke von der Kamera entfernt sind, werden mit weniger Eckpunkten gezeichnet. Standard ist 32. Autos jenseits des Doppelten dieser Entfernung erhalten eine noch gröbere Form. Höhere Werte halten nahe Autos scharf, kosten aber Leistung.",
   "config.kurumamod.show_dust": "Reifenrauch und Staub",
   "config.kurumamod.show_dust.tooltip": "Rauch von Reifen, die auf Asphalt rutschen, und der Staub, den die Räder von Erde, Sand, Kies und Schnee aufwirbeln. Beides hängt dort in der Luft, wo es aufgewirbelt wurde, sodass das Auto eine Spur hinterlässt. Regen verhindert den Staub - unter einem Tunnel oder einer Brücke fliegt er aber weiter.",
+  "config.kurumamod.handbrake_clutch": "Handbremse trennt die Kupplung",
+  "config.kurumamod.handbrake_clutch.tooltip": "Trennt die Kupplung automatisch, solange die Handbremse gezogen ist. Ist dies aus, bleibt der Motor auch bei gezogener Handbremse mit den Hinterrädern verbunden, und du trennst die Kupplung selbst mit der Kupplungstaste. Betrifft nur Autos mit angetriebenen Hinterrädern.",
   "config.kurumamod.virtual_walls": "Treppenwände glätten",
   "config.kurumamod.virtual_walls.tooltip": "Behandelt treppenförmige Wände entlang diagonaler Straßen und aus Wänden ragende Pfeiler als glatte Wand zwischen ihren Ecken, sodass das Auto daran entlanggleitet, statt an jeder Stufe hängen zu bleiben. Nur Wände ab 2 Blöcken Höhe zählen. Abschalten, um mit den Blöcken so zu kollidieren, wie sie sind. Betrifft nur das Auto, das du fährst. Wird mit F3+B gelb angezeigt",
   "config.kurumamod.time_attack_ghost": "Zeitfahren-Geist",

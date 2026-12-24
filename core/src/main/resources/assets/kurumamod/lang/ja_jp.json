@@ -617,6 +617,8 @@
   "config.kurumamod.simplify_far_cars_distance.tooltip": "カメラからこのブロック数より遠い車を、頂点を減らした形で描きます。既定は 32。この 2 倍より遠い車は、さらに粗い形になります。大きくするほど近くの車がきれいに映り、重くなります",
   "config.kurumamod.show_dust": "煙と土煙を出す",
   "config.kurumamod.show_dust.tooltip": "舗装路でタイヤが滑ったときの白煙と、土・砂・砂利・雪の上を走ったときの土煙を出します。どちらも通ったあともその場に残るので、走った跡に帯ができます。土煙は雨で濡れている間は出ませんが、トンネルや橋の下では降っていても舞います",
+  "config.kurumamod.handbrake_clutch": "サイドブレーキでクラッチを切る",
+  "config.kurumamod.handbrake_clutch.tooltip": "サイドブレーキを引いている間、クラッチも自動で切ります。切にすると、サイドを引いてもエンジンと後輪が繋がったままになります（クラッチはクラッチのキーやボタンで自分で切ります）。後輪を駆動する車だけに関係します。",
   "config.kurumamod.virtual_walls": "段のある壁をなめらかに",
   "config.kurumamod.virtual_walls.tooltip": "斜めの道に沿った階段状の壁や、壁から飛び出した柱を、角を結んだなめらかな壁として当てます。段ごとに引っかからず、壁に沿って滑ります。対象は車の側から 2 ブロック以上立ち上がった壁だけです。切るとブロックの形のまま当たります。自分が運転している車にだけ効きます。F3+B で黄色く見えます",
   "config.kurumamod.time_attack_ghost": "タイムアタックのゴースト",

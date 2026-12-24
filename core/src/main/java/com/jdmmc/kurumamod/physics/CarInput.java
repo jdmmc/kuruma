@@ -38,11 +38,14 @@ package com.jdmmc.kurumamod.physics;
  * @param clutchAxis   クラッチペダルの踏み込み量 0..1（1 で切れきる）。ペダルを割り当てていなければ {@link #NO_CLUTCH}
  *                     で、クラッチは今までどおり自動で切れる（サイドブレーキ・止まりかけのブレーキ）。
  *                     マニュアルの車だけに効く。押した瞬間ではなく<b>今の位置</b>なので、刻みごとに渡してよい
+ * @param handbrakeClutch サイドブレーキを引いたらクラッチも自動で切るか（既定は切る）。運転者の好み
+ *                     （H メニュー）。切らないと、後輪を駆動する車ではサイドがエンジンと引っ張り合う
  */
 public record CarInput(boolean throttle, boolean brake, boolean left, boolean right,
                        boolean shiftUp, boolean shiftDown, boolean handbrake,
                        double throttleAxis, double brakeAxis, double steerAxis, double handbrakeAxis,
-                       boolean analog, int gearSelect, boolean directSteer, double clutchAxis) {
+                       boolean analog, int gearSelect, boolean directSteer, double clutchAxis,
+                       boolean handbrakeClutch) {
 
     /** 軸がこの値を超えたら「踏んでいる」と見なす。 */
     public static final double AXIS_THRESHOLD = 0.05;
@@ -59,7 +62,7 @@ public record CarInput(boolean throttle, boolean brake, boolean left, boolean ri
                     double throttleAxis, double brakeAxis, double steerAxis, double handbrakeAxis,
                     boolean analog) {
         this(throttle, brake, left, right, shiftUp, shiftDown, handbrake,
-                throttleAxis, brakeAxis, steerAxis, handbrakeAxis, analog, NO_GEAR_SELECT, false, NO_CLUTCH);
+                throttleAxis, brakeAxis, steerAxis, handbrakeAxis, analog, NO_GEAR_SELECT, false, NO_CLUTCH, true);
     }
 
     /** H シフターで段を選んでいるか。 */
@@ -73,7 +76,7 @@ public record CarInput(boolean throttle, boolean brake, boolean left, boolean ri
             return this;
         }
         return new CarInput(throttle, brake, left, right, shiftUp, shiftDown, handbrake,
-                throttleAxis, brakeAxis, steerAxis, handbrakeAxis, analog, gear, directSteer, clutchAxis);
+                throttleAxis, brakeAxis, steerAxis, handbrakeAxis, analog, gear, directSteer, clutchAxis, handbrakeClutch);
     }
 
     /** クラッチペダルを使っているか。使っていなければクラッチは自動。 */
@@ -88,7 +91,16 @@ public record CarInput(boolean throttle, boolean brake, boolean left, boolean ri
             return this;
         }
         return new CarInput(throttle, brake, left, right, shiftUp, shiftDown, handbrake,
-                throttleAxis, brakeAxis, steerAxis, handbrakeAxis, analog, gearSelect, directSteer, value);
+                throttleAxis, brakeAxis, steerAxis, handbrakeAxis, analog, gearSelect, directSteer, value, handbrakeClutch);
+    }
+
+    /** サイドブレーキでクラッチを自動で切るかを載せたもの。 */
+    public CarInput withHandbrakeClutch(boolean cut) {
+        if (cut == handbrakeClutch) {
+            return this;
+        }
+        return new CarInput(throttle, brake, left, right, shiftUp, shiftDown, handbrake,
+                throttleAxis, brakeAxis, steerAxis, handbrakeAxis, analog, gearSelect, directSteer, clutchAxis, cut);
     }
 
     /** ハンコンの直結にしたもの。 */
@@ -97,7 +109,7 @@ public record CarInput(boolean throttle, boolean brake, boolean left, boolean ri
             return this;
         }
         return new CarInput(throttle, brake, left, right, shiftUp, shiftDown, handbrake,
-                throttleAxis, brakeAxis, steerAxis, handbrakeAxis, analog, gearSelect, direct, clutchAxis);
+                throttleAxis, brakeAxis, steerAxis, handbrakeAxis, analog, gearSelect, direct, clutchAxis, handbrakeClutch);
     }
 
     /** キーボード相当。変速もサイドブレーキも使わない。実験用のコードがそのまま通るように残してある。 */
@@ -157,7 +169,7 @@ public record CarInput(boolean throttle, boolean brake, boolean left, boolean ri
             return this;
         }
         return new CarInput(throttle, brake, left, right, false, false, handbrake,
-                throttleAxis, brakeAxis, steerAxis, handbrakeAxis, analog, gearSelect, directSteer, clutchAxis);
+                throttleAxis, brakeAxis, steerAxis, handbrakeAxis, analog, gearSelect, directSteer, clutchAxis, handbrakeClutch);
     }
 
     /** 無操作。誰も乗っていない車や、運転していない側で使う。 */

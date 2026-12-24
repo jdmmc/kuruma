@@ -1,5 +1,6 @@
 package com.jdmmc.kurumamod.client.input;
 
+import com.jdmmc.kurumamod.config.ClientConfig;
 import com.jdmmc.kurumamod.physics.CarInput;
 
 /**
@@ -53,7 +54,7 @@ public final class DriverInput {
     public static CarInput choose(CarInput keyboard) {
         CarInput pad = activePad();
         return (pad != null ? pad : keyboard).withGearSelect(ControllerInput.selectedGear())
-                .withClutch(clutch());
+                .withClutch(clutch()).withHandbrakeClutch(ClientConfig.handbrakeClutch);
     }
 
     /**

@@ -228,7 +228,10 @@ public class KurumaMenuScreen extends UiScreen {
                 addRenderableWidget(edit);
                 rows.add(new Row(RaceText.translatable("screen.kurumamod.menu.minimap.edit"), edit, false));
             }
-            case DRIVING -> toggle("virtual_walls", ClientOptions.get().bool("VIRTUAL_WALLS"));
+            case DRIVING -> {
+                toggle("handbrake_clutch", ClientOptions.get().bool("HANDBRAKE_CLUTCH"));
+                toggle("virtual_walls", ClientOptions.get().bool("VIRTUAL_WALLS"));
+            }
             case SOUND -> {
                 percent("sound_master", ClientOptions.get().number("SOUND_MASTER"));
                 percent("sound_engine", ClientOptions.get().number("SOUND_ENGINE"));

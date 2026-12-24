@@ -862,6 +862,8 @@
   "config.kurumamod.simplify_far_cars_distance.tooltip": "Auto's die verder dan dit aantal blokken van de camera staan, worden met minder hoekpunten getekend. Standaard is 32. Auto's voorbij twee keer deze afstand krijgen een nog grovere vorm. Hogere waarden houden auto's dichtbij scherp, maar kosten prestaties.",
   "config.kurumamod.show_dust": "Bandenrook en stof",
   "config.kurumamod.show_dust.tooltip": "Bandenrook bij het slippen over asfalt en stof dat de wielen opwerpen op aarde, zand, grind en sneeuw. Beide blijven hangen op de plek waar ze ontstaan, zodat de auto een spoor achterlaat. Regen voorkomt dat stof opwaait; onder een tunnel of brug kan dat nog steeds.",
+  "config.kurumamod.handbrake_clutch": "Handrem ontkoppelt",
+  "config.kurumamod.handbrake_clutch.tooltip": "Ontkoppelt automatisch zolang de handrem is aangetrokken. Staat dit uit, dan blijft de motor ook met de handrem verbonden met de achterwielen en ontkoppel je zelf met de koppelingstoets. Alleen van belang bij auto's met aangedreven achterwielen.",
   "config.kurumamod.virtual_walls": "Getrapte muren afvlakken",
   "config.kurumamod.virtual_walls.tooltip": "Behandel getrapte muren langs diagonale wegen en pilaren die uit muren steken als één glad oppervlak tussen de hoeken. Zo glijdt de auto erlangs in plaats van achter elke trede te blijven haken. Alleen muren van minimaal 2 blokken hoog tellen mee. Schakel dit uit om tegen de afzonderlijke blokken te botsen. Geldt alleen voor de auto waarin je rijdt. Wordt geel weergegeven met F3+B.",
   "config.kurumamod.time_attack_ghost": "Time attack ghost",

@@ -123,6 +123,12 @@ public final class ClientConfig {
                     "切ると、ブロックの形のまま当たる（段にタイヤが引っかかる）。自分が運転している車にだけ効く")
             .define("virtualWalls", true);
 
+    public static final ConfigSpec.BooleanValue HANDBRAKE_CLUTCH = BUILDER
+            .comment("サイドブレーキを引いたら、クラッチも自動で切るか。",
+                    "切ると、サイドを引いてもエンジンと後輪が繋がったままになる（クラッチは自分でキーやボタンで切る）。",
+                    "自分が運転している車にだけ効く")
+            .define("handbrakeClutch", true);
+
     public static final ConfigSpec.BooleanValue SHOW_DUST = BUILDER
             .comment("タイヤの煙と土煙を出すかどうか。",
                     "舗装路で滑ったときの白煙と、未舗装路（土・砂・砂利・雪）で舞い上げる土煙の両方")
@@ -376,6 +382,9 @@ public final class ClientConfig {
     /** 見えない壁を使うか。物理（{@code CarEntity}）がそのまま読む（サーバーでは読み込まないので既定の true）。 */
     public static boolean virtualWalls = true;
 
+    /** サイドブレーキを引いたらクラッチも自動で切るか（{@code DriverInput} が運転入力に載せる）。 */
+    public static boolean handbrakeClutch = true;
+
     /** タイヤの煙と土煙を出すか。キーの名前（showDust）は保存済みの設定のために据え置いている。 */
     public static boolean showDust = true;
 
@@ -502,6 +511,7 @@ public final class ClientConfig {
         carRenderDistance = CAR_RENDER_DISTANCE.get();
         timeAttackGhost = TIME_ATTACK_GHOST.get();
         virtualWalls = VIRTUAL_WALLS.get();
+        handbrakeClutch = HANDBRAKE_CLUTCH.get();
         showDust = SHOW_DUST.get();
         dustDensity = DUST_DENSITY.get();
         showOwnSkidMarks = SHOW_OWN_SKID_MARKS.get();

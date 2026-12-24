@@ -617,6 +617,8 @@
   "config.kurumamod.simplify_far_cars_distance.tooltip": "Cars farther than this many blocks from the camera are drawn with fewer vertices. The default is 32. Cars beyond twice this distance get an even coarser shape. Higher values keep nearby cars sharp but cost performance.",
   "config.kurumamod.show_dust": "Tyre smoke and dust",
   "config.kurumamod.show_dust.tooltip": "Smoke from tyres sliding on tarmac, and the dust the wheels tear off dirt, sand, gravel and snow. Both hang where they were thrown, so the car leaves a trail behind it. Rain stops the dust - though under a tunnel or bridge it keeps flying.",
+  "config.kurumamod.handbrake_clutch": "Handbrake disengages the clutch",
+  "config.kurumamod.handbrake_clutch.tooltip": "Disengage the clutch automatically while the handbrake is pulled. When off, the engine stays connected to the rear wheels under handbrake, and you cut the clutch yourself with the clutch key or button. Only matters on cars that drive the rear wheels.",
   "config.kurumamod.virtual_walls": "Smooth stepped walls",
   "config.kurumamod.virtual_walls.tooltip": "Treat stepped walls along diagonal roads, and pillars sticking out of walls, as a smooth wall joining their corners, so the car slides along instead of catching on each step. Only walls at least 2 blocks tall count. Turn off to collide with the blocks as they are. Affects only the car you are driving. Shown in yellow with F3+B",
   "config.kurumamod.time_attack_ghost": "Time attack ghost",
