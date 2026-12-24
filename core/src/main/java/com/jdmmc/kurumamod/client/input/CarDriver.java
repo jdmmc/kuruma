@@ -42,7 +42,7 @@ public final class CarDriver {
         OPEN_MENU, OPEN_RACE, OPEN_HEADLIGHT_SETTINGS, OPEN_SEAT_DEBUG, OPEN_SOUND_DEBUG, OPEN_TUNING,
         OPEN_CONTROLLER, TOGGLE_CAMERA, TOGGLE_HEADLIGHTS, CAMERA_CLOSER, CAMERA_FARTHER, SHIFT_UP, SHIFT_DOWN,
         /**
-         * アクションの輪（{@link ActionWheelScreen}）を開く。<b>バニラのスニーク（既定は Shift）。</b>
+         * アクションのラジアルメニュー（{@link ActionWheelScreen}）を開く。<b>バニラのスニーク（既定は Shift）。</b>
          * 乗っている間、スニークは降りるキーではなく輪を開くキーになる（降りるのは輪の「降りる」）。
          */
         OPEN_ACTIONS
@@ -104,7 +104,7 @@ public final class CarDriver {
 
         void stepCameraDistance(int steps);
 
-        /** アクションの輪を開くキー（スニーク）がいま物理的に押されているか（輪は押している間だけ出す）。 */
+        /** アクションのラジアルメニューを開くキー（スニーク）がいま物理的に押されているか（輪は押している間だけ出す）。 */
         boolean actionsHeld();
 
         /**
@@ -342,7 +342,7 @@ public final class CarDriver {
     }
 
     // ------------------------------------------------------------------
-    // アクション。キーからも、アクションの輪（CarActions）からも同じものを呼ぶ
+    // アクション。キーからも、アクションのラジアルメニュー（CarActions）からも同じものを呼ぶ
     // ------------------------------------------------------------------
 
     /** セッティング（G）を開く。乗っていなければ知らせるだけ。 */
@@ -444,7 +444,21 @@ public final class CarDriver {
         return h != null && h.riding() != null;
     }
 
-    /** アクションの輪を開くキーがいま押されているか。 */
+    /**
+     * 乗っていれば、スニークを離したことにする。<b>画面を閉じた直後に呼ぶ。</b>
+     *
+     * <p>画面を閉じるとバニラはキーを物理的な状態へ戻す。輪はティックの途中（{@link #tick} の後、プレイヤーの
+     * 入力が読まれる前）に閉じるので、Shift を押したまま閉じると、そのティックのうちに降車として読まれた
+     * （出したままの輪をもう一度 Shift で閉じる＝連打で降りてしまう）。</p>
+     */
+    public static void releaseSneak() {
+        Host h = host;
+        if (h != null && h.riding() != null && !sneaking) {
+            h.sneak(false);
+        }
+    }
+
+    /** アクションのラジアルメニューを開くキーがいま押されているか。 */
     public static boolean actionsHeld() {
         Host h = host;
         return h != null && h.actionsHeld();

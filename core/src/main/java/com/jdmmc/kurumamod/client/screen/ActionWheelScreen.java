@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * アクションの輪。乗っている間、スニークのキー（既定は Shift）を<b>押している間だけ</b>出て、マウスを倒した向きの
+ * アクションのラジアルメニュー。乗っている間、スニークのキー（既定は Shift）を<b>押している間だけ</b>出て、マウスを倒した向きの
  * アクションを、キーを離した瞬間に実行する。並ぶものは {@link CarActions}。
  *
  * <ul>
@@ -25,7 +25,8 @@ import java.util.Map;
  *   <li><b>向きだけで選ぶ。</b>輪の外まで倒しても、その向きの枠が選ばれる（狙って止める必要が無い）</li>
  *   <li><b>ちょんと押してすぐ離したら出したままにする。</b>押しっぱなしにできない人・したくない人は、
  *       そのままクリックで選べる。もう一度キーを押すか Esc で閉じる</li>
- *   <li>1 周に入りきらないぶんはページに分け、ホイールで送る</li>
+ *   <li>1 周に入りきらないぶんはページに分ける。<b>隣のページは同じ大きさの輪を左右に薄く並べる</b>（あるのが見えれば、
+ *       行き方を探してもらえる）。ホイールで送るか、覗いている輪へマウスを持っていく（離す・クリックで移る）</li>
  * </ul>
  */
 public final class ActionWheelScreen extends UiScreen {
@@ -45,6 +46,15 @@ public final class ActionWheelScreen extends UiScreen {
 
     /** アイコンの大きさ [画面の px]。 */
     private static final int ICON_SIZE = 16;
+
+    /**
+     * 隣のページの輪の大きさ（いまの輪に対する割合）と、いまの輪とのすき間 [px]。<b>同じ大きさで並べる</b>
+     * （最初は半分に縮めていたが、ユーザーの指摘で揃えた。入りきらないぶんは画面の端で切れる）。
+     */
+    private static final float PEEK_SCALE = 1.0F;
+    private static final float PEEK_GAP = 22.0F;
+    /** 隣のページの輪が画面の端からはみ出してよい割合（半径に対して）。狭い画面でも半分は見せる。 */
+    private static final float PEEK_OFF_SCREEN = 1.0F;
 
     private static final int BLOCKED_FILL = 0xE0303030;
     private static final int LAMP_OFF = 0x80000000;
@@ -81,7 +91,40 @@ public final class ActionWheelScreen extends UiScreen {
 
     /** いまのページに並ぶ数。 */
     private int slots() {
-        return Math.max(1, Math.min(PER_PAGE, actions.size() - page * PER_PAGE));
+        return slots(page);
+    }
+
+    private int slots(int ofPage) {
+        return Math.max(1, Math.min(PER_PAGE, actions.size() - ofPage * PER_PAGE));
+    }
+
+    /** 隣のページの輪の中心の X。{@code side} は右が +1、左が -1。 */
+    private float peekX(int side) {
+        float outer = outerRadius();
+        float radius = outer * PEEK_SCALE;
+        float x = width / 2.0F + side * (outer + PEEK_GAP + radius);
+        float limit = width / 2.0F - radius * (1.0F - PEEK_OFF_SCREEN);
+        return width / 2.0F + side * Math.min(Math.abs(x - width / 2.0F), limit);
+    }
+
+    /** マウスが隣のページの輪に乗っていれば、その向き（右 +1・左 -1）。乗っていなければ 0。 */
+    private int hoveredPeek() {
+        if (Double.isNaN(mouseX)) {
+            return 0;
+        }
+        float radius = outerRadius() * PEEK_SCALE;
+        // 狭い画面で重なったら、いまの輪を優先する
+        if (Math.hypot(mouseX - width / 2.0, mouseY - height / 2.0) <= outerRadius()) {
+            return 0;
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            int target = page + side;
+            if (target >= 0 && target < pages()
+                    && Math.hypot(mouseX - peekX(side), mouseY - height / 2.0) < radius) {
+                return side;
+            }
+        }
+        return 0;
     }
 
     private float outerRadius() {
@@ -90,7 +133,7 @@ public final class ActionWheelScreen extends UiScreen {
 
     /** マウスが向いている枠（ページの中の番号）。真ん中にあれば -1。 */
     private int hoveredSlot() {
-        if (Double.isNaN(mouseX) || actions.isEmpty()) {
+        if (Double.isNaN(mouseX) || actions.isEmpty() || hoveredPeek() != 0) {
             return -1;
         }
         double dx = mouseX - width / 2.0;
@@ -122,7 +165,12 @@ public final class ActionWheelScreen extends UiScreen {
             }
         } else if (!held) {
             CarAction action = hoveredAction();
-            if (action != null) {
+            int peek = hoveredPeek();
+            if (peek != 0) {
+                // 隣のページの上で離したら、そのページへ移って出したままにする（マウスが輪の外にあるので、すぐには選ばせない）
+                page += peek;
+                sticky = true;
+            } else if (action != null) {
                 run(action);
             } else if (ticks <= TAP_TICKS) {
                 sticky = true;
@@ -150,7 +198,10 @@ public final class ActionWheelScreen extends UiScreen {
         this.mouseX = mouseX;
         this.mouseY = mouseY;
         CarAction action = hoveredAction();
-        if (action != null && button == 0) {
+        int peek = hoveredPeek();
+        if (peek != 0 && button == 0) {
+            page += peek;
+        } else if (action != null && button == 0) {
             run(action);
         } else {
             // 真ん中か、左以外のボタンは取り消し
@@ -217,7 +268,18 @@ public final class ActionWheelScreen extends UiScreen {
             }
         }
         GaugeShapes.arc(graphics, cx, cy, 0.0F, inner - 3.0F, 0.0F, 360.0F, ScreenStyle.ROW_ALT);
+        int peek = hoveredPeek();
+        for (int side = -1; side <= 1; side += 2) {
+            if (page + side >= 0 && page + side < pages()) {
+                peekShapes(graphics, page + side, peekX(side), cy, outer * PEEK_SCALE, peek == side);
+            }
+        }
         GaugeShapes.flush(graphics);
+        for (int side = -1; side <= 1; side += 2) {
+            if (page + side >= 0 && page + side < pages()) {
+                peekIcons(graphics, page + side, peekX(side), cy, outer * PEEK_SCALE, peek == side);
+            }
+        }
 
         float labelRadius = (inner + outer) / 2.0F;
         // 枠の真ん中あたりの弦の長さに収める（上下の枠がいちばん狭い）
@@ -251,6 +313,54 @@ public final class ActionWheelScreen extends UiScreen {
                     RaceText.translatable("screen.kurumamod.actions.page", page + 1, pages),
                     (int) cx, (int) (cy + outer + 10.0F), ScreenStyle.HINT);
         }
+    }
+
+    /** 隣のページの輪の図形。薄く。マウスが乗っていれば縁を黄色にする。 */
+    private void peekShapes(UiGraphics graphics, int ofPage, float cx, float cy, float outer, boolean hot) {
+        int slots = slots(ofPage);
+        float step = 360.0F / slots;
+        float gap = slots == 1 ? 0.0F : GAP_DEGREES;
+        float inner = outer * INNER_SHARE;
+        for (int i = 0; i < slots; i++) {
+            float mid = -90.0F + step * i;
+            GaugeShapes.arc(graphics, cx, cy, inner, outer, mid - step / 2.0F + gap, mid + step / 2.0F - gap,
+                    hot ? ScreenStyle.TILE : faded(ScreenStyle.TILE));
+        }
+        if (hot) {
+            GaugeShapes.arc(graphics, cx, cy, outer + 2.0F, outer + 4.0F, 0.0F, 360.0F, ScreenStyle.ACCENT);
+        }
+    }
+
+    /** 隣のページの輪の中身。いまの輪と同じ並べ方で、薄く。真ん中に行き先の矢印。 */
+    private void peekIcons(UiGraphics graphics, int ofPage, float cx, float cy, float outer, boolean hot) {
+        int slots = slots(ofPage);
+        float step = 360.0F / slots;
+        float radius = outer * (1.0F + INNER_SHARE) / 2.0F;
+        int size = ICON_SIZE;
+        float labelWidth = slots <= 2 ? outer
+                : Math.max(36.0F, 2.0F * radius * (float) Math.sin(Math.toRadians(step / 2.0F)) - 6.0F);
+        int color = hot ? ScreenStyle.LABEL : faded(ScreenStyle.LABEL);
+        for (int i = 0; i < slots; i++) {
+            CarAction action = actions.get(ofPage * PER_PAGE + i);
+            double mid = Math.toRadians(-90.0 + step * i);
+            float x = cx + (float) Math.cos(mid) * radius;
+            float y = cy + (float) Math.sin(mid) * radius;
+            CarAction.Icon icon = action.icon();
+            if (icon != null) {
+                graphics.blit(icon.texture(), Math.round(x - size / 2.0F), Math.round(y - size / 2.0F - 6.0F), size, size,
+                        icon.u(), icon.v(), icon.size(), icon.size(), icon.textureWidth(), icon.textureHeight(), color);
+                y += 9.0F;
+            }
+            centered(graphics, action.label(), x, y, labelWidth, color, false);
+        }
+        // 行き方を矢印で添える（左右どちらにあるか）
+        centered(graphics, RaceText.literal(cx > width / 2.0F ? "\u25B6" : "\u25C0"), cx, cy, outer, 
+                hot ? ScreenStyle.ACCENT : ScreenStyle.HINT, true);
+    }
+
+    /** 色を薄くしたもの（不透明度を半分ほどに）。 */
+    private static int faded(int argb) {
+        return ((argb >>> 24) * 45 / 100) << 24 | (argb & 0x00FFFFFF);
     }
 
     /** 輪の真ん中。選んでいるものの名前・キー・状態（選んでいなければ使い方）。 */
@@ -303,6 +413,13 @@ public final class ActionWheelScreen extends UiScreen {
         graphics.scale(scale, scale);
         graphics.drawString(font, text, -textWidth / 2, -font.lineHeight / 2, color, shadow);
         graphics.popPose();
+    }
+
+    /** 閉じた瞬間に Shift が押された扱いへ戻るので、降車として読まれる前に離したことにする。 */
+    @Override
+    public void onClose() {
+        super.onClose();
+        CarDriver.releaseSneak();
     }
 
     @Override
