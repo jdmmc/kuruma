@@ -1,7 +1,12 @@
 package com.jdmmc.kurumamod.client.action;
 
 import com.jdmmc.kurumamod.car.CarId;
+import com.jdmmc.kurumamod.client.CarClient;
+import com.jdmmc.kurumamod.client.DrivenCar;
 import com.jdmmc.kurumamod.client.input.CarDriver;
+import com.jdmmc.kurumamod.client.model.CarAnimation;
+import com.jdmmc.kurumamod.client.model.CarModel;
+import com.jdmmc.kurumamod.client.model.CarPackAction;
 import com.jdmmc.kurumamod.race.RaceText;
 import org.jetbrains.annotations.Nullable;
 
@@ -12,7 +17,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
- * アクションの一覧。最初から入っているもの（{@link #BUILT_IN}）の後ろに、あとから足したもの（{@link #register}）が並ぶ。
+ * アクションの一覧。最初から入っているもの（{@link #BUILT_IN}）の後ろに、運転している車のカーパックが足したもの
+ * （車の JSON の {@code actions}。{@link CarPackAction}）、コードから足したもの（{@link #register}）が並ぶ。
  *
  * <p><b>並び順は輪の向きになる</b>（先頭が真上、そこから時計回り）。向きで覚えるものなので、
  * 最初から入っているものの順番を入れ替えないこと。足すものは後ろへ。</p>
@@ -68,8 +74,86 @@ public final class CarActions {
     /** いまの一覧（輪に並べる順）。 */
     public static List<CarAction> all() {
         List<CarAction> all = new ArrayList<>(BUILT_IN);
+        // 車の状態を変えるものなので、運転している車のぶんだけ並べる
+        DrivenCar car = CarClient.get().driving();
+        if (car != null) {
+            CarId carId = car.getCarId();
+            for (CarPackAction action : CarModel.get(carId).actions()) {
+                all.add(new Pack(carId, action));
+            }
+        }
         all.addAll(EXTRA);
         return all;
+    }
+
+    /**
+     * カーパックが足したアクション。動きの位置を {@code values} の次の値へ進める。
+     * 書き換え方は換装画面のスライダーと同じ（手元を先に変えて、サーバーへ要求する）。
+     */
+    private record Pack(CarId carId, CarPackAction action) implements CarAction {
+
+        @Override
+        public String id() {
+            return action.id();
+        }
+
+        @Override
+        public RaceText label() {
+            return RaceText.translatable(action.labelKey());
+        }
+
+        @Override
+        public Icon icon() {
+            // 正方形 1 枚まるごと。大きさは割合でしか使わないので、何 px の絵でもよい
+            return action.icon() == null ? null : Icon.whole(action.icon(), ICON_SIZE);
+        }
+
+        @Override
+        public RaceText blocked() {
+            return blockedBy(Needs.DRIVING);
+        }
+
+        /** 値が 2 つなら入り切り（2 つ目にあるとき点く）。3 つ以上は順に回るだけなのでランプを出さない。 */
+        @Override
+        public Boolean lit() {
+            DrivenCar car = car();
+            return car == null || action.values().size() != 2 ? null : action.indexOf(position(car)) == 1;
+        }
+
+        @Override
+        public void run() {
+            DrivenCar car = car();
+            if (car == null) {
+                return;
+            }
+            List<Double> values = action.values();
+            double next = values.get((action.indexOf(position(car)) + 1) % values.size());
+            car.setFitment(car.getFitment().withMove(action.move(), next));
+            CarDriver.requestMove(action.move(), next);
+        }
+
+        /** いま運転している、このアクションの車。乗り換えていれば null。 */
+        @Nullable
+        private DrivenCar car() {
+            DrivenCar car = CarClient.get().driving();
+            return car != null && car.getCarId().equals(carId) ? car : null;
+        }
+
+        /** 動きのいまの位置。プレイヤーがまだ決めていなければ作者の既定値。 */
+        private double position(DrivenCar car) {
+            Double chosen = car.getFitment().move(action.move());
+            if (chosen != null) {
+                return chosen;
+            }
+            for (CarAnimation animation : CarModel.get(carId).animations()) {
+                for (CarAnimation.Target target : List.of(animation.off(), animation.on())) {
+                    if (action.move().equals(target.player())) {
+                        return target.value();
+                    }
+                }
+            }
+            return action.values().get(0);
+        }
     }
 
     private static CarAction builtIn(int icon, String name, String labelKey, @Nullable String helpKey, Needs needs,

@@ -131,7 +131,7 @@ public final class PartFitment {
     public static final double MOVE_MAX = 1.0;
     /** 動きの名前の長さの上限と、1 台が覚える数の上限。改造クライアントが NBT と通信を膨らませないように。 */
     public static final int MOVE_NAME_MAX_LENGTH = 64;
-    public static final int MOVES_MAX = 16;
+    public static final int MOVES_MAX = 32;
 
     /** 動きの名前として受け付けられる形か（名前空間付きの id。{@code mypack:popup}）。 */
     public static boolean isValidMove(@Nullable String name) {

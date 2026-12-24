@@ -3,5 +3,8 @@
   "part.kurumamod_example_carpack.sample_wheel": "サンプルホイール",
   "part.kurumamod_example_carpack.sample_wing": "サンプルウイング",
   "part.kurumamod_example_carpack.sample_fender": "サンプルオーバーフェンダー",
-  "anim.kurumamod_example_carpack.popup": "リトラの開き"
+  "anim.kurumamod_example_carpack.popup": "リトラの開き",
+  "action.kurumamod_example_carpack.half_eye": "半目",
+  "action.kurumamod_example_carpack.narrow_eye": "薄目",
+  "action.kurumamod_example_carpack.eye_step": "開きを切り替え"
 }

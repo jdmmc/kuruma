@@ -105,6 +105,7 @@ import com.jdmmc.kurumamod.client.sound.CarSoundSet;
  * @param paints            塗装の一覧（{@code paints}）。<b>先頭が新車の色</b>。空なら {@code body.texture} だけ
  * @param animations        glTF のクリップと車の状態の結び付け（{@code animations}。{@link CarAnimation}）。
  *                          車体が glTF のときだけ動く
+ * @param actions           アクションのラジアルメニューに足す項目（{@code actions}。{@link CarPackAction}）
  */
 public record CarModel(
         CarId bodyModel,
@@ -171,7 +172,8 @@ public record CarModel(
         Map<CarId, PartObjects> partObjects,
         @org.jetbrains.annotations.Nullable CarId icon,
         List<Paint> paints,
-        List<CarAnimation> animations) {
+        List<CarAnimation> animations,
+        List<CarPackAction> actions) {
 
     private static final Logger LOGGER = org.slf4j.LoggerFactory.getLogger(CarModel.class);
 
@@ -374,7 +376,7 @@ public record CarModel(
                 design.wheelBase(), wheelDesignRadius, design.rideHeight(),
                 bodyOffset, bodyScale, wheelOffset, wheelScale, wheelRimRadius,
                 seatOffset, steeringOffset, steeringTilt, steeringColumn, steeringCenter, shifter, shadowRadius, sounds, partObjects, icon, paints,
-                animations);
+                animations, actions);
     }
 
     /**
@@ -436,6 +438,7 @@ public record CarModel(
                 Map.of(),
                 null,
                 List.of(),
+                List.of(),
                 List.of());
     }
 
@@ -463,6 +466,7 @@ public record CarModel(
     /** 書かれていない項目は既定値のまま。全部書かなくてよい。 */
     private static CarModel parse(JsonObject root, CarId location) {
         CarModel base = defaults();
+        List<CarAnimation> animations = CarAnimation.parseAll(root, location);
         JsonObject body = child(root, "body");
         JsonObject wheel = child(root, "wheel");
 
@@ -491,7 +495,8 @@ public record CarModel(
                 parsePartObjects(child(root, "parts"), location),
                 icon(root, location),
                 parsePaints(root, location),
-                CarAnimation.parseAll(root, location));
+                animations,
+                CarPackAction.parseAll(root, location, animations));
     }
 
     /**

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""アクションの輪（Shift）のアイコンを描く。
+"""アクションのラジアルメニュー（Shift）のアイコンを描く。
 
 - textures/gui/action_icons.png … 32px の絵を横に並べた 1 枚。並びは `CarActions.BUILT_IN` と同じ
   （クラクション・ヘッドライト・カメラ・セッティング・降りる・メニュー・レース）
@@ -9,6 +9,8 @@
 
     python tools/make_action_icons.py
 """
+import os
+
 from PIL import Image, ImageDraw
 
 OUT = "core/src/main/resources/assets/kurumamod/textures/gui/action_icons.png"
@@ -83,17 +85,56 @@ def race(d):
 ICONS = [horn, headlights, camera, tuning, dismount, menu, race]
 
 
+def half_eye(d):
+    # 半分だけ開いたリトラ: ふたの線と、その下からのぞく灯体
+    line(d, [(36, 92), (220, 92)], 24)
+    d.chord((64, 48, 192, 176), 0, 180, fill=255)
+    d.rectangle((64, 104, 192, 122), fill=0)
+    for x1, x2 in ((84, 68), (128, 128), (172, 188)):
+        line(d, [(x1, 196), (x2, 228)], 16)
+
+
+def narrow_eye(d):
+    # ほとんど閉じたリトラ: ふたの線のすぐ下に細い灯体
+    line(d, [(36, 112), (220, 112)], 24)
+    d.rounded_rectangle((72, 138, 184, 160), radius=11, fill=255)
+    for x1, x2 in ((92, 80), (128, 128), (164, 176)):
+        line(d, [(x1, 188), (x2, 216)], 16)
+
+
+def eye_step(d):
+    # 開きの段: 下から上へ長くなる 4 本
+    for i, half in enumerate((36, 56, 76, 96)):
+        y = 204 - i * 50
+        line(d, [(128 - half, y), (128 + half, y)], 22)
+
+
+# 見本パックが輪に足すアクションのアイコン（1 枚に 1 つ。カーパックのアイコンの見本）
+EXAMPLE_ICONS = {
+    "carpack/example/assets/kurumamod_example_carpack/textures/gui/action_half_eye.png": half_eye,
+    "carpack/example/assets/kurumamod_example_carpack/textures/gui/action_narrow_eye.png": narrow_eye,
+    "carpack/example/assets/kurumamod_example_carpack/textures/gui/action_eye_step.png": eye_step,
+}
+
+
+def tile_of(draw):
+    mask = Image.new("L", (N, N), 0)
+    draw(ImageDraw.Draw(mask))
+    tile = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 255))
+    tile.putalpha(mask.resize((SIZE, SIZE), Image.LANCZOS))
+    return tile
+
+
 def main():
     sheet = Image.new("RGBA", (SIZE * len(ICONS), SIZE), (255, 255, 255, 0))
     for i, draw in enumerate(ICONS):
-        mask = Image.new("L", (N, N), 0)
-        draw(ImageDraw.Draw(mask))
-        small = mask.resize((SIZE, SIZE), Image.LANCZOS)
-        tile = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 255))
-        tile.putalpha(small)
-        sheet.paste(tile, (i * SIZE, 0))
+        sheet.paste(tile_of(draw), (i * SIZE, 0))
     sheet.save(OUT)
     print("%s  %dx%d" % (OUT, sheet.width, sheet.height))
+    for path, draw in EXAMPLE_ICONS.items():
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tile_of(draw).save(path)
+        print(path)
 
 
 if __name__ == "__main__":

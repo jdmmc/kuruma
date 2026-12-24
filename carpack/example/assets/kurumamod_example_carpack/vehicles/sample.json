@@ -98,5 +98,29 @@
         1.0
       ]
     }
+  ],
+  "_actions": "アクションのラジアルメニュー（乗っている間の Shift）に足す項目。この車を運転している間だけ、最初からある項目の後ろに並ぶ。move は上の animations の player の名前で、実行するたびに values の次の位置へ切り替わる（換装画面のスライダーと同じ値を書き換えるので、周りの人にも同じに見える）。値が 2 つなら入り切りになり、2 つ目のときランプが点く。名前は lang の action.<pack>.<id>、icon は白い絵の正方形",
+  "actions": [
+    {
+      "_comment": "リトラの半目。全開（1.0）と半目（0.45）を切り替える",
+      "id": "half_eye",
+      "icon": "kurumamod_example_carpack:textures/gui/action_half_eye.png",
+      "move": "kurumamod_example_carpack:popup",
+      "values": [1.0, 0.45]
+    },
+    {
+      "_comment": "薄目。全開と、いちばん閉じた位置（0.3。range の下の端）を切り替える",
+      "id": "narrow_eye",
+      "icon": "kurumamod_example_carpack:textures/gui/action_narrow_eye.png",
+      "move": "kurumamod_example_carpack:popup",
+      "values": [1.0, 0.3]
+    },
+    {
+      "_comment": "開きを順に切り替える。値が 3 つ以上なら、実行するたびに次の位置へ回る（ランプは出ない）。ラジアルメニューは 8 つごとにページに分かれるので、最初からある 7 つと合わせて、この 3 つ目から 2 ページ目に並ぶ",
+      "id": "eye_step",
+      "icon": "kurumamod_example_carpack:textures/gui/action_eye_step.png",
+      "move": "kurumamod_example_carpack:popup",
+      "values": [0.3, 0.45, 0.7, 1.0]
+    }
   ]
 }
