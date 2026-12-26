@@ -1123,6 +1123,12 @@ public class CarEntity extends CarEntityBase implements CarHost, HudCar, GroundS
         carCore.setHorn(on);
     }
 
+    /** {@link CarCore#setLeftHandDrive}。 */
+    @Override
+    public void setLeftHandDrive(boolean left) {
+        carCore.setLeftHandDrive(left);
+    }
+
     /** {@link CarCore#isHornOn}。 */
     public boolean isHornOn() {
         return carCore.isHornOn();
@@ -1187,6 +1193,7 @@ public class CarEntity extends CarEntityBase implements CarHost, HudCar, GroundS
         if (!level().isClientSide()) {
             // 運転者が入れた状態を覚えておく。降りた後もサーバーがこれを配り続ける
             carCore.setHeadlights((values.lights() & LIGHT_HEAD) != 0);
+            carCore.setLeftHandDrive((values.lights() & CarCore.LIGHT_LEFT_HAND) != 0);
         }
     }
 
@@ -1412,7 +1419,55 @@ public class CarEntity extends CarEntityBase implements CarHost, HudCar, GroundS
         // 運転者が降りたら運転席は空ける。<b>助手席の人を繰り上げない</b>（運転したければ乗り直す）
         if (!level().isClientSide() && passenger.getId() == entityData.get(DATA_DRIVER)) {
             entityData.set(DATA_DRIVER, -1);
+            leftDriverId = passenger.getId();
         }
+    }
+
+    /** 最後に運転席から降りた人。降りる位置を訊かれるのは席を空けた後なので、ここで覚えておく。 */
+    private int leftDriverId = -1;
+
+    /**
+     * 降りた人を立たせる場所。<b>運転席の人は運転席の側（右ハンドルなら車の右、左ハンドルなら左）の地面、
+     * 助手席の人はその反対側。</b>バニラのままだと車の真上（屋根の上）に立つ。
+     *
+     * <p>ハンドルの左右は運転クライアントが灯火のビットで教える（{@link CarCore#LIGHT_LEFT_HAND}）。
+     * その側に立てなければ（壁・崖）反対側、どちらも駄目ならバニラの位置。サーバーでしか呼ばれない。</p>
+     */
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        boolean left = carCore.dismountLeft(passenger.getId() == leftDriverId);
+        // 乗員の座標は +X が左・+Z が前。前後は席の位置に合わせる
+        double side = carCore.dismountDistance() * (left ? 1.0 : -1.0);
+        double forward = DRIVER_SEAT_OFFSET.z + carCore.baseSpec().axleMidpointOffset();
+        float yaw = hasLocalState() ? getYRot() : synced.yaw();
+        for (double x : new double[]{side, -side}) {
+            Vec3 offset = toWorld(new Vec3(x, 0.0, forward), yaw, 0.0F, 0.0F);
+            Vec3 spot = dismountSpot(passenger, getX() + offset.x, getZ() + offset.z);
+            if (spot != null) {
+                return spot;
+            }
+        }
+        return super.getDismountLocationForPassenger(passenger);
+    }
+
+    /** その点の近くの床に立てるなら、立つ位置。車の高さから上下 2 ブロックまで探す。立てなければ null。 */
+    @Nullable
+    private Vec3 dismountSpot(LivingEntity passenger, double x, double z) {
+        for (int dy : new int[]{0, 1, -1, 2, -2}) {
+            BlockPos pos = BlockPos.containing(x, getY() + dy, z);
+            double floor = level().getBlockFloorHeight(pos);
+            if (!net.minecraft.world.entity.vehicle.DismountHelper.isBlockFloorValid(floor)) {
+                continue;
+            }
+            Vec3 spot = new Vec3(x, pos.getY() + floor, z);
+            for (net.minecraft.world.entity.Pose pose : passenger.getDismountPoses()) {
+                if (net.minecraft.world.entity.vehicle.DismountHelper.canDismountTo(level(), spot, passenger, pose)) {
+                    passenger.setPose(pose);
+                    return spot;
+                }
+            }
+        }
+        return null;
     }
 
     @Override

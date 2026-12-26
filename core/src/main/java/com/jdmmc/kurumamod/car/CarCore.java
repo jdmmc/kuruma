@@ -85,6 +85,14 @@ public final class CarCore {
      * 受け取った側は、立った瞬間に手元で音を鳴らす（版の {@code CarHorn}）。
      */
     public static final int LIGHT_HORN = 4;
+    /**
+     * 運転席が左にある（左ハンドル）。<b>これも灯火ではないが、同じ詰め合わせで運ぶ。</b>
+     * 席の位置は見た目の定義（{@code assets/}）にあってサーバーは読めないので、運転クライアントが教える。
+     * サーバーは降りる人を立たせる側を決めるのに使う（{@link #dismountLeft}）。
+     */
+    public static final int LIGHT_LEFT_HAND = 8;
+    /** 降りた人を、車の中心から横へどれだけ離して立たせるか（トレッドの半分に足す量）[m]。車体の張り出しと人の幅ぶん。 */
+    private static final double DISMOUNT_CLEARANCE = 0.6;
     /** これ以上踏んでいればブレーキランプを点ける。 */
     private static final double BRAKE_LIGHT_THRESHOLD = 0.05;
 
@@ -111,6 +119,8 @@ public final class CarCore {
     private boolean headlightsOn;
     /** クラクションを鳴らしているか（運転クライアントだけが立てる。保存しない）。 */
     private boolean hornOn;
+    /** 運転席が左か。運転クライアントが入れ、サーバーは届いた値を覚えておく（降りた後も使う。保存しない）。 */
+    private boolean leftHandDrive;
 
     /** 1 ティック = 50ms は粗いので、物理はこの回数に分割して解く */
     private static final int PHYSICS_SUBSTEPS = 4;
@@ -835,7 +845,28 @@ public final class CarCore {
         if (hornOn) {
             lights |= LIGHT_HORN;
         }
+        if (leftHandDrive) {
+            lights |= LIGHT_LEFT_HAND;
+        }
         return (byte) lights;
+    }
+
+    /** 運転席が左か。運転クライアントは席の定義から、サーバーは届いた灯火のビットから入れる。 */
+    public void setLeftHandDrive(boolean left) {
+        leftHandDrive = left;
+    }
+
+    /**
+     * 降りる人を車の左に立たせるか。運転席の人は運転席の側、助手席の人はその反対。
+     * 運転者が一度も状態を送っていない車は右ハンドルとして扱う。
+     */
+    public boolean dismountLeft(boolean driverSeat) {
+        return leftHandDrive == driverSeat;
+    }
+
+    /** 降りた人を立たせる、車の中心からの横の距離 [m]。 */
+    public double dismountDistance() {
+        return baseSpec().trackWidth() / 2.0 + DISMOUNT_CLEARANCE;
     }
 
     /** クラクションを鳴らしているか。運転クライアントから呼ぶ（{@code CarDriver#honk}）。 */

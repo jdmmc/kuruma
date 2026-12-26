@@ -76,6 +76,9 @@ public final class CarDriver {
         /** クラクションを鳴らしているか（{@code CarCore#setHorn}。灯火と一緒に周りへ配られる）。 */
         void setHorn(boolean on);
 
+        /** 運転席が左か（{@code CarCore#setLeftHandDrive}。サーバーが降りる側を決めるのに使う）。 */
+        void setLeftHandDrive(boolean left);
+
         void setDriverInput(CarInput input);
 
         float getRenderSpeed();
@@ -274,6 +277,8 @@ public final class CarDriver {
         // 灯火は操作ではなく状態なので、画面を開いていても消えないよう先に渡す
         car.setHeadlights(headlightsOn);
         car.setHorn(hornTicks > 0);
+        // 席の座標は +X が左（CarSeat#seatOffset）
+        car.setLeftHandDrive(com.jdmmc.kurumamod.client.CarSeat.seatOffset(car.getCarId(), false).x() > 0.0);
         if (hornTicks > 0) {
             hornTicks--;
         }
