@@ -61,7 +61,8 @@ public final class ActionWheelScreen extends UiScreen {
     /** 実行できない理由の色（docs/ui-style.md の警告）。 */
     private static final int WARNING = 0xFFE08080;
 
-    private final List<CarAction> actions = CarActions.all();
+    /** ページごとの並び。1 ページ目は最初から入っているものだけで、カーパックが足したものは 2 ページ目から（{@link CarActions#pages}）。 */
+    private final List<List<CarAction>> pageList = CarActions.pages(PER_PAGE);
     /** アクションと同じことをするキーの名前（操作ヘルプから引く）。 */
     private final Map<String, String> keyNames = new HashMap<>();
 
@@ -86,7 +87,7 @@ public final class ActionWheelScreen extends UiScreen {
     }
 
     private int pages() {
-        return Math.max(1, (actions.size() + PER_PAGE - 1) / PER_PAGE);
+        return pageList.size();
     }
 
     /** いまのページに並ぶ数。 */
@@ -95,7 +96,7 @@ public final class ActionWheelScreen extends UiScreen {
     }
 
     private int slots(int ofPage) {
-        return Math.max(1, Math.min(PER_PAGE, actions.size() - ofPage * PER_PAGE));
+        return Math.max(1, pageList.get(ofPage).size());
     }
 
     /** 隣のページの輪の中心の X。{@code side} は右が +1、左が -1。 */
@@ -133,7 +134,7 @@ public final class ActionWheelScreen extends UiScreen {
 
     /** マウスが向いている枠（ページの中の番号）。真ん中にあれば -1。 */
     private int hoveredSlot() {
-        if (Double.isNaN(mouseX) || actions.isEmpty() || hoveredPeek() != 0) {
+        if (Double.isNaN(mouseX) || pageList.isEmpty() || hoveredPeek() != 0) {
             return -1;
         }
         double dx = mouseX - width / 2.0;
@@ -151,7 +152,7 @@ public final class ActionWheelScreen extends UiScreen {
 
     private CarAction hoveredAction() {
         int slot = hoveredSlot();
-        return slot < 0 ? null : actions.get(page * PER_PAGE + slot);
+        return slot < 0 ? null : pageList.get(page).get(slot);
     }
 
     @Override
@@ -237,7 +238,7 @@ public final class ActionWheelScreen extends UiScreen {
     public void render(UiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.mouseX = mouseX;
         this.mouseY = mouseY;
-        if (actions.isEmpty()) {
+        if (pageList.isEmpty()) {
             return;
         }
         float cx = width / 2.0F;
@@ -252,7 +253,7 @@ public final class ActionWheelScreen extends UiScreen {
 
         // 図形を先に全部描く（文字は flush のあと。26.3 は描いた順で重なる）
         for (int i = 0; i < slots; i++) {
-            CarAction action = actions.get(page * PER_PAGE + i);
+            CarAction action = pageList.get(page).get(i);
             float mid = -90.0F + step * i;
             float from = mid - step / 2.0F + gap;
             float to = mid + step / 2.0F - gap;
@@ -286,7 +287,7 @@ public final class ActionWheelScreen extends UiScreen {
         float labelWidth = slots <= 2 ? outer
                 : Math.max(36.0F, 2.0F * labelRadius * (float) Math.sin(Math.toRadians(step / 2.0F)) - 6.0F);
         for (int i = 0; i < slots; i++) {
-            CarAction action = actions.get(page * PER_PAGE + i);
+            CarAction action = pageList.get(page).get(i);
             double mid = Math.toRadians(-90.0 + step * i);
             float x = cx + (float) Math.cos(mid) * labelRadius;
             float y = cy + (float) Math.sin(mid) * labelRadius;
@@ -305,7 +306,7 @@ public final class ActionWheelScreen extends UiScreen {
             centered(graphics, action.label(), x, y, labelWidth, color, !onAccent);
         }
 
-        drawCenter(graphics, cx, cy, inner * 2.0F - 14.0F, hovered < 0 ? null : actions.get(page * PER_PAGE + hovered));
+        drawCenter(graphics, cx, cy, inner * 2.0F - 14.0F, hovered < 0 ? null : pageList.get(page).get(hovered));
 
         int pages = pages();
         if (pages > 1) {
@@ -341,7 +342,7 @@ public final class ActionWheelScreen extends UiScreen {
                 : Math.max(36.0F, 2.0F * radius * (float) Math.sin(Math.toRadians(step / 2.0F)) - 6.0F);
         int color = hot ? ScreenStyle.LABEL : faded(ScreenStyle.LABEL);
         for (int i = 0; i < slots; i++) {
-            CarAction action = actions.get(ofPage * PER_PAGE + i);
+            CarAction action = pageList.get(ofPage).get(i);
             double mid = Math.toRadians(-90.0 + step * i);
             float x = cx + (float) Math.cos(mid) * radius;
             float y = cy + (float) Math.sin(mid) * radius;

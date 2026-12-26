@@ -40,18 +40,16 @@ public final class CarActions {
     private static final int ICON_SIZE = 32;
     private static final int ICON_COUNT = 7;
 
+    // カメラの切り替えとメニュー（H）は輪に並べない（2026-12-26、ユーザーの指示。キーで足りる）。
+    // アイコンの絵には 2 と 5 の枠が残っているので、番号は詰めない
     private static final List<CarAction> BUILT_IN = List.of(
             builtIn(0, "horn", "action.kurumamod.horn", null, Needs.DRIVING, null, CarDriver::honk),
             builtIn(1, "headlights", "help.kurumamod.headlights", "help.kurumamod.headlights", Needs.DRIVING,
                     CarDriver::headlightsOn, CarDriver::toggleHeadlights),
-            builtIn(2, "camera", "help.kurumamod.camera", "help.kurumamod.camera", Needs.RIDING, null,
-                    CarDriver::cycleCamera),
             builtIn(3, "tuning", "help.kurumamod.tuning", "help.kurumamod.tuning", Needs.RIDING, null,
                     CarDriver::openTuning),
             builtIn(4, "dismount", "help.kurumamod.dismount", null, Needs.RIDING, null,
                     CarDriver::dismount),
-            builtIn(5, "menu", "help.kurumamod.menu", "help.kurumamod.menu", Needs.NOTHING, null,
-                    CarDriver::openMenu),
             builtIn(6, "race", "action.kurumamod.race", "help.kurumamod.race", Needs.NOTHING, null,
                     CarDriver::openRace));
 
@@ -84,6 +82,27 @@ public final class CarActions {
         }
         all.addAll(EXTRA);
         return all;
+    }
+
+    /**
+     * 輪のページごとの並び。<b>1 ページ目は最初から入っているものだけ</b>で、カーパックとコードが足したものは
+     * 2 ページ目から並べる。車によって足される数が違っても、最初から入っているものの向きが変わらない
+     * （向きで覚えるものなので、乗り換えるたびに位置がずれると使いにくい。2026-12-26、ユーザーの指示）。
+     *
+     * @param perPage 1 ページに並べる数
+     */
+    public static List<List<CarAction>> pages(int perPage) {
+        List<CarAction> all = all();
+        List<List<CarAction>> pages = new ArrayList<>();
+        addPages(pages, all.subList(0, BUILT_IN.size()), perPage);
+        addPages(pages, all.subList(BUILT_IN.size(), all.size()), perPage);
+        return pages;
+    }
+
+    private static void addPages(List<List<CarAction>> pages, List<CarAction> actions, int perPage) {
+        for (int from = 0; from < actions.size(); from += perPage) {
+            pages.add(List.copyOf(actions.subList(from, Math.min(actions.size(), from + perPage))));
+        }
     }
 
     /**
