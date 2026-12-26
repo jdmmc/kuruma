@@ -27,6 +27,10 @@
 		"sha256": "c54e201d680e123266eaf92affc6190392034042cc2b65c611b7f30ae79d4f23",
 		"size": 4709337
 	},
+	"kurumamod-fabric-1.21.1-2.4.0.jar": {
+		"sha256": "25412a1af81932710e501d01ee9577abe440b1820e5cc224e6d005f41b984a8b",
+		"size": 4802595
+	},
 	"kurumamod-fabric-26.3-2.2.0.jar": {
 		"sha256": "c3129585968c76715255ad1e652d867e0dcc0b2255b2b12365039b3f71d59c2d",
 		"size": 4726833
@@ -34,6 +38,10 @@
 	"kurumamod-fabric-26.3-2.3.0.jar": {
 		"sha256": "7b2168f172b0e9720d6307cc4720c2480c495e6468f62d9bc662312e8d695ed3",
 		"size": 4757173
+	},
+	"kurumamod-fabric-26.3-2.4.0.jar": {
+		"sha256": "fef7b4c150d75a3be7127df70d3c43b235f2f6a125876fa28a1c378a67880a03",
+		"size": 4850383
 	},
 	"kurumamod-forge-1.20.1-2.2.0.jar": {
 		"sha256": "8d83ecd705a2a63332bde8c0c5a95ff15f553070e7da232831e225308b2883ad",
@@ -43,6 +51,10 @@
 		"sha256": "8ab088b71367f14646d3c58dd682f15b19999c276a75f7fea47424d0acf5771f",
 		"size": 4666939
 	},
+	"kurumamod-forge-1.20.1-2.4.0.jar": {
+		"sha256": "ddb87c7ea4134a8900d6946d40aff12ce46bf344a51c389b31b2f26c056759f9",
+		"size": 4760918
+	},
 	"kurumamod-forge-26.3-2.2.0.jar": {
 		"sha256": "3150516fa026fc97395863100ef8939d23fcc0a077c8b658be8e398b88f35683",
 		"size": 4701218
@@ -50,6 +62,10 @@
 	"kurumamod-forge-26.3-2.3.0.jar": {
 		"sha256": "a33515855602dc64e95a72aea825025adff08e0496d4076e5927edca2ad703bf",
 		"size": 4731495
+	},
+	"kurumamod-forge-26.3-2.4.0.jar": {
+		"sha256": "1f80fd42f2de7e0ee157963f70d957f128e73aac34f293ddef77cd5f53e6c939",
+		"size": 4824313
 	},
 	"kurumamod-neoforge-1.21.1-2.2.0.jar": {
 		"sha256": "122c5a8174ab8dd5d17672538cf4d1408644d0e7790ab27a085d14f526c8d930",
@@ -59,6 +75,10 @@
 		"sha256": "8b50558f22af5eac46a0589a55bcfd3131527fa76d30646d69fd23776514501e",
 		"size": 4667218
 	},
+	"kurumamod-neoforge-1.21.1-2.4.0.jar": {
+		"sha256": "ad7d4732974ea038ac2555cb77ebc93860a117f4c2f175344afc2e90c838638d",
+		"size": 4759694
+	},
 	"kurumamod-neoforge-26.3-2.2.0.jar": {
 		"sha256": "422d76d640d0d4947349402f527554402b66d52c59199d56d379b46bcd71afa2",
 		"size": 4698022
@@ -66,5 +86,9 @@
 	"kurumamod-neoforge-26.3-2.3.0.jar": {
 		"sha256": "a798aa028763153171c6df9f33785549a9940af764f73d410f953862f0160e76",
 		"size": 4728297
+	},
+	"kurumamod-neoforge-26.3-2.4.0.jar": {
+		"sha256": "4788c74adf1fdc04f0854961a8191ea3f47f7a1a6221c0eab27d3e8d960cdb0e",
+		"size": 4821111
 	}
 }

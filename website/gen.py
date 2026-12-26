@@ -269,7 +269,7 @@ def figs(items, light=False):
 # 公式サイトで直接配る jar。リリースのたびに、公開した jar（CurseForge・Modrinth へ上げたものと同じファイル）を
 # website/dl/ に置き、RELEASE を上げて作り直す。jar と、配るワールドの zip は git に入れない（.gitignore）。大きさと SHA-256 は
 # dl/files.json に書き残すので、jar が手元に無いマシンでも同じページを作り直せる
-RELEASE = "2.3.0"
+RELEASE = "2.4.0"
 DL = HERE / "dl"
 ICON_DL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
 

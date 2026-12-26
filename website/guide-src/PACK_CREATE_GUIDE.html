@@ -5840,6 +5840,8 @@ Changes apply to your client only, until you close the game.</p>
 </table>
 <p class="ja">段ごとのギア比を実車どおりにしたいときだけ、<code>gear_ratios</code> に 1 速から最高段までの比を並べて書きます（3〜8 段）。書かなければ、あいだの段は 1 速と最高段のあいだに等間隔（等比）で割り付けられます。書いたときは段数・1 速・最高段もここから決まるので、<code>gear_count</code>・<code>first_gear</code>・<code>top_gear</code> は書きません。</p>
 <pre class="ja"><code>"gear_ratios": [3.626, 2.200, 1.541, 1.213, 1.000, 0.767]</code></pre>
+<p class="ja">終減速比（ファイナル）は、書かなければタイヤ半径から決まります（半径 0.316m で 3.692。半径に比例）。実車の値にしたいときは <code>final_drive</code> に比をそのまま書きます。セッティング画面（G）の「ファイナル」は、この値に対する倍率（0.5〜2.0）です。</p>
+<pre class="ja"><code>"final_drive": 3.692</code></pre>
 <p class="ja">調整画面で 1 速か最高段のギア比を動かすと、あいだの段は並びの形を保ったまま一緒に動きます。段数を変えると等間隔に戻ります。</p>
 <h4 class="ja">駆動系・デフ</h4>
 <table class="ja">
@@ -5965,6 +5967,8 @@ Changes apply to your client only, until you close the game.</p>
 </table>
 <p class="en">To copy a real car's gearbox, list every ratio from 1st to top gear in <code>gear_ratios</code> (3 to 8 gears). Without it, the gears between 1st and top are spaced evenly (a geometric progression). When you write it, the gear count, 1st and top gear come from the list, so leave out <code>gear_count</code>, <code>first_gear</code> and <code>top_gear</code>.</p>
 <pre class="en"><code>"gear_ratios": [3.626, 2.200, 1.541, 1.213, 1.000, 0.767]</code></pre>
+<p class="en">Without a value, the final drive ratio follows the tyre radius (3.692 at a radius of 0.316 m, in proportion to the radius). To use a real car's value, write the ratio in <code>final_drive</code>. "Final drive" on the setup screen (G) is a multiplier on this value (0.5 to 2.0).</p>
+<pre class="en"><code>"final_drive": 3.692</code></pre>
 <p class="en">Moving the 1st or top gear ratio on the tuning screen moves the gears between them along with it and keeps their spacing. Changing the gear count goes back to even spacing.</p>
 <h4 class="en">Driveline & Differential</h4>
 <table class="en">
