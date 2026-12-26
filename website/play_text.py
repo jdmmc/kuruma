@@ -72,7 +72,7 @@ RIDE = [
     {
         "id": "ride",
         "title": ("Get in and out", "乗る・降りる"),
-        "what": ("Right-click the car to get in. To get out, hold [[Shift]] and pick Get out at the bottom of the wheel.", "車を右クリックで乗ります。降りるときは [[Shift]] を押して、ラジアルメニューの下の「降りる」を選びます。"),
+        "what": ("Right-click the car to get in. To get out, hold [[Shift]] and pick Get out at the lower left of the wheel. You step out onto the ground beside your door.", "車を右クリックで乗ります。降りるときは [[Shift]] を押して、ラジアルメニューの左下の「降りる」を選びます。降りると、自分のドアの横の地面に立ちます。"),
         "facts": [
             (("Two seats", "2 人乗り"), ("Every car seats two. Whoever gets in first drives.", "どの車も 2 人乗りです。先に乗った人が運転します。")),
             (("Passengers can look", "助手席は見るだけ"),

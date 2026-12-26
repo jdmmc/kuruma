@@ -198,7 +198,7 @@ RACE = [
             "title": ("THE RULES", "決まりの項目"),
             "head": [("Rule", "項目"), ("What it limits", "制限するもの")],
             "rows": [
-                (("Fixed car basics", "車の素性を固定"), ("Dimensions, drivetrain efficiency, rolling resistance, drag, shift time, engine inertia and tyre character stay at the car model's values", "寸法・伝達効率・転がり抵抗・空気抵抗・変速の時間・エンジンの慣性・タイヤの性質を、車種の値に固定する")),
+                (("Fixed car basics", "車の素性を固定"), ("Dimensions, drivetrain efficiency, rolling resistance, drag, shift time, engine inertia, tyre character and the final drive stay at the car model's values", "寸法・伝達効率・転がり抵抗・空気抵抗・変速の時間・エンジンの慣性・タイヤの性質・ファイナルを、車種の値に固定する")),
                 (("Power cap", "最高出力の上限"), ("Horsepower, including the turbo and parts", "馬力（ターボと部品込み）")),
                 (("Minimum weight", "車重の下限"), ("The car's mass", "車の重さ")),
                 (("Power-to-weight", "パワーウエイトレシオの下限"), ("Mass divided by power", "車重 ÷ 最高出力")),
