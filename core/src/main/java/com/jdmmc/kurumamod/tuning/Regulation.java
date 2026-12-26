@@ -52,28 +52,42 @@ public record Regulation(int fixedMask,
     /**
      * 車種の値に固定する項目（{@link Tunables} の名前）。
      *
-     * <p>寸法・駆動の効率・転がり抵抗・空気抵抗・変速の時間・エンジンの慣性・タイヤの性質（μ 以外）。
+     * <p>寸法・駆動の効率・転がり抵抗・空気抵抗・変速の時間・エンジンの慣性・タイヤの性質（μ 以外）・ファイナル。
      * どれも動かして損をする場面が無い（あるいはトレッドのように、見た目を変えずに旋回が速くなる）。</p>
+     *
+     * <p><b>足すときは必ず末尾へ。</b>並びがそのままビット（保存したクラスの {@code fixedMask}）になる。
+     * ファイナルの倍率は 2.4.0 で足した（{@link #LEGACY_ALL_FIXED} は、それより前の「すべて固定」）。</p>
      */
     public static final List<String> FIXED_PARAMETERS = List.of(
             "wheel_base", "front_track_width", "rear_track_width", "wheel_radius",
             "drivetrain_efficiency", "rolling_resistance", "drag_area", "shift_time", "engine_inertia",
-            "tire_falloff", "tire_load_sensitivity", "cornering_stiffness", "longitudinal_stiffness");
+            "tire_falloff", "tire_load_sensitivity", "cornering_stiffness", "longitudinal_stiffness",
+            "final_drive_scale");
 
     /** すべての素性を固定するビット。 */
     public static final int ALL_FIXED = (1 << FIXED_PARAMETERS.size()) - 1;
+    /** ファイナルの倍率を足す前（2.3.0 まで）の「すべて固定」。古いクラスのファイルを読むときに {@link #ALL_FIXED} へ直す。 */
+    public static final int LEGACY_ALL_FIXED = (1 << 13) - 1;
+
+    /**
+     * 数値の条件の目安（最初に入っている値）。<b>既定の車（226PS・1240kg・5.49kg/PS）がそのまま収まる値</b>にしてある
+     * （2.3.0 までは 250PS・1200kg・5.0kg/PS。既定の車を 2.4.0 で S15 の値にしたので合わせた）。
+     */
+    public static final double GUIDE_POWER = 230.0;
+    public static final double GUIDE_MASS = 1240.0;
+    public static final double GUIDE_PWR = 5.4;
 
     /**
      * レースを開いたときの決まり。<b>素性の固定だけが入っていて、数値の条件は切ってある。</b>
      * 値は入れておくので、主催者は入れるだけで目安から始められる。
      */
     public static final Regulation DEFAULT = new Regulation(ALL_FIXED,
-            false, 250.0, false, 1200.0, false, 5.0, false, 1.10, false, 100.0,
+            false, GUIDE_POWER, false, GUIDE_MASS, false, GUIDE_PWR, false, 1.10, false, 100.0,
             ALL_DRIVES, true, true, true);
 
     /** 何も縛らない決まり。 */
     public static final Regulation FREE = new Regulation(0,
-            false, 250.0, false, 1200.0, false, 5.0, false, 1.10, false, 100.0,
+            false, GUIDE_POWER, false, GUIDE_MASS, false, GUIDE_PWR, false, 1.10, false, 100.0,
             ALL_DRIVES, true, true, true);
 
     /** 値の範囲。主催者画面の − / + はこの中で動く。 */
@@ -89,9 +103,9 @@ public record Regulation(int fixedMask,
     public static final double DOWNFORCE_MAX = 2000.0;
 
     public Regulation {
-        powerMax = clamp(powerMax, POWER_MIN, POWER_MAX, 250.0);
-        massMin = clamp(massMin, MASS_MIN, MASS_MAX, 1200.0);
-        pwrMin = clamp(pwrMin, PWR_MIN, PWR_MAX, 5.0);
+        powerMax = clamp(powerMax, POWER_MIN, POWER_MAX, GUIDE_POWER);
+        massMin = clamp(massMin, MASS_MIN, MASS_MAX, GUIDE_MASS);
+        pwrMin = clamp(pwrMin, PWR_MIN, PWR_MAX, GUIDE_PWR);
         gripMax = clamp(gripMax, GRIP_MIN, GRIP_MAX, 1.10);
         downforceMax = clamp(downforceMax, DOWNFORCE_MIN, DOWNFORCE_MAX, 100.0);
         drives &= ALL_DRIVES;

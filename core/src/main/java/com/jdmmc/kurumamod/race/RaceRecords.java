@@ -7,6 +7,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * コースの定義とベストタイムの保管庫。
  *
@@ -301,6 +304,11 @@ public final class RaceRecords {
     /** 書き換えの知らせ先を差し替える。殻が作った直後に 1 回だけ呼ぶ。 */
     public void onChange(Runnable listener) {
         this.onChange = listener == null ? () -> { } : listener;
+        if (droppedOldRecords) {
+            // 捨てたことをファイルにも書く（書かないと、読むたびに同じ記録を捨てて知らせることになる）
+            droppedOldRecords = false;
+            this.onChange.run();
+        }
     }
 
     /** 保存し直してもらう。コースの線を引き直したときなど、外から中身を変えたときにも呼ぶ。 */
@@ -335,7 +343,19 @@ public final class RaceRecords {
             }
         }
         tag.putList("Best", bestList);
+        tag.putInt(EPOCH_KEY, EPOCH);
     }
+
+    /**
+     * 記録の世代。<b>車の性能が版をまたいで変わり、前の記録と比べられなくなったときに上げる</b>（古い世代のベストは読まずに捨てる。
+     * コースは残す）。1 = 2.4.0（既定のエンジン・変速機・ファイナル・ターボを変えた。2026-12-26、ユーザーの指示）。
+     * キーが無いデータ（2.3.0 まで）は 0。
+     */
+    private static final Logger LOGGER = LoggerFactory.getLogger(RaceRecords.class);
+    /** 読み込みで古い世代の記録を捨てた。知らせ先が付いたら保存し直してもらう。 */
+    private boolean droppedOldRecords;
+    private static final int EPOCH = 1;
+    private static final String EPOCH_KEY = "RecordsEpoch";
 
     public static RaceRecords load(RaceTag tag) {
         RaceRecords data = new RaceRecords();
@@ -343,7 +363,13 @@ public final class RaceRecords {
             Course course = Course.load(entry);
             data.courses.put(course.name(), course);
         }
-        for (RaceTag row : tag.getList("Best")) {
+        List<RaceTag> bestRows = tag.getList("Best");
+        if (tag.getInt(EPOCH_KEY) < EPOCH && !bestRows.isEmpty()) {
+            LOGGER.info("前の版の記録 {} 件は、車の性能が変わったので引き継ぎません（コースは残します）", bestRows.size());
+            bestRows = List.of();
+            data.droppedOldRecords = true;
+        }
+        for (RaceTag row : bestRows) {
             UUID player = row.getUUID("Player");
             if (player == null) {
                 continue;

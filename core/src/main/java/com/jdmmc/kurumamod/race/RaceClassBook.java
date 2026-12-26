@@ -38,6 +38,13 @@ public final class RaceClassBook {
     /** 持てる数の上限。パケットが際限なく大きくならないように。 */
     public static final int MAX_CLASSES = 64;
 
+    /**
+     * ファイルの版を書くキー。クラスの名前と同じ階層に置く（値が配列でないので、クラスとは読まれない）。
+     * 無いファイルは 2.3.0 までのもので、「すべて固定」のビットが 1 つ少ない（{@link Regulation#LEGACY_ALL_FIXED}）。
+     */
+    private static final String FORMAT_KEY = "_format";
+    private static final int FORMAT = 2;
+
     private final Path path;
     private Map<String, double[]> classes;
 
@@ -54,7 +61,11 @@ public final class RaceClassBook {
         }
         try {
             JsonObject root = JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8)).getAsJsonObject();
+            boolean legacy = !root.has(FORMAT_KEY);
             for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
+                if (FORMAT_KEY.equals(entry.getKey())) {
+                    continue;
+                }
                 // <b>手で書き換えたファイルにも、画面から保存するときと同じ上限を掛ける。</b>長すぎる名前や
                 // 多すぎるクラスをそのまま配ると、パケットが書けずに全員の接続が切れた
                 String trimmed = entry.getKey().trim();
@@ -85,6 +96,11 @@ public final class RaceClassBook {
                 }
                 // 決まりとして読み直した値で持つ（数が違う・範囲の外・数でない値を丸める）。そのまま持つと、数が多ければ
                 // 一覧のパケットを全員が読めずに切断され、NaN があれば次の保存で JSON に書けなかった
+                // 2.3.0 までの「すべて固定」は、後から足した素性（ファイナル）も固定として読む。
+                // そのままだと、素性を全部縛っていたクラスでファイナルだけ自由になる
+                if (legacy && values.length > 0 && (int) values[0] == Regulation.LEGACY_ALL_FIXED) {
+                    values[0] = Regulation.ALL_FIXED;
+                }
                 out.put(name, Regulation.fromArray(values).toArray());
             }
         } catch (IOException | RuntimeException e) {
@@ -104,6 +120,7 @@ public final class RaceClassBook {
 
     private void save() {
         JsonObject root = new JsonObject();
+        root.addProperty(FORMAT_KEY, FORMAT);
         for (Map.Entry<String, double[]> entry : classes.entrySet()) {
             JsonArray array = new JsonArray();
             for (double value : entry.getValue()) {
