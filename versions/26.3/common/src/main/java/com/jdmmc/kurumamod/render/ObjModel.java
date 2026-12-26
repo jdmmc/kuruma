@@ -609,6 +609,92 @@ public final class ObjModel extends ObjMesh {
     }
 
     // ------------------------------------------------------------------
+    // 雨粒（GlassRainRenderer）
+
+    /**
+     * 透ける面（ガラス）と、雨が当たる車体の面（外板）を、雨粒のシェーダー用の頂点として渡す（{@link GlassRainRenderer}）。
+     *
+     * <p>位置は {@code pose} を掛けた値（カメラを原点にした世界の向き）。UV は面の上の座標 [m]、色は車体の座標での
+     * 法線と「水平な面として軸を作ったか」（{@code glass_rain.vsh} が読み替える）。<b>テクスチャの UV は使わない</b>——
+     * ガラスは塗装のテクスチャの 1 点に全部の面を寄せてあることが多く、粒を並べる座標にならない。</p>
+     *
+     * <p><b>預けずにその場で呼ぶこと</b>（glTF の姿勢 {@link #currentDeltas()} をその場で読む）。</p>
+     */
+    void renderRain(PoseStack.Pose pose, GlassRainRenderer.Sink sink, boolean withBody) {
+        rainFaceSet(translucentFaces, pose, sink, false);
+        if (withBody) {
+            // 車体の面には印を付ける（シェーダーが裏から見た面を捨てる）
+            rainFaceSet(rainBodyFaces(), pose, sink, true);
+        }
+    }
+
+    /** 車体の面のうち雨が当たる面（外板）。最初に要るときに 1 回だけ選ぶ。 */
+    private int[] rainBodyFaces;
+
+    private int[] rainBodyFaces() {
+        if (rainBodyFaces == null) {
+            rainBodyFaces = com.jdmmc.kurumamod.client.effect.RainExposure.exposedFaces(
+                    vertices, STRIDE, opaqueFaces, opaqueFaces, translucentFaces);
+        }
+        return rainBodyFaces;
+    }
+
+    private void rainFaceSet(int[] faceSet, PoseStack.Pose pose, GlassRainRenderer.Sink sink, boolean body) {
+        if (faceSet.length == 0) {
+            return;
+        }
+        Matrix4f matrix = pose.pose();
+        Matrix3f normal = pose.normal();
+        double[][] deltas = currentDeltas();
+        if (deltas == null) {
+            rainFaces(faceSet, matrix, normal, sink, body);
+            return;
+        }
+        // 動く部品（開くドアの窓など）は、その部品の行列で描く。粒の座標は動かす前の姿勢のまま
+        Segments segments = segments(faceSet);
+        for (int i = 0; i < segments.nodes().length; i++) {
+            int node = segments.nodes()[i];
+            double[] d = node >= 0 && node < deltas.length ? deltas[node] : null;
+            if (d == null) {
+                rainFaces(segments.faces()[i], matrix, normal, sink, body);
+            } else {
+                rainFaces(segments.faces()[i], new Matrix4f(matrix).mul(matrixOf(d)),
+                        new Matrix3f(normal).mul(normalOf(d)), sink, body);
+            }
+        }
+    }
+
+    private void rainFaces(int[] faces, Matrix4f matrix, Matrix3f normal, GlassRainRenderer.Sink sink, boolean body) {
+        float[] plane = new float[10];
+        Vector3f p = new Vector3f();
+        Vector3f n = new Vector3f();
+        for (int face : faces) {
+            int base = face * FACE_FLOATS;
+            for (int k = 0; k < 4; k++) {
+                int offset = base + k * STRIDE;
+                float x = vertices[offset];
+                float y = vertices[offset + 1];
+                float z = vertices[offset + 2];
+                float nx = vertices[offset + 3];
+                float ny = vertices[offset + 4];
+                float nz = vertices[offset + 5];
+                com.jdmmc.kurumamod.client.effect.GlassRain.plane(nx, ny, nz, plane);
+                matrix.transformPosition(x, y, z, p);
+                // 車体の面が視点のほうを向いているか。位置はカメラが原点なので、視点への向きは -位置
+                float facing = 1.0F;
+                if (body) {
+                    normal.transform(nx, ny, nz, n);
+                    float length = n.length() * p.length();
+                    facing = length < 1.0e-6F ? 1.0F : -n.dot(p) / length;
+                }
+                sink.add(p.x, p.y, p.z,
+                        x * plane[0] + y * plane[1] + z * plane[2], x * plane[3] + y * plane[4] + z * plane[5],
+                        nx, ny, nz, plane[6] > 0.5F, body, facing);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
     // glTF のアニメーションの姿勢
     // ------------------------------------------------------------------
 

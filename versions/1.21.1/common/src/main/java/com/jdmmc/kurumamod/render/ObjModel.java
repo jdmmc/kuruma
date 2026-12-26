@@ -570,6 +570,88 @@ public final class ObjModel extends ObjMesh {
         return matrixOf(d).normal(new Matrix3f());
     }
 
+    /**
+     * 透ける面（ガラス）を、雨粒のシェーダー用の頂点として積む（検証用。{@link GlassRainRenderer}）。
+     *
+     * <p>並びは {@code NEW_ENTITY} のままで、中身だけ読み替える（{@code glass_rain.vsh}）。UV は面の上の座標 [m]、
+     * 色は風の向き・面の傾き・雨の当たり具合。<b>テクスチャの UV は使わない</b>——ガラスは塗装のテクスチャの
+     * 1 点に全部の面を寄せてあることが多く、粒を並べる座標にならない。</p>
+     */
+    public void renderRain(PoseStack.Pose pose, VertexConsumer consumer, int packedLight, boolean withBody) {
+        rainBodyFlag = 0;
+        rainFaceSet(translucentFaces, pose, consumer, packedLight);
+        if (withBody) {
+            // 車体の面には印を付ける（シェーダーが裏から見た面を捨てる）
+            rainBodyFlag = 1;
+            rainFaceSet(rainBodyFaces(), pose, consumer, packedLight);
+        }
+    }
+
+    /** 車体の面のうち雨が当たる面（外板）。最初に要るときに 1 回だけ選ぶ。 */
+    private int[] rainBodyFaces;
+    /** いま積んでいるのが車体の面か（頂点の overlay の U に入れる）。 */
+    private int rainBodyFlag;
+
+    private int[] rainBodyFaces() {
+        if (rainBodyFaces == null) {
+            rainBodyFaces = com.jdmmc.kurumamod.client.effect.RainExposure.exposedFaces(
+                    vertices, STRIDE, opaqueFaces, opaqueFaces, translucentFaces);
+        }
+        return rainBodyFaces;
+    }
+
+    private void rainFaceSet(int[] faceSet, PoseStack.Pose pose, VertexConsumer consumer, int packedLight) {
+        if (faceSet.length == 0) {
+            return;
+        }
+        Matrix4f matrix = pose.pose();
+        Matrix3f normal = pose.normal();
+        double[][] deltas = currentDeltas();
+        if (deltas == null) {
+            rainFaces(faceSet, matrix, normal, consumer, packedLight);
+            return;
+        }
+        // 動く部品（開くドアの窓など）は、その部品の行列で描く。粒の座標は動かす前の姿勢のまま
+        Segments segments = segments(faceSet);
+        for (int i = 0; i < segments.nodes().length; i++) {
+            int node = segments.nodes()[i];
+            double[] d = node >= 0 && node < deltas.length ? deltas[node] : null;
+            if (d == null) {
+                rainFaces(segments.faces()[i], matrix, normal, consumer, packedLight);
+            } else {
+                rainFaces(segments.faces()[i], new Matrix4f(matrix).mul(matrixOf(d)),
+                        new Matrix3f(normal).mul(normalOf(d)), consumer, packedLight);
+            }
+        }
+    }
+
+    private void rainFaces(int[] faces, Matrix4f matrix, Matrix3f normal, VertexConsumer consumer, int packedLight) {
+        float[] plane = new float[10];
+        org.joml.Vector3f turned = new org.joml.Vector3f();
+        for (int face : faces) {
+            int base = face * FACE_FLOATS;
+            for (int k = 0; k < 4; k++) {
+                int offset = base + k * STRIDE;
+                float x = vertices[offset];
+                float y = vertices[offset + 1];
+                float z = vertices[offset + 2];
+                float nx = vertices[offset + 3];
+                float ny = vertices[offset + 4];
+                float nz = vertices[offset + 5];
+                com.jdmmc.kurumamod.client.effect.GlassRain.plane(nx, ny, nz, plane);
+                // 1.21 の VertexConsumer には Matrix3f で法線を回す口が無いので、自分で回す。
+                // 法線を最後に積むこと（GlassRainRenderer の記録先は、法線で 1 頂点を確定させる）
+                normal.transform(nx, ny, nz, turned);
+                consumer.addVertex(matrix, x, y, z)
+                        .setColor(nx * 0.5F + 0.5F, ny * 0.5F + 0.5F, nz * 0.5F + 0.5F, plane[6])
+                        .setUv(x * plane[0] + y * plane[1] + z * plane[2], x * plane[3] + y * plane[4] + z * plane[5])
+                        .setUv1(rainBodyFlag, 10)
+                        .setLight(packedLight)
+                        .setNormal(turned.x, turned.y, turned.z);
+            }
+        }
+    }
+
     /** 素のまま描く（姿勢を見ない）。GPU に置くときと、動かない区切り。 */
     private void renderPlain(int[] faces, Matrix4f matrix, Matrix3f normal, float flip, VertexConsumer consumer,
                              int packedLight, int packedOverlay,

@@ -29,6 +29,7 @@ import com.jdmmc.kurumamod.client.CarHorn;
 import com.jdmmc.kurumamod.client.CarTurbo;
 import com.jdmmc.kurumamod.render.CourseRenderer;
 import com.jdmmc.kurumamod.render.DeferredGlows;
+import com.jdmmc.kurumamod.render.GlassRainRenderer;
 import com.jdmmc.kurumamod.render.HeadlightVolume;
 import com.jdmmc.kurumamod.platform.McRaceClient;
 import com.jdmmc.kurumamod.platform.McUiGraphics;
@@ -131,6 +132,7 @@ public final class ClientHooks {
         CarMeshes.Registration.onRegisterShaders(registrar);
         CarSkidMarks.Registration.onRegisterShaders(registrar);
         DeferredGlows.Registration.onRegisterShaders(registrar);
+        GlassRainRenderer.Registration.onRegisterShaders(registrar);
         HeadlightVolume.Registration.onRegisterShaders(registrar);
         TireSmokeVolume.Registration.onRegisterShaders(registrar);
     }
@@ -160,6 +162,7 @@ public final class ClientHooks {
 
     /** ワールドの描画の段（{@link LevelRenderStage}）。 */
     public static void renderLevelStageNormal(LevelRenderStage event) {
+        GlassRainRenderer.onRenderLevel(event);
         HeadlightVolume.onRenderLevel(event);
         PartAnchors.onRenderLevel(event);
         RiderPoseRenderer.onRenderLevelStage(event);

@@ -159,13 +159,17 @@ public final class ClientConfig {
             .defineEnum("smokeStyle", SmokeStyle.VOLUMETRIC);
 
     public static final ConfigSpec.BooleanValue GLASS_RAIN = BUILDER
-            .comment("雨の日に、車のガラスへ雨粒を描くか（検証用。いまは 1.20.1 だけ）。",
+            .comment("雨の日に、車のガラスへ雨粒を描くか。",
                     "速度を出すと粒が風で流れていく")
             .define("glassRain", true);
 
     public static final ConfigSpec.BooleanValue BODY_RAIN = BUILDER
             .comment("雨粒を車体（外板）にも描くか。glassRain が切なら描かない")
             .define("bodyRain", true);
+
+    public static final ConfigSpec.EnumValue<RainDropShape> RAIN_DROP_SHAPE = BUILDER
+            .comment("雨粒の形。SQUARE は角の丸い四角、ROUND は丸い水玉")
+            .defineEnum("rainDropShape", RainDropShape.SQUARE);
 
     public static final ConfigSpec.EnumValue<SmokeQuality> SMOKE_QUALITY = BUILDER
             .comment("体積の煙の品質。LOW は 1/3 の解像度で 4 歩、MEDIUM は 1/2 で 6 歩、HIGH は 1/2 で 9 歩、ULTRA は等倍で 12 歩。",
@@ -417,6 +421,8 @@ public final class ClientConfig {
     public static boolean glassRain = true;
     /** 雨粒を車体（外板）にも描くか。 */
     public static boolean bodyRain = true;
+    /** 雨粒の形。 */
+    public static RainDropShape rainDropShape = RainDropShape.SQUARE;
     /** 体積の煙の濃さの倍率。 */
     public static double smokeOpacity = 1.0;
     /** 体積の煙が残る長さの倍率。 */
@@ -534,6 +540,7 @@ public final class ClientConfig {
         smokeQuality = SMOKE_QUALITY.get();
         glassRain = GLASS_RAIN.get();
         bodyRain = BODY_RAIN.get();
+        rainDropShape = RAIN_DROP_SHAPE.get();
         smokeOpacity = SMOKE_OPACITY.get();
         smokeLifetime = SMOKE_LIFETIME.get();
         smokeWithShaderPacks = SMOKE_WITH_SHADER_PACKS.get();

@@ -3,6 +3,7 @@ package com.jdmmc.kurumamod.render;
 import com.jdmmc.kurumamod.Kurumamod;
 import com.jdmmc.kurumamod.client.effect.GlassRain;
 import com.jdmmc.kurumamod.config.ClientConfig;
+import com.jdmmc.kurumamod.config.RainDropShape;
 import com.jdmmc.kurumamod.entity.CarEntity;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -400,7 +401,9 @@ public final class GlassRainRenderer {
         }
         s.safeGetUniform("Flow0").set((float) rain.flow(0, 0), (float) rain.flow(0, 1), (float) rain.flow(0, 2));
         s.safeGetUniform("Flow1").set((float) rain.flow(1, 0), (float) rain.flow(1, 1), (float) rain.flow(1, 2));
-        set(s, "Stretch", 0.0F, (float) rain.windStretch(0), (float) rain.windStretch(1),
+        // x は粒の形（0 丸, 1 四角）
+        set(s, "Stretch", ClientConfig.rainDropShape == RainDropShape.SQUARE ? 1.0F : 0.0F,
+                (float) rain.windStretch(0), (float) rain.windStretch(1),
                 (float) rain.windStretch(2));
     }
 

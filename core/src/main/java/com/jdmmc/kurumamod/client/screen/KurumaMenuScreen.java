@@ -23,6 +23,7 @@ import com.jdmmc.kurumamod.config.GateDisplay;
 import com.jdmmc.kurumamod.config.GaugeTheme;
 import com.jdmmc.kurumamod.config.SpeedUnit;
 import com.jdmmc.kurumamod.config.SmokeQuality;
+import com.jdmmc.kurumamod.config.RainDropShape;
 import com.jdmmc.kurumamod.config.SmokeStyle;
 
 import java.util.ArrayList;
@@ -199,6 +200,9 @@ public class KurumaMenuScreen extends UiScreen {
                 header("screen.kurumamod.menu.group.rain");
                 toggle("glass_rain", ClientOptions.get().bool("GLASS_RAIN"));
                 toggle("body_rain", ClientOptions.get().bool("BODY_RAIN"));
+                cycle("rain_drop_shape", RainDropShape.class,
+                        ClientOptions.get().choice("RAIN_DROP_SHAPE", RainDropShape.class),
+                        shape -> RaceText.translatable(shape.translationKey()));
                 header("screen.kurumamod.menu.group.smoke_packs");
                 toggle("smoke_with_shader_packs", ClientOptions.get().bool("SMOKE_WITH_SHADER_PACKS"));
                 slider("smoke_pack_brightness", 0.25, 3.0, ClientOptions.get().number("SMOKE_PACK_BRIGHTNESS"));

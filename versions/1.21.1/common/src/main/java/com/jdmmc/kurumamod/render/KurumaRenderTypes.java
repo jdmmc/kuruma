@@ -308,6 +308,40 @@ public final class KurumaRenderTypes extends RenderType {
 
     private static final RenderType[] MIRRORS = new RenderType[MirrorRenderer.MAX_MIRRORS];
 
+    /**
+     * ガラスの雨粒（検証用。{@link GlassRainRenderer}）。<b>車 1 台につき 1 つ作る。</b>
+     *
+     * <p>濡れ具合や粒の流れた量は車ごとに違い、シェーダーへは描画呼び出しごとの値（uniform）でしか
+     * 渡せない。{@code RenderType} は同じものどうしでまとめて流されるので、共用すると全部の車が同じ粒になる
+     * （{@link #mirror} と同じ事情）。</p>
+     *
+     * <p>ガラスと同じく深度は書かない。{@code setup} は描く直前に呼ばれる（シェーダーを結んだ後）ので、
+     * そこで画面を写し、uniform を入れる。</p>
+     *
+     * @param setup 描く直前に呼ぶ（画面の写しと uniform）
+     */
+    public static RenderType glassRain(String name, java.util.function.Supplier<net.minecraft.client.renderer.ShaderInstance> shader,
+                                       Runnable setup) {
+        return create(
+                "kurumamod_glass_rain_" + name,
+                DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS,
+                256,
+                false,
+                true,
+                CompositeState.builder()
+                        .setShaderState(new ShaderStateShard(shader))
+                        .setTexturingState(new TexturingStateShard("kurumamod_glass_rain", setup, () -> {
+                        }))
+                        // 車体の面にも重ねる。同じ面と深度がぶつからないよう、視点の側へ少し寄せる
+                        .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setCullState(NO_CULL)
+                        .setDepthTestState(LEQUAL_DEPTH_TEST)
+                        .setWriteMaskState(COLOR_WRITE)
+                        .createCompositeState(false));
+    }
+
     private KurumaRenderTypes(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
                               boolean affectsCrumbling, boolean sortOnUpload, Runnable setup, Runnable clear) {
         super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setup, clear);

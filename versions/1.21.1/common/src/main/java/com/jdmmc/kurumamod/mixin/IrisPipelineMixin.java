@@ -2,6 +2,7 @@ package com.jdmmc.kurumamod.mixin;
 
 import com.jdmmc.kurumamod.render.CarSkidMarks;
 import com.jdmmc.kurumamod.render.CourseRenderer;
+import com.jdmmc.kurumamod.render.GlassRainRenderer;
 import com.jdmmc.kurumamod.render.HeadlightVolume;
 import com.jdmmc.kurumamod.render.TireSmokeVolume;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,5 +37,7 @@ public abstract class IrisPipelineMixin {
         TireSmokeVolume.renderBeforePackComposite();
         // ゲートは光の後。路面の照り返しで色が変わらないように
         CourseRenderer.renderBeforePackComposite();
+        // ガラスの雨粒はいちばん最後。光も煙も粒の向こうの景色として曲げて写す
+        GlassRainRenderer.renderBeforePackComposite();
     }
 }

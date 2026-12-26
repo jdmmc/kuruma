@@ -4,6 +4,7 @@ import com.jdmmc.kurumamod.render.CarMeshes;
 import com.jdmmc.kurumamod.render.CarSkidMarks;
 import com.jdmmc.kurumamod.render.CourseRenderer;
 import com.jdmmc.kurumamod.render.DeferredGlows;
+import com.jdmmc.kurumamod.render.GlassRainRenderer;
 import com.jdmmc.kurumamod.render.HeadlightVolume;
 import com.jdmmc.kurumamod.render.IrisScene;
 import com.jdmmc.kurumamod.render.MirrorRenderer;
@@ -66,6 +67,7 @@ public final class LevelStageHooks {
                 IrisScene.assignPrograms();
                 IrisScene.beginFrame();
                 DeferredGlows.beginFrame();
+                GlassRainRenderer.beginFrame();
                 HeadlightVolume.levelStart();
             }
             CarMeshes.beginLevel(camera);
@@ -114,6 +116,8 @@ public final class LevelStageHooks {
             TireSmokeVolume.renderBeforePackComposite(camera, target);
             // ゲートは光の後（路面の照り返しで色が変わらないように）
             DeferredGlows.draw(DeferredGlows.GATES, DeferredGlows.Blend.TRANSLUCENT, target, depth, camera.viewRotationMatrix, false);
+            // 雨粒はいちばん最後。光も煙も、粒の向こうの景色として曲げて写す
+            GlassRainRenderer.draw(IrisScene.targetTexture(), target, depth, camera.viewRotationMatrix);
             packPreCompositeDone = true;
         } catch (RuntimeException e) {
             report(e);
@@ -147,6 +151,11 @@ public final class LevelStageHooks {
                 // 光芒は最後に足す（路面の照り返しが画面を写して描き直すので、先に足すと消される）
                 DeferredGlows.draw(DeferredGlows.GLOWS, DeferredGlows.Blend.ADD, main.getColorTextureView(),
                         main.getDepthTextureView(), camera.viewRotationMatrix, false);
+            }
+            // 雨粒はいちばん最後（光も煙も粒の向こうの景色として曲げて写す）。パックの仕上げ前に描けていれば、もう残っていない
+            if (!MirrorRenderer.isRendering()) {
+                GlassRainRenderer.draw(main.getColorTexture(), main.getColorTextureView(), main.getDepthTextureView(),
+                        camera.viewRotationMatrix);
             }
             PartAnchors.onRenderLevel(event);
             RiderPoseRenderer.onRenderLevelStage(event);

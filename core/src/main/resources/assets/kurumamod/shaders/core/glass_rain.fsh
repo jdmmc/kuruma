@@ -15,7 +15,7 @@ uniform vec3 Travel3;
 // いま流れている向き（車体の座標）。0: 垂れる粒（旋回・加減速で傾く）, 1: 風の粒（横滑りで斜めになる）
 uniform vec3 Flow0;
 uniform vec3 Flow1;
-uniform vec4 Stretch;   // yzw: 風の粒の尾の伸び 0..1
+uniform vec4 Stretch;   // x: 粒の形（0 丸, 1 四角）, yzw: 風の粒の尾の伸び 0..1
 
 in vec2 planeUv;
 in vec3 axisU;
@@ -40,6 +40,21 @@ float hash11(float p) {
     p *= p + 33.33;
     p *= p + p;
     return fract(p);
+}
+
+// 粒の形。丸ならそのまま。四角なら、縁（長さ 1）が角の丸い四角になるようにずれを伸ばす（8 乗のノルム）。
+// 四角の辺は面の座標の軸（横と、面に沿った上）に揃う
+vec2 shaped(vec2 d) {
+    if (Stretch.x < 0.5) {
+        return d;
+    }
+    float l2 = dot(d, d);
+    if (l2 < 1.0e-8) {
+        return d;
+    }
+    vec2 q = d * d;
+    q *= q;
+    return d * (pow(dot(q, q), 0.125) / sqrt(l2));
 }
 
 // 面の座標の、画面での傾き。分岐の中で微分を取ると値が決まらないので、main の頭で 1 回だけ取る
@@ -161,10 +176,15 @@ vec4 restDrops(float scale, float density, float minRadius, float maxRadius, flo
     }
     vec2 d = (f - centre) / radius;
     float up = max(d.y, 0.0) / (1.0 + sag);
-    d = vec2(d.x * (1.0 + 0.9 * sag * up), d.y > 0.0 ? up : d.y);
-    // 輪郭を少し崩す。真円が並ぶと、球を置いたように見える
-    float angle = atan(d.y, d.x);
-    d /= 1.0 + 0.10 * sin(angle * 3.0 + h.x * 6.28) + 0.05 * sin(angle * 5.0 + h.y * 6.28);
+    if (Stretch.x < 0.5) {
+        d = vec2(d.x * (1.0 + 0.9 * sag * up), d.y > 0.0 ? up : d.y);
+        // 輪郭を少し崩す。真円が並ぶと、球を置いたように見える
+        float angle = atan(d.y, d.x);
+        d /= 1.0 + 0.10 * sin(angle * 3.0 + h.x * 6.28) + 0.05 * sin(angle * 5.0 + h.y * 6.28);
+    } else {
+        // 四角い粒は上へ伸びるだけ（すぼめず、輪郭も崩さない。辺がまっすぐなのが四角らしさ）
+        d = shaped(vec2(d.x, d.y > 0.0 ? up : d.y));
+    }
     float m = 1.0 - dot(d, d);
     if (m <= 0.0) {
         return NONE;
@@ -194,7 +214,7 @@ vec4 runDrops(int i, float stretch, float tailGain) {
         if (!runCell(P, dir, runTravel[i], runDensity[i], runSeed[i], runJerk[i], float(n), cell, head)) {
             continue;
         }
-        vec2 d = vec2(cell.x - head.y, -cell.y) / head.x;
+        vec2 d = shaped(vec2(cell.x - head.y, -cell.y) / head.x);
         float dm = 1.0 - dot(d, d);
         if (dm > m) {
             m = dm;
@@ -208,7 +228,10 @@ vec4 runDrops(int i, float stretch, float tailGain) {
             float t = (cell.x - runPath(cell.z, cell.w) + shear * cell.y) / width;
             // 尾は薄い水の筋なので、頭より淡く、後ろへ行くほど消える。後ろのほうは途切れて小さな粒が残る
             float beads = mix(1.0, 0.35 + 0.65 * smoothstep(-0.2, 0.6, sin(cell.z * 7.0 + cell.w * 30.0)), back);
-            float tm = (1.0 - t * t) * (1.0 - back) * tailGain * beads;
+            // 四角い粒の尾は、断面も角張らせる
+            float t2 = t * t;
+            float profile = Stretch.x < 0.5 ? 1.0 - t2 : 1.0 - t2 * t2 * t2 * t2;
+            float tm = profile * (1.0 - back) * tailGain * beads;
             if (tm > m) {
                 m = tm;
                 best = vec2(t, 0.0) * 0.8;
@@ -306,7 +329,9 @@ void main() {
     float rim = smoothstep(0.6, 1.0, r2);
     vec3 color = scene * mix(1.06, 0.70, rim);
     // 照りは粒が数画素より大きいときだけ（細かい粒に付けると白い点の集まりになる）
-    float glint = smoothstep(0.38, 0.0, length(d - vec2(-0.32, 0.38)))
+    vec2 toGlint = d - vec2(-0.32, 0.38);
+    float glintDistance = Stretch.x < 0.5 ? length(toGlint) : max(abs(toGlint.x), abs(toGlint.y));
+    float glint = smoothstep(0.38, 0.0, glintDistance)
             * smoothstep(2.0, 5.0, drop.w / max(footprint, 1.0e-6));
     float bright = dot(scene, vec3(0.299, 0.587, 0.114));
     color += vec3(glint * (0.04 + 0.26 * bright));

@@ -17,7 +17,8 @@
     "OverlayMessageMixin",
     "PlayerModelMixin",
     "RiderExtractMixin",
-    "RiderRenderMixin"
+    "RiderRenderMixin",
+    "WeatherRainMixin"
   ],
   "injectors": {
     "defaultRequire": 1
