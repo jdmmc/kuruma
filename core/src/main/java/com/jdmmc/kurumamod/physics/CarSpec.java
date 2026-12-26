@@ -188,7 +188,9 @@ public record CarSpec(
         // 空力部品が足すダウンフォース。ターボと同じく部品から来る。既定は無し
         PartAero partAero,
         // あいだの段の割り付け。既定は無し（等比）。車種の gear_ratios から来て、調整画面には出ない
-        GearSpacing gearSpacing) {
+        GearSpacing gearSpacing,
+        // ファイナルの倍率。タイヤ半径から決まるファイナルに掛ける。既定は 1（半径から決まる値そのまま）
+        double finalDriveScale) {
 
     /**
      * 基準の摩擦係数。<b>調整画面の「グリップ」1.00 がこの値</b>で、既定の車もここに置いてある。
@@ -261,8 +263,14 @@ public record CarSpec(
      */
     private static final double MIN_CLIMB_STEP = 1.05;
 
-    /** ファイナルをタイヤ半径 1m あたりでいくつにするか。ギアリングに効くのは 総減速比÷半径。 */
-    private static final double FINAL_DRIVE_PER_RADIUS = 4.92 / 0.45;
+    /**
+     * ファイナルをタイヤ半径 1m あたりでいくつにするか。ギアリングに効くのは 総減速比÷半径。
+     *
+     * <p>実車の 2L スポーツクーペ（ファイナル 3.692・タイヤ 205/55R16＝半径 31.6cm）に合わせてある。
+     * 実車の段のギア比を写した車は、タイヤの大きさに関わらず、段ごとの速度が実車と合う。
+     * 以前は 4.92 / 0.45 で、それより 6.9% 低い（加速寄り）。</p>
+     */
+    private static final double FINAL_DRIVE_PER_RADIUS = 3.692 / 0.316;
 
     /**
      * シフトアップ回転数の上限はレブリミットの何割か。
@@ -964,8 +972,19 @@ public record CarSpec(
         return tireFriction * CarPhysics.GRAVITY * (1.0 - weightBias) * HANDBRAKE_MARGIN;
     }
 
-    /** 終減速比。<b>ギアリングに効くのは 総減速比 ÷ タイヤ半径</b>なので、半径に比例させる。 */
+    /**
+     * 終減速比。<b>ギアリングに効くのは 総減速比 ÷ タイヤ半径</b>なので、半径に比例させる。
+     *
+     * <p>そこへ {@link #finalDriveScale}（既定 1）を掛ける。全部の段をまとめて低く・高くする入り口で、
+     * 倍率で持つのは、<b>タイヤ半径を変えても加速とレブでの速度が変わらない</b>性質を残すため
+     * （比そのもので持つと、半径を変えたときにギアリングごと動く）。</p>
+     */
     public double finalDriveRatio() {
+        return baseFinalDriveRatio() * (finalDriveScale > 0.0 ? finalDriveScale : 1.0);
+    }
+
+    /** 倍率を掛ける前の終減速比（タイヤ半径から決まる値）。車種の {@code final_drive} を倍率に直すのに使う。 */
+    public double baseFinalDriveRatio() {
         return FINAL_DRIVE_PER_RADIUS * wheelRadius;
     }
 
@@ -1317,7 +1336,11 @@ public record CarSpec(
         private Turbo turbo = Turbo.NONE;
         private PartAero partAero = PartAero.NONE;
         private Tire tire = Tire.NORMAL;
-        private GearSpacing gearSpacing = GearSpacing.NONE;
+        // 何も書いていない車は、既定の車（S15 スペック R 風）と同じエンジン・変速機・車重・空気抵抗になる（2026-12-26）。
+        // 寸法だけは Blender のゲージの値のまま（モデルの縮尺の基準なので動かせない）。
+        // 変速機は実車の 6 速。変速機を一部だけ書いた古いデータは等比で読む（Tunables#migrateLegacy）
+        private GearSpacing gearSpacing = GearSpacing.of(new double[]{3.626, 2.200, 1.541, 1.213, 1.000, 0.767});
+        private double finalDriveScale = 1.0;
 
         // 実車の 1.2 倍。Minecraft のプレイヤーはずんぐりしているので、実寸どおり
         // （ホイールベース 2.6m）だと車が小さく見える。tools/blender_gauge.py の
@@ -1325,7 +1348,7 @@ public record CarSpec(
         private double wheelBase = 3.12;
         private double frontTrackWidth = 2.00;
         private double rearTrackWidth = 2.00;
-        private double mass = 1200.0;
+        private double mass = 1240.0;
         // 前 56：後 44。エンジンが前にある車の実測に近く、これがあってはじめて
         // 「前を厚くするとアンダー」というセッティングが意味を持つ（前後中央だと対称で効かない）
         private double weightBias = 0.56;
@@ -1421,21 +1444,20 @@ public record CarSpec(
         // 220N·m だった頃は 8.96 秒・0.45G で、グリップを半分も使えていなかった。
         // 後輪駆動（driveBias 1.0。0 が前輪駆動）へ振るときは上限が mu*後軸荷重/車重 = 約 4.9m/s^2 まで
         // 落ちるので、そのままでは直進でも後輪が空転しきる
-        private double peakTorque = 350.0;
-        private double peakTorqueRpm = 4200.0;
-        // 最大トルク回転数の 1.59 倍（落ち方 0.45 の放物線）。書かなかったデータもこの比で読む
-        private double peakPowerRpm = peakPowerRpmFor(4200.0, LEGACY_TORQUE_FALLOFF);
-        // 台地なし。書かなかったデータは放物線 1 本のまま読む
-        private double torquePlateau = 0.0;
+        private double peakTorque = 275.0;
+        private double peakTorqueRpm = 4800.0;
+        // 最大トルク回転数だけを書いた古いデータは、その 1.59 倍（落ち方 0.45 の放物線）で読む（Tunables#migrateLegacy）
+        private double peakPowerRpm = 6400.0;
+        // 最大トルクを 6000rpm まで保つ。曲線の形を書いた古いデータは台地なしで読む（Tunables#migrateLegacy）
+        private double torquePlateau = 1200.0;
         private double idleRpm = 800.0;
-        private double redlineRpm = 7000.0;
+        private double redlineRpm = 7500.0;
         private double engineBrakeTorque = 90.0;
-        private double engineInertia = 0.25;
-        private double gearCount = 5.0;
-        // 3.4 では 1 速がレブまで 71km/h も引っ張って発進が鈍い（実車は 55〜60km/h）。
-        // 4.2 で 57.5km/h になり、最大加速が 0.73G から 0.80G へ上がる
-        private double firstGearRatio = 4.2;
-        private double topGearRatio = 0.85;
+        // 2L のエンジン相当。0.25 だと 1 速で 400kg を超える重さになり、加速の 3 割を食っていた
+        private double engineInertia = 0.15;
+        private double gearCount = 6.0;
+        private double firstGearRatio = 3.626;
+        private double topGearRatio = 0.767;
         private double drivetrainEfficiency = 0.9;
         private double shiftSeconds = 0.35;
         // 0/100 のアクセルだと旋回中に必ず後輪が空転しきってスピンするので、既定では効かせておく。
@@ -1463,7 +1485,8 @@ public record CarSpec(
         private double rollingResistance = 0.15;
         // Cd 0.30 × 前面投影面積 2.6m²（実車の 1.2 倍の車格）。1200kg なら 100km/h で 0.03G。
         // 減速度で持っていた頃の 0.0004 [1/m] とほぼ同じ（換算すると 0.784）
-        private double dragArea = 0.78;
+        // S15 相当（Cd 0.33 相当）。以前は 0.78（Cd 0.30 × 2.6m²）
+        private double dragArea = 0.63;
         // ダウンフォース。既定は無し（入れる前と同じ）。量産車の多くは実際には揚力が出ているが、
         // ここでは負にできない（浮く向きの力は扱わない）
         private double frontDownforceArea = 0.0;
@@ -1477,6 +1500,7 @@ public record CarSpec(
             partAero = spec.partAero;
             tire = spec.tire;
             gearSpacing = spec.gearSpacing;
+            finalDriveScale = spec.finalDriveScale;
             wheelBase = spec.wheelBase;
             frontTrackWidth = spec.frontTrackWidth;
             rearTrackWidth = spec.rearTrackWidth;
@@ -1820,6 +1844,11 @@ public record CarSpec(
             return this;
         }
 
+        public Builder finalDriveScale(double value) {
+            finalDriveScale = value;
+            return this;
+        }
+
         public Builder torquePlateau(double value) {
             torquePlateau = value;
             return this;
@@ -1981,7 +2010,7 @@ public record CarSpec(
                     diffPreload, diffLockRatio, diffCoastRatio,
                     centerDiffLock,
                     manualTransmission, revMatch, rollingResistance, dragArea,
-                    frontDownforceArea, rearDownforceArea, turbo, tire, partAero, gearSpacing);
+                    frontDownforceArea, rearDownforceArea, turbo, tire, partAero, gearSpacing, finalDriveScale);
         }
     }
 }

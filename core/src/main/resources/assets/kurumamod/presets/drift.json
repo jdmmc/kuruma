@@ -10,7 +10,7 @@
   "diff_lock_ratio": 1.0,
   "diff_preload": 0.0,
   "drive_layout": 1.0,
-  "engine_inertia": 0.25,
+  "engine_inertia": 0.15,
   "friction": 1.1,
   "front_anti_roll": 2500.0,
   "front_bump_damping": 0.45,

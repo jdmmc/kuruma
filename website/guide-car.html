@@ -2756,7 +2756,7 @@ python sound_tools/make_octave_up.py mycar_exhaust.ogg
 <h4 class="ja">車体</h4>
 <table class="ja">
 <tr><th>名前</th><th>調整画面での名前</th><th>単位</th><th>既定</th><th>範囲</th></tr>
-<tr><td><code>mass</code></td><td>車重</td><td>kg</td><td>1200</td><td>500 – 2500</td></tr>
+<tr><td><code>mass</code></td><td>車重</td><td>kg</td><td>1240</td><td>500 – 2500</td></tr>
 <tr><td><code>weight_distribution</code></td><td>前後の荷重配分</td><td>前軸の割合</td><td>0.56</td><td>0.35 – 0.7</td></tr>
 <tr><td><code>wheel_base</code></td><td>ホイールベース</td><td>m</td><td>3.12</td><td>2 – 7</td></tr>
 <tr><td><code>track_width</code></td><td>トレッド（前後を同じ値に）</td><td>m</td><td>2</td><td>1.2 – 4</td></tr>
@@ -2766,21 +2766,21 @@ python sound_tools/make_octave_up.py mycar_exhaust.ogg
 <h4 class="ja">エンジン</h4>
 <table class="ja">
 <tr><th>名前</th><th>調整画面での名前</th><th>単位</th><th>既定</th><th>範囲</th></tr>
-<tr><td><code>peak_torque</code></td><td>最大トルク</td><td>N·m</td><td>350</td><td>60 – 700</td></tr>
-<tr><td><code>peak_torque_rpm</code></td><td>最大トルク回転数</td><td>rpm</td><td>4200</td><td>1500 – 8000</td></tr>
-<tr><td><code>torque_plateau</code></td><td>トルクを保つ幅</td><td>rpm</td><td>0（台地なし）</td><td>0 – 5000</td></tr>
-<tr><td><code>peak_power_rpm</code></td><td>最高出力回転数</td><td>rpm</td><td>最大トルク回転数の 1.59 倍（6676.4）</td><td>2500 – 12000</td></tr>
+<tr><td><code>peak_torque</code></td><td>最大トルク</td><td>N·m</td><td>275</td><td>60 – 700</td></tr>
+<tr><td><code>peak_torque_rpm</code></td><td>最大トルク回転数</td><td>rpm</td><td>4800</td><td>1500 – 8000</td></tr>
+<tr><td><code>torque_plateau</code></td><td>トルクを保つ幅</td><td>rpm</td><td>1200</td><td>0 – 5000</td></tr>
+<tr><td><code>peak_power_rpm</code></td><td>最高出力回転数</td><td>rpm</td><td>6400</td><td>2500 – 12000</td></tr>
 <tr><td><code>idle_rpm</code></td><td>アイドル回転数</td><td>rpm</td><td>800</td><td>500 – 2000</td></tr>
-<tr><td><code>redline_rpm</code></td><td>レブリミット</td><td>rpm</td><td>7000</td><td>4000 – 12000</td></tr>
+<tr><td><code>redline_rpm</code></td><td>レブリミット</td><td>rpm</td><td>7500</td><td>4000 – 12000</td></tr>
 <tr><td><code>engine_brake</code></td><td>エンジンブレーキ</td><td>N·m</td><td>90</td><td>0 – 200</td></tr>
-<tr><td><code>engine_inertia</code></td><td>エンジンの慣性</td><td>kg·m²</td><td>0.25</td><td>0.05 – 1</td></tr>
+<tr><td><code>engine_inertia</code></td><td>エンジンの慣性</td><td>kg·m²</td><td>0.15</td><td>0.05 – 1</td></tr>
 </table>
 <h4 class="ja">変速機</h4>
 <table class="ja">
 <tr><th>名前</th><th>調整画面での名前</th><th>単位</th><th>既定</th><th>範囲</th></tr>
-<tr><td><code>gear_count</code></td><td>前進の段数</td><td>段</td><td>5</td><td>3 – 8</td></tr>
-<tr><td><code>first_gear</code></td><td>1速のギア比</td><td>—</td><td>4.2</td><td>1.5 – 5</td></tr>
-<tr><td><code>top_gear</code></td><td>最高段のギア比</td><td>—</td><td>0.85</td><td>0.4 – 1.5</td></tr>
+<tr><td><code>gear_count</code></td><td>前進の段数</td><td>段</td><td>6</td><td>3 – 8</td></tr>
+<tr><td><code>first_gear</code></td><td>1速のギア比</td><td>—</td><td>3.626</td><td>1.5 – 5</td></tr>
+<tr><td><code>top_gear</code></td><td>最高段のギア比</td><td>—</td><td>0.767</td><td>0.4 – 1.5</td></tr>
 <tr><td><code>drivetrain_efficiency</code></td><td>駆動系の伝達効率</td><td>—</td><td>0.9</td><td>0.7 – 1</td></tr>
 <tr><td><code>shift_time</code></td><td>変速にかかる時間</td><td>秒</td><td>0.35</td><td>0 – 1.5</td></tr>
 <tr><td><code>manual_transmission</code></td><td>変速</td><td>0 = AT・1 = MT</td><td>0</td><td>0 – 1</td></tr>
@@ -2811,7 +2811,7 @@ python sound_tools/make_octave_up.py mycar_exhaust.ogg
 <h4 class="ja">空力</h4>
 <table class="ja">
 <tr><th>名前</th><th>調整画面での名前</th><th>単位</th><th>既定</th><th>範囲</th></tr>
-<tr><td><code>drag_area</code></td><td>空気抵抗（CdA）</td><td>m²（Cd×前面投影面積）</td><td>0.78</td><td>0.2 – 5</td></tr>
+<tr><td><code>drag_area</code></td><td>空気抵抗（CdA）</td><td>m²（Cd×前面投影面積）</td><td>0.63</td><td>0.2 – 5</td></tr>
 <tr><td><code>front_downforce</code></td><td>ダウンフォース（前）</td><td>m²（−Cl×面積）</td><td>0</td><td>0 – 3</td></tr>
 <tr><td><code>rear_downforce</code></td><td>ダウンフォース（後）</td><td>m²（−Cl×面積）</td><td>0</td><td>0 – 3</td></tr>
 </table>
@@ -2882,7 +2882,7 @@ python sound_tools/make_octave_up.py mycar_exhaust.ogg
 <h4 class="en">Chassis</h4>
 <table class="en">
 <tr><th>Name</th><th>On the tuning screen</th><th>Unit</th><th>Default</th><th>Range</th></tr>
-<tr><td><code>mass</code></td><td>Mass</td><td>kg</td><td>1200</td><td>500 – 2500</td></tr>
+<tr><td><code>mass</code></td><td>Mass</td><td>kg</td><td>1240</td><td>500 – 2500</td></tr>
 <tr><td><code>weight_distribution</code></td><td>Weight distribution</td><td>fraction on the front axle</td><td>0.56</td><td>0.35 – 0.7</td></tr>
 <tr><td><code>wheel_base</code></td><td>Wheelbase</td><td>m</td><td>3.12</td><td>2 – 7</td></tr>
 <tr><td><code>track_width</code></td><td>Track width (same front and rear)</td><td>m</td><td>2</td><td>1.2 – 4</td></tr>
@@ -2892,21 +2892,21 @@ python sound_tools/make_octave_up.py mycar_exhaust.ogg
 <h4 class="en">Engine</h4>
 <table class="en">
 <tr><th>Name</th><th>On the tuning screen</th><th>Unit</th><th>Default</th><th>Range</th></tr>
-<tr><td><code>peak_torque</code></td><td>Peak torque</td><td>N·m</td><td>350</td><td>60 – 700</td></tr>
-<tr><td><code>peak_torque_rpm</code></td><td>Peak torque rpm</td><td>rpm</td><td>4200</td><td>1500 – 8000</td></tr>
-<tr><td><code>torque_plateau</code></td><td>Torque plateau</td><td>rpm</td><td>0 (no plateau)</td><td>0 – 5000</td></tr>
-<tr><td><code>peak_power_rpm</code></td><td>Peak power rpm</td><td>rpm</td><td>1.59 × peak torque rpm (6676.4)</td><td>2500 – 12000</td></tr>
+<tr><td><code>peak_torque</code></td><td>Peak torque</td><td>N·m</td><td>275</td><td>60 – 700</td></tr>
+<tr><td><code>peak_torque_rpm</code></td><td>Peak torque rpm</td><td>rpm</td><td>4800</td><td>1500 – 8000</td></tr>
+<tr><td><code>torque_plateau</code></td><td>Torque plateau</td><td>rpm</td><td>1200</td><td>0 – 5000</td></tr>
+<tr><td><code>peak_power_rpm</code></td><td>Peak power rpm</td><td>rpm</td><td>6400</td><td>2500 – 12000</td></tr>
 <tr><td><code>idle_rpm</code></td><td>Idle rpm</td><td>rpm</td><td>800</td><td>500 – 2000</td></tr>
-<tr><td><code>redline_rpm</code></td><td>Redline</td><td>rpm</td><td>7000</td><td>4000 – 12000</td></tr>
+<tr><td><code>redline_rpm</code></td><td>Redline</td><td>rpm</td><td>7500</td><td>4000 – 12000</td></tr>
 <tr><td><code>engine_brake</code></td><td>Engine braking</td><td>N·m</td><td>90</td><td>0 – 200</td></tr>
-<tr><td><code>engine_inertia</code></td><td>Engine inertia</td><td>kg·m²</td><td>0.25</td><td>0.05 – 1</td></tr>
+<tr><td><code>engine_inertia</code></td><td>Engine inertia</td><td>kg·m²</td><td>0.15</td><td>0.05 – 1</td></tr>
 </table>
 <h4 class="en">Gearbox</h4>
 <table class="en">
 <tr><th>Name</th><th>On the tuning screen</th><th>Unit</th><th>Default</th><th>Range</th></tr>
-<tr><td><code>gear_count</code></td><td>Forward gears</td><td>gears</td><td>5</td><td>3 – 8</td></tr>
-<tr><td><code>first_gear</code></td><td>1st gear ratio</td><td>—</td><td>4.2</td><td>1.5 – 5</td></tr>
-<tr><td><code>top_gear</code></td><td>Top gear ratio</td><td>—</td><td>0.85</td><td>0.4 – 1.5</td></tr>
+<tr><td><code>gear_count</code></td><td>Forward gears</td><td>gears</td><td>6</td><td>3 – 8</td></tr>
+<tr><td><code>first_gear</code></td><td>1st gear ratio</td><td>—</td><td>3.626</td><td>1.5 – 5</td></tr>
+<tr><td><code>top_gear</code></td><td>Top gear ratio</td><td>—</td><td>0.767</td><td>0.4 – 1.5</td></tr>
 <tr><td><code>drivetrain_efficiency</code></td><td>Drivetrain efficiency</td><td>—</td><td>0.9</td><td>0.7 – 1</td></tr>
 <tr><td><code>shift_time</code></td><td>Shift time</td><td>s</td><td>0.35</td><td>0 – 1.5</td></tr>
 <tr><td><code>manual_transmission</code></td><td>Transmission</td><td>0 = AT, 1 = MT</td><td>0</td><td>0 – 1</td></tr>
@@ -2937,7 +2937,7 @@ python sound_tools/make_octave_up.py mycar_exhaust.ogg
 <h4 class="en">Aerodynamics</h4>
 <table class="en">
 <tr><th>Name</th><th>On the tuning screen</th><th>Unit</th><th>Default</th><th>Range</th></tr>
-<tr><td><code>drag_area</code></td><td>Drag area (CdA)</td><td>m² (Cd × frontal area)</td><td>0.78</td><td>0.2 – 5</td></tr>
+<tr><td><code>drag_area</code></td><td>Drag area (CdA)</td><td>m² (Cd × frontal area)</td><td>0.63</td><td>0.2 – 5</td></tr>
 <tr><td><code>front_downforce</code></td><td>Front downforce</td><td>m² (−Cl × area)</td><td>0</td><td>0 – 3</td></tr>
 <tr><td><code>rear_downforce</code></td><td>Rear downforce</td><td>m² (−Cl × area)</td><td>0</td><td>0 – 3</td></tr>
 </table>

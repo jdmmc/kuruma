@@ -15,6 +15,7 @@ import com.jdmmc.kurumamod.client.ui.UiTooltip;
 import com.jdmmc.kurumamod.client.ui.UiWidget;
 import com.jdmmc.kurumamod.client.ui.GaugeShapes;
 import com.jdmmc.kurumamod.client.ui.ScreenStyle;
+import com.jdmmc.kurumamod.config.SpeedUnit;
 import com.jdmmc.kurumamod.race.RaceText;
 import com.jdmmc.kurumamod.util.Mth;
 
@@ -81,6 +82,18 @@ public class CarTuningScreen extends UiScreen {
     private static final int LIST_BOTTOM_GAP = 10;
 
     private static final int COLOR_NAME = 0xFFC8C8C8;
+
+    // 変速機のタブにだけ出す、ギア比のグラフ。一覧のすぐ上に置く
+    private static final int CHART_MIN_HEIGHT = 64;
+    private static final int CHART_MAX_HEIGHT = 112;
+    /** グラフと一覧の間。 */
+    private static final int CHART_GAP = 6;
+    /** グラフの上の 1 行（見出し・ギア比の並び・R）。 */
+    private static final int CHART_HEADER = 20;
+    /** グラフを出しても、項目はこの行数ぶん見えるようにする。足りない画面ではグラフを出さない。 */
+    private static final int CHART_MIN_ROWS = 2;
+    /** 隣の段との間に残す比（3%）。重なると段の順番が入れ替わる。 */
+    private static final double GEAR_MIN_STEP = 1.03;
     /** ハンコンの直結で効かない項目の名前の色 */
     private static final int COLOR_NAME_WHEEL_IGNORED = 0xFF6E6E6E;
 
@@ -104,6 +117,12 @@ public class CarTuningScreen extends UiScreen {
      * グループを切り替えるたびに一覧の下端が上下して落ち着かない。</p>
      */
     private int listTop;
+
+    /** ギア比のグラフ。変速機のタブで、置く高さがあるときだけ。無ければ null。 */
+    private GearChart gearChart;
+    private UiButton gearChartReset;
+    /** グラフの上の 1 行の上端。 */
+    private int chartTop;
 
     /** 左端に出しているタブの番号。入りきらない画面では横に送る。 */
     private int tabScroll;
@@ -146,6 +165,14 @@ public class CarTuningScreen extends UiScreen {
         List<TunableParameter> parameters = groups().get(selectedGroup).parameters();
         int listBottom = tabTop - LIST_BOTTOM_GAP;
         int available = listBottom - LIST_MIN_TOP;
+        // ギア比のグラフは一覧の上に置く。行を段の数だけ足すと 6 速で画面が埋まるので、1 枚の絵の上で段をつまむ
+        int chartHeight = 0;
+        if ("gearbox".equals(groups().get(selectedGroup).name())
+                && available >= CHART_MIN_HEIGHT + CHART_GAP + CHART_MIN_ROWS * ROW_HEIGHT) {
+            chartHeight = Math.max(CHART_MIN_HEIGHT, Math.min(CHART_MAX_HEIGHT,
+                    available - CHART_GAP - parameters.size() * ROW_HEIGHT));
+            available -= chartHeight + CHART_GAP;
+        }
         visibleRows = Math.max(1, Math.min(parameters.size(), available / ROW_HEIGHT));
         // 下端に揃える。換装画面のスライダーがタイルの真上に来るのと同じ
         listTop = listBottom - visibleRows * ROW_HEIGHT;
@@ -153,6 +180,22 @@ public class CarTuningScreen extends UiScreen {
             rows.add(createRow(parameter));
         }
         addLocks();
+        gearChart = null;
+        gearChartReset = null;
+        if (chartHeight > 0) {
+            chartTop = listTop - 2 - CHART_GAP - chartHeight;
+            gearChart = addRenderableWidget(new GearChart(panelLeft - 4, chartTop + CHART_HEADER,
+                    PANEL_WIDTH + 8, chartHeight - CHART_HEADER));
+            gearChartReset = addRenderableWidget(UiButton.builder(
+                            RaceText.literal("R"),
+                            button -> {
+                                CarTuning.apply(withBaseGearing(CarTuning.spec()));
+                                syncToServer();
+                            })
+                    .tooltip(UiTooltip.create(RaceText.translatable("screen.kurumamod.tuning.reset_one")))
+                    .bounds(panelLeft + PANEL_WIDTH - RESET_WIDTH, chartTop + 1, RESET_WIDTH, 18)
+                    .build());
+        }
 
         scroll = Math.max(0, Math.min(scroll, rows.size() - visibleRows));
         layout();
@@ -303,6 +346,10 @@ public class CarTuningScreen extends UiScreen {
             }
             return true;
         }
+        // ギア比のグラフの段の数字の上なら、その段を 0.01 ずつ動かす（数字を狙って合わせる手段。入力欄は置けない）
+        if (gearChart != null && gearChart.step(mouseX, mouseY, delta)) {
+            return true;
+        }
         if (mouseY < listTop) {
             CarClient.get().zoomCamera(delta);
             return true;
@@ -368,6 +415,13 @@ public class CarTuningScreen extends UiScreen {
             lock.widget.active = editable;
         }
 
+        if (gearChart != null) {
+            gearChart.active = editable;
+            gearChartReset.active = editable && gearingChanged();
+            graphics.fill(panelLeft - 4, chartTop, panelLeft + PANEL_WIDTH + 4,
+                    gearChart.getY() + gearChart.getHeight(), ScreenStyle.ROW_ALT);
+        }
+
         // 下敷きは行ごとに敷く。パネルで一枚に覆うと、そのぶん車が隠れる
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
@@ -399,6 +453,7 @@ public class CarTuningScreen extends UiScreen {
                             : changed ? ScreenStyle.ACCENT : COLOR_NAME, false);
         }
 
+        renderGearChartHeader(graphics, mouseX, mouseY);
         renderScrollBar(graphics);
         renderTabHints(graphics);
         renderRegulationLimits(graphics, mouseX, mouseY);
@@ -683,6 +738,347 @@ public class CarTuningScreen extends UiScreen {
             lines.addAll(font.split(RaceText.translatable(key), TOOLTIP_WIDTH));
             graphics.renderTooltip(font, lines, mouseX, mouseY);
             return;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // ギア比のグラフ
+    // ------------------------------------------------------------------
+
+    /** その段でレブリミットまで回したときの速度 [m/s]。 */
+    private static double redlineSpeed(com.jdmmc.kurumamod.physics.CarSpec spec, int gear) {
+        return rpmSpeed(spec, gear, spec.redlineRpm());
+    }
+
+    private static double rpmSpeed(com.jdmmc.kurumamod.physics.CarSpec spec, int gear, double rpm) {
+        return rpm * 2.0 * Math.PI / 60.0 / spec.totalRatio(gear) * spec.wheelRadius();
+    }
+
+    /** ギア比（1 速・最高段・あいだの割り付け）だけを車種のものへ戻した諸元。段数は今のまま。 */
+    private static com.jdmmc.kurumamod.physics.CarSpec withBaseGearing(com.jdmmc.kurumamod.physics.CarSpec spec) {
+        com.jdmmc.kurumamod.physics.CarSpec base = CarTuning.base();
+        return spec.toBuilder().firstGearRatio(base.firstGearRatio()).topGearRatio(base.topGearRatio())
+                .gearSpacing(base.gearSpacing()).build();
+    }
+
+    /** ギア比を車種のものから変えてあるか（見出しを黄色くし、R を押せるようにする）。 */
+    private static boolean gearingChanged() {
+        com.jdmmc.kurumamod.physics.CarSpec spec = CarTuning.spec();
+        com.jdmmc.kurumamod.physics.CarSpec original = withBaseGearing(spec);
+        for (int gear = 1; gear <= spec.forwardGears(); gear++) {
+            if (Math.abs(spec.gearRatio(gear) - original.gearRatio(gear)) > 1e-4) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 1 つの段のギア比を変える。<b>ほかの段の比は動かさない</b>し、隣の段も越えさせない（{@link #GEAR_MIN_STEP}）。
+     *
+     * <p>諸元は「1 速・最高段・あいだの位置」で持つので、全部の段の比を並べてから作り直す（{@code GearSpacing#of}）。
+     * 1 速と最高段は、行のスライダーだった頃と同じ範囲（{@code first_gear}・{@code top_gear} の上下限）に収める。</p>
+     */
+    private static void setGearRatio(int gear, double ratio) {
+        com.jdmmc.kurumamod.physics.CarSpec spec = CarTuning.spec();
+        int gears = spec.forwardGears();
+        if (gear < 1 || gear > gears || gears < 3 || !Double.isFinite(ratio)) {
+            return;
+        }
+        double[] ratios = new double[gears];
+        for (int g = 1; g <= gears; g++) {
+            ratios[g - 1] = spec.gearRatio(g);
+        }
+        double low = gear < gears ? ratios[gear] * GEAR_MIN_STEP : endLimit("top_gear", 0.0);
+        double high = gear > 1 ? ratios[gear - 2] / GEAR_MIN_STEP : endLimit("first_gear", 1.0);
+        if (gear == 1) {
+            low = Math.max(low, endLimit("first_gear", 0.0));
+        } else if (gear == gears) {
+            high = Math.min(high, endLimit("top_gear", 1.0));
+        }
+        if (low > high) {
+            return;
+        }
+        ratios[gear - 1] = Math.max(low, Math.min(high, ratio));
+        com.jdmmc.kurumamod.physics.CarSpec next = spec.toBuilder()
+                .firstGearRatio(ratios[0]).topGearRatio(ratios[gears - 1])
+                .gearSpacing(com.jdmmc.kurumamod.physics.GearSpacing.of(ratios)).build();
+        if (Math.abs(next.gearRatio(gear) - spec.gearRatio(gear)) > 1e-9) {
+            CarTuning.apply(next);
+        }
+    }
+
+    /** 1 速・最高段のギア比の端（項目の範囲。{@code end} は 0 で下限、1 で上限）。 */
+    private static double endLimit(String name, double end) {
+        TunableParameter parameter = Tunables.byName(name);
+        return parameter.displayFromSlider(end);
+    }
+
+    /**
+     * グラフの上の 1 行。左に見出し、続けて段ごとのギア比。<b>つまんでいる段は、その段のギア比とレブでの速度に替える。</b>
+     */
+    private void renderGearChartHeader(UiGraphics graphics, int mouseX, int mouseY) {
+        if (gearChart == null) {
+            return;
+        }
+        com.jdmmc.kurumamod.physics.CarSpec spec = CarTuning.spec();
+        int y = chartTop + 6;
+        RaceText label = RaceText.translatable("screen.kurumamod.tuning.gear_chart");
+        graphics.drawString(font, label, panelLeft, y,
+                gearingChanged() ? ScreenStyle.ACCENT : COLOR_NAME, false);
+        int x = panelLeft + font.width(label) + 10;
+        int right = panelLeft + PANEL_WIDTH - RESET_WIDTH - GAP;
+        int focus = gearChart.focusGear();
+        if (focus > 0) {
+            graphics.drawString(font, RaceText.translatable("screen.kurumamod.tuning.gear_chart.gear",
+                            focus, String.format("%.2f", spec.gearRatio(focus)),
+                            SpeedUnit.text(redlineSpeed(spec, focus))),
+                    x, y, ScreenStyle.ACCENT, false);
+        } else {
+            int gears = spec.forwardGears();
+            // 8 速でも入るよう、入りきらなければ間を詰める
+            int gap = font.width("0.00") * gears + 8 * (gears - 1) <= right - x ? 8 : 4;
+            for (int gear = 1; gear <= gears; gear++) {
+                String ratio = String.format("%.2f", spec.gearRatio(gear));
+                if (x + font.width(ratio) > right) {
+                    break;
+                }
+                graphics.drawString(font, ratio, x, y, ScreenStyle.LABEL, false);
+                x += font.width(ratio) + gap;
+            }
+        }
+        if (mouseY >= chartTop && mouseY < chartTop + CHART_HEADER
+                && mouseX >= panelLeft - 4 && mouseX < panelLeft + font.width(label) + 6) {
+            List<RaceText> lines = new ArrayList<>();
+            lines.add(RaceText.translatable("screen.kurumamod.tuning.gear_chart")
+                    .withStyle(com.jdmmc.kurumamod.race.RaceColor.YELLOW));
+            lines.addAll(font.split(RaceText.translatable("screen.kurumamod.tuning.gear_chart.tooltip"),
+                    TOOLTIP_WIDTH));
+            graphics.renderTooltip(font, lines, mouseX, mouseY);
+        }
+    }
+
+    /**
+     * ギア比のグラフ。横が速度、縦が回転数で、<b>全開で 1 速から最高段まで引っ張ったときの鋸の刃</b>を描く。
+     * 上の縁（レブリミット）に段の数字が並び、それを左右に引いてその段のギア比を変える。
+     *
+     * <p>1 速と最高段もここで動かす（行は無い）。<b>引いている間は横の目盛りを止める</b>——最高段を動かすと右端の速度が
+     * 変わり、目盛りごと伸び縮みして、つまんでいる数字が指から逃げる。段を行にしないのは、6 速で 6 行、8 速で 8 行に
+     * なって車が見えなくなるため。</p>
+     */
+    private final class GearChart extends UiPressable {
+
+        private static final int HANDLE_HEIGHT = 11;
+        private static final int AXIS_HEIGHT = 11;
+        /** つまめる範囲（数字の中心からの横の距離）。 */
+        private static final int GRAB = 6;
+        /** ホイール 1 目盛りで動かすギア比。 */
+        private static final double WHEEL_STEP = 0.01;
+
+        /** つまんでいる段。つまんでいなければ 0。 */
+        private int dragGear;
+        /** カーソルが乗っている段。乗っていなければ 0。 */
+        private int hoverGear;
+        /** つまんだときの右端の速度 [m/s]。引いている間、カーソルの位置はこの目盛りで読む。 */
+        private double dragMaxSpeed;
+
+        private GearChart(int x, int y, int width, int height) {
+            super(x, y, width, height, RaceText.translatable("screen.kurumamod.tuning.gear_chart"));
+        }
+
+        /** 見出しの行に値を出す段。つまんでいる段が先。 */
+        int focusGear() {
+            return dragGear > 0 ? dragGear : hoverGear;
+        }
+
+        private int plotLeft() {
+            return getX() + 8;
+        }
+
+        private int plotRight() {
+            return getX() + getWidth() - 12;
+        }
+
+        private int plotTop() {
+            return getY() + HANDLE_HEIGHT + 2;
+        }
+
+        private int plotBottom() {
+            return getY() + getHeight() - AXIS_HEIGHT;
+        }
+
+        /** グラフの右端の速度 [m/s]＝最高段でレブリミットまで回した速度。 */
+        private double maxSpeed(com.jdmmc.kurumamod.physics.CarSpec spec) {
+            double now = Math.max(1.0, redlineSpeed(spec, spec.forwardGears()));
+            // 引いている間は縮めない。つまんだときより速くなったぶんだけ広げる（絵が枠からはみ出さない）
+            return dragGear > 0 ? Math.max(dragMaxSpeed, now) : now;
+        }
+
+        private float speedX(com.jdmmc.kurumamod.physics.CarSpec spec, double speed) {
+            return (float) (plotLeft() + (plotRight() - plotLeft()) * speed / maxSpeed(spec));
+        }
+
+        private float rpmY(com.jdmmc.kurumamod.physics.CarSpec spec, double rpm) {
+            return (float) (plotBottom() - (plotBottom() - plotTop()) * rpm / spec.redlineRpm());
+        }
+
+        /** その位置でつまめる段。無ければ 0。 */
+        private int gearAt(double mouseX, double mouseY) {
+            if (mouseY < getY() || mouseY >= plotTop() + 4) {
+                return 0;
+            }
+            com.jdmmc.kurumamod.physics.CarSpec spec = CarTuning.spec();
+            int best = 0;
+            double bestDistance = GRAB + 0.5;
+            for (int gear = 1; gear <= spec.forwardGears(); gear++) {
+                double distance = Math.abs(speedX(spec, redlineSpeed(spec, gear)) - mouseX);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = gear;
+                }
+            }
+            return best;
+        }
+
+        @Override
+        public void onClick(double mouseX, double mouseY) {
+            int gear = gearAt(mouseX, mouseY);
+            dragMaxSpeed = maxSpeed(CarTuning.spec());
+            dragGear = gear;
+        }
+
+        /**
+         * ホイールで、カーソルの下の段のギア比を {@link #WHEEL_STEP} ずつ動かす。上へ回すと数字が増える。
+         * <b>小数 2 桁に丸めてから動かす</b>ので、引いて大まかに置いたあと、狙った数字にぴったり合わせられる。
+         *
+         * @return 段の上だったか（そうでなければ、ホイールはカメラの寄り引きへ回す）
+         */
+        boolean step(double mouseX, double mouseY, double delta) {
+            int gear = active && visible && dragGear == 0 ? gearAt(mouseX, mouseY) : 0;
+            if (gear <= 0 || delta == 0.0) {
+                return false;
+            }
+            com.jdmmc.kurumamod.physics.CarSpec spec = CarTuning.spec();
+            setGearRatio(gear, Math.round(spec.gearRatio(gear) / WHEEL_STEP) * WHEEL_STEP
+                    + Math.signum(delta) * WHEEL_STEP);
+            syncToServer();
+            return true;
+        }
+
+        @Override
+        public void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
+            if (dragGear <= 0) {
+                return;
+            }
+            com.jdmmc.kurumamod.physics.CarSpec spec = CarTuning.spec();
+            double speed = (mouseX - plotLeft()) / (plotRight() - plotLeft()) * dragMaxSpeed;
+            if (dragGear > spec.forwardGears() || speed <= 0.0) {
+                return;
+            }
+            // その速度がレブリミットになるギア比
+            setGearRatio(dragGear, spec.redlineRpm() * 2.0 * Math.PI / 60.0 * spec.wheelRadius()
+                    / speed / spec.finalDriveRatio());
+        }
+
+        @Override
+        public void onRelease(double mouseX, double mouseY) {
+            if (dragGear > 0) {
+                dragGear = 0;
+                syncToServer();
+            }
+        }
+
+        @Override
+        public void renderWidget(UiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            com.jdmmc.kurumamod.physics.CarSpec spec = CarTuning.spec();
+            int gears = spec.forwardGears();
+            if (dragGear > gears) {
+                dragGear = 0;
+            }
+            hoverGear = active && dragGear == 0 ? gearAt(mouseX, mouseY) : 0;
+            int left = plotLeft();
+            int right = plotRight();
+            int top = plotTop();
+            int bottom = plotBottom();
+
+            // 目盛り。速度は画面の単位（km/h・mph）で刻む
+            SpeedUnit unit = SpeedUnit.current();
+            double shown = unit.fromMetersPerSecond(maxSpeed(spec));
+            double perUnit = maxSpeed(spec) / shown;
+            int step = shown > 600 ? 200 : shown > 300 ? 100 : shown > 120 ? 50 : 20;
+            graphics.fill(left, bottom, right + 1, bottom + 1, ScreenStyle.BORDER);
+            graphics.fill(left, top, right + 1, top + 1, ScreenStyle.BORDER);
+            for (int tick = 0; tick <= shown; tick += step) {
+                int x = Math.round(speedX(spec, tick * perUnit));
+                graphics.fill(x, top, x + 1, bottom, 0x20FFFFFF);
+            }
+
+            // 段ごとの線（薄く）と、全開で引っ張ったときの道すじ（黄色）
+            for (int gear = 1; gear <= gears; gear++) {
+                line(graphics, left, bottom, speedX(spec, redlineSpeed(spec, gear)), top, 1.0F,
+                        gear == focusGear() ? 0xA0FFFFFF : 0x38FFFFFF);
+            }
+            double from = 0.0;
+            for (int gear = 1; gear <= gears; gear++) {
+                double rpm = gear < gears ? Math.min(spec.redlineRpm(), spec.upshiftRpm(gear)) : spec.redlineRpm();
+                double to = rpmSpeed(spec, gear, rpm);
+                if (to > from) {
+                    line(graphics, speedX(spec, from), rpmY(spec, rpm * from / to),
+                            speedX(spec, to), rpmY(spec, rpm), 1.6F, ScreenStyle.ACCENT);
+                }
+                if (gear < gears) {
+                    // 変速。同じ速度のまま、次の段の回転数まで落ちる
+                    float x = speedX(spec, to);
+                    float low = rpmY(spec, rpm * spec.gearRatio(gear + 1) / spec.gearRatio(gear));
+                    GaugeShapes.rect(graphics, x - 0.5F, rpmY(spec, rpm), x + 0.5F, low, ScreenStyle.ACCENT);
+                }
+                from = Math.max(from, to);
+            }
+            graphics.flush();
+
+            // 段の数字。枠つきで、どれもつまめる
+            for (int gear = 1; gear <= gears; gear++) {
+                int x = Math.round(speedX(spec, redlineSpeed(spec, gear)));
+                String number = Integer.toString(gear);
+                boolean focused = gear == focusGear();
+                graphics.fill(x - 5, getY(), x + 5, getY() + HANDLE_HEIGHT,
+                        focused ? ScreenStyle.ACCENT : ScreenStyle.TILE);
+                if (!focused) {
+                    graphics.renderOutline(x - 5, getY(), 10, HANDLE_HEIGHT,
+                            active ? ScreenStyle.BORDER_HOVER : ScreenStyle.BORDER);
+                }
+                graphics.fill(x, getY() + HANDLE_HEIGHT, x + 1, top,
+                        focused ? ScreenStyle.ACCENT : ScreenStyle.BORDER);
+                graphics.drawString(font, number, x - font.width(number) / 2 + 1, getY() + 2,
+                        focused ? ScreenStyle.LABEL_ON_ACCENT : active ? ScreenStyle.LABEL : ScreenStyle.SUB, false);
+            }
+
+            // 軸の数字
+            graphics.drawString(font, String.format("%.0f rpm", spec.redlineRpm()), left + 3, top + 3,
+                    ScreenStyle.SUB, false);
+            RaceText unitName = unit.unit();
+            int unitLeft = right + 8 - font.width(unitName);
+            graphics.drawString(font, unitName, unitLeft, bottom + 2, ScreenStyle.SUB, false);
+            for (int tick = 0; tick <= shown; tick += step) {
+                String text = Integer.toString(tick);
+                int x = Math.round(speedX(spec, tick * perUnit)) - font.width(text) / 2;
+                if (x + font.width(text) < unitLeft - 4) {
+                    graphics.drawString(font, text, Math.max(left - 4, x), bottom + 2, ScreenStyle.SUB, false);
+                }
+            }
+        }
+
+        /** 右へ進む斜めの線。 */
+        private static void line(UiGraphics graphics, float x0, float y0, float x1, float y1, float width, int color) {
+            float dx = x1 - x0;
+            float dy = y1 - y0;
+            float length = (float) Math.sqrt(dx * dx + dy * dy);
+            if (length < 1e-3F) {
+                return;
+            }
+            float nx = -dy / length * width * 0.5F;
+            float ny = dx / length * width * 0.5F;
+            graphics.fillQuad(color, x0 + nx, y0 + ny, x1 + nx, y1 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny);
         }
     }
 

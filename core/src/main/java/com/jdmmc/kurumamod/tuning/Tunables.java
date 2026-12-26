@@ -268,16 +268,14 @@ public final class Tunables {
 
             new Group("gearbox", List.of(
                     // ファイナルはタイヤ半径から、変速点はレブと段の比から決まるので、ここには無い。
-                    // ギアリング全体を動かしたいときは 1 速の比を使う
+                    // ギア比（1 速・最高段・あいだの段）は行にせず、このタブのグラフで動かす（HIDDEN）
                     TunableParameter.linear("gear_count", 3, 8, "%.0f",
                                     CarSpec::gearCount, CarSpec.Builder::gearCount)
                             .detail(Tunables::shiftPoints),
-                    TunableParameter.linear("first_gear", 1.5, 5.0, "%.2f",
-                                    CarSpec::firstGearRatio, CarSpec.Builder::firstGearRatio)
-                            .detail(Tunables::tractionLimit),
-                    TunableParameter.linear("top_gear", 0.4, 1.5, "%.2f",
-                                    CarSpec::topGearRatio, CarSpec.Builder::topGearRatio)
-                            .detail(Tunables::topGearSpeed),
+                    // 全部の段をまとめて動かす。持つのは倍率で、補足に実際の終減速比を出す（CarSpec#finalDriveRatio）
+                    TunableParameter.linear("final_drive_scale", 0.5, 2.0, "%.2f",
+                                    CarSpec::finalDriveScale, CarSpec.Builder::finalDriveScale)
+                            .detail(spec -> String.format("%.2f", spec.finalDriveRatio())),
                     TunableParameter.linear("drivetrain_efficiency", 0.7, 1.0, "%.2f",
                             CarSpec::drivetrainEfficiency, CarSpec.Builder::drivetrainEfficiency),
                     TunableParameter.linear("shift_time", 0.0, 1.5, "%.2f",
@@ -391,8 +389,9 @@ public final class Tunables {
     /**
      * 調整画面に出さない項目。保存・同期・プリセット・カーパックは {@link #ALL} を通るので、ここに置けば全部に乗る。
      *
-     * <p>あいだの段の割り付け（{@code gear_spacing_2} 〜 {@code gear_spacing_7}）。車種の {@code gear_ratios} から
-     * 作られ、手では書かない。</p>
+     * <p>1 速と最高段のギア比（{@code first_gear}・{@code top_gear}）と、あいだの段の割り付け
+     * （{@code gear_spacing_2} 〜 {@code gear_spacing_7}）。車種の {@code gear_ratios} から
+     * 作られる。調整画面では行にせず、変速機のタブのグラフで動かす（{@code CarTuningScreen.GearChart}）。</p>
      */
     public static final List<TunableParameter> HIDDEN = hidden();
 
@@ -437,6 +436,12 @@ public final class Tunables {
 
     private static List<TunableParameter> hidden() {
         List<TunableParameter> all = new ArrayList<>();
+        all.add(TunableParameter.linear("first_gear", 1.5, 5.0, "%.2f",
+                        CarSpec::firstGearRatio, CarSpec.Builder::firstGearRatio)
+                .detail(Tunables::tractionLimit));
+        all.add(TunableParameter.linear("top_gear", 0.4, 1.5, "%.2f",
+                        CarSpec::topGearRatio, CarSpec.Builder::topGearRatio)
+                .detail(Tunables::topGearSpeed));
         for (int g = GearSpacing.FIRST_GEAR; g <= GearSpacing.LAST_GEAR; g++) {
             int gear = g;
             all.add(TunableParameter.linear(gearSpacingName(gear), 0.0, 1.0, "%.3f",

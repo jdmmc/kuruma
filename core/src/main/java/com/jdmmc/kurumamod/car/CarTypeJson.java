@@ -61,6 +61,8 @@ public final class CarTypeJson {
 
     /** 段ごとのギア比を書くキー。 */
     private static final String GEAR_RATIOS = "gear_ratios";
+    /** 終減速比そのものを書くキー（実車の数字）。持つのは倍率（{@code final_drive_scale}）なので、読むときに直す。 */
+    private static final String FINAL_DRIVE = "final_drive";
 
     private CarTypeJson() {
     }
@@ -99,7 +101,7 @@ public final class CarTypeJson {
                 continue;
             }
             // 段ごとのギア比は数の並びなので、下でまとめて読む
-            if (key.equals(GEAR_RATIOS)) {
+            if (key.equals(GEAR_RATIOS) || key.equals(FINAL_DRIVE)) {
                 continue;
             }
             // order と default_parts を values と同じ階層に書ける形にしてあるので、値として拾わないよう避ける
@@ -114,6 +116,10 @@ public final class CarTypeJson {
         JsonElement ratios = values.has(GEAR_RATIOS) ? values.get(GEAR_RATIOS) : root.get(GEAR_RATIOS);
         if (ratios != null) {
             putGearRatios(id, ratios, parsed);
+        }
+        JsonElement finalDrive = values.has(FINAL_DRIVE) ? values.get(FINAL_DRIVE) : root.get(FINAL_DRIVE);
+        if (finalDrive != null) {
+            putFinalDrive(id, finalDrive, parsed);
         }
         CarSpec spec = CarSpecCodec.fromMap(parsed);
         return new CarType(id, spec, order, parseDefaultParts(id, root));
@@ -153,6 +159,31 @@ public final class CarTypeJson {
         parsed.put("top_gear", top);
         for (int gear = GearSpacing.FIRST_GEAR; gear <= GearSpacing.LAST_GEAR; gear++) {
             parsed.put(Tunables.gearSpacingName(gear), spacing.at(gear));
+        }
+    }
+
+    /**
+     * 終減速比（{@code "final_drive": 3.692}）。<b>その車のタイヤ半径から決まる値に対する倍率に直して持つ</b>
+     * （{@code final_drive_scale}）。実車の段のギア比とタイヤ半径と一緒に書けば、段ごとの速度が実車と合う。
+     *
+     * <p>倍率で持つので、調整画面でタイヤ半径を変えてもギアリングは変わらない。読めなければ無視する。</p>
+     */
+    private static void putFinalDrive(CarId id, JsonElement element, Map<String, Double> parsed) {
+        double ratio;
+        try {
+            ratio = element.getAsDouble();
+        } catch (RuntimeException e) {
+            LOGGER.warn("車種 {} の {} を読めません（無視します）: {}", id, FINAL_DRIVE, e.getMessage());
+            return;
+        }
+        if (parsed.containsKey("final_drive_scale")) {
+            LOGGER.warn("車種 {} は {} を書いているので、final_drive_scale は使いません", id, FINAL_DRIVE);
+        }
+        // タイヤ半径は、ほかの値を読み終えた諸元から引く（書いていなければ既定の半径）
+        double base = CarSpecCodec.fromMap(parsed).baseFinalDriveRatio();
+        Double scale = inRange(id, "final_drive_scale", ratio / base);
+        if (scale != null) {
+            parsed.put("final_drive_scale", scale);
         }
     }
 
