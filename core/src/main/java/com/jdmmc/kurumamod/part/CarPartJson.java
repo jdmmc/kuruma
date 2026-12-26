@@ -291,7 +291,8 @@ public final class CarPartJson {
      *   "boost": 0.35,        // ブーストいっぱいでトルクを何割増やすか
      *   "spool_from": 0.25,   // 過給が立ち上がり始める回転の割合（アイドル 0 〜 レブ 1）
      *   "spool_full": 0.60,   // 過給がいっぱいになる回転の割合
-     *   "spool_rate": 3.0     // 立ち上がる速さ [1/s]。小さいほどターボラグが長い
+     *   "spool_rate": 3.0,    // 立ち上がる速さ [1/s]。小さいほどターボラグが長い
+     *   "hold": 0.18          // 最大トルクを保つ幅（アイドル〜レブの幅に対する割合）。書かなければ 0（保たない）
      * }
      * </pre>
      */
@@ -300,6 +301,7 @@ public final class CarPartJson {
                 GsonHelper.getAsDouble(json, "boost", 0.35),
                 GsonHelper.getAsDouble(json, "spool_from", 0.25),
                 GsonHelper.getAsDouble(json, "spool_full", 0.60),
-                GsonHelper.getAsDouble(json, "spool_rate", 3.0));
+                GsonHelper.getAsDouble(json, "spool_rate", 3.0),
+                GsonHelper.getAsDouble(json, "hold", 0.0));
     }
 }

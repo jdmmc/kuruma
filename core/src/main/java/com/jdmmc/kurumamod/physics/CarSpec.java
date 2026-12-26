@@ -83,7 +83,7 @@ package com.jdmmc.kurumamod.physics;
  * @param peakTorque           最大トルク [N*m]
  * @param peakTorqueRpm        最大トルクが出る回転数 [rpm]
  * @param peakPowerRpm         最高出力が出る回転数 [rpm]。最大トルク回転数との比でトルク曲線の形が決まる
- * @param torquePlateau        最大トルクを保つ幅 [rpm]。最大トルク回転数からこの幅だけ平らに続く。0 で台地なし（放物線 1 本）
+ * (torquePlateau は部品のターボから決まる。{@link #torquePlateau()})        最大トルクを保つ幅 [rpm]。最大トルク回転数からこの幅だけ平らに続く。0 で台地なし（放物線 1 本）
  * @param idleRpm              アイドル回転数 [rpm]。停止中でもここまでは回っている
  * @param redlineRpm           レブリミット [rpm]
  * @param engineBrakeTorque    アクセルを戻したときのエンジンブレーキ（レブリミット時） [N*m]
@@ -158,7 +158,6 @@ public record CarSpec(
         double peakTorque,
         double peakTorqueRpm,
         double peakPowerRpm,
-        double torquePlateau,
         double idleRpm,
         double redlineRpm,
         double engineBrakeTorque,
@@ -406,7 +405,12 @@ public record CarSpec(
      * 最高出力までトルクが落ちない」車を作れない）。<b>幅が 0 なら以前とまったく同じ曲線。</b></p>
      */
     public double engineTorque(double rpm) {
-        double plateauEnd = torquePlateauEndRpm();
+        return engineTorque(rpm, turbo);
+    }
+
+    /** そのターボを付けたときの曲線（過給の倍率は掛けない）。換装画面が、付ける前の部品で曲線を見るのに使う。 */
+    public double engineTorque(double rpm, Turbo fitted) {
+        double plateauEnd = torquePlateauEndRpm(fitted);
         if (rpm <= peakTorqueRpm || plateauEnd <= peakTorqueRpm) {
             double offset = (rpm - peakTorqueRpm) / peakTorqueRpm;
             return Math.max(0.0, peakTorque * (1.0 - torqueFalloff() * offset * offset));
@@ -415,12 +419,28 @@ public record CarSpec(
             return peakTorque;
         }
         double offset = (rpm - plateauEnd) / plateauEnd;
-        return Math.max(0.0, peakTorque * (1.0 - highTorqueFalloff() * offset * offset));
+        return Math.max(0.0, peakTorque * (1.0 - highTorqueFalloff(fitted) * offset * offset));
+    }
+
+    /**
+     * 最大トルクを保つ幅 [rpm]。<b>部品のターボから決まる</b>（{@link Turbo#hold} × アイドル〜レブの幅）。
+     * ターボが無ければ 0（放物線 1 本）。調整画面の項目だったが、タービンと過給圧の制御で決まるものなので部品へ移した。
+     */
+    public double torquePlateau() {
+        return torquePlateau(turbo);
+    }
+
+    private double torquePlateau(Turbo fitted) {
+        return fitted.present() ? fitted.hold() * Math.max(0.0, redlineRpm - idleRpm) : 0.0;
     }
 
     /** 最大トルクを保つ区間の終わり [rpm]。台地が無ければ最大トルク回転数そのもの。 */
     public double torquePlateauEndRpm() {
-        return peakTorqueRpm + Math.max(0.0, torquePlateau);
+        return torquePlateauEndRpm(turbo);
+    }
+
+    private double torquePlateauEndRpm(Turbo fitted) {
+        return peakTorqueRpm + Math.max(0.0, torquePlateau(fitted));
     }
 
     /**
@@ -431,7 +451,11 @@ public record CarSpec(
      * （出力は台地の終わりで最大になる）。</p>
      */
     public double highTorqueFalloff() {
-        double plateauEnd = torquePlateauEndRpm();
+        return highTorqueFalloff(turbo);
+    }
+
+    private double highTorqueFalloff(Turbo fitted) {
+        double plateauEnd = torquePlateauEndRpm(fitted);
         if (plateauEnd <= peakTorqueRpm) {
             return torqueFalloff();
         }
@@ -1448,8 +1472,6 @@ public record CarSpec(
         private double peakTorqueRpm = 4800.0;
         // 最大トルク回転数だけを書いた古いデータは、その 1.59 倍（落ち方 0.45 の放物線）で読む（Tunables#migrateLegacy）
         private double peakPowerRpm = 6400.0;
-        // 最大トルクを 6000rpm まで保つ。曲線の形を書いた古いデータは台地なしで読む（Tunables#migrateLegacy）
-        private double torquePlateau = 1200.0;
         private double idleRpm = 800.0;
         private double redlineRpm = 7500.0;
         private double engineBrakeTorque = 90.0;
@@ -1550,7 +1572,6 @@ public record CarSpec(
             peakTorque = spec.peakTorque;
             peakTorqueRpm = spec.peakTorqueRpm;
             peakPowerRpm = spec.peakPowerRpm;
-            torquePlateau = spec.torquePlateau;
             idleRpm = spec.idleRpm;
             redlineRpm = spec.redlineRpm;
             engineBrakeTorque = spec.engineBrakeTorque;
@@ -1849,11 +1870,6 @@ public record CarSpec(
             return this;
         }
 
-        public Builder torquePlateau(double value) {
-            torquePlateau = value;
-            return this;
-        }
-
         public Builder idleRpm(double value) {
             idleRpm = value;
             return this;
@@ -2003,7 +2019,7 @@ public record CarSpec(
                     steerGripMargin, visualSlipLimit, rearUnwind,
                     maxSteerAngle, steerRateSeconds, steerReturnSeconds, selfAligning,
                     pedalPressSeconds, pedalReleaseSeconds, handbrakePressSeconds,
-                    peakTorque, peakTorqueRpm, peakPowerRpm, torquePlateau, idleRpm, redlineRpm,
+                    peakTorque, peakTorqueRpm, peakPowerRpm, idleRpm, redlineRpm,
                     engineBrakeTorque, engineInertia,
                     gearCount, firstGearRatio, topGearRatio, drivetrainEfficiency, shiftSeconds,
                     tractionControl, abs,

@@ -308,6 +308,12 @@ final class PartInfoPanel {
             rows.add(heading("screen.kurumamod.part.info.spool"));
             rows.add(text(RaceText.literal(String.format("%.0f 〜 %.0f rpm",
                     rpmAt(spec, turbo.spoolFrom()), rpmAt(spec, turbo.spoolFull()))), ScreenStyle.LABEL));
+            if (turbo.hold() > 0.0) {
+                // 最大トルクを保つ範囲。エンジンの最大トルク回転数から、タービンが持つ幅だけ続く
+                rows.add(heading("screen.kurumamod.part.info.hold"));
+                rows.add(text(RaceText.literal(String.format("%.0f 〜 %.0f rpm", spec.peakTorqueRpm(),
+                        spec.peakTorqueRpm() + turbo.hold() * (spec.redlineRpm() - spec.idleRpm()))), ScreenStyle.LABEL));
+            }
             rows.add(heading("screen.kurumamod.part.info.lag"));
             rows.add(text(RaceText.translatable("screen.kurumamod.part.info.lag_value",
                     String.format("%.1f", turbo.spoolRate()), lagWord(turbo.spoolRate())), ScreenStyle.LABEL));
@@ -335,7 +341,7 @@ final class PartInfoPanel {
     }
 
     private static double torqueWith(CarSpec spec, Turbo turbo, double rpm) {
-        return spec.engineTorque(rpm) * (1.0 + turbo.boostGain() * steadyBoost(spec, turbo, rpm));
+        return spec.engineTorque(rpm, turbo) * (1.0 + turbo.boostGain() * steadyBoost(spec, turbo, rpm));
     }
 
     /** {最大トルク [N·m], 最高出力 [ps]}。アイドルからレブまでを刻んで探す。 */

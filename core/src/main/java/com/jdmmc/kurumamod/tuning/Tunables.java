@@ -246,10 +246,7 @@ public final class Tunables {
                             .detail(Tunables::peakPower),
                     TunableParameter.linear("peak_torque_rpm", 1500, 8000, "%.0f",
                             CarSpec::peakTorqueRpm, CarSpec.Builder::peakTorqueRpm),
-                    // 最大トルクを保つ幅。0 なら台地なし（放物線 1 本）で、書いていないデータもそう読む
-                    TunableParameter.linear("torque_plateau", 0, 5000, "%.0f",
-                                    CarSpec::torquePlateau, CarSpec.Builder::torquePlateau)
-                            .detail(Tunables::plateauEnd),
+                    // 最大トルクを保つ幅は部品のターボが持つ（Turbo#hold）。ここには無い
                     // 形は 2 つの回転数で決める（諸元表と同じ書き方）。落ち方はその比から決まる
                     TunableParameter.linear("peak_power_rpm", 2500, 12000, "%.0f",
                                     CarSpec::peakPowerRpm, CarSpec.Builder::peakPowerRpm)
@@ -470,9 +467,6 @@ public final class Tunables {
      * <b>曲線の形をどちらも書いていなければ換算しない</b>——一部の項目だけを書いたプリセット（{@code dirt.json}）は
      * 乗っている車の諸元へ重ねるので、ここで換算すると、その車の最高出力回転数を古い式で上書きしてしまう。</p>
      *
-     * <p>最大トルクを保つ幅（{@code torque_plateau}）は後から足した。書かれておらず、曲線の形
-     * （2 つの回転数か落ち方）が書かれていれば 0（台地なし）で読む。</p>
-     *
      * <p>駆動方式と 4WD の前後トルク配分は、かつて {@code drive_bias}（後輪配分）1 本で持っていた。
      * {@code drive_layout} が書かれていなければそこから読む。</p>
      *
@@ -489,14 +483,6 @@ public final class Tunables {
             Double falloff = stored.apply("torque_falloff");
             double shape = falloff != null ? falloff : CarSpec.LEGACY_TORQUE_FALLOFF;
             builder.peakPowerRpm(CarSpec.peakPowerRpmFor(spec.peakTorqueRpm(), shape));
-        }
-        // 台地（torque_plateau）を足す前のデータは、曲線の形を書いていれば台地なしで読む。
-        // プリセットは乗っている車へ重ねるので、そのままだと台地のある車の幅を拾って、保存したときと違う曲線になる。
-        // 形をどれも書いていないプリセットは、その車の曲線をそのまま使うので触らない
-        if (stored.apply("torque_plateau") == null
-                && (stored.apply("peak_torque_rpm") != null || stored.apply("peak_power_rpm") != null
-                || stored.apply("torque_falloff") != null)) {
-            builder.torquePlateau(0.0);
         }
         // あいだの段の割り付けを足す前のデータは、変速機を書いていれば等比で読む（台地と同じ理由）
         if (stored.apply(gearSpacingName(GearSpacing.FIRST_GEAR)) == null
@@ -578,14 +564,6 @@ public final class Tunables {
                 String.format("%.0f", peak[1] / 735.5),
                 String.format("%.0f", peak[0]),
                 String.format("%.2f", spec.highTorqueFalloff()));
-    }
-
-    /** 台地がどの回転数まで続くか。幅だけでは終わりが読めず、最高出力回転数と比べられない。 */
-    private static Object plateauEnd(CarSpec spec) {
-        if (spec.torquePlateau() <= 0.0) {
-            return detail("torque_plateau_none");
-        }
-        return detail("torque_plateau", String.format("%.0f", spec.torquePlateauEndRpm()));
     }
 
     /**

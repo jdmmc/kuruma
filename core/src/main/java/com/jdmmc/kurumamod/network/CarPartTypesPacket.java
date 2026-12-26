@@ -45,7 +45,7 @@ public record CarPartTypesPacket(List<CarPart> parts) implements RacePayload {
             int order = buf.readVarInt();
             Set<CarId> cars = buf.readCollection(HashSet::new, RaceBuf::readCarId);
             Turbo turbo = buf.readBoolean()
-                    ? new Turbo(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble())
+                    ? new Turbo(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble())
                     : null;
             Tire tire = buf.readBoolean()
                     ? new Tire(buf.readDouble(), readScales(buf), readScales(buf))
@@ -79,6 +79,7 @@ public record CarPartTypesPacket(List<CarPart> parts) implements RacePayload {
                 buf.writeDouble(turbo.spoolFrom());
                 buf.writeDouble(turbo.spoolFull());
                 buf.writeDouble(turbo.spoolRate());
+                buf.writeDouble(turbo.hold());
             }
             // タイヤの性能も物理が使う（路面ごとの倍率は CarEntity が接地の条件へ掛ける）
             Tire tire = part.tire();

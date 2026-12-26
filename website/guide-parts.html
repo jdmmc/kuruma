@@ -518,6 +518,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <li><code>boost</code> … 全開のときにトルクを何割増やすか（0〜1.5）</li>
 <li><code>spool_from</code> / <code>spool_full</code> … 効き始める回転と、いっぱいに効く回転。アイドルを 0、レブリミットを 1 とした割合で書く。大きいタービンほど高い回転へ寄せる</li>
 <li><code>spool_rate</code> … 効きが上がる速さ（0.1〜20）。小さいほどターボラグが長い</li>
+<li><code>hold</code> … 最大トルクを保つ幅（0〜0.8）。アイドルからレブリミットまでの幅に対する割合で書く。エンジンの最大トルク回転数から、この幅だけトルクが平らに続く。大きいほど高回転まで力が落ちず、最高出力が上がる。書かなければ 0（保たない）</li>
 <li>書かなかった項目は、純正タービンくらいの値になる</li>
 </ul>
 <p>同梱の 2 つ（比べる目安）:</p>
@@ -545,6 +546,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <li><code>boost</code> — extra torque at full boost (0 to 1.5)</li>
 <li><code>spool_from</code> / <code>spool_full</code> — where boost starts and where it is full, as a fraction from idle (0) to the rev limit (1). Bigger turbos sit higher</li>
 <li><code>spool_rate</code> — how fast boost builds (0.1 to 20). Smaller means more lag</li>
+<li><code>hold</code> — how long peak torque is held (0 to 0.8), as a fraction of the span from idle to the redline. Torque stays flat for this span from the engine's peak torque rpm. Larger keeps pulling at high rpm and raises peak power. Defaults to 0 (not held)</li>
 <li>Anything you leave out takes roughly stock-turbo values</li>
 </ul>
 <p>The two bundled turbos, for reference:</p>
@@ -954,6 +956,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <tr><td><code>turbo.spool_from</code></td><td>数字</td><td><code>0.25</code></td><td>ターボだけ。過給が立ち上がり始める回転の割合（アイドル 0〜レブ 1。0〜0.95）</td></tr>
 <tr><td><code>turbo.spool_full</code></td><td>数字</td><td><code>0.60</code></td><td>ターボだけ。過給がいっぱいになる回転の割合（<code>spool_from</code> より少し上〜1）</td></tr>
 <tr><td><code>turbo.spool_rate</code></td><td>数字</td><td><code>3.0</code></td><td>ターボだけ。ブーストが上がる速さ [1/秒]（0.1〜20）</td></tr>
+<tr><td><code>turbo.hold</code></td><td>数字</td><td><code>0</code></td><td>ターボだけ。最大トルクを保つ幅（アイドル〜レブの幅に対する割合。0〜0.8）</td></tr>
 <tr><td><code>aero.front</code> / <code>aero.rear</code></td><td>数字 or <code>[最小, 最大]</code></td><td><code>0</code></td><td>外装パーツだけ。その軸のダウンフォースの面積 [m²]（0〜3）。範囲なら角度で調整できる（<a href="#s-body">パーツの 1 章</a>）</td></tr>
 <tr><td><code>aero.angle</code></td><td>数字</td><td><code>0.5</code></td><td>外装パーツだけ。調整していないときの角度（0〜1）</td></tr>
 <tr><td><code>plate.fields.&lt;欄&gt;.max</code></td><td>整数</td><td><code>16</code></td><td>ナンバーだけ。字の数の上限（1〜16）。欄は 8 つまで、並べた順が入力欄の順。欄の名前は小文字・数字・<code>_ -</code> の 32 字まで</td></tr>
@@ -970,6 +973,7 @@ if (location.hostname === 'kuruma.jdm-mc.com') {
 <tr><td><code>turbo.spool_from</code></td><td>number</td><td><code>0.25</code></td><td>Turbos only. Where boost starts to build, as a fraction from idle (0) to the rev limit (1); 0 to 0.95</td></tr>
 <tr><td><code>turbo.spool_full</code></td><td>number</td><td><code>0.60</code></td><td>Turbos only. Where boost is full (just above <code>spool_from</code> to 1)</td></tr>
 <tr><td><code>turbo.spool_rate</code></td><td>number</td><td><code>3.0</code></td><td>Turbos only. How fast boost builds [1/s] (0.1 to 20)</td></tr>
+<tr><td><code>turbo.hold</code></td><td>number</td><td><code>0</code></td><td>Turbos only. How long peak torque is held (fraction of the idle-to-redline span, 0 to 0.8)</td></tr>
 <tr><td><code>aero.front</code> / <code>aero.rear</code></td><td>number or <code>[min, max]</code></td><td><code>0</code></td><td>Body parts only. Downforce area on that axle [m²] (0 to 3). A range is adjustable by angle (<a href="#s-body">chapter 1 of the Parts guide</a>)</td></tr>
 <tr><td><code>aero.angle</code></td><td>number</td><td><code>0.5</code></td><td>Body parts only. Default angle (0 to 1)</td></tr>
 <tr><td><code>plate.fields.&lt;field&gt;.max</code></td><td>integer</td><td><code>16</code></td><td>Plates only. Maximum length (1 to 16). Up to 8 fields; the order is the order of the text boxes. Field names: lower case, digits and <code>_ -</code>, up to 32 characters</td></tr>
