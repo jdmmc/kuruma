@@ -1,5 +1,7 @@
 package com.jdmmc.kurumamod.render;
 
+import com.jdmmc.kurumamod.client.light.LightOccluders;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -168,24 +170,36 @@ final class HeadlightShadows {
         if (lampTexture == null) {
             GpuDevice device = RenderSystem.getDevice();
             lampTexture = device.createTexture("kurumamod headlight lamps",
-                    GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA32_FLOAT, 4, rows, 1, 1);
+                    GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA32_FLOAT, LightOccluders.TEXTURE_WIDTH, rows, 1, 1);
             lampView = device.createTextureView(lampTexture);
-            lampData = MemoryUtil.memAlloc(4 * 4 * 4 * rows);
+            lampData = MemoryUtil.memAlloc(LightOccluders.TEXTURE_WIDTH * 4 * 4 * rows);
         }
-        int n = Math.min(count, rows);
-        if (n <= 0) {
+        // 行の右側には光を遮る車体の箱（LightOccluders）が続く。箱の行はランプの行と無関係なので、
+        // 多い方の数だけ書く
+        int lampRows = Math.min(count, rows);
+        int n = Math.min(LightOccluders.rows(count), rows);
+        if (lampRows <= 0) {
             return;
         }
         lampData.clear();
         Vector4f column = new Vector4f();
+        float[] tail = new float[LightOccluders.TAIL_FLOATS];
         for (int i = 0; i < n; i++) {
             for (int c = 0; c < 4; c++) {
-                lamps[i].getColumn(c, column);
+                if (i < lampRows) {
+                    lamps[i].getColumn(c, column);
+                } else {
+                    column.set(0.0F);
+                }
                 lampData.putFloat(column.x).putFloat(column.y).putFloat(column.z).putFloat(column.w);
+            }
+            LightOccluders.tail(i, tail);
+            for (float value : tail) {
+                lampData.putFloat(value);
             }
         }
         lampData.flip();
-        encoder.writeToTexture(lampTexture, lampData, 0, 0, 0, 0, 4, n);
+        encoder.writeToTexture(lampTexture, lampData, 0, 0, 0, 0, LightOccluders.TEXTURE_WIDTH, n);
     }
 
     /** 格子を読み直す。新しく範囲に入った列はすぐ、それ以外は少しずつ。初回とテレポートの後は全部。 */

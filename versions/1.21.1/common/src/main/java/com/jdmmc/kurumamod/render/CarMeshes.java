@@ -107,6 +107,7 @@ public final class CarMeshes {
         if (mesh == null) {
             return;
         }
+        HeadlightCasters.record(mesh, matrix);
         RenderType type = KurumaRenderTypes.carMesh(texture);
         type.setupRenderState();
         shader.safeGetUniform("MeshMat").set(matrix);
@@ -145,6 +146,7 @@ public final class CarMeshes {
         if (mesh == null) {
             return;
         }
+        HeadlightCasters.record(mesh, matrix);
         RenderType type = RenderType.entityCutoutNoCull(texture);
         type.setupRenderState();
         ShaderInstance packShader = RenderSystem.getShader();

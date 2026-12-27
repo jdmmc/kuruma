@@ -506,6 +506,13 @@ void main() {
             if (lit <= 0.0) {
                 continue;
             }
+            // 途中に他の車の車体があれば届かない。安いので、ブロックの格子を辿る前に見る
+            vec3 start = surface + n * 0.03;
+            vec3 toLamp = L[0].xyz - start;
+            float lampDistance = length(toLamp);
+            if (carHit(start, toLamp / lampDistance, 0.0, lampDistance, lampOwner(i)) >= 0.0) {
+                continue;
+            }
             illuminance += lit * pathToLamp(surface, n, L[0].xyz) * cosIncidence / dist2;
         }
         if (illuminance > 0.0) {

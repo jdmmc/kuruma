@@ -1032,6 +1032,8 @@
   "screen.kurumamod.headlight.color.yellow": "Geel",
   "screen.kurumamod.headlight.pack_contrast": "Contrast",
   "screen.kurumamod.headlight.pack_tint": "Kleurzweem verwijderen",
+  "screen.kurumamod.headlight.block_shadows": "Blokschaduwen",
+  "screen.kurumamod.headlight.entity_shadows": "Entiteitschaduwen",
   "screen.kurumamod.headlight.with_shader_packs": "Licht met shaderpacks",
   "screen.kurumamod.headlight.reset_all": "Alles resetten",
   "screen.kurumamod.headlight.shader_pack": "Lichteffecten zijn uitgeschakeld zolang een shaderpack actief is (de lampglazen blijven wel gloeien)",

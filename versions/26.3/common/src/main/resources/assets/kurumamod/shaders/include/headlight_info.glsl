@@ -45,7 +45,7 @@ layout(std140) uniform HeadlightInfo {
 // 使わないサンプラーを頂点の段に出さないため
 #ifndef HEADLIGHT_INFO_BLOCK_ONLY
 
-// ランプは LampSampler の 1 行 = 1 灯（4 画素 = 行列の 4 列）。数の上限はテクスチャの高さだけ。
+// ランプは LampSampler の 1 行 = 1 灯（左の 4 画素 = 行列の 4 列。右の 5 画素は車体の箱）。数の上限はテクスチャの高さだけ。
 // 列 0 = 位置（カメラ基準）と届く距離、列 1 = 光軸と強さ、列 2 = 右、列 3 = 上（w が 1 ならナンバー灯）
 uniform sampler2D LampSampler;
 
@@ -113,6 +113,64 @@ vec3 inverseDir(vec3 dir) {
             1.0 / (abs(dir.x) > 1.0e-6 ? dir.x : 1.0e-6),
             1.0 / (abs(dir.y) > 1.0e-6 ? dir.y : 1.0e-6),
             1.0 / (abs(dir.z) > 1.0e-6 ? dir.z : 1.0e-6));
+}
+
+// ---- 車体の箱（core の LightOccluders） ----
+//
+// <b>ブロックの格子に車は無い。</b>格子だけを見ていた頃は、車に当たった光が車体を照らしたうえで
+// 突き抜け、奥の路面や壁まで照らしていた。車体を囲む箱（向きつき）を LampSampler の右側で受け取る:
+// 1 行 = 1 台（ランプの行とは無関係）。画素 4 = 中心（カメラ基準）と包む球の半径、画素 5〜7 = 軸と半分の長さ、
+// 画素 8 = r: その行のランプを持つ車の番号（無ければ -1）、g: 箱の数（0 行目だけ読む）
+// headlight_volume.fsh と headlight_shadow.fsh が使う
+// 出発点がこれより内側なら、その箱は見ない [m]（箱の面ちょうどにある車体の面を、自分の箱で影にしない）
+const float CAR_SELF_MARGIN = 0.05;
+
+int carCount() {
+    return int(texelFetch(LampSampler, ivec2(8, 0), 0).g + 0.5);
+}
+
+int lampOwner(int i) {
+    return int(floor(texelFetch(LampSampler, ivec2(8, i), 0).r + 0.5));
+}
+
+// from（カメラ基準）から dir（長さ 1）へ minT..maxT のあいだに、車体の箱へ入る距離。入らなければ -1。
+// 見ない箱: owner の車（ランプは自分の車体の中にある）と、from を中に含む車（照らされている車そのもの。
+// 見ると車体の面が自分の箱で影になる）
+float carHit(vec3 from, vec3 dir, float minT, float maxT, int owner) {
+    int n = carCount();
+    float best = -1.0;
+    for (int j = 0; j < n; j++) {
+        if (j == owner) {
+            continue;
+        }
+        // まず包む球で弾く（ほとんどの線はここで終わる）
+        vec4 c = texelFetch(LampSampler, ivec2(4, j), 0);
+        vec3 oc = c.xyz - from;
+        vec3 off = oc - dir * clamp(dot(oc, dir), 0.0, maxT);
+        if (dot(off, off) > c.w * c.w) {
+            continue;
+        }
+        vec4 ax = texelFetch(LampSampler, ivec2(5, j), 0);
+        vec4 ay = texelFetch(LampSampler, ivec2(6, j), 0);
+        vec4 az = texelFetch(LampSampler, ivec2(7, j), 0);
+        vec3 ext = vec3(ax.w, ay.w, az.w);
+        // 箱の座標での出発点と向き
+        vec3 o = -vec3(dot(oc, ax.xyz), dot(oc, ay.xyz), dot(oc, az.xyz));
+        if (all(lessThan(abs(o), ext + CAR_SELF_MARGIN))) {
+            continue;
+        }
+        vec3 inv = inverseDir(vec3(dot(dir, ax.xyz), dot(dir, ay.xyz), dot(dir, az.xyz)));
+        vec3 a = (-ext - o) * inv;
+        vec3 b = (ext - o) * inv;
+        vec3 tn = min(a, b);
+        vec3 tf = max(a, b);
+        float enter = max(max(tn.x, tn.y), max(tn.z, minT));
+        float exit = min(min(tf.x, tf.y), min(tf.z, maxT));
+        if (enter <= exit && (best < 0.0 || enter < best)) {
+            best = enter;
+        }
+    }
+    return best;
 }
 
 // 距離の地図の最大の距離 = 格子の半分（96m 以下の届く距離では 48m）

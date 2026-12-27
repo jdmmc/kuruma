@@ -3,6 +3,7 @@ package com.jdmmc.kurumamod.render;
 import com.jdmmc.kurumamod.config.ClientConfig;
 import com.jdmmc.kurumamod.Kurumamod;
 import com.jdmmc.kurumamod.Platform;
+import com.jdmmc.kurumamod.client.light.LightOccluders;
 import com.jdmmc.kurumamod.entity.CarEntity;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -397,16 +398,51 @@ public final class HeadlightVolume {
     }
 
     /** 近い車から順に、ヘッドライトを点けている車のランプを詰める。 */
+    /** 車以外のエンティティのうち、影を落とすものの数と、カメラからの距離 [m] の上限。 */
+    private static final int ENTITY_BOXES = 32;
+    private static final double ENTITY_BOX_DISTANCE = 64.0;
+
     private static int collect(ClientLevel level, Vec3 camera, float partialTick) {
         List<CarEntity> cars = new ArrayList<>();
+        List<CarEntity> bodies = new ArrayList<>();
         double reach = collectDistance();
         for (Entity entity : level.entitiesForRendering()) {
-            if (entity instanceof CarEntity car && car.isHeadlightOn() && !car.isGhost()
+            if (entity instanceof CarEntity car && !car.isGhost()
                     && car.position().distanceToSqr(camera) < reach * reach) {
-                cars.add(car);
+                bodies.add(car);
+                if (car.isHeadlightOn()) {
+                    cars.add(car);
+                }
             }
         }
         cars.sort(Comparator.comparingDouble(car -> car.position().distanceToSqr(camera)));
+        // 光を遮る車体の箱。ライトを点けていない車も遮るので、近くの車を全部（近い順、行数まで）
+        bodies.sort(Comparator.comparingDouble(car -> car.position().distanceToSqr(camera)));
+        LightOccluders.begin(HeadlightShadows.maxLamps());
+        java.util.Map<CarEntity, Integer> boxes = new java.util.IdentityHashMap<>();
+        for (CarEntity car : bodies) {
+            int box = CarLights.addOccluder(car, partialTick, camera);
+            if (box >= 0) {
+                boxes.put(car, box);
+            }
+        }
+        // 車以外のエンティティ（プレイヤー・動物など）は、当たり判定の箱で遮る。近い順に ENTITY_BOXES 個まで。
+        // 車に乗っている人は車体の中なので要らない
+        List<Entity> others = new ArrayList<>();
+        for (Entity entity : level.entitiesForRendering()) {
+            if (entity instanceof net.minecraft.world.entity.LivingEntity && !entity.isInvisible() && !entity.isSpectator()
+                    && !(entity.getVehicle() instanceof CarEntity)
+                    && entity.position().distanceToSqr(camera) < ENTITY_BOX_DISTANCE * ENTITY_BOX_DISTANCE) {
+                others.add(entity);
+            }
+        }
+        others.sort(Comparator.comparingDouble(entity -> entity.position().distanceToSqr(camera)));
+        for (int i = 0; i < Math.min(others.size(), ENTITY_BOXES); i++) {
+            Entity entity = others.get(i);
+            Vec3 at = entity.getPosition(partialTick).subtract(camera);
+            double half = entity.getBbWidth() / 2.0;
+            LightOccluders.addAligned(at.x, at.y + entity.getBbHeight() / 2.0, at.z, half, entity.getBbHeight() / 2.0, half, false);
+        }
         int wanted = ClientConfig.headlightCars;
         int limit = wanted >= ClientConfig.UNLIMITED_HEADLIGHT_CARS
                 ? HeadlightShadows.maxLamps()
@@ -417,7 +453,10 @@ public final class HeadlightVolume {
             if (count >= limit || taken >= limit / LAMPS_PER_CAR) {
                 break;
             }
+            int first = count;
             count += CarLights.collectLamps(car, partialTick, camera, LAMPS, count);
+            // 自分の車体は自分の光を遮らない（ランプは箱の中にある）
+            LightOccluders.own(first, count, boxes.getOrDefault(car, -1));
             taken++;
         }
         return Math.min(count, limit);

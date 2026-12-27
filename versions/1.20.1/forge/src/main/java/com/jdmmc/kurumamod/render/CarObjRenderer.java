@@ -105,6 +105,8 @@ public class CarObjRenderer extends EntityRenderer<CarEntity> {
 
         pose.pushPose();
         applyRotations(car, pose, partialTick);
+        // ここから描く GPU のメッシュは、この車がヘッドライトの影を落とす面として覚えられる
+        HeadlightCasters.beginCar(car.getId());
 
         CarSpec spec = car.getSpec();
         // シェーダーパックが太陽・月の影を描いている最中は、いちばん粗く間引いた版で描く。

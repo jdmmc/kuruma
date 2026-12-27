@@ -101,6 +101,14 @@ public final class HeadlightScreen extends UiScreen {
         return ClientOptions.get().bool("HEADLIGHT_WITH_SHADER_PACKS");
     }
 
+    private static ClientOptions.Value<Boolean> blockShadows() {
+        return ClientOptions.get().bool("HEADLIGHT_BLOCK_SHADOWS");
+    }
+
+    private static ClientOptions.Value<Boolean> entityShadows() {
+        return ClientOptions.get().bool("HEADLIGHT_ENTITY_SHADOWS");
+    }
+
     private static ClientOptions.Value<Boolean> packPreComposite() {
         return ClientOptions.get().bool("HEADLIGHT_PACK_PRE_COMPOSITE");
     }
@@ -133,16 +141,16 @@ public final class HeadlightScreen extends UiScreen {
 
     /** シェーダーパックの列の行番号の始まり（見出しの 1 行ぶん下げる）。 */
     private int packFirstRow() {
-        return twoColumns() ? 1 : ROWS.length + 3;
+        return twoColumns() ? 1 : ROWS.length + 5;
     }
 
     /** 下のボタンの行番号。 */
     private int bottomRow() {
         if (!packVisible()) {
-            return ROWS.length + 2;
+            return ROWS.length + 4;
         }
         // パックの列は、スライダーの下に「ライトの描き方」の切り替えが 1 行ある
-        return Math.max(ROWS.length + 2, packFirstRow() + PACK_ROWS.length + 1);
+        return Math.max(ROWS.length + 4, packFirstRow() + PACK_ROWS.length + 1);
     }
 
     private void addRow(Row row, int x, int y, List<UiWidget> group) {
@@ -196,6 +204,21 @@ public final class HeadlightScreen extends UiScreen {
                             color().set(value);
                             ClientOptions.get().refresh();
                         }));
+        // 影を落とすか。ブロックとエンティティ（他の車）で別々に切れる。切ると光はそれを突き抜ける
+        addRenderableWidget(UiCycleButton.onOffBuilder(blockShadows().get())
+                .displayOnlyValue()
+                .create(left + LABEL_WIDTH, rowY(ROWS.length + 2), SLIDER_WIDTH, 20, RaceText.empty(),
+                        (button, value) -> {
+                            blockShadows().set(value);
+                            ClientOptions.get().refresh();
+                        }));
+        addRenderableWidget(UiCycleButton.onOffBuilder(entityShadows().get())
+                .displayOnlyValue()
+                .create(left + LABEL_WIDTH, rowY(ROWS.length + 3), SLIDER_WIDTH, 20, RaceText.empty(),
+                        (button, value) -> {
+                            entityShadows().set(value);
+                            ClientOptions.get().refresh();
+                        }));
         // ライトの描き方。シェーダーになじませる（パックの仕上げの前に路面の光を入れる）か、
         // シェーダーの上から重ねるか。パックによっては重ねないと光が見えない（Bliss など）
         if (packVisible()) {
@@ -221,6 +244,8 @@ public final class HeadlightScreen extends UiScreen {
                     withShaderPacks().set(true);
                     color().set(HeadlightColor.HALOGEN);
                     packPreComposite().set(true);
+                    blockShadows().set(true);
+                    entityShadows().set(true);
                     ClientOptions.get().refresh();
                     rebuildPending = true;
                 })
@@ -276,6 +301,10 @@ public final class HeadlightScreen extends UiScreen {
                 left, rowY(ROWS.length) + 6, withShaderPacks().get() ? 0xFFFFFF : 0xFFFF55);
         graphics.drawString(font, RaceText.translatable("screen.kurumamod.headlight.color"),
                 left, rowY(ROWS.length + 1) + 6, color().get() == HeadlightColor.HALOGEN ? 0xFFFFFF : 0xFFFF55);
+        graphics.drawString(font, RaceText.translatable("screen.kurumamod.headlight.block_shadows"),
+                left, rowY(ROWS.length + 2) + 6, blockShadows().get() ? 0xFFFFFF : 0xFFFF55);
+        graphics.drawString(font, RaceText.translatable("screen.kurumamod.headlight.entity_shadows"),
+                left, rowY(ROWS.length + 3) + 6, entityShadows().get() ? 0xFFFFFF : 0xFFFF55);
         if (CarClient.get().headlightSuppressedByShaderPack()) {
             // パックの間は光の効果を描かないので、スライダーを動かしても何も変わらない
             graphics.drawCenteredString(font, RaceText.translatable("screen.kurumamod.headlight.shader_pack"),

@@ -1,5 +1,6 @@
 package com.jdmmc.kurumamod.render;
 
+import com.jdmmc.kurumamod.client.light.LightOccluders;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -153,31 +154,41 @@ final class HeadlightShadows {
     static void uploadLamps(Matrix4f[] lamps, int count) {
         int rows = maxLamps();
         if (lampTexture < 0) {
-            lampData = MemoryUtil.memAllocFloat(4 * 4 * rows);
+            lampData = MemoryUtil.memAllocFloat(LightOccluders.TEXTURE_WIDTH * 4 * rows);
             lampTexture = GlStateManager._genTexture();
             GlStateManager._bindTexture(lampTexture);
             GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
             GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
             resetUnpack();
-            GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL30.GL_RGBA32F, 4, rows, 0,
+            GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL30.GL_RGBA32F, LightOccluders.TEXTURE_WIDTH, rows, 0,
                     GL11.GL_RGBA, GL11.GL_FLOAT, (java.nio.FloatBuffer) null);
         }
-        int n = Math.min(count, rows);
-        if (n <= 0) {
+        // 行の右側には光を遮る車体の箱（LightOccluders）が続く。箱の行はランプの行と無関係なので、
+        // 多い方の数だけ書く
+        int lampRows = Math.min(count, rows);
+        int n = Math.min(LightOccluders.rows(count), rows);
+        if (lampRows <= 0) {
             return;
         }
         lampData.clear();
         org.joml.Vector4f column = new org.joml.Vector4f();
+        float[] tail = new float[LightOccluders.TAIL_FLOATS];
         for (int i = 0; i < n; i++) {
             for (int c = 0; c < 4; c++) {
-                lamps[i].getColumn(c, column);
+                if (i < lampRows) {
+                    lamps[i].getColumn(c, column);
+                } else {
+                    column.set(0.0F);
+                }
                 lampData.put(column.x).put(column.y).put(column.z).put(column.w);
             }
+            LightOccluders.tail(i, tail);
+            lampData.put(tail);
         }
         lampData.flip();
         GlStateManager._bindTexture(lampTexture);
         resetUnpack();
-        GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 4, n, GL11.GL_RGBA, GL11.GL_FLOAT, lampData);
+        GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, LightOccluders.TEXTURE_WIDTH, n, GL11.GL_RGBA, GL11.GL_FLOAT, lampData);
     }
 
     /** 格子を読み直す。新しく範囲に入った列はすぐ、それ以外は少しずつ。初回とテレポートの後は全部。 */
@@ -393,11 +404,13 @@ final class HeadlightShadows {
     }
 
     /** ランプから見た距離の地図を描く。描き終えたら主画面へ戻す。 */
-    static void renderMap(ShaderInstance shader, int count, Vec3 camera, RenderTarget main) {
+    static void renderMap(ShaderInstance shader, int count, Vec3 camera, RenderTarget main,
+                          Matrix4f[] lamps, int[] lampCars, Matrix4f toWorld, Matrix4f viewInverse) {
         // 高さは灯数に合わせる。使わない段まで描くと、灯数を増やせるようにした意味が薄れる
         int height = mapHeight(count);
         if (map == null) {
-            map = new TextureTarget(MAP_WIDTH, height, false, Minecraft.ON_OSX);
+            // 深度つき。ブロックまでの距離を深度にも書き、車のメッシュ（HeadlightCasters）をそれと比べて描く
+            map = new TextureTarget(MAP_WIDTH, height, true, Minecraft.ON_OSX);
         } else if (map.height != height) {
             map.resize(MAP_WIDTH, height, Minecraft.ON_OSX);
         }
@@ -407,9 +420,18 @@ final class HeadlightShadows {
         shader.safeGetUniform("LampCount").set(count);
         shader.safeGetUniform("LightRange").set((float) com.jdmmc.kurumamod.config.ClientConfig.headlightRange);
 
+        if (LightOccluders.blockShadowsOff() && LightOccluders.entityShadowsOff()) {
+            // ブロックもエンティティも影を落とさない設定。どの向きも「遮りなし」（RG も BA も最大の距離）で塗るだけ
+            map.setClearColor(1.0F, 0.0F, 1.0F, 0.0F);
+            map.clear(Minecraft.ON_OSX);
+            main.bindWrite(true);
+            return;
+        }
         map.bindWrite(true);
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
+        // 深度は比べずに書くだけ（シェーダーが距離を gl_FragDepth に入れる）
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL11.GL_ALWAYS);
+        RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
         RenderSystem.setShader(() -> shader);
         BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
@@ -418,6 +440,11 @@ final class HeadlightShadows {
         builder.addVertex(1.0F, 1.0F, 0.0F);
         builder.addVertex(-1.0F, 1.0F, 0.0F);
         BufferUploader.drawWithShader(builder.buildOrThrow());
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        // 車のメッシュを重ねる（ブロックより手前の面だけが残る）
+        if (!LightOccluders.entityShadowsOff()) {
+            HeadlightCasters.render(lamps, lampCars, count, toWorld, viewInverse, grid * 0.5F);
+        }
         main.bindWrite(true);
     }
 }

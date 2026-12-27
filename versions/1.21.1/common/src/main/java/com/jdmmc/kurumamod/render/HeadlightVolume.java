@@ -7,6 +7,7 @@ import com.jdmmc.kurumamod.client.hook.ShaderRegistrar;
 import com.jdmmc.kurumamod.client.hook.LevelRenderStage;
 
 import com.jdmmc.kurumamod.Kurumamod;
+import com.jdmmc.kurumamod.client.light.LightOccluders;
 import com.jdmmc.kurumamod.entity.CarEntity;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -102,6 +103,8 @@ public final class HeadlightVolume {
     private static TextureTarget copy;
 
     private static final Matrix4f[] LAMPS = new Matrix4f[MAX_LAMPS];
+    /** ランプごとの、持ち主の車（エンティティの番号）。影を落とすメッシュから自分の車を外すのに使う。 */
+    private static final int[] LAMP_CARS = new int[MAX_LAMPS];
 
     private HeadlightVolume() {
     }
@@ -137,6 +140,10 @@ public final class HeadlightVolume {
             if (shadowShader == null) {
                 shadowShader = ClientPlatform.shader(resources, ResourceLocation.fromNamespaceAndPath(Kurumamod.MODID, "headlight_shadow"),
                         DefaultVertexFormat.POSITION);
+            }
+            if (HeadlightCasters.shader == null) {
+                HeadlightCasters.shader = ClientPlatform.shader(resources, ResourceLocation.fromNamespaceAndPath(Kurumamod.MODID, "headlight_caster"),
+                        DefaultVertexFormat.NEW_ENTITY);
             }
             LOGGER.info("ヘッドライトのシェーダーを自分で読んだ（読み直しの合図が来なかった。シェーダーパックを有効にしたまま起動したとき）");
         } catch (IOException | RuntimeException e) {
@@ -283,11 +290,16 @@ public final class HeadlightVolume {
                 event.registerShader(ResourceLocation.fromNamespaceAndPath(Kurumamod.MODID, "headlight_shadow"),
                                 DefaultVertexFormat.POSITION,
                         loaded -> shadowShader = loaded);
+                // 車のメッシュの影。頂点は CarMeshes が置いたもの（エンティティの形式）をそのまま使う
+                event.registerShader(ResourceLocation.fromNamespaceAndPath(Kurumamod.MODID, "headlight_caster"),
+                                DefaultVertexFormat.NEW_ENTITY,
+                        loaded -> HeadlightCasters.shader = loaded);
             } catch (IOException e) {
                 // 光が描けないだけで遊べなくはない。形を積む代用に落ちる
                 LOGGER.error("ヘッドライトのシェーダーを読めなかった。形を積む描き方で代用する", e);
                 shader = null;
                 shadowShader = null;
+                HeadlightCasters.shader = null;
             }
         }
     }
@@ -336,11 +348,18 @@ public final class HeadlightVolume {
                 VIEW.set(event.getModelViewMatrix());
                 viewCaptured = true;
                 solidCaptured = false;
+                // エンティティの頂点を写すのは、光を描く見込みがあるときだけ（前のフレームにランプがあった）
+                HeadlightCasters.beginFrame(lampCount > 0 && isActive());
                 renderedThisFrame = false;
                 packSurfaceDone = false;
                 shadowsDone = false;
             }
             return;
+        }
+        if (!MirrorRenderer.isRendering() && (stage == LevelRenderStage.Stage.AFTER_TRIPWIRE_BLOCKS
+                || stage == LevelRenderStage.Stage.AFTER_LEVEL)) {
+            // エンティティの段は終わった。これより後の頂点（半透明・手・画面）は影にしない
+            HeadlightCasters.endCapture();
         }
         if (!isActive() || MirrorRenderer.isRendering() || !viewCaptured) {
             return;
@@ -439,9 +458,13 @@ public final class HeadlightVolume {
         // 影。ブロックの格子を少し読み直してから、ランプから見た距離の地図を描く
         Vec3 camera = frameCamera;
         if (!shadowsDone) {
-            HeadlightShadows.update(level, camera);
+            // ブロックの影を落とさない設定なら格子は読み直さない（テクスチャが無いときだけ 1 度作る）
+            if (!LightOccluders.blockShadowsOff() || HeadlightShadows.voxelTexture() < 0) {
+                HeadlightShadows.update(level, camera);
+            }
             HeadlightShadows.uploadLamps(LAMPS, count);
-            HeadlightShadows.renderMap(shadowShader, count, camera, main);
+            HeadlightShadows.renderMap(shadowShader, count, camera, main, LAMPS, LAMP_CARS,
+                    new Matrix4f(), new Matrix4f(VIEW).invert());
             shadowsDone = true;
         }
 
@@ -560,15 +583,53 @@ public final class HeadlightVolume {
     /** 車 1 台が出す光の数の上限（ヘッドライト 2 灯とナンバー灯 1 灯）。 */
     private static final int LAMPS_PER_CAR = 3;
 
+    /** 車以外のエンティティのうち、箱を載せるものの数と、カメラからの距離 [m] の上限。 */
+    private static final int ENTITY_BOXES = 32;
+    private static final double ENTITY_BOX_DISTANCE = 64.0;
+
     private static int collect(ClientLevel level, Vec3 camera, float partialTick) {
         List<CarEntity> cars = new ArrayList<>();
+        List<CarEntity> bodies = new ArrayList<>();
         for (Entity entity : level.entitiesForRendering()) {
-            if (entity instanceof CarEntity car && car.isHeadlightOn() && !car.isGhost()
+            if (entity instanceof CarEntity car && !car.isGhost()
                     && car.position().distanceToSqr(camera) < collectDistance() * collectDistance()) {
-                cars.add(car);
+                bodies.add(car);
+                if (car.isHeadlightOn()) {
+                    cars.add(car);
+                }
             }
         }
         cars.sort(Comparator.comparingDouble(car -> car.position().distanceToSqr(camera)));
+        // 光を遮る車体の箱。ライトを点けていない車も遮るので、近くの車を全部（近い順、行数まで）
+        bodies.sort(Comparator.comparingDouble(car -> car.position().distanceToSqr(camera)));
+        LightOccluders.begin(HeadlightShadows.maxLamps());
+        java.util.Map<CarEntity, Integer> boxes = new java.util.IdentityHashMap<>();
+        for (CarEntity car : bodies) {
+            int box = CarLights.addOccluder(car, partialTick, camera);
+            if (box >= 0) {
+                boxes.put(car, box);
+            }
+        }
+        // 車以外のエンティティ（プレイヤー・動物など）の当たり判定の箱。近い順に ENTITY_BOXES 個まで。
+        // 車に乗っている人は車体の中なので要らない
+        List<Entity> others = new ArrayList<>();
+        for (Entity entity : level.entitiesForRendering()) {
+            if (entity instanceof net.minecraft.world.entity.LivingEntity && !entity.isInvisible() && !entity.isSpectator()
+                    && !(entity.getVehicle() instanceof CarEntity)
+                    && entity.position().distanceToSqr(camera) < ENTITY_BOX_DISTANCE * ENTITY_BOX_DISTANCE) {
+                others.add(entity);
+            }
+        }
+        others.sort(Comparator.comparingDouble(entity -> entity.position().distanceToSqr(camera)));
+        for (int i = 0; i < Math.min(others.size(), ENTITY_BOXES); i++) {
+            Entity entity = others.get(i);
+            Vec3 at = entity.getPosition(partialTick).subtract(camera);
+            double half = entity.getBbWidth() / 2.0;
+            // 影そのものは描かれた形が落とす（HeadlightCasters）。箱は「照らされている点がエンティティの面か」を
+            // 見分けるのに使い、形を描けないときだけ箱が遮る
+            LightOccluders.addAligned(at.x, at.y + entity.getBbHeight() / 2.0, at.z, half, entity.getBbHeight() / 2.0, half,
+                    HeadlightCasters.ready());
+        }
         int wanted = com.jdmmc.kurumamod.config.ClientConfig.headlightCars;
         int limit = wanted >= com.jdmmc.kurumamod.config.ClientConfig.UNLIMITED_HEADLIGHT_CARS
                 ? HeadlightShadows.maxLamps()
@@ -579,7 +640,11 @@ public final class HeadlightVolume {
             if (count >= limit || taken >= limit / LAMPS_PER_CAR) {
                 break;
             }
+            int first = count;
             count += CarLights.collectLamps(car, partialTick, camera, LAMPS, count);
+            // 自分の車体は自分の光を遮らない（ランプは箱の中にある）
+            LightOccluders.own(first, count, boxes.getOrDefault(car, -1));
+            java.util.Arrays.fill(LAMP_CARS, first, Math.min(count, LAMP_CARS.length), car.getId());
             taken++;
         }
         return Math.min(count, limit);

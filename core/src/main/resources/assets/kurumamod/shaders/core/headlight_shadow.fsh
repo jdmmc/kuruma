@@ -95,6 +95,70 @@ vec3 inverseDir(vec3 dir) {
             1.0 / (abs(dir.z) > 1.0e-6 ? dir.z : 1.0e-6));
 }
 
+// ---- 車体の箱（core の LightOccluders） ----
+//
+// <b>ブロックの格子に車は無い。</b>格子だけを見ていた頃は、車に当たった光が車体を照らしたうえで
+// 突き抜け、奥の路面や壁まで照らしていた。車体を囲む箱（向きつき）を LampSampler の右側で受け取る:
+// 1 行 = 1 台（ランプの行とは無関係）。画素 4 = 中心（カメラ基準）と包む球の半径、画素 5〜7 = 軸と半分の長さ、
+// 画素 8 = r: その行のランプを持つ車の番号（無ければ -1）、g: 箱の数（0 行目だけ読む）
+// <b>箱で遮るのは代用。</b>ふだんは車のメッシュそのものを距離の地図へ描いて影にする（headlight_caster）。
+// メッシュを GPU に置いていない車（設定で切った・OptiFine）だけ、この箱が遮る
+// 読み方は headlight_volume.fsh と同じ。片方だけ変えないこと
+// 出発点がこれより内側なら、その箱は見ない [m]（箱の面ちょうどにある車体の面を、自分の箱で影にしない）
+const float CAR_SELF_MARGIN = 0.05;
+
+int carCount() {
+    return int(texelFetch(LampSampler, ivec2(8, 0), 0).g + 0.5);
+}
+
+int lampOwner(int i) {
+    return int(floor(texelFetch(LampSampler, ivec2(8, i), 0).r + 0.5));
+}
+
+// from（カメラ基準）から dir（長さ 1）へ minT..maxT のあいだに、車体の箱へ入る距離。入らなければ -1。
+// 見ない箱: owner の車（ランプは自分の車体の中にある）と、from を中に含む車（照らされている車そのもの。
+// 見ると車体の面が自分の箱で影になる）
+float carHit(vec3 from, vec3 dir, float minT, float maxT, int owner) {
+    int n = carCount();
+    float best = -1.0;
+    for (int j = 0; j < n; j++) {
+        if (j == owner) {
+            continue;
+        }
+        // まず包む球で弾く（ほとんどの線はここで終わる）
+        vec4 c = texelFetch(LampSampler, ivec2(4, j), 0);
+        // 半径が負の車は、メッシュそのものが距離の地図に描かれている（headlight_caster）。箱では遮らない
+        if (c.w <= 0.0) {
+            continue;
+        }
+        vec3 oc = c.xyz - from;
+        vec3 off = oc - dir * clamp(dot(oc, dir), 0.0, maxT);
+        if (dot(off, off) > c.w * c.w) {
+            continue;
+        }
+        vec4 ax = texelFetch(LampSampler, ivec2(5, j), 0);
+        vec4 ay = texelFetch(LampSampler, ivec2(6, j), 0);
+        vec4 az = texelFetch(LampSampler, ivec2(7, j), 0);
+        vec3 ext = vec3(ax.w, ay.w, az.w);
+        // 箱の座標での出発点と向き
+        vec3 o = -vec3(dot(oc, ax.xyz), dot(oc, ay.xyz), dot(oc, az.xyz));
+        if (all(lessThan(abs(o), ext + CAR_SELF_MARGIN))) {
+            continue;
+        }
+        vec3 inv = inverseDir(vec3(dot(dir, ax.xyz), dot(dir, ay.xyz), dot(dir, az.xyz)));
+        vec3 a = (-ext - o) * inv;
+        vec3 b = (ext - o) * inv;
+        vec3 tn = min(a, b);
+        vec3 tf = max(a, b);
+        float enter = max(max(tn.x, tn.y), max(tn.z, minT));
+        float exit = min(min(tf.x, tf.y), min(tf.z, maxT));
+        if (enter <= exit && (best < 0.0 || enter < best)) {
+            best = enter;
+        }
+    }
+    return best;
+}
+
 float march(vec3 origin, vec3 dir) {
     ivec3 cell = ivec3(floor(origin));
     ivec3 stepDir = ivec3(sign(dir));
@@ -143,7 +207,8 @@ void main() {
     float row = texCoord.y * float(max(LampCount, 1));
     int index = int(row);
     if (index >= LampCount) {
-        fragColor = encode(maxDistance());
+        fragColor = vec4(1.0, 0.0, 1.0, 0.0);
+        gl_FragDepth = 1.0;
         return;
     }
     float tx = mix(TX_MIN, TX_MAX, texCoord.x);
@@ -151,5 +216,13 @@ void main() {
     mat4 L = lamp(index);
     vec3 dir = normalize(L[1].xyz + L[2].xyz * tx + L[3].xyz * ty);
     vec3 origin = CameraFrac + L[0].xyz;
-    fragColor = encode(march(origin, dir));
+    // ブロックの影を落とさない設定（0 行目の画素 8 の b）なら格子は辿らない（Java 側も読み直していない）
+    float blocked = texelFetch(LampSampler, ivec2(8, 0), 0).b < 0.5 ? march(origin, dir) : maxDistance();
+    // ブロックより手前に他の車の車体があれば、そこまで（霧の光線と煙が車の奥で消える）
+    float car = carHit(L[0].xyz, dir, START, blocked, lampOwner(index));
+    float nearest = car >= 0.0 ? car : blocked;
+    // RG = ここまでの距離。BA = 車だけの距離（まだ無い＝最大。車のメッシュは headlight_caster が後から描く）。
+    // 深度にも同じ距離を書いておき、車のメッシュのうちブロックより手前の面だけが残るようにする
+    fragColor = vec4(encode(nearest).rg, 1.0, 0.0);
+    gl_FragDepth = clamp(nearest / maxDistance(), 0.0, 1.0);
 }

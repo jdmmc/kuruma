@@ -434,6 +434,23 @@ public final class CarLights {
         return count + collectPlateLamp(car, partialTick, camera, out, start + count, strength);
     }
 
+    /**
+     * 光を遮る車体の箱を {@link com.jdmmc.kurumamod.client.light.LightOccluders} へ足す。車体のメッシュを囲む箱に、
+     * 描画と同じ行列（姿勢・位置合わせ・拡大）を掛けたもの。
+     *
+     * @return 足した箱の番号。足せなければ -1
+     */
+    static int addOccluder(CarEntity car, float partialTick, Vec3 camera) {
+        CarModel carModel = CarModel.get(car.getCarId());
+        ObjModel body = ObjModel.get(carModel.bodyModel());
+        PoseStack rig = new PoseStack();
+        CarObjRenderer.applyRotations(car, rig, partialTick);
+        CarObjRenderer.applyBodyTransform(carModel, car.getSpec(), rig);
+        Vec3 origin = car.getPosition(partialTick).subtract(camera);
+        return com.jdmmc.kurumamod.client.light.LightOccluders.add(rig.last().pose().get(new float[16]), body.bounds(),
+                origin.x, origin.y, origin.z, HeadlightCasters.ready());
+    }
+
     /** ナンバー灯がプレートの中央を照らす強さ（暗さ 1 のとき）。プレートの中央の露出が 6 割ほどになる値。 */
     private static final float PLATE_LAMP_STRENGTH = 3.5e-6F;
     /** ナンバー灯の届く距離 [m]。プレートとその下のバンパーの縁だけ。 */

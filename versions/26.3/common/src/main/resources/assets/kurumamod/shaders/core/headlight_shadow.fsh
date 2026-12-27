@@ -77,5 +77,8 @@ void main() {
     mat4 L = lamp(index);
     vec3 dir = normalize(L[1].xyz + L[2].xyz * tx + L[3].xyz * ty);
     vec3 origin = CameraFrac + L[0].xyz;
-    fragColor = encode(march(origin, dir));
+    float blocked = march(origin, dir);
+    // ブロックより手前に他の車の車体があれば、そこまで（霧の光線と煙が車の奥で消える）
+    float car = carHit(L[0].xyz, dir, START, blocked, lampOwner(index));
+    fragColor = encode(car >= 0.0 ? car : blocked);
 }

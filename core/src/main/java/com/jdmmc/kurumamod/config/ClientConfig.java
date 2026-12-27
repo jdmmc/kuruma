@@ -300,6 +300,16 @@ public final class ClientConfig {
                     "パックによっては合成が崩れるので、そのときは切る（レンズが光るだけになる）")
             .define("headlightWithShaderPacks", true);
 
+    public static final ConfigSpec.BooleanValue HEADLIGHT_BLOCK_SHADOWS = BUILDER
+            .comment("ヘッドライトの光がブロックに遮られて影を落とすか。",
+                    "切ると光はブロックを突き抜けて、見えている面をどれも照らす（影の計算をしないぶん軽い）")
+            .define("headlightBlockShadows", true);
+
+    public static final ConfigSpec.BooleanValue HEADLIGHT_ENTITY_SHADOWS = BUILDER
+            .comment("ヘッドライトの光がエンティティ（他の車）に遮られて影を落とすか。",
+                    "切ると光は車を突き抜けて、その奥も照らす")
+            .define("headlightEntityShadows", true);
+
     public static final ConfigSpec.DoubleValue HEADLIGHT_RANGE = BUILDER
             .comment("光の届く距離 [m]。これより遠い路面・光線・影は計算しない（手前 30% でなめらかに消す）。",
                     "短いほど軽い。光は距離の 2 乗で弱まるので、遠くはもともと暗い")
@@ -470,6 +480,10 @@ public final class ClientConfig {
     public static double headlightRange = 150.0;
     /** シェーダーパックを使っている間も光を描くか。 */
     public static boolean headlightWithShaderPacks = true;
+    /** ヘッドライトの光がブロックに遮られて影を落とすか。 */
+    public static boolean headlightBlockShadows = true;
+    /** ヘッドライトの光がエンティティ（他の車）に遮られて影を落とすか。 */
+    public static boolean headlightEntityShadows = true;
     /** シェーダーパック使用中の強さ。 */
     public static double headlightPackContrast = 0.0;
     public static double headlightPackTint = 0.0;
@@ -565,6 +579,8 @@ public final class ClientConfig {
         headlightCars = (int) Math.round(HEADLIGHT_CARS.get());
         headlightRange = HEADLIGHT_RANGE.get();
         headlightWithShaderPacks = HEADLIGHT_WITH_SHADER_PACKS.get();
+        headlightBlockShadows = HEADLIGHT_BLOCK_SHADOWS.get();
+        headlightEntityShadows = HEADLIGHT_ENTITY_SHADOWS.get();
         headlightPackContrast = HEADLIGHT_PACK_CONTRAST.get();
         headlightPackTint = HEADLIGHT_PACK_TINT.get();
         headlightPackAdd = HEADLIGHT_PACK_ADD.get();

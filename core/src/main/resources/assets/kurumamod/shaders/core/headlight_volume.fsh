@@ -262,6 +262,83 @@ float shadow(int index, mat4 L, vec3 v, bool soft) {
     return mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
 }
 
+// 車だけの距離（地図の BA。headlight_caster が車のメッシュを描いたもの）
+float carDistance(int index, ivec2 texel) {
+    int tile = int(ShadowSize.y) / max(LampCount, 1);
+    texel = clamp(texel, ivec2(0), ivec2(int(ShadowSize.x) - 1, tile - 1));
+    vec2 encoded = texelFetch(ShadowSampler, ivec2(texel.x, texel.y + index * tile), 0).ba;
+    return (encoded.r + encoded.g / 255.0) * SHADOW_DISTANCE;
+}
+
+// ランプ L（番号 index）から v だけ離れた<b>面の上の点</b>が、他の車のメッシュの影に入っていないか。0 で影、1 で届く。
+//
+// 路面はブロックの影に地図を使わない（下の pathToLamp）が、車の影は地図で足りる——縞（シャドウアクネ）は
+// 「照らされる面そのものが地図に入っている」ときに出るもので、車だけの地図に路面は入っていない。
+// 車の面そのものは入っているので、extra（carSelfBias）でその車の大きさぶん手前を見逃す
+float carShadow(int index, mat4 L, vec3 v, float extra) {
+    float along = dot(v, L[1].xyz);
+    if (along <= 0.05) {
+        return 1.0;
+    }
+    float tx = dot(v, L[2].xyz) / along;
+    float ty = dot(v, L[3].xyz) / along;
+    if (tx < TX_MIN || tx > TX_MAX || ty < TY_MIN || ty > TY_MAX) {
+        return 1.0;
+    }
+    float distance = length(v);
+    if (distance >= SHADOW_DISTANCE - 0.5) {
+        return 1.0;
+    }
+    float bias = SHADOW_BIAS + SHADOW_BIAS_PER_METER * distance + extra;
+    float tile = ShadowSize.y / float(max(LampCount, 1));
+    vec2 px = vec2((tx - TX_MIN) / (TX_MAX - TX_MIN) * ShadowSize.x,
+                   (ty - TY_MIN) / (TY_MAX - TY_MIN) * tile);
+    vec2 base = floor(px - 0.5);
+    vec2 f = px - 0.5 - base;
+    ivec2 b = ivec2(base);
+    float s00 = carDistance(index, b) + bias >= distance ? 1.0 : 0.0;
+    float s10 = carDistance(index, b + ivec2(1, 0)) + bias >= distance ? 1.0 : 0.0;
+    float s01 = carDistance(index, b + ivec2(0, 1)) + bias >= distance ? 1.0 : 0.0;
+    float s11 = carDistance(index, b + ivec2(1, 1)) + bias >= distance ? 1.0 : 0.0;
+    return mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
+}
+
+// 点 p（面の向き n）が車の面なら、その車の大きさぶんの余裕 [m]。車でなければ 0。
+//
+// 車の面は自分自身が地図に入っているので、そのまま比べると自分の影で縞になる（屋根やボンネットは
+// ランプからほぼ真横に見える）。車の面では「その車より十分手前にあるもの」＝他の車だけを影にする。
+// 車の面かどうかは車体の箱（少し広げる。タイヤは箱の下へはみ出す）で見る。
+// <b>箱の床より下で上を向いた面は地面</b>なので除く（除かないと車の下の路面にその車の影が落ちない）
+const float CAR_SURFACE_MARGIN = 0.3;
+
+int carCount();
+
+float carSelfBias(vec3 p, vec3 n) {
+    int count = carCount();
+    float bias = 0.0;
+    for (int j = 0; j < count; j++) {
+        vec4 c = texelFetch(LampSampler, ivec2(4, j), 0);
+        float radius = abs(c.w);
+        vec3 d = p - c.xyz;
+        float reach = radius + CAR_SURFACE_MARGIN * 2.0;
+        if (dot(d, d) > reach * reach) {
+            continue;
+        }
+        vec4 ax = texelFetch(LampSampler, ivec2(5, j), 0);
+        vec4 ay = texelFetch(LampSampler, ivec2(6, j), 0);
+        vec4 az = texelFetch(LampSampler, ivec2(7, j), 0);
+        vec3 o = vec3(dot(d, ax.xyz), dot(d, ay.xyz), dot(d, az.xyz));
+        if (any(greaterThan(abs(o), vec3(ax.w, ay.w, az.w) + CAR_SURFACE_MARGIN))) {
+            continue;
+        }
+        if (o.y < -ay.w + 0.05 && dot(n, ay.xyz) > 0.9) {
+            continue;
+        }
+        bias = max(bias, 2.0 * radius);
+    }
+    return bias;
+}
+
 // ---- 路面の影：画素ごとに光線で辿る ----
 //
 // <b>路面に距離の地図を使ってはいけない。</b>遠くの路面はランプからほぼ真横（1〜2 度）で
@@ -319,6 +396,81 @@ vec3 inverseDir(vec3 dir) {
             1.0 / (abs(dir.x) > 1.0e-6 ? dir.x : 1.0e-6),
             1.0 / (abs(dir.y) > 1.0e-6 ? dir.y : 1.0e-6),
             1.0 / (abs(dir.z) > 1.0e-6 ? dir.z : 1.0e-6));
+}
+
+// ---- 車体の箱（core の LightOccluders） ----
+//
+// <b>ブロックの格子に車は無い。</b>格子だけを見ていた頃は、車に当たった光が車体を照らしたうえで
+// 突き抜け、奥の路面や壁まで照らしていた。車体を囲む箱（向きつき）を LampSampler の右側で受け取る:
+// 1 行 = 1 台（ランプの行とは無関係）。画素 4 = 中心（カメラ基準）と包む球の半径、画素 5〜7 = 軸と半分の長さ、
+// 画素 8 = r: その行のランプを持つ車の番号（無ければ -1）、g: 箱の数（0 行目だけ読む）
+// <b>箱で遮るのは代用。</b>ふだんは車のメッシュそのものを距離の地図へ描いて影にする（headlight_caster）。
+// メッシュを GPU に置いていない車（設定で切った・OptiFine）だけ、この箱が遮る
+// 読み方は headlight_shadow.fsh と同じ。片方だけ変えないこと
+// 出発点がこれより内側なら、その箱は見ない [m]（箱の面ちょうどにある車体の面を、自分の箱で影にしない）
+const float CAR_SELF_MARGIN = 0.05;
+
+int carCount() {
+    return int(texelFetch(LampSampler, ivec2(8, 0), 0).g + 0.5);
+}
+
+// 影を落とす設定（Ctrl+L）。0 行目の画素 8 の b = ブロック、a = エンティティ（車）で、1 なら落とさない。
+// 距離の地図は描く側（headlight_shadow.fsh・Java）が設定どおりに作るので、霧の光線と煙はそのままでよい。
+// 路面だけ、ここを見て影の計算を飛ばす
+bool blockShadowsOn() {
+    return texelFetch(LampSampler, ivec2(8, 0), 0).b < 0.5;
+}
+
+bool entityShadowsOn() {
+    return texelFetch(LampSampler, ivec2(8, 0), 0).a < 0.5;
+}
+
+int lampOwner(int i) {
+    return int(floor(texelFetch(LampSampler, ivec2(8, i), 0).r + 0.5));
+}
+
+// from（カメラ基準）から dir（長さ 1）へ minT..maxT のあいだに、車体の箱へ入る距離。入らなければ -1。
+// 見ない箱: owner の車（ランプは自分の車体の中にある）と、from を中に含む車（照らされている車そのもの。
+// 見ると車体の面が自分の箱で影になる）
+float carHit(vec3 from, vec3 dir, float minT, float maxT, int owner) {
+    int n = carCount();
+    float best = -1.0;
+    for (int j = 0; j < n; j++) {
+        if (j == owner) {
+            continue;
+        }
+        // まず包む球で弾く（ほとんどの線はここで終わる）
+        vec4 c = texelFetch(LampSampler, ivec2(4, j), 0);
+        // 半径が負の車は、メッシュそのものが距離の地図に描かれている（headlight_caster）。箱では遮らない
+        if (c.w <= 0.0) {
+            continue;
+        }
+        vec3 oc = c.xyz - from;
+        vec3 off = oc - dir * clamp(dot(oc, dir), 0.0, maxT);
+        if (dot(off, off) > c.w * c.w) {
+            continue;
+        }
+        vec4 ax = texelFetch(LampSampler, ivec2(5, j), 0);
+        vec4 ay = texelFetch(LampSampler, ivec2(6, j), 0);
+        vec4 az = texelFetch(LampSampler, ivec2(7, j), 0);
+        vec3 ext = vec3(ax.w, ay.w, az.w);
+        // 箱の座標での出発点と向き
+        vec3 o = -vec3(dot(oc, ax.xyz), dot(oc, ay.xyz), dot(oc, az.xyz));
+        if (all(lessThan(abs(o), ext + CAR_SELF_MARGIN))) {
+            continue;
+        }
+        vec3 inv = inverseDir(vec3(dot(dir, ax.xyz), dot(dir, ay.xyz), dot(dir, az.xyz)));
+        vec3 a = (-ext - o) * inv;
+        vec3 b = (ext - o) * inv;
+        vec3 tn = min(a, b);
+        vec3 tf = max(a, b);
+        float enter = max(max(tn.x, tn.y), max(tn.z, minT));
+        float exit = min(min(tf.x, tf.y), min(tf.z, maxT));
+        if (enter <= exit && (best < 0.0 || enter < best)) {
+            best = enter;
+        }
+    }
+    return best;
 }
 
 // 面上の点 p（法線 n）からランプまでの間に、光を遮るブロックが無いか
@@ -542,10 +694,13 @@ void main() {
     if (!sky && (PackMode < 1.5 || PackMode > 2.5)) {
         vec3 n = surfaceNormal(surface, texCoord);
         // パック使用中だけ（TAA のずれ）。パック無しの見た目は変えない
-        if (PackMode > 0.5) {
+        bool blockShadows = blockShadowsOn();
+        bool carShadows = entityShadowsOn();
+        if (PackMode > 0.5 && blockShadows) {
             refineSurface(surface, n, REFINE_MARGIN_SCALE * depthSpread(surface, texCoord) + REFINE_MARGIN_MIN);
         }
         float illuminance = 0.0;
+        float selfBias = carShadows ? carSelfBias(surface, n) : 0.0;
         for (int i = 0; i < LampCount; i++) {
             mat4 L = lamp(i);
             vec3 v = surface - L[0].xyz;
@@ -561,7 +716,25 @@ void main() {
             if (lit <= 0.0) {
                 continue;
             }
-            illuminance += lit * pathToLamp(surface, n, L[0].xyz) * cosIncidence / dist2;
+            float open = 1.0;
+            if (carShadows) {
+                // 途中に他の車の車体があれば届かない。安いので、ブロックの格子を辿る前に見る
+                vec3 start = surface + n * 0.03;
+                vec3 toLamp = L[0].xyz - start;
+                float lampDistance = length(toLamp);
+                if (carHit(start, toLamp / lampDistance, 0.0, lampDistance, lampOwner(i)) >= 0.0) {
+                    continue;
+                }
+                // 他の車のメッシュの影（距離の地図の車だけのぶん）。ナンバー灯は届く距離が短いので見ない
+                open = L[3].w > 0.5 ? 1.0 : carShadow(i, L, v, selfBias);
+                if (open <= 0.0) {
+                    continue;
+                }
+            }
+            if (blockShadows) {
+                open *= pathToLamp(surface, n, L[0].xyz);
+            }
+            illuminance += lit * open * cosIncidence / dist2;
         }
         if (illuminance > 0.0) {
             float lit = 1.0 - exp(-pow(illuminance * EXPOSURE_GAIN, EXPOSURE_GAMMA));
