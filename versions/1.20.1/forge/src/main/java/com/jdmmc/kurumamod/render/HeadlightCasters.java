@@ -81,6 +81,7 @@ public final class HeadlightCasters {
     private static FloatBuffer positions;
     private static int vertices;
     private static boolean capturing;
+    private static boolean uploaded;
     private static int vao = -1;
     private static int vbo = -1;
     private static final ByteBuffer COLOR_MASK = MemoryUtil.memAlloc(4);
@@ -103,6 +104,7 @@ public final class HeadlightCasters {
         SEGMENTS.clear();
         currentCar = -1;
         vertices = 0;
+        uploaded = false;
         if (positions != null) {
             positions.clear();
         }
@@ -208,9 +210,13 @@ public final class HeadlightCasters {
      *                    （1.20.1 は描画の行列にカメラの回転が入っているので、その逆。1.21.1 は単位行列）
      * @param viewInverse カメラの回転の逆。写した頂点は「そのときのモデルビュー → この逆」で世界の向きへ戻す
      * @param maxDistance 地図に書ける最大の距離 [m]
+     * @param ground      下向きの地図へ描くか
+     * @param cols        0 ならブロックと共用の地図（1 灯 = 1 段）。正なら升を横にこの数だけ並べた地図
+     * @param tileWidth   升の横 [画素]
+     * @param tileHeight  升の縦 [画素]
      */
     static void render(Matrix4f[] lamps, int[] lampCars, int count, Matrix4f toWorld, Matrix4f viewInverse,
-                       float maxDistance) {
+                       float maxDistance, boolean ground, int cols, int tileWidth, int tileHeight) {
         if (shader == null || (CASTERS.isEmpty() && SEGMENTS.isEmpty())) {
             return;
         }
@@ -229,17 +235,24 @@ public final class HeadlightCasters {
         RenderSystem.disableBlend();
         RenderSystem.disableCull();
         shader.safeGetUniform("MaxDistance").set(maxDistance);
-        if (!SEGMENTS.isEmpty()) {
+        shader.safeGetUniform("Ground").set(ground ? 1.0F : 0.0F);
+        if (!SEGMENTS.isEmpty() && !uploaded) {
+            // 地図は 2 枚あるが、送るのは 1 フレームに 1 度
             uploadCaptured();
+            uploaded = true;
         }
         for (int i = 0; i < count; i++) {
             Matrix4f lamp = lamps[i];
             if (lamp.m33() > 0.5F) {
                 continue; // ナンバー灯
             }
-            // 1 灯 = 地図の 1 段
-            GlStateManager._viewport(0, i * HeadlightShadows.MAP_TILE_HEIGHT,
-                    HeadlightShadows.MAP_WIDTH, HeadlightShadows.MAP_TILE_HEIGHT);
+            if (cols > 0) {
+                GlStateManager._viewport(i % cols * tileWidth, i / cols * tileHeight, tileWidth, tileHeight);
+            } else {
+                // 1 灯 = 地図の 1 段
+                GlStateManager._viewport(0, i * HeadlightShadows.MAP_TILE_HEIGHT,
+                        HeadlightShadows.MAP_WIDTH, HeadlightShadows.MAP_TILE_HEIGHT);
+            }
             shader.safeGetUniform("LampPos").set(lamp.m00(), lamp.m01(), lamp.m02());
             shader.safeGetUniform("LampAxis").set(lamp.m10(), lamp.m11(), lamp.m12());
             shader.safeGetUniform("LampRight").set(lamp.m20(), lamp.m21(), lamp.m22());

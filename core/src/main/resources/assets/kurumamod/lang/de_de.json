@@ -1033,6 +1033,7 @@
   "screen.kurumamod.headlight.pack_contrast": "Kontrast",
   "screen.kurumamod.headlight.pack_tint": "Farbstich entfernen",
   "screen.kurumamod.headlight.block_shadows": "Blockschatten",
+  "screen.kurumamod.headlight.shadow_softness": "Schattenweichheit",
   "screen.kurumamod.headlight.entity_shadows": "Entity-Schatten",
   "screen.kurumamod.headlight.with_shader_packs": "Licht mit Shaderpacks",
   "screen.kurumamod.headlight.reset_all": "Alles zurücksetzen",

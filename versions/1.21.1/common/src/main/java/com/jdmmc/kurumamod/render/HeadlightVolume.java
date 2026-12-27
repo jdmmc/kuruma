@@ -101,6 +101,8 @@ public final class HeadlightVolume {
     private static ShaderInstance shadowShader;
     /** 主画面の色と深度の写し。シェーダーはこれを読み、主画面へ書く。 */
     private static TextureTarget copy;
+    /** 路面の明るさだけを描く画面（影のぼかしのざらつきをならすための 1 段目）。 */
+    private static TextureTarget litBuffer;
 
     private static final Matrix4f[] LAMPS = new Matrix4f[MAX_LAMPS];
     /** ランプごとの、持ち主の車（エンティティの番号）。影を落とすメッシュから自分の車を外すのに使う。 */
@@ -478,6 +480,13 @@ public final class HeadlightVolume {
         shader.setSampler("SolidSampler", packColor >= 0 ? packColor : solid.getColorTextureId());
         shader.setSampler("DepthSampler", solid.getDepthTextureId());
         shader.setSampler("ShadowSampler", HeadlightShadows.mapTexture());
+        shader.setSampler("GroundSampler", HeadlightShadows.groundTexture());
+        shader.setSampler("CarSampler", HeadlightShadows.carTexture());
+        shader.safeGetUniform("CarLayout").set((float) HeadlightShadows.carColumns(count),
+                (float) HeadlightShadows.carTileWidth(count), (float) HeadlightShadows.carTileHeight(count));
+        shader.safeGetUniform("ShadowSoftness").set((float) com.jdmmc.kurumamod.config.ClientConfig.headlightShadowSoftness);
+        shader.safeGetUniform("GroundLayout").set((float) HeadlightShadows.groundColumns(count),
+                (float) HeadlightShadows.groundTile(count));
         shader.setSampler("VoxelSampler", HeadlightShadows.voxelTexture());
         HeadlightShadows.setGridUniforms(shader, camera);
         shader.safeGetUniform("ShadowSize").set((float) HeadlightShadows.MAP_WIDTH,
@@ -505,6 +514,31 @@ public final class HeadlightVolume {
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableBlend();
+        // 影をぼかすときは 2 段で描く: 路面の明るさだけを別の画面へ描き、それを周りの画素とならして読む
+        // （ぼかしのざらつきを消す。headlight_volume.fsh の Stage）
+        boolean denoise = com.jdmmc.kurumamod.config.ClientConfig.headlightShadowSoftness > 0.001
+                && !LightOccluders.entityShadowsOff();
+        if (denoise) {
+            if (litBuffer == null) {
+                litBuffer = new TextureTarget(width, height, false, Minecraft.ON_OSX);
+            } else if (litBuffer.width != width || litBuffer.height != height) {
+                litBuffer.resize(width, height, Minecraft.ON_OSX);
+            }
+            litBuffer.bindWrite(true);
+            shader.safeGetUniform("Stage").set(1.0F);
+            RenderSystem.setShader(() -> shader);
+            BufferBuilder first = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+            first.addVertex(-1.0F, -1.0F, 0.0F);
+            first.addVertex(1.0F, -1.0F, 0.0F);
+            first.addVertex(1.0F, 1.0F, 0.0F);
+            first.addVertex(-1.0F, 1.0F, 0.0F);
+            BufferUploader.drawWithShader(first.buildOrThrow());
+            shader.setSampler("IlluminanceSampler", litBuffer.getColorTextureId());
+            shader.safeGetUniform("Stage").set(2.0F);
+            main.bindWrite(true);
+        } else {
+            shader.safeGetUniform("Stage").set(0.0F);
+        }
         if (packScene >= 0) {
             IrisScene.bindForWrite(packScene);
         }

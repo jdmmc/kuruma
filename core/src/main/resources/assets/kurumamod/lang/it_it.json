@@ -788,6 +788,7 @@
   "screen.kurumamod.headlight.pack_contrast": "Contrasto",
   "screen.kurumamod.headlight.pack_tint": "Rimozione della tonalità",
   "screen.kurumamod.headlight.block_shadows": "Ombre dei blocchi",
+  "screen.kurumamod.headlight.shadow_softness": "Morbidezza delle ombre",
   "screen.kurumamod.headlight.entity_shadows": "Ombre delle entità",
   "screen.kurumamod.headlight.with_shader_packs": "Luci con pacchetti di shader",
   "screen.kurumamod.headlight.reset_all": "Ripristina tutto",

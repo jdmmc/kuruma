@@ -24,6 +24,23 @@ uniform sampler2D DepthSampler;
 // ランプから見た、最初にブロックに当たるまでの距離（headlight_shadow.fsh が描く）
 uniform sampler2D ShadowSampler;
 uniform vec2 ShadowSize;
+// 車・エンティティだけを、ランプから真下を見て描いた距離の地図（headlight_caster.vsh の Ground）。
+// 灯ごとの正方形の升を並べてある。GroundLayout = (横に並ぶ升の数, 升の 1 辺の画素数)
+uniform sampler2D GroundSampler;
+uniform vec2 GroundLayout;
+// 車・エンティティだけを、光軸の向きに<b>細かく</b>描いた距離の地図。CarLayout = (横に並ぶ升の数, 升の横, 升の縦 [画素])。
+// ブロックの地図（ShadowSampler。1 灯 512×128）と同じ範囲を、車だけは 4 倍の細かさで持つ——ブロックの地図は
+// 画素ごとに格子を辿るので細かくできないが、車は三角形を塗るだけなので安い。粗い地図だと影の縁がガタガタになった
+uniform sampler2D CarSampler;
+uniform vec3 CarLayout;
+// 影の縁のぼけ具合（設定 headlightShadowSoftness。0 でぼかさない。既定 0）
+uniform float ShadowSoftness;
+// 描く段。0 = 1 回で全部描く。1 = 路面の明るさ（0〜1）だけを IlluminanceSampler 用の画面へ書く。
+// 2 = その画面を周りの画素とならして読み、残りを描く。
+// 影のぼかしは画素ごとに読む点の並びを回すので、そのままだと砂をまいたようにざらつく。明るさだけを先に描いて
+// ならせば、路面の模様（色）はぼかさずにざらつきだけ消える（2026-12-28）
+uniform float Stage;
+uniform sampler2D IlluminanceSampler;
 // ブロックの格子（HeadlightShadows）。路面は画素ごとにこれを辿って影を決める
 uniform sampler2D VoxelSampler;
 uniform vec3 CameraBlock;
@@ -262,11 +279,35 @@ float shadow(int index, mat4 L, vec3 v, bool soft) {
     return mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
 }
 
-// 車だけの距離（地図の BA。headlight_caster が車のメッシュを描いたもの）
+// 車だけの距離（CarSampler。headlight_caster が車のメッシュを描いたもの）
 float carDistance(int index, ivec2 texel) {
-    int tile = int(ShadowSize.y) / max(LampCount, 1);
-    texel = clamp(texel, ivec2(0), ivec2(int(ShadowSize.x) - 1, tile - 1));
-    vec2 encoded = texelFetch(ShadowSampler, ivec2(texel.x, texel.y + index * tile), 0).ba;
+    ivec2 tile = ivec2(CarLayout.yz);
+    int cols = max(int(CarLayout.x), 1);
+    texel = clamp(texel, ivec2(0), tile - 1);
+    vec2 encoded = texelFetch(CarSampler, ivec2(index % cols, index / cols) * tile + texel, 0).rg;
+    return (encoded.r + encoded.g / 255.0) * SHADOW_DISTANCE;
+}
+
+// 下向きの地図の範囲（headlight_caster.vsh と同じ値。片方だけ変えないこと）
+const float GX_MAX = 64.0;
+const float GY_MAX = 32.0;
+
+// 半影: ランプの光る面の半径 [m]（実物より大きめ。見た目で決めた値）、縁の幅の上限 [m]、光線に沿う向きへ伸ばす倍率の上限
+const float LAMP_RADIUS = 0.2;
+const float PENUMBRA_MAX = 0.8;
+const float PENUMBRA_STRETCH = 2.0;
+// 円の中にむらなく散らした 16 点
+const vec2 POISSON[16] = vec2[16](
+        vec2(-0.9420, -0.3991), vec2(0.9456, -0.7689), vec2(-0.0942, -0.9294), vec2(0.3450, 0.2939),
+        vec2(-0.9159, 0.4577), vec2(-0.8154, -0.8791), vec2(-0.3828, 0.2768), vec2(0.9748, 0.7565),
+        vec2(0.4432, -0.9751), vec2(0.5374, -0.4737), vec2(-0.2650, -0.4189), vec2(0.7920, 0.1909),
+        vec2(-0.2419, 0.9971), vec2(-0.8141, 0.9144), vec2(0.1998, 0.7864), vec2(0.1438, -0.1410));
+
+float groundDistance(int index, ivec2 texel) {
+    int cols = max(int(GroundLayout.x), 1);
+    int tile = int(GroundLayout.y);
+    texel = clamp(texel, ivec2(0), ivec2(tile - 1));
+    vec2 encoded = texelFetch(GroundSampler, ivec2(index % cols, index / cols) * tile + texel, 0).rg;
     return (encoded.r + encoded.g / 255.0) * SHADOW_DISTANCE;
 }
 
@@ -275,7 +316,51 @@ float carDistance(int index, ivec2 texel) {
 // 路面はブロックの影に地図を使わない（下の pathToLamp）が、車の影は地図で足りる——縞（シャドウアクネ）は
 // 「照らされる面そのものが地図に入っている」ときに出るもので、車だけの地図に路面は入っていない。
 // 車の面そのものは入っているので、extra（carSelfBias）でその車の大きさぶん手前を見逃す
-float carShadow(int index, mat4 L, vec3 v, float extra) {
+// ぼかしの数え直しに読む点の数。画素ごとに並びを回すので、少ないとざらつく（16 点・ならし無しでは
+// 「ガビガビ」に見えた。2026-12-28）。点を増やし、1 点ごとに 4 画素をならして比べる
+const int FILTER_TAPS = 32;
+
+// 円の中に渦巻き状にむらなく並べた点（k 番目）。turn は画素ごとの回し角
+vec2 vogel(int k, float turn) {
+    float r = sqrt((float(k) + 0.5) / float(FILTER_TAPS));
+    float a = float(k) * 2.3999632 + turn;
+    return vec2(cos(a), sin(a)) * r;
+}
+
+// 地図の 1 点を、周りの 4 画素をならして比べる（0 で影、1 で届く）
+float groundLit(int index, vec2 px, float bias, float distance) {
+    vec2 base = floor(px - 0.5);
+    vec2 f = px - 0.5 - base;
+    ivec2 b = ivec2(base);
+    float s00 = groundDistance(index, b) + bias >= distance ? 1.0 : 0.0;
+    float s10 = groundDistance(index, b + ivec2(1, 0)) + bias >= distance ? 1.0 : 0.0;
+    float s01 = groundDistance(index, b + ivec2(0, 1)) + bias >= distance ? 1.0 : 0.0;
+    float s11 = groundDistance(index, b + ivec2(1, 1)) + bias >= distance ? 1.0 : 0.0;
+    return mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
+}
+
+float carLit(int index, vec2 px, float bias, float distance) {
+    vec2 base = floor(px - 0.5);
+    vec2 f = px - 0.5 - base;
+    ivec2 b = ivec2(base);
+    float s00 = carDistance(index, b) + bias >= distance ? 1.0 : 0.0;
+    float s10 = carDistance(index, b + ivec2(1, 0)) + bias >= distance ? 1.0 : 0.0;
+    float s01 = carDistance(index, b + ivec2(0, 1)) + bias >= distance ? 1.0 : 0.0;
+    float s11 = carDistance(index, b + ivec2(1, 1)) + bias >= distance ? 1.0 : 0.0;
+    return mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
+}
+
+// soft は縁のぼけ具合（0 でぼかさない）。<b>ぼかすのは上を向いた地面だけ</b>——ぼかしの幅は「水平な面の上で
+// 1 画素が何 m か」から決めているので、車の面や壁（ランプと同じくらいの高さの点）では幅が何十画素にもなり、
+// まるで別の向きの光線を読んで、ギザギザと点々の偽の影が出た（2026-12-28）
+//
+// level = 上を向いた地面か。地面は下向きの地図で見る。それ以外（車の面・壁）は光軸の向きの地図で見て、
+// ぼかしの幅は「光線に垂直な幅 ÷ 距離」＝正接から画素数に直す（こちらは面の向きに依らない）
+//
+// slope = 車・エンティティの面なら、面の寝かた（入射角の正接）。それ以外は 0。車の面は自分も地図に入っているので、
+// ぼかしで離れた画素を読むと「同じ面の、少しランプ寄りの所」が手前にあるように見えて、自分を遮るものに数えてしまう
+// （面いっぱいに織り目のようなざらつきが出た。2026-12-28）。読む点が離れるほど、面の傾きぶんだけ余裕を足す
+float carShadow(int index, mat4 L, vec3 v, float extra, float soft, bool level, float slope) {
     float along = dot(v, L[1].xyz);
     if (along <= 0.05) {
         return 1.0;
@@ -290,9 +375,98 @@ float carShadow(int index, mat4 L, vec3 v, float extra) {
         return 1.0;
     }
     float bias = SHADOW_BIAS + SHADOW_BIAS_PER_METER * distance + extra;
-    float tile = ShadowSize.y / float(max(LampCount, 1));
-    vec2 px = vec2((tx - TX_MIN) / (TX_MAX - TX_MIN) * ShadowSize.x,
-                   (ty - TY_MIN) / (TY_MAX - TY_MIN) * tile);
+    // ランプより低い点は下向きの地図で見る。路面の上で画素が均等なので、遠くの影が段々にならない
+    // （光軸の向きの地図は縦 1 画素が 10m 先の路面で約 0.8m、20m 先で約 3m に伸びる）
+    float below = -dot(v, L[3].xyz);
+    if (level && below > 0.02) {
+        float gx = along / below;
+        float gy = dot(v, L[2].xyz) / below;
+        if (gx < GX_MAX && abs(gy) < GY_MAX) {
+            vec2 gpx = vec2(gx / GX_MAX, gy / GY_MAX * 0.5 + 0.5) * GroundLayout.y;
+            // 半影。ランプは点ではなく大きさのある面なので、影の縁は遮るものから離れるほどぼける。
+            // まず周りで「遮っているものまでの距離」の平均を取り、そこから縁の幅を決めて、その幅で数え直す（PCSS）。
+            // 地図の 1 画素は水平な面の上で metre [m]。路面はかすめて照らされるので、光線に沿う向きへは幅を伸ばす
+            float metre = GX_MAX / GroundLayout.y * below;
+            vec2 radial = normalize(vec2(gx, gy) + vec2(1.0e-4, 0.0));
+            vec2 side = vec2(-radial.y, radial.x);
+            float stretch = clamp(distance / below, 1.0, PENUMBRA_STRETCH);
+            float search = max(PENUMBRA_MAX / metre, 1.5);
+            // 16 点の並びを画素ごとに回す。回さないと、どの画素も同じ 16 か所を読むので、影の縁が 16 枚の
+            // ずれた写しになって櫛の歯のような筋が出る（2026-12-28）。回せば筋は細かいざらつきに変わる
+            float turn = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+            mat2 spin = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
+            float blockerSum = 0.0;
+            float blockers = 0.0;
+            // ぼかさない設定なら探さない（下の 4 点へ）
+            for (int k = 0; k < (soft > 0.001 ? 16 : 0); k++) {
+                vec2 q = spin * POISSON[k];
+                vec2 o = (side * q.x + radial * (q.y * stretch)) * search;
+                float d = groundDistance(index, ivec2(floor(gpx + o)));
+                if (d + bias < distance) {
+                    blockerSum += d;
+                    blockers += 1.0;
+                }
+            }
+            if (soft > 0.001 && blockers < 0.5) {
+                return 1.0;
+            }
+            if (blockers > 15.5) {
+                return 0.0;
+            }
+            float blocker = blockerSum / max(blockers, 1.0);
+            float radius = min(LAMP_RADIUS * soft * (distance - blocker) / max(blocker, 0.5), PENUMBRA_MAX)
+                    / metre;
+            if (radius >= 1.0) {
+                float lit = 0.0;
+                for (int k = 0; k < FILTER_TAPS; k++) {
+                    vec2 q = vogel(k, turn);
+                    vec2 o = (side * q.x + radial * (q.y * stretch)) * radius;
+                    lit += groundLit(index, gpx + o, bias, distance);
+                }
+                return lit / float(FILTER_TAPS);
+            }
+            // 縁の幅が 1 画素に満たない（遮るもののすぐ後ろ）なら、4 点をならすだけ
+            vec2 gbase = floor(gpx - 0.5);
+            vec2 gf = gpx - 0.5 - gbase;
+            ivec2 gb = ivec2(gbase);
+            float g00 = groundDistance(index, gb) + bias >= distance ? 1.0 : 0.0;
+            float g10 = groundDistance(index, gb + ivec2(1, 0)) + bias >= distance ? 1.0 : 0.0;
+            float g01 = groundDistance(index, gb + ivec2(0, 1)) + bias >= distance ? 1.0 : 0.0;
+            float g11 = groundDistance(index, gb + ivec2(1, 1)) + bias >= distance ? 1.0 : 0.0;
+            return mix(mix(g00, g10, gf.x), mix(g01, g11, gf.x), gf.y);
+        }
+    }
+    vec2 px = vec2((tx - TX_MIN) / (TX_MAX - TX_MIN), (ty - TY_MIN) / (TY_MAX - TY_MIN)) * CarLayout.yz;
+    if (!level && soft > 0.001) {
+        // 車の面・壁の半影。考え方は下向きの地図と同じ（遮るものまでの距離の平均 → 縁の幅 → 数え直す）
+        float perPixel = (TX_MAX - TX_MIN) / CarLayout.y * distance; // 1 画素が受ける点のところで何 m か
+        float search = clamp(PENUMBRA_MAX / perPixel, 1.5, 24.0);
+        float turn = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        mat2 spin = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
+        float blockerSum = 0.0;
+        float blockers = 0.0;
+        for (int k = 0; k < 16; k++) {
+            vec2 o = spin * POISSON[k] * search;
+            float d = carDistance(index, ivec2(floor(px + o)));
+            if (d + bias + (length(o) + 1.0) * perPixel * slope < distance) {
+                blockerSum += d;
+                blockers += 1.0;
+            }
+        }
+        if (blockers < 0.5) {
+            return 1.0;
+        }
+        float blocker = blockerSum / blockers;
+        float radius = min(LAMP_RADIUS * soft * (distance - blocker) / max(blocker, 0.5), PENUMBRA_MAX) / perPixel;
+        if (radius >= 1.0) {
+            float lit = 0.0;
+            for (int k = 0; k < FILTER_TAPS; k++) {
+                vec2 o = vogel(k, turn) * radius;
+                lit += carLit(index, px + o, bias + (length(o) + 1.0) * perPixel * slope, distance);
+            }
+            return lit / float(FILTER_TAPS);
+        }
+    }
     vec2 base = floor(px - 0.5);
     vec2 f = px - 0.5 - base;
     ivec2 b = ivec2(base);
@@ -303,10 +477,12 @@ float carShadow(int index, mat4 L, vec3 v, float extra) {
     return mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
 }
 
-// 点 p（面の向き n）が車の面なら、その車の大きさぶんの余裕 [m]。車でなければ 0。
+// 点 p（面の向き n）が車・エンティティの面なら 1、そうでなければ 0。
 //
 // 車の面は自分自身が地図に入っているので、そのまま比べると自分の影で縞になる（屋根やボンネットは
-// ランプからほぼ真横に見える）。車の面では「その車より十分手前にあるもの」＝他の車だけを影にする。
+// ランプからほぼ真横に見える）。車の面では、面の傾きに応じた余裕（main の selfExtra）を足して比べる。
+// 以前は「その車の大きさぶん」の余裕を足して自分の影を丸ごと見逃していたが、それだと<b>車体に遮られるはずの
+// 車内（内装）まで照らされた</b>（2026-12-28）。
 // 車の面かどうかは車体の箱（少し広げる。タイヤは箱の下へはみ出す）で見る。
 // <b>箱の床より下で上を向いた面は地面</b>なので除く（除かないと車の下の路面にその車の影が落ちない）
 const float CAR_SURFACE_MARGIN = 0.3;
@@ -334,7 +510,7 @@ float carSelfBias(vec3 p, vec3 n) {
         if (o.y < -ay.w + 0.05 && dot(n, ay.xyz) > 0.9) {
             continue;
         }
-        bias = max(bias, 2.0 * radius);
+        bias = 1.0;
     }
     return bias;
 }
@@ -607,7 +783,21 @@ float depthSpread(vec3 p, vec2 uv) {
     return max(dx, dy);
 }
 
-// 面の向き。隣の画素のうち<b>近い方</b>と差を取るので、物の縁で向きが壊れにくい
+// 面の向き（深度から出したそのまま）。隣の画素のうち<b>近い方</b>と差を取るので、物の縁で向きが壊れにくい
+vec3 rawNormal(vec3 p, vec2 uv) {
+    vec2 px = 1.0 / ScreenSize;
+    vec3 right = reconstruct(uv + vec2(px.x, 0.0)) - p;
+    vec3 left = p - reconstruct(uv - vec2(px.x, 0.0));
+    vec3 up = reconstruct(uv + vec2(0.0, px.y)) - p;
+    vec3 down = p - reconstruct(uv - vec2(0.0, px.y));
+    vec3 dx = dot(right, right) < dot(left, left) ? right : left;
+    vec3 dy = dot(up, up) < dot(down, down) ? up : down;
+    vec3 n = normalize(cross(dx, dy));
+    // カメラの方を向かせる
+    return dot(n, p) > 0.0 ? -n : n;
+}
+
+// 面の向き。ブロックの面のために軸へ揃える（下）
 vec3 surfaceNormal(vec3 p, vec2 uv) {
     vec2 px = 1.0 / ScreenSize;
     vec3 right = reconstruct(uv + vec2(px.x, 0.0)) - p;
@@ -625,10 +815,14 @@ vec3 surfaceNormal(vec3 p, vec2 uv) {
     // 揃えれば誤差が消える。車や人の斜めの面は揃わない角度なのでそのまま
     vec3 a = abs(n);
     float largest = max(a.x, max(a.y, a.z));
+    // <b>揃える・揃えないをきっぱり切り替えない。</b>車の面がちょうど境の角度だと、向きの揺れで画素ごとに
+    // 揃ったり揃わなかったりして、面に点々の模様が出た（BMW M4 のヘッドライトの上。2026-12-28）。
+    // 境の手前から少しずつ寄せる
     if (largest > AXIS_SNAP) {
-        n = a.y >= largest ? vec3(0.0, sign(n.y), 0.0)
+        vec3 axis = a.y >= largest ? vec3(0.0, sign(n.y), 0.0)
                 : a.x >= largest ? vec3(sign(n.x), 0.0, 0.0)
                 : vec3(0.0, 0.0, sign(n.z));
+        n = normalize(mix(n, axis, smoothstep(AXIS_SNAP, AXIS_SNAP + (1.0 - AXIS_SNAP) * 0.5, largest)));
     }
     return n;
 }
@@ -669,6 +863,31 @@ vec3 ambientTint() {
     return l > 1.0e-4 ? clamp(sum / l, vec3(0.25), vec3(4.0)) : vec3(1.0);
 }
 
+// 段 1 が書いた路面の明るさを、周りの 5×5 画素とならして読む。p・n はこの画素の面の点と向き。
+// ならす相手は<b>同じ平面の上にある画素だけ</b>（p を通る n の面からの離れで見る）。奥行きの差で見ると、
+// かすめて見る路面では隣の画素でも奥行きが大きく違うので、ならせなくなる
+float denoisedLit(vec3 p, vec3 n) {
+    float tolerance = 0.03 + 0.02 * length(p);
+    float sum = 0.0;
+    float weight = 0.0;
+    for (int dy = -2; dy <= 2; dy++) {
+        for (int dx = -2; dx <= 2; dx++) {
+            vec2 uv = texCoord + vec2(float(dx), float(dy)) / ScreenSize;
+            if (abs(dot(reconstruct(uv) - p, n)) > tolerance) {
+                continue;
+            }
+            vec2 stored = texture(IlluminanceSampler, uv).rg;
+            sum += stored.r + stored.g / 255.0;
+            weight += 1.0;
+        }
+    }
+    if (weight < 0.5) {
+        vec2 stored = texture(IlluminanceSampler, texCoord).rg;
+        return stored.r + stored.g / 255.0;
+    }
+    return sum / weight;
+}
+
 void main() {
     vec3 scene = texture(SceneSampler, texCoord).rgb;
     vec3 solidColor = texture(SolidSampler, texCoord).rgb;
@@ -700,8 +919,13 @@ void main() {
             refineSurface(surface, n, REFINE_MARGIN_SCALE * depthSpread(surface, texCoord) + REFINE_MARGIN_MIN);
         }
         float illuminance = 0.0;
-        float selfBias = carShadows ? carSelfBias(surface, n) : 0.0;
-        for (int i = 0; i < LampCount; i++) {
+        float selfBias = carShadows && Stage < 1.5 ? carSelfBias(surface, n) : 0.0;
+        // 段 2 では数えない（段 1 が数えたものを読む）
+        if (selfBias > 0.5) {
+            // 車・エンティティの面は軸へ揃えない（斜めの面を水平や垂直に倒すと、光の当たり方が変わってしまう）
+            n = rawNormal(surface, texCoord);
+        }
+        for (int i = 0; i < (Stage < 1.5 ? LampCount : 0); i++) {
             mat4 L = lamp(i);
             vec3 v = surface - L[0].xyz;
             float dist2 = dot(v, v);
@@ -726,7 +950,24 @@ void main() {
                     continue;
                 }
                 // 他の車のメッシュの影（距離の地図の車だけのぶん）。ナンバー灯は届く距離が短いので見ない
-                open = L[3].w > 0.5 ? 1.0 : carShadow(i, L, v, selfBias);
+                // 車の面は自分も地図に入っているので、そのまま比べると自分の影で縞になる。距離の余裕を大きく取って
+                // 避けると、光がほぼ真横から当たる面（ダッシュボードの上など）で余裕が 1m にもなり、<b>車体の奥の車内へ
+                // 光が漏れた</b>（2026-12-28）。代わりに<b>比べる点を面から法線の向きへ少し浮かせる</b>（地図の 1 画素ぶん
+                // ≒ 距離 × 0.8cm に、面の寝かたを掛ける）。浮かせた点は外板なら外板の手前、車内なら車内のままなので、
+                // 余裕は小さくて済む（0.12m + 距離 × 0.5cm）
+                vec3 shadowPoint = v;
+                float selfExtra = 0.0;
+                if (selfBias > 0.5) {
+                    float lampDistance1 = sqrt(dist2);
+                    float lean = sqrt(max(1.0 - cosIncidence * cosIncidence, 0.0));
+                    // 地図が 4 倍細かくなったので、浮かせる量も小さくした（以前は 0.008 × 距離 + 0.02）
+                    shadowPoint = v + n * min((0.003 * lampDistance1 + 0.01) * lean + 0.01, 0.12);
+                    selfExtra = -0.015 * lampDistance1;
+                }
+                open = L[3].w > 0.5 ? 1.0 : carShadow(i, L, shadowPoint, selfExtra,
+                        ShadowSoftness, selfBias < 0.5 && n.y > 0.7,
+                        selfBias > 0.5 ? min(sqrt(max(1.0 - cosIncidence * cosIncidence, 0.0))
+                                / max(cosIncidence, 0.2), 5.0) : 0.0);
                 if (open <= 0.0) {
                     continue;
                 }
@@ -736,8 +977,17 @@ void main() {
             }
             illuminance += lit * open * cosIncidence / dist2;
         }
-        if (illuminance > 0.0) {
-            float lit = 1.0 - exp(-pow(illuminance * EXPOSURE_GAIN, EXPOSURE_GAMMA));
+        float litValue = illuminance > 0.0 ? 1.0 - exp(-pow(illuminance * EXPOSURE_GAIN, EXPOSURE_GAMMA)) : 0.0;
+        if (Stage > 1.5) {
+            litValue = denoisedLit(surface, n);
+        } else if (Stage > 0.5) {
+            // 16bit に分けて書く
+            float scaled = clamp(litValue, 0.0, 1.0) * 255.0;
+            fragColor = vec4(floor(scaled) / 255.0, fract(scaled), 0.0, 1.0);
+            return;
+        }
+        if (litValue > 0.0) {
+            float lit = litValue;
             // 元の色のまま明るくする（模様が残る）。明るいところほど伸びしろを小さく。
             // 明るくするのは<b>粒の奥の面</b>の色で、粒に覆われているぶんは見えない
             if (PackMode > 0.5) {
@@ -759,6 +1009,12 @@ void main() {
     }
 
     // ---- 霧の中の光線 ----
+    if (Stage > 0.5 && Stage < 1.5) {
+        // 空・路面を照らさない場面
+        fragColor = vec4(0.0, 0.0, 0.0, 1.0);
+        return;
+    }
+
     float jitter = interleavedGradientNoise(gl_FragCoord.xy);
     vec3 scattered = vec3(0.0);
     // 仕上げ前の段（PackMode 1）では光線を描かない

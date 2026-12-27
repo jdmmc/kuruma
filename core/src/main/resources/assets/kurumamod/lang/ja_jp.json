@@ -788,6 +788,7 @@
   "screen.kurumamod.headlight.pack_contrast": "コントラスト",
   "screen.kurumamod.headlight.pack_tint": "色かぶり取り",
   "screen.kurumamod.headlight.block_shadows": "ブロックの影を落とす",
+  "screen.kurumamod.headlight.shadow_softness": "影のぼかし",
   "screen.kurumamod.headlight.entity_shadows": "エンティティの影を落とす",
   "screen.kurumamod.headlight.with_shader_packs": "シェーダーパック使用中も光を描く",
   "screen.kurumamod.headlight.reset_all": "全部戻す",

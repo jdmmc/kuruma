@@ -66,6 +66,7 @@ public final class HeadlightScreen extends UiScreen {
             new Row("smoke", 0.25, "%.2f", "HEADLIGHT_SMOKE"),
             new Row("cars", 1.0, "%.0f", "HEADLIGHT_CARS"),
             new Row("range", 1.0, "%.0f m", "HEADLIGHT_RANGE"),
+            new Row("shadow_softness", 0.05, "%.2f", "HEADLIGHT_SHADOW_SOFTNESS"),
     };
 
     /** シェーダーパック使用中だけ効く行（仮置き）。幅があれば右の列、無ければ下に並べる。 */

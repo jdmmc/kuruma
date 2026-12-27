@@ -88,6 +88,56 @@ final class HeadlightShadows {
     private static int cursor;
     private static BlockPos lastCenter;
     private static TextureTarget map;
+    /**
+     * 車・エンティティだけを、ランプから<b>真下を見て</b>描いた距離の地図。灯ごとの正方形の升を並べる。
+     *
+     * <p>光軸の向きの地図（{@link #map}）は路面をかすめて見るので、縦の 1 画素が 10m 先の路面で約 0.8m、
+     * 20m 先で約 3m に伸び、路面に落ちる車の影が段々の筋になった（2026-12-27）。真下を見れば路面の上で
+     * 画素が均等（ランプの高さ 0.6m で約 7.5cm）。ランプより低い点はこちらで、高い点は元の地図で見る。</p>
+     */
+    private static TextureTarget groundMap;
+    private static final int GROUND_TILE = 2048;
+    private static final int GROUND_ATLAS = 4096;
+
+    /** 下向きの地図に、升を横にいくつ並べるか。 */
+    static int groundColumns(int lamps) {
+        return Math.max(1, (int) Math.ceil(Math.sqrt(Math.max(1, lamps))));
+    }
+
+    /** 下向きの地図の升の 1 辺 [画素]。灯が多いと小さくする。 */
+    static int groundTile(int lamps) {
+        return Math.min(GROUND_TILE, GROUND_ATLAS / groundColumns(lamps));
+    }
+
+    /**
+     * 車・エンティティだけを、光軸の向きに細かく描いた距離の地図（{@link #map} と同じ範囲）。
+     *
+     * <p>{@link #map} は画素ごとにブロックの格子を辿るので 1 灯 512×128 より細かくできないが、車は三角形を塗るだけで
+     * 安い。粗いままだと車体や壁に落ちる影の縁がガタガタになった（2026-12-28）。灯が少なければ 1 灯 2048×512。</p>
+     */
+    private static TextureTarget carMap;
+
+    /** 車の地図の升の横 [画素]（縦はその 1/4）。灯が多いと小さくする。 */
+    static int carTileWidth(int lamps) {
+        return lamps <= 16 ? 2048 : lamps <= 64 ? 1024 : 512;
+    }
+
+    static int carTileHeight(int lamps) {
+        return carTileWidth(lamps) / 4;
+    }
+
+    /** 車の地図に、升を横にいくつ並べるか（横は 4096 画素まで）。 */
+    static int carColumns(int lamps) {
+        return 4096 / carTileWidth(lamps);
+    }
+
+    static int carTexture() {
+        return carMap.getColorTextureId();
+    }
+
+    static int groundTexture() {
+        return groundMap.getColorTextureId();
+    }
 
     /**
      * 画素ごとの光で扱えるランプの数の天井。<b>実際の天井はテクスチャの最大の高さ</b>
@@ -414,6 +464,24 @@ final class HeadlightShadows {
         } else if (map.height != height) {
             map.resize(MAP_WIDTH, height, Minecraft.ON_OSX);
         }
+        int groundSize = groundColumns(count) * groundTile(count);
+        if (groundMap == null) {
+            groundMap = new TextureTarget(groundSize, groundSize, true, Minecraft.ON_OSX);
+        } else if (groundMap.width != groundSize) {
+            groundMap.resize(groundSize, groundSize, Minecraft.ON_OSX);
+        }
+        // 何も描かれなければ「遮りなし」（最大の距離）
+        groundMap.setClearColor(1.0F, 1.0F, 1.0F, 1.0F);
+        groundMap.clear(Minecraft.ON_OSX);
+        int carWidth = carColumns(count) * carTileWidth(count);
+        int carHeight = (Math.max(1, count) + carColumns(count) - 1) / carColumns(count) * carTileHeight(count);
+        if (carMap == null) {
+            carMap = new TextureTarget(carWidth, carHeight, true, Minecraft.ON_OSX);
+        } else if (carMap.width != carWidth || carMap.height != carHeight) {
+            carMap.resize(carWidth, carHeight, Minecraft.ON_OSX);
+        }
+        carMap.setClearColor(1.0F, 1.0F, 1.0F, 1.0F);
+        carMap.clear(Minecraft.ON_OSX);
         shader.setSampler("VoxelSampler", voxelTexture);
         shader.setSampler("LampSampler", lampTexture);
         setGridUniforms(shader, camera);
@@ -443,7 +511,15 @@ final class HeadlightShadows {
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
         // 車のメッシュを重ねる（ブロックより手前の面だけが残る）
         if (!LightOccluders.entityShadowsOff()) {
-            HeadlightCasters.render(lamps, lampCars, count, toWorld, viewInverse, grid * 0.5F);
+            HeadlightCasters.render(lamps, lampCars, count, toWorld, viewInverse, grid * 0.5F, false, 0, 0, 0);
+            // 同じ形を下向きの地図へも描く（路面に落ちる影はこちらを読む）
+            groundMap.bindWrite(true);
+            HeadlightCasters.render(lamps, lampCars, count, toWorld, viewInverse, grid * 0.5F,
+                    true, groundColumns(count), groundTile(count), groundTile(count));
+            // 細かい車だけの地図へも描く（車体・壁に落ちる影はこちらを読む）
+            carMap.bindWrite(true);
+            HeadlightCasters.render(lamps, lampCars, count, toWorld, viewInverse, grid * 0.5F,
+                    false, carColumns(count), carTileWidth(count), carTileHeight(count));
         }
         main.bindWrite(true);
     }

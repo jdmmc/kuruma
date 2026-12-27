@@ -1033,6 +1033,7 @@
   "screen.kurumamod.headlight.pack_contrast": "Контраст",
   "screen.kurumamod.headlight.pack_tint": "Удаление оттенка",
   "screen.kurumamod.headlight.block_shadows": "Тени от блоков",
+  "screen.kurumamod.headlight.shadow_softness": "Мягкость теней",
   "screen.kurumamod.headlight.entity_shadows": "Тени от сущностей",
   "screen.kurumamod.headlight.with_shader_packs": "Свет с шейдерпаками",
   "screen.kurumamod.headlight.reset_all": "Сбросить всё",

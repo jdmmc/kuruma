@@ -1033,6 +1033,7 @@
   "screen.kurumamod.headlight.pack_contrast": "对比度",
   "screen.kurumamod.headlight.pack_tint": "去色偏",
   "screen.kurumamod.headlight.block_shadows": "方块阴影",
+  "screen.kurumamod.headlight.shadow_softness": "阴影柔和度",
   "screen.kurumamod.headlight.entity_shadows": "实体阴影",
   "screen.kurumamod.headlight.with_shader_packs": "使用光影包时也绘制灯光",
   "screen.kurumamod.headlight.reset_all": "全部恢复",

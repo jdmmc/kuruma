@@ -11,6 +11,9 @@
         { "name": "SolidSampler" },
         { "name": "DepthSampler" },
         { "name": "ShadowSampler" },
+        { "name": "GroundSampler" },
+        { "name": "CarSampler" },
+        { "name": "IlluminanceSampler" },
         { "name": "VoxelSampler" }
     ],
     "uniforms": [
@@ -28,6 +31,10 @@
         { "name": "PackAdd", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "LightColor", "type": "float", "count": 3, "values": [ 1.0, 0.94, 0.82 ] },
         { "name": "ShadowSize", "type": "float", "count": 2, "values": [ 512.0, 1024.0 ] },
+        { "name": "GroundLayout", "type": "float", "count": 2, "values": [ 1.0, 512.0 ] },
+        { "name": "CarLayout", "type": "float", "count": 3, "values": [ 1.0, 2048.0, 512.0 ] },
+        { "name": "ShadowSoftness", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Stage", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "CameraBlock", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
         { "name": "CameraFrac", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
         { "name": "GridSize", "type": "float", "count": 2, "values": [ 96.0, 24.0 ] }

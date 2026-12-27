@@ -310,6 +310,11 @@ public final class ClientConfig {
                     "切ると光は車を突き抜けて、その奥も照らす")
             .define("headlightEntityShadows", true);
 
+    public static final ConfigSpec.DoubleValue HEADLIGHT_SHADOW_SOFTNESS = BUILDER
+            .comment("ヘッドライトが落とすエンティティ（車・人）の影の、縁のぼけ具合。",
+                    "0 でくっきり（ぼかさない。既定）、大きいほど遮るものから離れた影がやわらかくなる。")
+            .defineInRange("headlightShadowSoftness", 0.0, 0.0, 6.0);
+
     public static final ConfigSpec.DoubleValue HEADLIGHT_RANGE = BUILDER
             .comment("光の届く距離 [m]。これより遠い路面・光線・影は計算しない（手前 30% でなめらかに消す）。",
                     "短いほど軽い。光は距離の 2 乗で弱まるので、遠くはもともと暗い")
@@ -484,6 +489,8 @@ public final class ClientConfig {
     public static boolean headlightBlockShadows = true;
     /** ヘッドライトの光がエンティティ（他の車）に遮られて影を落とすか。 */
     public static boolean headlightEntityShadows = true;
+    /** エンティティの影の縁のぼけ具合（0 でくっきり。既定）。 */
+    public static double headlightShadowSoftness = 0.0;
     /** シェーダーパック使用中の強さ。 */
     public static double headlightPackContrast = 0.0;
     public static double headlightPackTint = 0.0;
@@ -581,6 +588,7 @@ public final class ClientConfig {
         headlightWithShaderPacks = HEADLIGHT_WITH_SHADER_PACKS.get();
         headlightBlockShadows = HEADLIGHT_BLOCK_SHADOWS.get();
         headlightEntityShadows = HEADLIGHT_ENTITY_SHADOWS.get();
+        headlightShadowSoftness = HEADLIGHT_SHADOW_SOFTNESS.get();
         headlightPackContrast = HEADLIGHT_PACK_CONTRAST.get();
         headlightPackTint = HEADLIGHT_PACK_TINT.get();
         headlightPackAdd = HEADLIGHT_PACK_ADD.get();
