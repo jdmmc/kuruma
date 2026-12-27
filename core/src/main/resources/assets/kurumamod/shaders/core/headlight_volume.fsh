@@ -919,6 +919,11 @@ void main() {
             refineSurface(surface, n, REFINE_MARGIN_SCALE * depthSpread(surface, texCoord) + REFINE_MARGIN_MIN);
         }
         float illuminance = 0.0;
+        // これより弱い光（1 灯ぶん）は画面の色を 1 段も動かさない。<b>影を調べるのは、照らされた点からランプまで
+        // 格子を 1 マスずつ辿る</b>ので、ランプから遠い点ほど高くつく（100m 先で 100 歩以上 × 灯数）。光の届く端に
+        // 立つと画面じゅうがそういう点になり、見えない光のために fps が落ちた（2026-12-28）。
+        // 露光後の明るさ lit' = (照度 × EXPOSURE_GAIN)^EXPOSURE_GAMMA が、色の 1 段 ÷ 明るさのつまみ より小さいもの
+        float faint = pow(0.004 / max(SurfaceGain, 1.0), 1.0 / EXPOSURE_GAMMA) / EXPOSURE_GAIN;
         float selfBias = carShadows && Stage < 1.5 ? carSelfBias(surface, n) : 0.0;
         // 段 2 では数えない（段 1 が数えたものを読む）
         if (selfBias > 0.5) {
@@ -937,7 +942,8 @@ void main() {
                 continue;
             }
             float lit = emitted(L, v, 1.0);
-            if (lit <= 0.0) {
+            // 見えないほど弱い光は、影を調べる前に捨てる（faint は下）
+            if (lit * cosIncidence <= faint * dist2) {
                 continue;
             }
             float open = 1.0;
