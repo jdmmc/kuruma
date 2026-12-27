@@ -318,7 +318,7 @@ public final class ClientConfig {
     public static final ConfigSpec.DoubleValue HEADLIGHT_RANGE = BUILDER
             .comment("光の届く距離 [m]。これより遠い路面・光線・影は計算しない（手前 30% でなめらかに消す）。",
                     "短いほど軽い。光は距離の 2 乗で弱まるので、遠くはもともと暗い")
-            .defineInRange("headlightRange", 120.0, 16.0, 192.0);
+            .defineInRange("headlightRange", 100.0, 16.0, 192.0);
 
     // ---- ミニマップ（道路だけを白い線で描く。置き場所と大きさは H の「ミニマップ」から動かす） ----
 
@@ -482,7 +482,7 @@ public final class ClientConfig {
     /** 画素ごとの光を描く車の台数。{@link #UNLIMITED_HEADLIGHT_CARS} 以上で無制限。 */
     public static int headlightCars = 11;
     /** 光の届く距離 [m]。 */
-    public static double headlightRange = 120.0;
+    public static double headlightRange = 100.0;
     /** シェーダーパックを使っている間も光を描くか。 */
     public static boolean headlightWithShaderPacks = true;
     /** ヘッドライトの光がブロックに遮られて影を落とすか。 */

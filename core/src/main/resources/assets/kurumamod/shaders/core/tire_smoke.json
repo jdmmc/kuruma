@@ -24,7 +24,7 @@
         { "name": "FogStart", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "FogEnd", "type": "float", "count": 1, "values": [ -1.0 ] },
         { "name": "LampCount", "type": "int", "count": 1, "values": [ 0 ] },
-        { "name": "LightRange", "type": "float", "count": 1, "values": [ 120.0 ] },
+        { "name": "LightRange", "type": "float", "count": 1, "values": [ 100.0 ] },
         { "name": "ShadowSize", "type": "float", "count": 2, "values": [ 512.0, 1024.0 ] },
         { "name": "GridSize", "type": "float", "count": 2, "values": [ 96.0, 24.0 ] },
         { "name": "LightColor", "type": "float", "count": 3, "values": [ 1.0, 0.94, 0.82 ] },
